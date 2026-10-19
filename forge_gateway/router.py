@@ -15,7 +15,7 @@ from typing import Any
 
 from core.errors import ProviderInvocationError
 from core.logging import get_logger
-from mcp.registry import MCPRegistry
+from forge_gateway.registry import MCPRegistry
 
 logger = get_logger(__name__)
 

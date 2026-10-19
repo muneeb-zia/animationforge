@@ -1,6 +1,7 @@
-"""AnimationForge MCP — three.ws 3D Studio MCP provider adapter (optional).
+"""AnimationForge MCP — Blender MCP provider adapter.
 
-Rapid text/image-to-GLB generation, auto-rigging, and avatar creation.
+Primary 3D engine: characters, props, environments, lighting,
+cameras, keyframes, rigging, rendering, and export.
 """
 
 from __future__ import annotations
@@ -12,30 +13,35 @@ import httpx
 from core.config import get_settings
 from core.errors import ProviderInvocationError
 from core.logging import get_logger
-from mcp.client import MCPProvider
+from forge_gateway.client import MCPProvider
 
 logger = get_logger(__name__)
 
-THREEWS_CAPABILITIES = [
-    "asset.text_to_3d",
-    "asset.image_to_3d",
-    "character.auto_rig",
+BLENDER_CAPABILITIES = [
+    "scene.create",
+    "scene.inspect",
+    "object.create",
+    "mesh.edit",
+    "material.apply",
+    "light.configure",
+    "camera.configure",
+    "rig.create",
+    "animation.keyframe",
+    "render.frame",
+    "render.sequence",
+    "asset.export",
 ]
 
 
-class ThreeWSMCPProvider(MCPProvider):
-    """Adapter for three.ws 3D Studio MCP.
+class BlenderMCPProvider(MCPProvider):
+    """Adapter for an actively maintained Blender MCP server."""
 
-    Free tier supports text/image-to-3D and rigged avatar generation.
-    Output quality and licensing must be validated before production use.
-    """
-
-    name = "threews"
-    capabilities = THREEWS_CAPABILITIES
-    cost_tier = "free_remote"
+    name = "blender"
+    capabilities = BLENDER_CAPABILITIES
+    cost_tier = "free_local"
 
     def __init__(self, base_url: str | None = None) -> None:
-        self._base_url = base_url or get_settings().threews_mcp_url
+        self._base_url = base_url or get_settings().blender_mcp_url
 
     async def health(self) -> dict[str, Any]:
         try:
@@ -51,7 +57,7 @@ class ThreeWSMCPProvider(MCPProvider):
     ) -> dict[str, Any]:
         if not self.supports(capability):
             raise ProviderInvocationError(
-                f"three.ws MCP does not support '{capability}'"
+                f"Blender MCP does not support '{capability}'"
             )
         try:
             async with httpx.AsyncClient(timeout=120) as client:
@@ -63,6 +69,6 @@ class ThreeWSMCPProvider(MCPProvider):
                 return resp.json()
         except Exception as exc:
             raise ProviderInvocationError(
-                f"three.ws MCP invocation failed: {exc}",
+                f"Blender MCP invocation failed: {exc}",
                 details={"capability": capability},
             ) from exc

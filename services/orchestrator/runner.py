@@ -26,7 +26,7 @@ from core.errors import PipelineError, ValidationError
 from core.events import DomainEvent, publish
 from core.logging import get_logger
 from core.models import Asset, Job, Project
-from mcp.router import MCPRouter
+from forge_gateway.router import MCPRouter
 from services.orchestrator.graph import STEP_INDEX, STEPS, StageContext
 from services.orchestrator.policies import GATES, REWIND_TO
 from services.orchestrator.states import PipelineStage, PipelineState

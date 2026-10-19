@@ -15,8 +15,8 @@ from core.database import get_db, get_session_factory
 from core.models import ProviderMetric
 from core.security import require_api_key
 from core.storage import storage_health
-from mcp.registry import MCPRegistry
-from mcp.router import MCPRouter
+from forge_gateway.registry import MCPRegistry
+from forge_gateway.router import MCPRouter
 from services.orchestrator.policies import CAPABILITY_POLICY
 
 router = APIRouter(tags=["health"])

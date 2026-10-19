@@ -1,7 +1,7 @@
-"""AnimationForge MCP — ComfyUI MCP provider adapter.
+"""AnimationForge MCP — Godot MCP provider adapter.
 
-Visual generation and enhancement: concept art, textures,
-backgrounds, inpainting, upscaling, and short video clips.
+Lightweight scene simulation: camera blocking, layout validation,
+interactive previews, and physics checks.
 """
 
 from __future__ import annotations
@@ -13,33 +13,27 @@ import httpx
 from core.config import get_settings
 from core.errors import ProviderInvocationError
 from core.logging import get_logger
-from mcp.client import MCPProvider
+from forge_gateway.client import MCPProvider
 
 logger = get_logger(__name__)
 
-COMFYUI_CAPABILITIES = [
-    "image.generate",
-    "image.edit",
-    "image.upscale",
-    "image.background_remove",
-    "texture.generate",
-    "concept.generate",
-    "video.short_clip",
+GODOT_CAPABILITIES = [
+    "scene.simulate",
+    "camera.path_test",
+    "physics.validate",
+    "interactive.preview",
 ]
 
 
-class ComfyUIMCPProvider(MCPProvider):
-    """Adapter for a local ComfyUI MCP server.
+class GodotMCPProvider(MCPProvider):
+    """Adapter for an open-source Godot MCP server."""
 
-    MVP rule: only local workflows — no Comfy Cloud or paid partner models.
-    """
-
-    name = "comfyui"
-    capabilities = COMFYUI_CAPABILITIES
+    name = "godot"
+    capabilities = GODOT_CAPABILITIES
     cost_tier = "free_local"
 
     def __init__(self, base_url: str | None = None) -> None:
-        self._base_url = base_url or get_settings().comfyui_mcp_url
+        self._base_url = base_url or get_settings().godot_mcp_url
 
     async def health(self) -> dict[str, Any]:
         try:
@@ -55,10 +49,10 @@ class ComfyUIMCPProvider(MCPProvider):
     ) -> dict[str, Any]:
         if not self.supports(capability):
             raise ProviderInvocationError(
-                f"ComfyUI MCP does not support '{capability}'"
+                f"Godot MCP does not support '{capability}'"
             )
         try:
-            async with httpx.AsyncClient(timeout=300) as client:
+            async with httpx.AsyncClient(timeout=60) as client:
                 resp = await client.post(
                     f"{self._base_url}/invoke",
                     json={"capability": capability, "payload": payload},
@@ -67,6 +61,6 @@ class ComfyUIMCPProvider(MCPProvider):
                 return resp.json()
         except Exception as exc:
             raise ProviderInvocationError(
-                f"ComfyUI MCP invocation failed: {exc}",
+                f"Godot MCP invocation failed: {exc}",
                 details={"capability": capability},
             ) from exc

@@ -1,9 +1,9 @@
 import pytest
 
 from core.errors import ProviderInvocationError
-from mcp.client import MCPProvider
-from mcp.registry import MCPRegistry, ProviderScore
-from mcp.router import MCPRouter
+from forge_gateway.client import MCPProvider
+from forge_gateway.registry import MCPRegistry, ProviderScore
+from forge_gateway.router import MCPRouter
 
 pytestmark = pytest.mark.unit
 

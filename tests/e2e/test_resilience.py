@@ -8,7 +8,7 @@ import time
 import pytest
 
 from core.errors import ProviderInvocationError
-from mcp.providers.builtin import ProceduralRenderProvider
+from forge_gateway.providers.builtin import ProceduralRenderProvider
 
 pytestmark = pytest.mark.e2e
 

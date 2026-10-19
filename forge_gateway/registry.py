@@ -19,7 +19,7 @@ from typing import Any
 
 from core.errors import ProviderNotFoundError
 from core.logging import get_logger
-from mcp.client import MCPProvider
+from forge_gateway.client import MCPProvider
 
 logger = get_logger(__name__)
 

@@ -1,7 +1,6 @@
-"""AnimationForge MCP — PINOC MCP provider adapter (optional).
+"""AnimationForge MCP — three.ws 3D Studio MCP provider adapter (optional).
 
-Motion and character acceleration: text-to-motion, video-to-mocap,
-preset motions, and rigged character generation.
+Rapid text/image-to-GLB generation, auto-rigging, and avatar creation.
 """
 
 from __future__ import annotations
@@ -13,31 +12,30 @@ import httpx
 from core.config import get_settings
 from core.errors import ProviderInvocationError
 from core.logging import get_logger
-from mcp.client import MCPProvider
+from forge_gateway.client import MCPProvider
 
 logger = get_logger(__name__)
 
-PINOC_CAPABILITIES = [
-    "motion.text_to_motion",
-    "motion.video_to_mocap",
-    "character.rigged_generate",
-    "motion.preset_search",
+THREEWS_CAPABILITIES = [
+    "asset.text_to_3d",
+    "asset.image_to_3d",
+    "character.auto_rig",
 ]
 
 
-class PINOCMCPProvider(MCPProvider):
-    """Adapter for PINOC MCP.
+class ThreeWSMCPProvider(MCPProvider):
+    """Adapter for three.ws 3D Studio MCP.
 
-    Optional provider — availability, quotas, and free-tier limits
-    may change.
+    Free tier supports text/image-to-3D and rigged avatar generation.
+    Output quality and licensing must be validated before production use.
     """
 
-    name = "pinoc"
-    capabilities = PINOC_CAPABILITIES
+    name = "threews"
+    capabilities = THREEWS_CAPABILITIES
     cost_tier = "free_remote"
 
     def __init__(self, base_url: str | None = None) -> None:
-        self._base_url = base_url or get_settings().pinoc_mcp_url
+        self._base_url = base_url or get_settings().threews_mcp_url
 
     async def health(self) -> dict[str, Any]:
         try:
@@ -53,7 +51,7 @@ class PINOCMCPProvider(MCPProvider):
     ) -> dict[str, Any]:
         if not self.supports(capability):
             raise ProviderInvocationError(
-                f"PINOC MCP does not support '{capability}'"
+                f"three.ws MCP does not support '{capability}'"
             )
         try:
             async with httpx.AsyncClient(timeout=120) as client:
@@ -65,6 +63,6 @@ class PINOCMCPProvider(MCPProvider):
                 return resp.json()
         except Exception as exc:
             raise ProviderInvocationError(
-                f"PINOC MCP invocation failed: {exc}",
+                f"three.ws MCP invocation failed: {exc}",
                 details={"capability": capability},
             ) from exc

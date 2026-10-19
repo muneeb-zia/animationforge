@@ -27,7 +27,7 @@ from core.storage import (
     relative_to_project,
     sha256_file,
 )
-from mcp.router import MCPRouter
+from forge_gateway.router import MCPRouter
 from services.orchestrator.states import PipelineStage, PipelineState
 from services.render.characters import make_identity
 from services.shot import build_timeline, resolution_for

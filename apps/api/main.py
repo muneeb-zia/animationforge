@@ -21,21 +21,21 @@ from apps.api.routers import health, projects  # noqa: E402
 from core.config import get_settings  # noqa: E402
 from core.database import _get_engine, init_db  # noqa: E402
 from core.logging import configure_logging, get_logger  # noqa: E402
-from mcp.providers.blender import BlenderMCPProvider  # noqa: E402
-from mcp.providers.builtin import (  # noqa: E402
+from forge_gateway.providers.blender import BlenderMCPProvider  # noqa: E402
+from forge_gateway.providers.builtin import (  # noqa: E402
     FFmpegProvider,
     LocalAudioProvider,
     OllamaStoryProvider,
     ProceduralRenderProvider,
     TemplateStoryProvider,
 )
-from mcp.providers.comfyui import ComfyUIMCPProvider  # noqa: E402
-from mcp.providers.godot import GodotMCPProvider  # noqa: E402
-from mcp.providers.pinoc import PINOCMCPProvider  # noqa: E402
-from mcp.providers.threews import ThreeWSMCPProvider  # noqa: E402
-from mcp.providers.unity import UnityMCPProvider  # noqa: E402
-from mcp.registry import MCPRegistry, ProviderScore  # noqa: E402
-from mcp.router import MCPRouter  # noqa: E402
+from forge_gateway.providers.comfyui import ComfyUIMCPProvider  # noqa: E402
+from forge_gateway.providers.godot import GodotMCPProvider  # noqa: E402
+from forge_gateway.providers.pinoc import PINOCMCPProvider  # noqa: E402
+from forge_gateway.providers.threews import ThreeWSMCPProvider  # noqa: E402
+from forge_gateway.providers.unity import UnityMCPProvider  # noqa: E402
+from forge_gateway.registry import MCPRegistry, ProviderScore  # noqa: E402
+from forge_gateway.router import MCPRouter  # noqa: E402
 from services.orchestrator import runner  # noqa: E402
 
 logger = get_logger(__name__)

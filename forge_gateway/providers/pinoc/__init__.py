@@ -1,7 +1,7 @@
-"""AnimationForge MCP — Godot MCP provider adapter.
+"""AnimationForge MCP — PINOC MCP provider adapter (optional).
 
-Lightweight scene simulation: camera blocking, layout validation,
-interactive previews, and physics checks.
+Motion and character acceleration: text-to-motion, video-to-mocap,
+preset motions, and rigged character generation.
 """
 
 from __future__ import annotations
@@ -13,27 +13,31 @@ import httpx
 from core.config import get_settings
 from core.errors import ProviderInvocationError
 from core.logging import get_logger
-from mcp.client import MCPProvider
+from forge_gateway.client import MCPProvider
 
 logger = get_logger(__name__)
 
-GODOT_CAPABILITIES = [
-    "scene.simulate",
-    "camera.path_test",
-    "physics.validate",
-    "interactive.preview",
+PINOC_CAPABILITIES = [
+    "motion.text_to_motion",
+    "motion.video_to_mocap",
+    "character.rigged_generate",
+    "motion.preset_search",
 ]
 
 
-class GodotMCPProvider(MCPProvider):
-    """Adapter for an open-source Godot MCP server."""
+class PINOCMCPProvider(MCPProvider):
+    """Adapter for PINOC MCP.
 
-    name = "godot"
-    capabilities = GODOT_CAPABILITIES
-    cost_tier = "free_local"
+    Optional provider — availability, quotas, and free-tier limits
+    may change.
+    """
+
+    name = "pinoc"
+    capabilities = PINOC_CAPABILITIES
+    cost_tier = "free_remote"
 
     def __init__(self, base_url: str | None = None) -> None:
-        self._base_url = base_url or get_settings().godot_mcp_url
+        self._base_url = base_url or get_settings().pinoc_mcp_url
 
     async def health(self) -> dict[str, Any]:
         try:
@@ -49,10 +53,10 @@ class GodotMCPProvider(MCPProvider):
     ) -> dict[str, Any]:
         if not self.supports(capability):
             raise ProviderInvocationError(
-                f"Godot MCP does not support '{capability}'"
+                f"PINOC MCP does not support '{capability}'"
             )
         try:
-            async with httpx.AsyncClient(timeout=60) as client:
+            async with httpx.AsyncClient(timeout=120) as client:
                 resp = await client.post(
                     f"{self._base_url}/invoke",
                     json={"capability": capability, "payload": payload},
@@ -61,6 +65,6 @@ class GodotMCPProvider(MCPProvider):
                 return resp.json()
         except Exception as exc:
             raise ProviderInvocationError(
-                f"Godot MCP invocation failed: {exc}",
+                f"PINOC MCP invocation failed: {exc}",
                 details={"capability": capability},
             ) from exc

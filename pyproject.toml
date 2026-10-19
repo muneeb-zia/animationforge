@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "animationforge"
 version = "0.2.0"
-description = "AI animation engine — brief to final MP4"
+description = "AI animation engine â€” brief to final MP4"
 readme = "README.md"
 requires-python = ">=3.11"
 license = {text = "MIT"}
@@ -22,6 +22,9 @@ dependencies = [
     "numpy>=1.26",
     "pillow>=10.1",
     "imageio-ffmpeg>=0.5",
+    # Official MCP SDK (MIT). 2.x renamed FastMCP -> MCPServer; see docs/ARCHITECTURE.md "Deviations".
+    "mcp>=2.3,<3",
+    "jsonpatch>=1.33,<2",  # RFC 6902 patches for AnimationIR edits (BSD-3)
 ]
 
 [project.optional-dependencies]
@@ -39,7 +42,7 @@ dev = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["apps*", "services*", "mcp*", "core*"]
+include = ["apps*", "services*", "forge_gateway*", "core*"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

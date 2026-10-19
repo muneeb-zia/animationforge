@@ -19,7 +19,7 @@ import httpx
 from core.config import get_settings
 from core.errors import ProviderInvocationError, ValidationError
 from core.logging import get_logger
-from mcp.client import MCPProvider
+from forge_gateway.client import MCPProvider
 from services.audio import mixer, music, tts
 from services.render import ffmpeg as ff
 from services.render import sheets

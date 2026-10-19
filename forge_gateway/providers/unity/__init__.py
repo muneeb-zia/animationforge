@@ -1,7 +1,7 @@
-"""AnimationForge MCP — Blender MCP provider adapter.
+"""AnimationForge MCP — Unity MCP provider adapter (optional).
 
-Primary 3D engine: characters, props, environments, lighting,
-cameras, keyframes, rigging, rendering, and export.
+High-fidelity interactive scenes, cinematic tooling,
+C# behaviors, and screenshots.
 """
 
 from __future__ import annotations
@@ -13,35 +13,32 @@ import httpx
 from core.config import get_settings
 from core.errors import ProviderInvocationError
 from core.logging import get_logger
-from mcp.client import MCPProvider
+from forge_gateway.client import MCPProvider
 
 logger = get_logger(__name__)
 
-BLENDER_CAPABILITIES = [
-    "scene.create",
-    "scene.inspect",
-    "object.create",
-    "mesh.edit",
-    "material.apply",
-    "light.configure",
-    "camera.configure",
-    "rig.create",
-    "animation.keyframe",
-    "render.frame",
-    "render.sequence",
-    "asset.export",
+UNITY_CAPABILITIES = [
+    "scene.build",
+    "prefab.create",
+    "material.edit",
+    "runtime.test",
+    "screenshot.capture",
 ]
 
 
-class BlenderMCPProvider(MCPProvider):
-    """Adapter for an actively maintained Blender MCP server."""
+class UnityMCPProvider(MCPProvider):
+    """Adapter for an open-source Unity MCP server/CLI/plugin.
 
-    name = "blender"
-    capabilities = BLENDER_CAPABILITIES
+    Optional in the MVP — Unity is heavier and less fully free
+    for commercial deployment than Godot/Blender.
+    """
+
+    name = "unity"
+    capabilities = UNITY_CAPABILITIES
     cost_tier = "free_local"
 
     def __init__(self, base_url: str | None = None) -> None:
-        self._base_url = base_url or get_settings().blender_mcp_url
+        self._base_url = base_url or get_settings().unity_mcp_url
 
     async def health(self) -> dict[str, Any]:
         try:
@@ -57,7 +54,7 @@ class BlenderMCPProvider(MCPProvider):
     ) -> dict[str, Any]:
         if not self.supports(capability):
             raise ProviderInvocationError(
-                f"Blender MCP does not support '{capability}'"
+                f"Unity MCP does not support '{capability}'"
             )
         try:
             async with httpx.AsyncClient(timeout=120) as client:
@@ -69,6 +66,6 @@ class BlenderMCPProvider(MCPProvider):
                 return resp.json()
         except Exception as exc:
             raise ProviderInvocationError(
-                f"Blender MCP invocation failed: {exc}",
+                f"Unity MCP invocation failed: {exc}",
                 details={"capability": capability},
             ) from exc

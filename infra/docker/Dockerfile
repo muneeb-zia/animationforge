@@ -11,7 +11,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends espeak-ng fonts
 COPY pyproject.toml ./
 COPY apps ./apps
 COPY core ./core
-COPY mcp ./mcp
+COPY forge_gateway ./forge_gateway
 COPY services ./services
 RUN pip install -e ".[full]"
 

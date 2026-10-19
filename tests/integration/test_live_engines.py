@@ -22,7 +22,7 @@ def test_tts_produces_trimmed_audio(tmp_path, voice):
 async def test_ollama_story_roundtrip():
     import httpx
 
-    from mcp.providers.builtin import OllamaStoryProvider
+    from forge_gateway.providers.builtin import OllamaStoryProvider
 
     p = OllamaStoryProvider()
     h = await p.health()

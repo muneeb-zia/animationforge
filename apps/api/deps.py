@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from mcp.registry import MCPRegistry
-from mcp.router import MCPRouter
+from forge_gateway.registry import MCPRegistry
+from forge_gateway.router import MCPRouter
 
 # ── Singleton instances (initialized once at app startup) ──
 

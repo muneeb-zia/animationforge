@@ -1,7 +1,7 @@
-"""AnimationForge MCP — Unity MCP provider adapter (optional).
+"""AnimationForge MCP — ComfyUI MCP provider adapter.
 
-High-fidelity interactive scenes, cinematic tooling,
-C# behaviors, and screenshots.
+Visual generation and enhancement: concept art, textures,
+backgrounds, inpainting, upscaling, and short video clips.
 """
 
 from __future__ import annotations
@@ -13,32 +13,33 @@ import httpx
 from core.config import get_settings
 from core.errors import ProviderInvocationError
 from core.logging import get_logger
-from mcp.client import MCPProvider
+from forge_gateway.client import MCPProvider
 
 logger = get_logger(__name__)
 
-UNITY_CAPABILITIES = [
-    "scene.build",
-    "prefab.create",
-    "material.edit",
-    "runtime.test",
-    "screenshot.capture",
+COMFYUI_CAPABILITIES = [
+    "image.generate",
+    "image.edit",
+    "image.upscale",
+    "image.background_remove",
+    "texture.generate",
+    "concept.generate",
+    "video.short_clip",
 ]
 
 
-class UnityMCPProvider(MCPProvider):
-    """Adapter for an open-source Unity MCP server/CLI/plugin.
+class ComfyUIMCPProvider(MCPProvider):
+    """Adapter for a local ComfyUI MCP server.
 
-    Optional in the MVP — Unity is heavier and less fully free
-    for commercial deployment than Godot/Blender.
+    MVP rule: only local workflows — no Comfy Cloud or paid partner models.
     """
 
-    name = "unity"
-    capabilities = UNITY_CAPABILITIES
+    name = "comfyui"
+    capabilities = COMFYUI_CAPABILITIES
     cost_tier = "free_local"
 
     def __init__(self, base_url: str | None = None) -> None:
-        self._base_url = base_url or get_settings().unity_mcp_url
+        self._base_url = base_url or get_settings().comfyui_mcp_url
 
     async def health(self) -> dict[str, Any]:
         try:
@@ -54,10 +55,10 @@ class UnityMCPProvider(MCPProvider):
     ) -> dict[str, Any]:
         if not self.supports(capability):
             raise ProviderInvocationError(
-                f"Unity MCP does not support '{capability}'"
+                f"ComfyUI MCP does not support '{capability}'"
             )
         try:
-            async with httpx.AsyncClient(timeout=120) as client:
+            async with httpx.AsyncClient(timeout=300) as client:
                 resp = await client.post(
                     f"{self._base_url}/invoke",
                     json={"capability": capability, "payload": payload},
@@ -66,6 +67,6 @@ class UnityMCPProvider(MCPProvider):
                 return resp.json()
         except Exception as exc:
             raise ProviderInvocationError(
-                f"Unity MCP invocation failed: {exc}",
+                f"ComfyUI MCP invocation failed: {exc}",
                 details={"capability": capability},
             ) from exc
