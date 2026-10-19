@@ -1,0 +1,198 @@
+{
+  "characters": {
+    "friend": {
+      "accent": "#FFBE0B",
+      "accessories": [],
+      "hair": "#1C1C1C",
+      "hair_style": 0,
+      "id": "friend",
+      "kind": "human",
+      "name": "Mia",
+      "primary": "#3A86FF",
+      "secondary": "#111111",
+      "seed": 2171,
+      "skin": "#E0A97C"
+    },
+    "hero": {
+      "accent": "#FFD166",
+      "accessories": [],
+      "hair": "#D9A441",
+      "hair_style": 0,
+      "id": "hero",
+      "kind": "robot",
+      "name": "Robo",
+      "primary": "#FF7A00",
+      "secondary": "#2B2D42",
+      "seed": 9436,
+      "skin": "#FDDDC3"
+    }
+  },
+  "shot_plan": [
+    {
+      "camera": "push_in",
+      "duration": 4.13,
+      "id": "shot_1",
+      "scene_id": "main",
+      "start": 0.0
+    },
+    {
+      "camera": "pan_right",
+      "duration": 6.88,
+      "id": "shot_2",
+      "scene_id": "main",
+      "start": 4.13
+    },
+    {
+      "camera": "pull_out",
+      "duration": 3.99,
+      "id": "shot_3",
+      "scene_id": "main",
+      "start": 11.01
+    }
+  ],
+  "story": {
+    "characters": [
+      {
+        "accessories": [],
+        "colors": {
+          "accent": "#FFD166",
+          "primary": "#FF7A00",
+          "secondary": "#2B2D42"
+        },
+        "description": "The hero of the story: A cheerful barista robot saves a busy morning with fast coffee",
+        "id": "hero",
+        "kind": "robot",
+        "name": "Robo",
+        "personality": "cheerful, determined",
+        "role": "protagonist",
+        "voice": "neutral"
+      },
+      {
+        "accessories": [],
+        "colors": {
+          "accent": "#FFBE0B",
+          "primary": "#3A86FF",
+          "secondary": "#111111"
+        },
+        "description": "A friendly companion who needs help.",
+        "id": "friend",
+        "kind": "human",
+        "name": "Mia",
+        "personality": "curious, warm",
+        "role": "supporting",
+        "voice": "female"
+      }
+    ],
+    "logline": "A cheerful barista robot saves a busy morning with fast coffee",
+    "music": {
+      "mood": "upbeat",
+      "tempo": 112
+    },
+    "scenes": [
+      {
+        "description": "A cheerful barista robot saves a busy morning with fast coffee",
+        "environment": "cafe",
+        "id": "main",
+        "name": "Main scene",
+        "props": [
+          "plant",
+          "lamp"
+        ],
+        "time_of_day": "morning"
+      }
+    ],
+    "shots": [
+      {
+        "beat": "Introduce the hero",
+        "camera": "push_in",
+        "caption": "",
+        "characters": [
+          {
+            "action": "walk_in",
+            "character_id": "hero",
+            "emotion": "happy",
+            "position": "center"
+          }
+        ],
+        "dialogue": [
+          {
+            "character_id": "hero",
+            "text": "Hi there! Let me show you something great."
+          }
+        ],
+        "duration": 4.13,
+        "id": "shot_1",
+        "scene_id": "main"
+      },
+      {
+        "beat": "The challenge",
+        "camera": "pan_right",
+        "caption": "",
+        "characters": [
+          {
+            "action": "think",
+            "character_id": "friend",
+            "emotion": "surprised",
+            "position": "left"
+          },
+          {
+            "action": "talk",
+            "character_id": "hero",
+            "emotion": "excited",
+            "position": "right"
+          }
+        ],
+        "dialogue": [
+          {
+            "character_id": "friend",
+            "text": "Oh no, there is so much to do today!"
+          },
+          {
+            "character_id": "hero",
+            "text": "Don't worry. I've got this!"
+          }
+        ],
+        "duration": 6.88,
+        "id": "shot_2",
+        "scene_id": "main"
+      },
+      {
+        "beat": "Resolution",
+        "camera": "pull_out",
+        "caption": "",
+        "characters": [
+          {
+            "action": "celebrate",
+            "character_id": "hero",
+            "emotion": "excited",
+            "position": "left"
+          },
+          {
+            "action": "wave",
+            "character_id": "friend",
+            "emotion": "happy",
+            "position": "right"
+          }
+        ],
+        "dialogue": [
+          {
+            "character_id": "friend",
+            "text": "You did it. Thank you so much!"
+          }
+        ],
+        "duration": 3.99,
+        "id": "shot_3",
+        "scene_id": "main"
+      }
+    ],
+    "style_guide": {
+      "mood": "warm",
+      "palette": [
+        "#FF7A00",
+        "#111111"
+      ],
+      "style": "friendly 3D-cartoon look"
+    },
+    "title": "Coffee Rush"
+  }
+}

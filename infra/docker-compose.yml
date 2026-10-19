@@ -1,0 +1,92 @@
+# Scale-out stack: Postgres + Redis/Celery workers + MinIO (+ optional Ollama).
+#
+#   docker compose -f infra/docker-compose.yml up --build
+#   docker compose -f infra/docker-compose.yml --profile llm up   # also run Ollama in a container
+#
+# NOTE: for a single machine you do NOT need this — run.bat / run.sh is simpler.
+# The API and worker share the `data` volume because renders are written to local disk
+# (and mirrored to MinIO when STORAGE_BACKEND=minio).
+
+x-app-env: &app-env
+  API_HOST: 0.0.0.0
+  DATA_DIR: /data
+  DATABASE_URL: postgresql+asyncpg://animationforge:animationforge@postgres:5432/animationforge
+  JOB_RUNNER: celery
+  CELERY_BROKER_URL: redis://redis:6379/1
+  CELERY_RESULT_BACKEND: redis://redis:6379/2
+  REDIS_URL: redis://redis:6379/0
+  STORAGE_BACKEND: minio
+  MINIO_ENDPOINT: minio:9000
+  MINIO_ACCESS_KEY: minioadmin
+  MINIO_SECRET_KEY: minioadmin
+  OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+  API_KEY: ${API_KEY:-}
+  LOG_FORMAT: json
+
+services:
+  api:
+    build: { context: .., dockerfile: infra/docker/Dockerfile }
+    ports: ["8000:8000"]
+    environment: *app-env
+    volumes: ["data:/data"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      minio: { condition: service_started }
+    restart: unless-stopped
+
+  worker:
+    build: { context: .., dockerfile: infra/docker/Dockerfile }
+    command: ["celery", "-A", "apps.worker.celery_app", "worker", "--loglevel=INFO", "--concurrency=1"]
+    environment: *app-env
+    volumes: ["data:/data"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: animationforge
+      POSTGRES_PASSWORD: animationforge
+      POSTGRES_DB: animationforge
+    ports: ["5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U animationforge"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  minio:
+    image: minio/minio
+    command: server /data --console-address ":9001"
+    ports: ["9000:9000", "9001:9001"]
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    volumes: ["miniodata:/data"]
+
+  ollama:
+    image: ollama/ollama
+    profiles: ["llm"]
+    ports: ["11434:11434"]
+    volumes: ["ollama:/root/.ollama"]
+
+volumes:
+  data:
+  pgdata:
+  miniodata:
+  ollama:

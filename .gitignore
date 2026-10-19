@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# local runtime state and secrets
+.env
+data/
+assets_library/
+models/
+*.db
+
+# node (Next.js studio, phase 6)
+node_modules/
+.next/

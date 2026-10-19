@@ -1,0 +1,481 @@
+"""AnimationForge story — storyboard schema, normalisation and fallback template.
+
+LLM output is never trusted: ``coerce_storyboard`` turns whatever JSON the model
+produced into a valid, self-consistent ``Storyboard`` (unknown enums are mapped
+to safe defaults, dangling references are repaired, shot durations are rescaled
+to the requested total).  Only completely unusable output raises.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Any, Literal
+
+from pydantic import BaseModel, Field
+
+from core.errors import ValidationError
+
+Kind = Literal["robot", "human", "creature"]
+Voice = Literal["male", "female", "neutral"]
+Environment = Literal[
+    "cafe", "office", "street", "home", "park", "space", "lab", "city", "generic"
+]
+TimeOfDay = Literal["morning", "day", "evening", "night"]
+Action = Literal["idle", "walk_in", "wave", "jump", "talk", "celebrate", "think"]
+Emotion = Literal["happy", "neutral", "surprised", "sad", "excited"]
+CameraMove = Literal["static", "push_in", "pull_out", "pan_left", "pan_right"]
+Position = Literal["left", "center", "right"]
+
+KINDS = ("robot", "human", "creature")
+ENVIRONMENTS = ("cafe", "office", "street", "home", "park", "space", "lab", "city", "generic")
+TIMES = ("morning", "day", "evening", "night")
+ACTIONS = ("idle", "walk_in", "wave", "jump", "talk", "celebrate", "think")
+EMOTIONS = ("happy", "neutral", "surprised", "sad", "excited")
+CAMERAS = ("static", "push_in", "pull_out", "pan_left", "pan_right")
+POSITIONS = ("left", "center", "right")
+VOICES = ("male", "female", "neutral")
+
+_HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
+DEFAULT_PALETTES = [
+    {"primary": "#FF7A00", "secondary": "#2B2D42", "accent": "#FFD166"},
+    {"primary": "#3A86FF", "secondary": "#1B263B", "accent": "#FFBE0B"},
+    {"primary": "#8338EC", "secondary": "#22223B", "accent": "#06D6A0"},
+    {"primary": "#EF476F", "secondary": "#264653", "accent": "#FFD166"},
+]
+
+
+class Colors(BaseModel):
+    primary: str = "#FF7A00"
+    secondary: str = "#2B2D42"
+    accent: str = "#FFD166"
+
+
+class Character(BaseModel):
+    id: str
+    name: str
+    role: str = ""
+    kind: Kind = "human"
+    description: str = ""
+    personality: str = ""
+    colors: Colors = Field(default_factory=Colors)
+    voice: Voice = "neutral"
+    accessories: list[str] = Field(default_factory=list)
+
+
+class Scene(BaseModel):
+    id: str
+    name: str
+    description: str = ""
+    environment: Environment = "generic"
+    time_of_day: TimeOfDay = "day"
+    props: list[str] = Field(default_factory=list)
+
+
+class Placement(BaseModel):
+    character_id: str
+    position: Position = "center"
+    action: Action = "idle"
+    emotion: Emotion = "neutral"
+
+
+class DialogueLine(BaseModel):
+    character_id: str
+    text: str
+
+
+class Shot(BaseModel):
+    id: str
+    scene_id: str
+    duration: float = 3.0
+    camera: CameraMove = "static"
+    beat: str = ""
+    characters: list[Placement] = Field(default_factory=list)
+    dialogue: list[DialogueLine] = Field(default_factory=list)
+    caption: str = ""
+
+
+class StyleGuide(BaseModel):
+    style: str = "friendly 3D-cartoon look"
+    mood: str = "warm"
+    palette: list[str] = Field(default_factory=list)
+
+
+class MusicSpec(BaseModel):
+    mood: Literal["upbeat", "calm", "dramatic", "playful", "mysterious"] = "upbeat"
+    tempo: int = 110
+
+
+class Storyboard(BaseModel):
+    title: str
+    logline: str = ""
+    style_guide: StyleGuide = Field(default_factory=StyleGuide)
+    music: MusicSpec = Field(default_factory=MusicSpec)
+    characters: list[Character]
+    scenes: list[Scene]
+    shots: list[Shot]
+
+    @property
+    def total_duration(self) -> float:
+        return round(sum(s.duration for s in self.shots), 3)
+
+
+# ── helpers ──────────────────────────────────────────────
+
+
+def _slug(text: str, fallback: str) -> str:
+    s = re.sub(r"[^a-z0-9]+", "_", str(text).lower()).strip("_")
+    return s or fallback
+
+
+def _enum(value: Any, allowed: tuple[str, ...], default: str) -> str:
+    v = str(value or "").strip().lower().replace(" ", "_").replace("-", "_")
+    if v in allowed:
+        return v
+    for a in allowed:  # "walking_in" -> "walk_in", "excited!" -> "excited"
+        if a in v or (v and v in a and len(v) > 3):
+            return a
+    return default
+
+
+def _hex(value: Any, default: str) -> str:
+    v = str(value or "").strip()
+    if re.fullmatch(r"[0-9a-fA-F]{6}", v):
+        v = "#" + v
+    return v.upper() if _HEX.match(v) else default
+
+
+def _dict(v: Any) -> dict[str, Any]:
+    return v if isinstance(v, dict) else {}
+
+
+def _list(v: Any) -> list[Any]:
+    return v if isinstance(v, list) else []
+
+
+def _str_list(v: Any) -> list[str]:
+    return [str(x).strip() for x in _list(v) if str(x).strip()]
+
+
+# ── coercion ─────────────────────────────────────────────
+
+
+def coerce_storyboard(
+    raw: Any, *, duration: float, brief_text: str = "", brand_colors: list[str] | None = None,
+    require_dialogue: bool = False,
+) -> Storyboard:
+    """Repair arbitrary model output into a valid ``Storyboard``."""
+    if isinstance(raw, dict) and "storyboard" in raw and isinstance(raw["storyboard"], dict):
+        raw = raw["storyboard"]
+    if not isinstance(raw, dict):
+        raise ValidationError("Story output is not a JSON object")
+
+    brand = [c for c in (_hex(c, "") for c in (brand_colors or [])) if c]
+
+    # characters
+    chars: list[Character] = []
+    seen: set[str] = set()
+    for i, c in enumerate(_list(raw.get("characters"))[:4]):
+        c = _dict(c)
+        name = str(c.get("name") or f"Character {i + 1}").strip()
+        cid = _slug(c.get("id") or name, f"char_{i + 1}")
+        while cid in seen:
+            cid += "_x"
+        seen.add(cid)
+        pal = DEFAULT_PALETTES[i % len(DEFAULT_PALETTES)]
+        colors = _dict(c.get("colors"))
+        primary = _hex(colors.get("primary"), brand[0] if brand and i == 0 else pal["primary"])
+        chars.append(
+            Character(
+                id=cid,
+                name=name[:40],
+                role=str(c.get("role") or "")[:80],
+                kind=_enum(c.get("kind") or c.get("type"), KINDS, "human"),  # type: ignore[arg-type]
+                description=str(c.get("description") or "")[:400],
+                personality=str(c.get("personality") or "")[:200],
+                colors=Colors(
+                    primary=primary,
+                    secondary=_hex(colors.get("secondary"), pal["secondary"]),
+                    accent=_hex(colors.get("accent"), pal["accent"]),
+                ),
+                voice=_enum(c.get("voice") or c.get("gender"), VOICES, "neutral"),  # type: ignore[arg-type]
+                accessories=_str_list(c.get("accessories"))[:4],
+            )
+        )
+    if not chars:
+        raise ValidationError("Story has no characters")
+
+    # scenes
+    scenes: list[Scene] = []
+    sseen: set[str] = set()
+    for i, s in enumerate(_list(raw.get("scenes"))[:5]):
+        s = _dict(s)
+        name = str(s.get("name") or f"Scene {i + 1}").strip()
+        sid = _slug(s.get("id") or name, f"scene_{i + 1}")
+        while sid in sseen:
+            sid += "_x"
+        sseen.add(sid)
+        scenes.append(
+            Scene(
+                id=sid,
+                name=name[:60],
+                description=str(s.get("description") or "")[:400],
+                environment=_enum(
+                    s.get("environment"),
+                    ENVIRONMENTS,
+                    guess_environment(f"{name} {s.get('description', '')} {brief_text}"),
+                ),  # type: ignore[arg-type]
+                time_of_day=_enum(s.get("time_of_day"), TIMES, "day"),  # type: ignore[arg-type]
+                props=_str_list(s.get("props"))[:6],
+            )
+        )
+    if not scenes:
+        raise ValidationError("Story has no scenes")
+
+    char_ids = [c.id for c in chars]
+    scene_ids = [s.id for s in scenes]
+
+    # shots
+    shots: list[Shot] = []
+    for i, sh in enumerate(_list(raw.get("shots"))[:16]):
+        sh = _dict(sh)
+        scene_id = str(sh.get("scene_id") or sh.get("scene") or "")
+        scene_id = scene_id if scene_id in scene_ids else _slug(scene_id, "")
+        if scene_id not in scene_ids:
+            scene_id = scene_ids[min(i * len(scene_ids) // max(len(_list(raw.get("shots"))), 1), len(scene_ids) - 1)]
+        placements: list[Placement] = []
+        for p in _list(sh.get("characters")):
+            p = _dict(p) if isinstance(p, dict) else {"character_id": p}
+            cid = _slug(p.get("character_id") or p.get("id") or p.get("name") or "", "")
+            if cid not in char_ids:
+                continue
+            if any(x.character_id == cid for x in placements):
+                continue
+            placements.append(
+                Placement(
+                    character_id=cid,
+                    position=_enum(p.get("position"), POSITIONS, "center"),  # type: ignore[arg-type]
+                    action=_enum(p.get("action"), ACTIONS, "idle"),  # type: ignore[arg-type]
+                    emotion=_enum(p.get("emotion"), EMOTIONS, "neutral"),  # type: ignore[arg-type]
+                )
+            )
+        lines: list[DialogueLine] = []
+        for d in _list(sh.get("dialogue")):
+            d = _dict(d)
+            cid = _slug(d.get("character_id") or d.get("character") or d.get("speaker") or "", "")
+            text = str(d.get("text") or d.get("line") or "").strip()
+            if cid not in char_ids:
+                cid = placements[0].character_id if placements else char_ids[0]
+            if text:
+                lines.append(DialogueLine(character_id=cid, text=text[:220]))
+                if not any(x.character_id == cid for x in placements):
+                    placements.append(Placement(character_id=cid))
+        if not placements:
+            placements.append(Placement(character_id=char_ids[i % len(char_ids)]))
+        # a speaking character should look like they are talking
+        speakers = {d.character_id for d in lines}
+        for p in placements:
+            if p.character_id in speakers and p.action == "idle":
+                p.action = "talk"
+        try:
+            dur = float(sh.get("duration") or sh.get("duration_seconds") or 3.0)
+        except (TypeError, ValueError):
+            dur = 3.0
+        shots.append(
+            Shot(
+                id=f"shot_{i + 1}",
+                scene_id=scene_id,
+                duration=min(max(dur, 1.0), 20.0),
+                camera=_enum(sh.get("camera") or sh.get("camera_move"), CAMERAS, "static"),  # type: ignore[arg-type]
+                beat=str(sh.get("beat") or sh.get("description") or "")[:200],
+                characters=placements,
+                dialogue=lines,
+                caption=str(sh.get("caption") or "")[:120],
+            )
+        )
+    if not shots:
+        raise ValidationError("Story has no shots")
+    if require_dialogue and not any(sh.dialogue for sh in shots):
+        raise ValidationError(
+            'No dialogue: add a "dialogue" list with 1-2 short spoken lines to most shots')
+
+    # Rescale durations to the requested total, never below 1.5 s per shot.
+    shots = rescale_durations(shots, duration)
+    total_len = sum(sh.duration for sh in shots)
+    rebalance_for_speech(shots)
+    fit_dialogue(shots, total_len)
+    rebalance_for_speech(shots)
+
+    guide = _dict(raw.get("style_guide"))
+    music = _dict(raw.get("music"))
+    try:
+        tempo = int(music.get("tempo") or 110)
+    except (TypeError, ValueError):
+        tempo = 110
+    return Storyboard(
+        title=str(raw.get("title") or raw.get("project_name") or "Untitled Animation")[:80],
+        logline=str(raw.get("logline") or brief_text)[:300],
+        style_guide=StyleGuide(
+            style=str(guide.get("style") or "friendly 3D-cartoon look")[:120],
+            mood=str(guide.get("mood") or "warm")[:60],
+            palette=brand or [c.colors.primary for c in chars],
+        ),
+        music=MusicSpec(
+            mood=_enum(music.get("mood"), ("upbeat", "calm", "dramatic", "playful", "mysterious"), "upbeat"),  # type: ignore[arg-type]
+            tempo=min(max(tempo, 70), 160),
+        ),
+        characters=chars,
+        scenes=scenes,
+        shots=shots,
+    )
+
+
+def estimate_speech_seconds(text: str) -> float:
+    """Speech duration estimate (≈2.6 words/second) used before real TTS timing exists."""
+    return max(0.8, len(text.split()) / 2.6 + 0.2)
+
+
+def shot_speech_need(sh: Shot) -> float:
+    """Seconds a shot must last to deliver its dialogue (lead-in + lines + gaps + tail)."""
+    if not sh.dialogue:
+        return 0.0
+    return 0.35 + sum(estimate_speech_seconds(d.text) for d in sh.dialogue) + 0.25 * (len(sh.dialogue) - 1) + 0.5
+
+
+def fit_dialogue(shots: list[Shot], total: float, slack: float = 1.08) -> None:
+    """Drop dialogue lines until the film (stretched to fit speech) stays near *total*."""
+    def stretched() -> float:
+        return sum(max(sh.duration, shot_speech_need(sh)) for sh in shots)
+
+    while stretched() > total * slack:
+        over = [(shot_speech_need(sh) - sh.duration, sh) for sh in shots if len(sh.dialogue) > 1
+                or (len(sh.dialogue) == 1 and sum(len(x.dialogue) for x in shots) > 1)]
+        over = [o for o in over if o[0] > 0]
+        if not over:
+            break
+        _, victim = max(over, key=lambda o: o[0])
+        victim.dialogue.pop()
+
+
+def rebalance_for_speech(shots: list[Shot], floor: float = 1.5) -> None:
+    """Move time from shots with slack to shots whose dialogue needs more room (total unchanged)."""
+    for _ in range(20):
+        needy = [(shot_speech_need(sh) - sh.duration, sh) for sh in shots
+                 if shot_speech_need(sh) - sh.duration > 0.05]
+        donors = [(sh.duration - max(shot_speech_need(sh), floor), sh) for sh in shots
+                  if sh.duration - max(shot_speech_need(sh), floor) > 0.05]
+        if not needy or not donors:
+            return
+        deficit, taker = max(needy, key=lambda x: x[0])
+        slack, donor = max(donors, key=lambda x: x[0])
+        move = min(deficit, slack)
+        taker.duration = round(taker.duration + move, 2)
+        donor.duration = round(donor.duration - move, 2)
+
+
+def rescale_durations(shots: list[Shot], total: float) -> list[Shot]:
+    """Scale shot durations so they sum to *total* (floor of 1.5 s per shot)."""
+    floor = 1.5
+    n = len(shots)
+    total = max(total, floor * n)
+    current = sum(s.duration for s in shots) or 1.0
+    scaled = [max(floor, s.duration * total / current) for s in shots]
+    # re-balance after the floor clamp
+    for _ in range(5):
+        diff = total - sum(scaled)
+        if abs(diff) < 0.01:
+            break
+        adjustable = [i for i, d in enumerate(scaled) if d > floor + 0.01 or diff > 0]
+        if not adjustable:
+            break
+        for i in adjustable:
+            scaled[i] = max(floor, scaled[i] + diff / len(adjustable))
+    for s, d in zip(shots, scaled, strict=True):
+        s.duration = round(d, 2)
+    return shots
+
+
+# ── deterministic fallback (no LLM available) ────────────
+
+_ENV_KEYWORDS = {
+    "cafe": ("coffee", "cafe", "café", "barista", "espresso", "latte"),
+    "office": ("office", "meeting", "work", "desk", "startup", "software", "business"),
+    "street": ("street", "road", "delivery", "bike", "car", "traffic"),
+    "home": ("home", "house", "kitchen", "family", "living room", "bedroom"),
+    "park": ("park", "garden", "forest", "nature", "picnic", "dog", "tree"),
+    "space": ("space", "rocket", "planet", "alien", "galaxy", "astronaut", "star"),
+    "lab": ("lab", "science", "experiment", "robot factory", "invent", "research"),
+    "city": ("city", "skyline", "urban", "town"),
+}
+
+
+def guess_environment(text: str) -> str:
+    t = text.lower()
+    for env, words in _ENV_KEYWORDS.items():
+        if any(w in t for w in words):
+            return env
+    return "generic"
+
+
+def template_storyboard(
+    brief_text: str,
+    *,
+    duration: float,
+    style: str = "",
+    brand_colors: list[str] | None = None,
+    title: str = "",
+) -> Storyboard:
+    """Deterministic three-act storyboard used when no LLM is reachable."""
+    env = guess_environment(f"{brief_text} {style}")
+    brand = [c for c in (_hex(c, "") for c in (brand_colors or [])) if c]
+    kind = "robot" if re.search(r"robot|android|machine|bot\b", brief_text, re.I) else "human"
+    hero_name = "Robo" if kind == "robot" else "Alex"
+    short = brief_text.strip().rstrip(".")
+    short = short[:140]
+    raw = {
+        "title": title or "Untitled Animation",
+        "logline": short,
+        "style_guide": {"style": style or "friendly 3D-cartoon look", "mood": "warm"},
+        "music": {"mood": "upbeat", "tempo": 112},
+        "characters": [
+            {
+                "id": "hero",
+                "name": hero_name,
+                "role": "protagonist",
+                "kind": kind,
+                "description": f"The hero of the story: {short}",
+                "personality": "cheerful, determined",
+                "colors": {"primary": brand[0] if brand else "#FF7A00"},
+                "voice": "neutral" if kind == "robot" else "male",
+            },
+            {
+                "id": "friend",
+                "name": "Mia",
+                "role": "supporting",
+                "kind": "human",
+                "description": "A friendly companion who needs help.",
+                "personality": "curious, warm",
+                "colors": {"primary": "#3A86FF", "secondary": brand[1] if len(brand) > 1 else "#1B263B"},
+                "voice": "female",
+            },
+        ],
+        "scenes": [{"id": "main", "name": "Main scene", "description": short, "environment": env,
+                    "time_of_day": "morning", "props": ["plant", "lamp"]}],
+        "shots": [
+            {"scene_id": "main", "duration": 4, "camera": "push_in", "beat": "Introduce the hero",
+             "characters": [{"character_id": "hero", "position": "center", "action": "walk_in", "emotion": "happy"}],
+             "dialogue": [{"character_id": "hero", "text": "Hi there! Let me show you something great."}]},
+            {"scene_id": "main", "duration": 5, "camera": "pan_right", "beat": "The challenge",
+             "characters": [
+                 {"character_id": "friend", "position": "left", "action": "think", "emotion": "surprised"},
+                 {"character_id": "hero", "position": "right", "action": "talk", "emotion": "excited"}],
+             "dialogue": [
+                 {"character_id": "friend", "text": "Oh no, there is so much to do today!"},
+                 {"character_id": "hero", "text": "Don't worry. I've got this!"}]},
+            {"scene_id": "main", "duration": 6, "camera": "pull_out", "beat": "Resolution",
+             "characters": [
+                 {"character_id": "hero", "position": "left", "action": "celebrate", "emotion": "excited"},
+                 {"character_id": "friend", "position": "right", "action": "wave", "emotion": "happy"}],
+             "dialogue": [{"character_id": "friend", "text": "You did it. Thank you so much!"}]},
+        ],
+    }
+    return coerce_storyboard(raw, duration=duration, brief_text=brief_text, brand_colors=brand)

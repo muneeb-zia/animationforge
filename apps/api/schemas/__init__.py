@@ -1,0 +1,112 @@
+"""AnimationForge API — Pydantic v2 request/response schemas."""
+
+from __future__ import annotations
+
+import uuid
+from datetime import datetime
+from typing import Any, Literal
+
+from pydantic import BaseModel, Field
+
+# ── Projects ─────────────────────────────────────────────
+
+
+class Brand(BaseModel):
+    colors: list[str] = Field(default_factory=list, max_length=4)
+    tone: str | None = Field(default=None, max_length=80)
+    logo_url: str | None = None
+
+
+class ProjectCreate(BaseModel):
+    """POST /api/v1/projects request body (section 6, stage 1)."""
+
+    name: str = Field(..., min_length=1, max_length=120)
+    brief: str = Field(..., min_length=1, max_length=4000)
+    format: Literal["16:9", "9:16", "1:1"] = "16:9"
+    duration_seconds: float = Field(default=15, ge=5, le=600)
+    style: str | None = Field(default=None, max_length=200)
+    audience: str | None = Field(default=None, max_length=200)
+    brand: Brand = Field(default_factory=Brand)
+    voice: bool = True
+    music: bool = True
+
+
+class ProjectResponse(BaseModel):
+    id: uuid.UUID
+    name: str
+    brief: dict[str, Any]
+    status: str
+    run_state: str = "idle"
+    awaiting: str | None = None
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+# ── Generation ───────────────────────────────────────────
+
+
+class GenerateRequest(BaseModel):
+    quality: Literal["preview", "final"] = "final"
+    resolution: str = Field(default="1280x720", pattern=r"^\d{3,4}x\d{3,4}$")
+    auto_approve: bool = False
+
+
+class GenerateResponse(BaseModel):
+    project_id: uuid.UUID
+    status: str
+    message: str
+
+
+class RegenerateRequest(BaseModel):
+    feedback: str = Field(default="", max_length=1000)
+
+
+class VariantSelect(BaseModel):
+    variant: int = Field(ge=0, le=2)
+
+
+# ── Status ───────────────────────────────────────────────
+
+
+class JobSummary(BaseModel):
+    id: uuid.UUID
+    stage: str
+    status: str
+    provider: str | None = None
+    attempts: int = 0
+    error: str | None = None
+    started_at: datetime | None = None
+    finished_at: datetime | None = None
+
+    model_config = {"from_attributes": True}
+
+
+class JobStatusResponse(BaseModel):
+    project_id: uuid.UUID
+    project_name: str
+    project_status: str
+    run_state: str
+    awaiting: str | None = None
+    step_label: str = ""
+    progress: float = 0.0
+    error: str | None = None
+    warnings: list[str] = Field(default_factory=list)
+    brief: dict[str, Any] = Field(default_factory=dict)
+    story: dict[str, Any] = Field(default_factory=dict)
+    characters: list[dict[str, Any]] = Field(default_factory=list)
+    scenes: list[dict[str, Any]] = Field(default_factory=list)
+    shots: list[dict[str, Any]] = Field(default_factory=list)
+    artifacts: dict[str, Any] = Field(default_factory=dict)
+    final_output: dict[str, Any] = Field(default_factory=dict)
+    audio: dict[str, Any] = Field(default_factory=dict)
+    jobs: list[JobSummary] = Field(default_factory=list)
+
+
+class HealthResponse(BaseModel):
+    status: str
+    version: str
+    database: str
+    redis: str
+    minio: str
+    providers: dict[str, Any] = Field(default_factory=dict)

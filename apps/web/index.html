@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AnimationForge AI</title>
+<style>
+:root{--bg:#0f1115;--panel:#171a21;--panel2:#1e222b;--line:#2a2f3a;--text:#e8eaf0;--mute:#9aa3b2;--acc:#ff7a00;--acc2:#ffd166;--ok:#3ecf8e;--bad:#ff5d6c;--r:14px}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:14px/1.5 system-ui,Segoe UI,Roboto,sans-serif;display:flex}
+button,input,textarea,select{font:inherit;color:inherit}
+aside{width:290px;min-width:290px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;height:100vh}
+.brand{padding:18px 18px 10px;font-weight:800;font-size:18px;letter-spacing:.2px}.brand b{color:var(--acc)}
+.sys{padding:0 18px 12px;display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:11px;padding:3px 8px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);color:var(--mute)}
+.chip.ok{color:var(--ok);border-color:#1f5c44}.chip.warn{color:var(--acc2);border-color:#6b5420}.chip.bad{color:var(--bad);border-color:#6b2a31}
+.new{margin:0 14px 12px;padding:11px;border:0;border-radius:10px;background:var(--acc);color:#111;font-weight:700;cursor:pointer}
+#list{flex:1;overflow:auto;padding:0 8px 12px}
+.item{padding:10px 12px;border-radius:10px;cursor:pointer;margin:2px 0;border:1px solid transparent}
+.item:hover{background:var(--panel2)}.item.sel{background:var(--panel2);border-color:var(--line)}
+.item .n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.item .s{font-size:12px;color:var(--mute)}
+main{flex:1;overflow:auto;height:100vh;padding:28px 34px 80px}
+.wrap{max-width:1040px;margin:0 auto}
+h1{margin:0 0 4px;font-size:26px}h2{margin:26px 0 10px;font-size:16px}
+.sub{color:var(--mute);margin-bottom:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:14px 0}
+label{display:block;font-size:12px;color:var(--mute);margin:12px 0 5px}
+input[type=text],textarea,select,input[type=number]{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--acc)}
+textarea{min-height:92px;resize:vertical}
+.row{display:flex;gap:14px;flex-wrap:wrap}.row>*{flex:1;min-width:150px}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;background:var(--acc);color:#111}
+.btn.sec{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.btn.bad{background:#3a1d22;color:var(--bad);border:1px solid #6b2a31}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.bar{height:10px;border-radius:99px;background:var(--panel2);overflow:hidden;border:1px solid var(--line)}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .5s}
+.steps{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
+.step{flex:1;min-width:110px;padding:9px 10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-size:12px;color:var(--mute);text-align:center}
+.step.done{color:var(--ok);border-color:#1f5c44}.step.now{color:#111;background:var(--acc);border-color:var(--acc);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+img.pic,video{width:100%;border-radius:10px;background:#000;display:block}
+.shot{background:var(--panel2);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.shot .t{padding:9px 11px;font-size:12px;color:var(--mute)}.shot .t b{color:var(--text)}
+.shot input[type=text]{margin-top:6px;font-size:12px;padding:6px 8px}
+.shot input[type=number]{width:64px;display:inline-block;padding:2px 6px;font-size:12px;border-radius:6px}
+.warn{background:#2c2411;border:1px solid #6b5420;color:var(--acc2);padding:10px 14px;border-radius:10px;margin:10px 0;font-size:13px}
+.err{background:#2a1519;border:1px solid #6b2a31;color:var(--bad);padding:12px 14px;border-radius:10px;margin:10px 0}
+.opts{display:flex;gap:8px;margin-top:8px}.opt{flex:1;padding:8px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;text-align:center;font-weight:600}
+.opt.on{border-color:var(--acc);color:var(--acc)}
+.muted{color:var(--mute)}.pill{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--panel2);border:1px solid var(--line)}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--panel2);border:1px solid var(--line);padding:12px 16px;border-radius:12px;max-width:360px;z-index:9}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:22px;max-width:420px}
+dialog::backdrop{background:#000a}
+@media(max-width:800px){aside{display:none}main{padding:18px}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand">Animation<b>Forge</b> AI</div>
+  <div class="sys" id="sys"></div>
+  <button class="new" id="newBtn">+ New animation</button>
+  <div id="list"></div>
+</aside>
+<main><div class="wrap" id="view"></div></main>
+<dialog id="keyDlg"><b>API key required</b><p class="muted">This server is protected. Enter the API key.</p>
+  <input type="text" id="keyIn" placeholder="API key"><div class="actions"><button class="btn" id="keyOk">Save</button></div></dialog>
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const GATES = [["story","Storyboard"],["characters","Characters"],["scenes","Scenes"],["preview","Preview"],["done","Final MP4"]];
+let apiKey = localStorage.getItem("af_key") || "";
+let current = null, poll = null, formDraft = null;
+
+function h(tag, attrs, ...kids) {           // XSS-safe element builder (text via textContent)
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") el.className = v; else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (v === true) el.setAttribute(k, ""); else if (v !== false && v != null) el.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  return el;
+}
+function toast(msg, ms = 4000) { const t = h("div", {class: "toast"}, msg); document.body.append(t); setTimeout(() => t.remove(), ms); }
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, { ...opts, headers: { "Content-Type": "application/json", ...(apiKey ? {"X-API-Key": apiKey} : {}), ...(opts.headers || {}) } });
+  if (res.status === 401) { $("#keyDlg").showModal(); throw new Error("API key required"); }
+  if (!res.ok) { let d = res.statusText; try { d = (await res.json()).detail || d; } catch {} throw new Error(typeof d === "string" ? d : JSON.stringify(d)); }
+  return res.status === 204 ? null : res.json();
+}
+const fileUrl = (id, rel) => `/api/v1/projects/${id}/files/${rel}` + (apiKey ? `?api_key=${encodeURIComponent(apiKey)}&` : "?") + `v=${rel.length}${rel.slice(-9)}`;
+$("#keyOk").onclick = (e) => { e.preventDefault(); apiKey = $("#keyIn").value.trim(); localStorage.setItem("af_key", apiKey); $("#keyDlg").close(); refreshList(); };
+
+/* ---------- system status ---------- */
+async function refreshSys() {
+  try {
+    const hl = await (await fetch("/health")).json(); const p = hl.providers || {}; const box = $("#sys"); box.replaceChildren();
+    const chip = (t, c) => box.append(h("span", {class: "chip " + c}, t));
+    chip("Renderer", p.procedural2d?.status === "healthy" ? "ok" : "bad");
+    const o = p.ollama?.status; chip(o === "healthy" ? "AI story: Ollama" : "AI story: template", o === "healthy" ? "ok" : "warn");
+    const a = p.local_audio; chip(a?.tts_engine ? "Voice: " + a.tts_engine : "Voice: none", a?.tts_engine ? "ok" : "warn");
+    chip("FFmpeg", p.ffmpeg?.status === "healthy" ? "ok" : "bad");
+  } catch { $("#sys").replaceChildren(h("span", {class: "chip bad"}, "Server offline")); }
+}
+
+/* ---------- list ---------- */
+const STATE_TXT = {idle: "Draft", running: "Generating…", awaiting_approval: "Needs your review", failed: "Failed", completed: "Completed ✓", interrupted: "Interrupted"};
+async function refreshList() {
+  try {
+    const items = await api("/api/v1/projects"); const box = $("#list"); box.replaceChildren();
+    for (const p of items) box.append(h("div", {class: "item" + (p.id === current ? " sel" : ""), onclick: () => openProject(p.id)},
+      h("div", {class: "n"}, p.name), h("div", {class: "s"}, (STATE_TXT[p.run_state] || p.run_state) + (p.awaiting ? " · " + p.awaiting : ""))));
+  } catch {}
+}
+
+/* ---------- new project form ---------- */
+function showForm() {
+  clearInterval(poll); current = null; history.replaceState(null, "", location.pathname); refreshList();
+  const d = formDraft || {};
+  const f = {
+    name: h("input", {type: "text", value: d.name || "", placeholder: "e.g. Coffee Brand Ad"}),
+    brief: h("textarea", {placeholder: "Describe the animation: who, where, what happens. e.g. A cheerful barista robot saves a busy morning with fast coffee."}, d.brief || ""),
+    dur: h("input", {type: "number", min: 5, max: 120, value: d.dur || 15}),
+    fmt: h("select", {}, ...["16:9", "9:16", "1:1"].map(x => h("option", {value: x}, x === "16:9" ? "16:9 Landscape" : x === "9:16" ? "9:16 Vertical" : "1:1 Square"))),
+    style: h("input", {type: "text", value: d.style || "Friendly 3D-cartoon, warm"}),
+    audience: h("input", {type: "text", value: d.audience || "", placeholder: "e.g. young professionals"}),
+    c1: h("input", {type: "color", value: d.c1 || "#ff7a00"}), c2: h("input", {type: "color", value: d.c2 || "#2b2d42"}),
+    useBrand: h("input", {type: "checkbox"}),
+    voice: h("input", {type: "checkbox", checked: true}), music: h("input", {type: "checkbox", checked: true}),
+    quality: h("select", {}, h("option", {value: "final"}, "Final quality (24 fps, best)"), h("option", {value: "preview"}, "Draft (faster)")),
+    res: h("select", {}, h("option", {value: "1280x720"}, "720p"), h("option", {value: "1920x1080"}, "1080p"), h("option", {value: "854x480"}, "480p")),
+    auto: h("input", {type: "checkbox"}),
+  };
+  $("#view").replaceChildren(
+    h("h1", {}, "New animation"), h("div", {class: "sub"}, "Describe your idea. You review and approve the storyboard, characters, scenes and preview before the final render."),
+    h("div", {class: "card"},
+      h("label", {}, "Project name"), f.name, h("label", {}, "Your brief"), f.brief,
+      h("div", {class: "row"}, h("div", {}, h("label", {}, "Length (seconds)"), f.dur), h("div", {}, h("label", {}, "Format"), f.fmt)),
+      h("div", {class: "row"}, h("div", {}, h("label", {}, "Visual style"), f.style), h("div", {}, h("label", {}, "Audience (optional)"), f.audience)),
+      h("label", {}, h("span", {}, f.useBrand, " Use brand colours"), " "),
+      h("div", {class: "row"}, h("div", {}, h("label", {}, "Brand colour 1 (hero)"), f.c1), h("div", {}, h("label", {}, "Brand colour 2"), f.c2)),
+      h("div", {class: "row"}, h("div", {}, h("label", {}, h("span", {}, f.voice, " Voice-over")), h("label", {}, h("span", {}, f.music, " Background music"))),
+        h("div", {}, h("label", {}, "Final quality"), f.quality), h("div", {}, h("label", {}, "Resolution"), f.res)),
+      h("label", {}, h("span", {}, f.auto, " Auto-approve everything (skip review stops)")),
+      h("div", {class: "actions"}, h("button", {class: "btn", id: "go", onclick: async (e) => {
+        e.target.disabled = true;
+        try {
+          const brand = f.useBrand.checked ? {colors: [f.c1.value.toUpperCase(), f.c2.value.toUpperCase()]} : {};
+          const p = await api("/api/v1/projects", {method: "POST", body: JSON.stringify({
+            name: f.name.value.trim() || "Untitled", brief: f.brief.value.trim(), format: f.fmt.value, duration_seconds: +f.dur.value || 15,
+            style: f.style.value.trim() || null, audience: f.audience.value.trim() || null, brand, voice: f.voice.checked, music: f.music.checked})});
+          await api(`/api/v1/projects/${p.id}/generate`, {method: "POST", body: JSON.stringify({quality: f.quality.value, resolution: f.res.value, auto_approve: f.auto.checked})});
+          formDraft = null; openProject(p.id);
+        } catch (err) { toast(err.message); e.target.disabled = false; }
+      }}, "Create & generate"))));
+}
+
+/* ---------- project view ---------- */
+async function openProject(id) { current = id; history.replaceState(null, "", "#p=" + id); clearInterval(poll); await render(); poll = setInterval(render, 1500); refreshList(); }
+
+function gateIndex(s) {
+  if (s.run_state === "completed") return 4;
+  const i = GATES.findIndex(g => g[0] === s.awaiting); if (i >= 0) return i;
+  const st = s.project_status;
+  if (["CREATED","BRIEF_VALIDATED"].includes(st)) return 0;
+  if (["STORY_DRAFTED","STORY_APPROVED","CHARACTERS_GENERATED"].includes(st)) return st === "STORY_DRAFTED" ? 0 : 1;
+  if (["CHARACTERS_APPROVED","SCENES_GENERATED"].includes(st)) return 2;
+  if (["SCENES_APPROVED","SHOTS_PLANNED","PREVIEWS_RENDERED"].includes(st)) return 3;
+  return 4;
+}
+let lastSig = "";
+async function render() {
+  if (!current) return;
+  let s; try { s = await api(`/api/v1/projects/${current}/status`); } catch (e) { return; }
+  const editing = document.activeElement && ["INPUT","TEXTAREA"].includes(document.activeElement.tagName) && $("#view").contains(document.activeElement);
+  const sig = JSON.stringify([s.run_state, s.awaiting, s.project_status, Math.round(s.progress * 100), s.error, s.artifacts, s.shots.length]);
+  if (sig === lastSig || editing) return; lastSig = sig;
+  const gi = gateIndex(s), id = s.project_id, v = h("div", {});
+  v.append(h("h1", {}, s.project_name), h("div", {class: "sub"}, (s.brief.brief || "")));
+  v.append(h("div", {class: "steps"}, GATES.map((g, i) => h("div", {class: "step" + (i < gi ? " done" : i === gi ? " now" : "")}, (i < gi ? "✓ " : "") + g[1]))));
+  const running = s.run_state === "running";
+  v.append(h("div", {class: "card"}, h("div", {style: "display:flex;justify-content:space-between;margin-bottom:8px"},
+    h("b", {}, running ? "⏳ " + s.step_label : s.step_label || STATE_TXT[s.run_state]), h("span", {class: "muted"}, Math.round(s.progress * 100) + "%")),
+    h("div", {class: "bar"}, h("i", {style: `width:${s.progress * 100}%`}))));
+  for (const w of s.warnings) v.append(h("div", {class: "warn"}, "ℹ " + w));
+  if (s.run_state === "failed" || s.run_state === "interrupted") {
+    v.append(h("div", {class: "err"}, s.error || "The run was interrupted."), h("div", {class: "actions"},
+      h("button", {class: "btn", onclick: () => act(`/api/v1/projects/${id}/resume`)}, "Resume")));
+  }
+  if (s.run_state === "idle") v.append(h("div", {class: "actions"}, h("button", {class: "btn", onclick: () => act(`/api/v1/projects/${id}/generate`, {quality: "final", resolution: "1280x720", auto_approve: false})}, "Start generation")));
+  if (s.story.shots) v.append(storyCard(s, id));
+  if (s.characters.length) v.append(charactersCard(s, id));
+  if (s.scenes.length) v.append(scenesCard(s, id));
+  if (s.artifacts.preview && s.run_state !== "completed") v.append(previewCard(s, id));
+  if (s.run_state === "completed") v.append(finalCard(s, id));
+  v.append(h("div", {class: "actions", style: "margin-top:30px"}, h("button", {class: "btn bad", onclick: async () => {
+    if (!confirm("Delete this project and all its files?")) return; try { await api(`/api/v1/projects/${id}`, {method: "DELETE"}); current = null; showForm(); } catch (e) { toast(e.message); }
+  }}, "Delete project")));
+  $("#view").replaceChildren(v); refreshList();
+}
+async function act(path, body) { try { await api(path, {method: "POST", body: body ? JSON.stringify(body) : undefined}); lastSig = ""; await render(); } catch (e) { toast(e.message); } }
+
+function reviewBar(s, id, gate, approveLabel) {
+  if (s.awaiting !== gate) return null;
+  const fb = h("input", {type: "text", placeholder: "What should change? (optional) — then press “Request changes”"});
+  return h("div", {}, h("div", {class: "actions"},
+    h("button", {class: "btn", onclick: () => act(`/api/v1/projects/${id}/artifacts/${gate}/approve`)}, approveLabel),
+    h("button", {class: "btn sec", onclick: () => act(`/api/v1/projects/${id}/artifacts/${gate}/reject`, {feedback: fb.value})}, "Request changes / regenerate")),
+    h("div", {style: "margin-top:10px"}, fb));
+}
+
+function storyCard(s, id) {
+  const sb = s.story, edit = s.awaiting === "story", fields = [];
+  const card = h("div", {class: "card"}, h("h2", {style: "margin-top:0"}, "Storyboard · " + sb.title), h("div", {class: "muted"}, sb.logline),
+    h("div", {style: "margin:10px 0"}, sb.characters.map(c => h("span", {class: "pill", style: "margin-right:6px"}, `${c.name} (${c.kind})`)),
+      sb.scenes.map(c => h("span", {class: "pill", style: "margin-right:6px"}, `📍 ${c.name}: ${c.environment}`))));
+  const shotsEl = h("div", {class: "grid"});
+  sb.shots.forEach((sh, i) => {
+    const still = (s.shots.find(x => x.id === sh.id) || {}).still;
+    const dl = sh.dialogue.map((d, j) => { const inp = h("input", {type: "text", value: d.text, disabled: !edit}); fields.push([i, j, inp]);
+      return h("div", {}, h("span", {class: "muted"}, (sb.characters.find(c => c.id === d.character_id) || {}).name + ": "), inp); });
+    const dur = h("input", {type: "number", min: 1.5, max: 20, step: 0.5, value: sh.duration, disabled: !edit}); fields.push([i, "dur", dur]);
+    shotsEl.append(h("div", {class: "shot"}, still ? h("img", {class: "pic", src: fileUrl(id, still)}) : null,
+      h("div", {class: "t"}, h("b", {}, `Shot ${i + 1}`), ` · ${sh.camera.replace("_", " ")} · `, dur, " s", h("div", {class: "muted"}, sh.beat), dl)));
+  });
+  card.append(shotsEl);
+  if (edit) {
+    card.append(h("div", {class: "actions"}, h("button", {class: "btn sec", onclick: async () => {
+      const next = JSON.parse(JSON.stringify(sb));
+      for (const [i, j, inp] of fields) { if (j === "dur") next.shots[i].duration = +inp.value || next.shots[i].duration; else next.shots[i].dialogue[j].text = inp.value; }
+      try { await api(`/api/v1/projects/${id}/storyboard`, {method: "PUT", body: JSON.stringify(next)}); toast("Storyboard saved"); lastSig = ""; render(); } catch (e) { toast(e.message); }
+    }}, "Save edits")));
+    card.append(reviewBar(s, id, "story", "Approve storyboard →"));
+  }
+  return card;
+}
+function charactersCard(s, id) {
+  const card = h("div", {class: "card"}, h("h2", {style: "margin-top:0"}, "Characters"));
+  const pick = s.awaiting === "characters";
+  for (const c of s.characters) {
+    card.append(h("div", {style: "margin-bottom:16px"}, h("b", {}, c.name), h("span", {class: "muted"}, ` · ${c.kind} · ${c.description}`),
+      h("img", {class: "pic", src: fileUrl(id, c.concept_image), style: "margin-top:8px;background:#f5f2ec"}),
+      pick ? h("div", {class: "opts"}, [0, 1, 2].map(n => h("div", {class: "opt" + (c.selected === n ? " on" : ""), onclick: () => act(`/api/v1/projects/${id}/characters/${c.id}/select`, {variant: n})}, `Use option ${n + 1}`))) : null,
+      c.expression_image ? h("img", {class: "pic", src: fileUrl(id, c.expression_image), style: "margin-top:8px;background:#f5f2ec"}) : null));
+  }
+  if (pick) card.append(reviewBar(s, id, "characters", "Lock characters →"));
+  return card;
+}
+function scenesCard(s, id) {
+  const card = h("div", {class: "card"}, h("h2", {style: "margin-top:0"}, "Scenes"),
+    h("div", {class: "grid"}, s.scenes.map(sc => h("div", {class: "shot"}, h("img", {class: "pic", src: fileUrl(id, sc.concept_image)}), h("div", {class: "t"}, h("b", {}, sc.name), h("div", {class: "muted"}, sc.description))))));
+  if (s.awaiting === "scenes") card.append(reviewBar(s, id, "scenes", "Approve scenes →"));
+  return card;
+}
+function previewCard(s, id) {
+  const card = h("div", {class: "card"}, h("h2", {style: "margin-top:0"}, "Preview cut"), h("video", {src: fileUrl(id, s.artifacts.preview), controls: true, style: "max-height:480px"}),
+    h("div", {class: "muted", style: "margin-top:6px"}, "Low-resolution preview with voice and music. Approve to render the final high-quality video."));
+  if (s.awaiting === "preview") card.append(reviewBar(s, id, "preview", "Approve → render final MP4"));
+  return card;
+}
+function finalCard(s, id) {
+  const f = s.final_output, dl = `/api/v1/projects/${id}/export` + (apiKey ? `?api_key=${encodeURIComponent(apiKey)}` : "");
+  return h("div", {class: "card"}, h("h2", {style: "margin-top:0"}, "🎬 Your animation is ready"),
+    h("video", {src: fileUrl(id, f.video), controls: true, poster: fileUrl(id, f.thumbnail), style: "max-height:520px"}),
+    h("div", {class: "actions"}, h("a", {href: dl, class: "btn", style: "text-decoration:none", download: ""}, "⬇ Download MP4"),
+      h("button", {class: "btn sec", onclick: showForm}, "Make another")),
+    h("div", {class: "muted", style: "margin-top:8px"}, `${f.duration.toFixed(1)} s · voice: ${s.audio.voice ? "yes" : "no"} · music: ${s.audio.music ? "yes" : "no"}`));
+}
+
+$("#newBtn").onclick = showForm;
+refreshSys(); setInterval(refreshSys, 20000); refreshList(); setInterval(refreshList, 8000);
+{ const m = location.hash.match(/^#p=([\w-]+)$/); if (m) openProject(m[1]); else showForm(); }
+</script>
+</body>
+</html>
