@@ -52,6 +52,10 @@ class MCPRouter:
     def __init__(self, registry: MCPRegistry) -> None:
         self._registry = registry
 
+    @property
+    def registry(self) -> MCPRegistry:
+        return self._registry
+
     async def invoke(
         self, capability: str, payload: dict[str, Any], *, project_id: str | None = None
     ) -> dict[str, Any]:

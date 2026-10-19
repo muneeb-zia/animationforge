@@ -27,6 +27,7 @@ from core.storage import (
     relative_to_project,
     sha256_file,
 )
+from forge_gateway.licensing import LicenseInfo, licenses_report
 from forge_gateway.router import MCPRouter
 from services.orchestrator.states import PipelineStage, PipelineState
 from services.render.characters import make_identity
@@ -130,6 +131,10 @@ async def draft_story(ctx: StageContext) -> None:
     })
     sb = Storyboard.model_validate(result["storyboard"])
     ctx.state.story = sb.model_dump()
+    if result.get("model_license"):
+        ctx.state.models_used["story.generate"] = {"model": result["model"], "license": result["model_license"]}
+    else:
+        ctx.state.models_used.pop("story.generate", None)  # a regenerate may fall back to the template
     if result.get("_provider") != "ollama":
         ctx.state.warnings.append(
             "Story written by the built-in template (Ollama was unavailable) — "
@@ -356,12 +361,28 @@ async def export_video(ctx: StageContext) -> None:
     }
     man = ctx.dir / "final" / f"manifest_v{ver}.json"
     man.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    lic = ctx.dir / "final" / "LICENSES.json"  # always the latest export's bill of materials
+    lic.write_text(json.dumps(_licenses_report(ctx), indent=2), encoding="utf-8")
     ctx.asset("final_video", out, res["_provider"], ver, duration=res["duration"])
     ctx.asset("thumbnail", thumb, "ffmpeg", ver)
     ctx.asset("manifest", man, "orchestrator", ver)
+    ctx.asset("licenses", lic, "orchestrator", ver)
     mirror_to_object_store(ctx.project_id, out)
     ctx.state.final_output = {"video": ctx.rel(out), "thumbnail": ctx.rel(thumb),
-                              "manifest": ctx.rel(man), "duration": res["duration"]}
+                              "manifest": ctx.rel(man), "licenses": ctx.rel(lic), "duration": res["duration"]}
+
+
+def _licenses_report(ctx: StageContext) -> dict[str, Any]:
+    """Every provider that served this run and every model it loaded, with their licences (architecture §3)."""
+    registry = ctx.router.registry
+    entries: list[tuple[str, str, LicenseInfo]] = []
+    for name in sorted(set(ctx.state.providers_used.values())):
+        provider = registry.get(name)
+        if provider is not None:
+            entries.append((name, "provider", provider.license))
+    for used in ctx.state.models_used.values():
+        entries.append((used["model"], "model", LicenseInfo.model_validate(used["license"])))
+    return licenses_report(entries, commercial_mode=registry.commercial_mode)
 
 
 async def complete(ctx: StageContext) -> None:

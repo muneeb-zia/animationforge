@@ -2,6 +2,7 @@ import pytest
 
 from core.errors import ProviderInvocationError
 from forge_gateway.client import MCPProvider
+from forge_gateway.licensing import LicenseClass, LicenseInfo
 from forge_gateway.registry import MCPRegistry, ProviderScore
 from forge_gateway.router import MCPRouter
 
@@ -10,6 +11,7 @@ pytestmark = pytest.mark.unit
 
 class Fake(MCPProvider):
     cost_tier = "free_local"
+    license = LicenseInfo(license_class=LicenseClass.PERMISSIVE, spdx="MIT")  # undeclared would be blocked
 
     def __init__(self, name, caps, fail=False):
         self.name, self.capabilities, self.fail, self.calls = name, caps, fail, 0

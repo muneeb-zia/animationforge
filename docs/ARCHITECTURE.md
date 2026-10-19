@@ -5,10 +5,20 @@ Web UI (apps/web/index.html) ── REST ──► FastAPI (apps/api)
                                             │
                               services/orchestrator  (runner + stage table)
                                             │  capabilities only, never engines
-                                   mcp/router ─► mcp/registry (scored providers, fallback chain, audit log)
+                          forge_gateway/router ─► forge_gateway/registry
+                          (scored providers, licence gate, fallback chain, audit log)
                  ┌───────────┬───────────┬───────────┬────────────┐
-              ollama    procedural2d  local_audio   ffmpeg   (blender, comfyui, godot, unity, pinoc, threews: opt-in)
+              ollama    procedural2d  local_audio   ffmpeg   (blender, comfyui, godot: opt-in stubs;
+                                                              unity, pinoc, threews: licence-blocked)
+
+services/ir  — AnimationIR (models, canonical hashing, JSON-Patch, Storyboard→IR). Not yet consumed by the
+               pipeline; it is the contract the Phase 2 Blender compiler and partial re-render build on.
 ```
+
+> **v2 status.** The project is being upgraded to the multi-MCP, 3D-first design in
+> `ANIMATIONFORGE_ENTERPRISE_ARCHITECTURE.md` in phases. Everything below describes the running system;
+> *v2 foundation* (Phase 0) and *Deviations (v2)* at the end record what has changed so far. This renderer
+> remains the Tier-0 fallback for every later phase.
 
 ## Pipeline (spec §6, §9)
 
@@ -62,7 +72,46 @@ Properties:
 - **Not yet done**: per-user auth/quotas, malware scanning, rate limiting (needed before multi-tenant
   hosting — see roadmap).
 
+## v2 foundation (Phase 0)
+
+**Gateway rename.** `mcp/` → `forge_gateway/`, because the official MCP Python SDK is also imported as
+`mcp`. The class names (`MCPProvider`, `MCPRegistry`, `MCPRouter`) are unchanged to keep the diff reviewable.
+
+**Licence gate** (`forge_gateway/licensing.py`, policy in `docs/LICENSING.md`). Providers declare a
+`LicenseInfo`; the registry refuses to enable anything the policy forbids under `COMMERCIAL_MODE`, and
+`/api/v1/providers` reports `license`, `version` and `disabled_reason`. Every export writes
+`final/LICENSES.json`. The Ollama provider picks its model per call from a chain (`OLLAMA_MODEL`, then
+`OLLAMA_FALLBACK_MODELS`), judging each pulled model by the licence text it ships with.
+
+**AnimationIR** (`services/ir/`).
+* `models.py` — strict Pydantic v2 schema (`ir_version: "2.0"`), unique ids, resolved references.
+* `hashing.py` — canonical JSON; `shot_hash` = the render-cache key: the shot + the characters in it + its
+  environment + global render settings (fps, resolution, style, format) + referenced asset hashes +
+  provider versions. It deliberately ignores `start_s`, so lengthening shot 3 does not invalidate shot 4.
+* `patching.py` — RFC 6902 patches applied atomically and re-validated; `dirty_shots(old, new)` is the
+  planner for "edit one line → re-render one shot". Proven at the IR layer by
+  `tests/unit/test_ir_from_storyboard.py::test_editing_one_storyboard_line_dirties_exactly_one_shot`
+  on the 12-shot demo story; **not yet wired into the pipeline or the render cache** (Phase 2).
+* `from_storyboard.py` — deterministic MVP-`Storyboard` → IR bridge.
+
+**Tooling.** `scripts/verify_providers.py` prints one row per provider (enabled, health, licence class, SPDX,
+version, note); `--json` and `--strict` (exit 1 if an enabled provider is unreachable).
+
+## Deviations (v2)
+
+| Architecture document | Implemented | Why |
+|---|---|---|
+| Servers built "FastMCP style" (§10) | `mcp.server.mcpserver.MCPServer` on `mcp==2.3.0` | The current SDK is 2.x, where `FastMCP` was removed/renamed. A stdio server↔client round trip was run on this machine to confirm it works (`PROVIDER_VERIFICATION.md`). |
+| Six licence classes (§3) | Added `proprietary` (and `unknown`) | Unity fits none of the six; undeclared licences must be blocked, not guessed. `proprietary` is gated like `non-commercial`. |
+| IR `accessories` / env `props` are asset URIs (§7) | Also allow an unresolved semantic `tag` (`accessory_tags`, `Prop.tag`) | The storyboard only has words ("apron", "lamp"); `forge-assets` resolves them to assets in Phase 2. A prop must have an `asset` or a `tag`. |
+| IR shot (§7) has no caption | Added optional `Shot.caption` | The MVP storyboard carries one; dropping it would make the migration lossy. |
+| `jsonpatch` (any version) | Pinned `jsonpatch==1.33`, `jsonpointer==3.0.0` | Newer releases were hours old after years of silence and unvetted. See `PROVIDER_VERIFICATION.md`. |
+| Default LLM `qwen3:4b/8b` (§6.1) | `qwen3:4b` default **but not yet pulled** here; chain falls back to `phi4-mini` → `mistral:7b` | Both fallbacks are installed and licence-verified; the architecture text names Mistral 7B / Llama 3.1 as fallbacks, `phi4-mini` (MIT, 3.8B) was added because it fits a 4 GB GPU. |
+| Phase 0 acceptance: existing tests untouched | One fixture line added to `tests/unit/test_registry_router.py` (`Fake.license = …`) | An undeclared licence is blocked by design; the test double needed a declaration. No assertion changed. |
+
 ## Verification status
 Tested locally (Windows, Python 3.13): unit, contract, golden, full E2E through the API (including
-failure → resume, reject → regenerate, restart recovery), real Ollama story, real SAPI voice-over, real MP4.
-**Not verified**: Postgres/Celery/MinIO mode, Docker build, macOS/Linux TTS paths, Piper.
+failure → resume, reject → regenerate, restart recovery), real Ollama story (`phi4-mini`), real SAPI
+voice-over, real MP4 with `LICENSES.json`.
+**Not verified**: Postgres/Celery/MinIO mode, Docker build, macOS/Linux TTS paths, Piper, `qwen3:4b` (not
+pulled), any external MCP engine.

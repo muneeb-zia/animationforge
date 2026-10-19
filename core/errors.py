@@ -32,6 +32,10 @@ class ProviderInvocationError(ProviderError):
     """A provider's invoke() call failed."""
 
 
+class LicenseViolationError(ProviderError):
+    """A provider/model/asset was enabled against the licence policy (architecture §3)."""
+
+
 # ── Pipeline / orchestration errors ─────────────────────
 
 

@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import asyncio
 import json
+import time
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -20,6 +22,15 @@ from core.config import get_settings
 from core.errors import ProviderInvocationError, ValidationError
 from core.logging import get_logger
 from forge_gateway.client import MCPProvider
+from forge_gateway.licensing import (
+    LicenseClass,
+    LicenseInfo,
+    ModelChoice,
+    choose_model,
+    evaluate_license,
+    model_license,
+)
+from forge_gateway.licensing import normalize_model as _norm_model
 from services.audio import mixer, music, tts
 from services.render import ffmpeg as ff
 from services.render import sheets
@@ -35,32 +46,98 @@ logger = get_logger(__name__)
 
 
 class OllamaStoryProvider(MCPProvider):
+    """Story writer on a local Ollama model.
+
+    The model is chosen per call from a *chain* (``OLLAMA_MODEL`` then ``OLLAMA_FALLBACK_MODELS``): the
+    first model that is pulled and whose licence — read from Ollama's ``/api/show``, not guessed from the
+    tag — is allowed under ``COMMERCIAL_MODE``. If none qualifies the router falls back to the template.
+    """
+
     name = "ollama"
     capabilities = ["story.generate"]
     cost_tier = "free_local"
+    version = "ollama-api"
+    _CHOICE_TTL_S = 60.0
 
-    def __init__(self, base_url: str | None = None, model: str | None = None) -> None:
+    def __init__(self, base_url: str | None = None, model: str | None = None,
+                 fallback_models: list[str] | None = None, commercial_mode: bool | None = None) -> None:
         s = get_settings()
         self._base = (base_url or s.ollama_base_url).rstrip("/")
-        self._model = model or s.ollama_model
+        primary = model or s.ollama_model
+        extra = fallback_models if fallback_models is not None else \
+            [m.strip() for m in s.ollama_fallback_models.split(",") if m.strip()]
+        self._candidates = [primary, *[m for m in extra if m != primary]]
+        self._commercial = s.commercial_mode if commercial_mode is None else commercial_mode
         self._timeout = s.ollama_timeout_seconds
+        self._choice: tuple[float, ModelChoice | None, list[str]] | None = None
+
+    @property
+    def _model(self) -> str:
+        return self._candidates[0]
+
+    @property
+    def license(self) -> LicenseInfo:  # type: ignore[override]
+        """Licence of the best candidate the static table allows (the registry gate runs before Ollama is up).
+
+        The live check in ``_select`` is stricter: it classifies the licence text of the pulled weights.
+        """
+        weights = next((lic for lic in map(model_license, self._candidates)
+                        if evaluate_license(lic, commercial_mode=self._commercial).allowed),
+                       model_license(self._candidates[0]))
+        return LicenseInfo(license_class=LicenseClass.PERMISSIVE, spdx="MIT", engine="adapter; weights per model",
+                           weights_class=weights.effective_class, weights_spdx=weights.spdx)
+
+    async def _select(self, *, force: bool = False) -> tuple[ModelChoice | None, list[str]]:
+        """Pick the model to use now; returns (choice, pulled model names). Cached briefly."""
+        now = time.monotonic()
+        if not force and self._choice and now - self._choice[0] < self._CHOICE_TTL_S:
+            return self._choice[1], self._choice[2]
+        async with httpx.AsyncClient(timeout=6) as c:
+            r = await c.get(f"{self._base}/api/tags")
+            r.raise_for_status()
+            pulled = [m["name"] for m in r.json().get("models", [])]
+            have = {_norm_model(p) for p in pulled}
+            texts: dict[str, str] = {}
+            for cand in self._candidates:
+                if _norm_model(cand) not in have:
+                    continue
+                try:
+                    show = await c.post(f"{self._base}/api/show", json={"model": cand})
+                    show.raise_for_status()
+                    texts[cand] = str(show.json().get("license") or "")
+                except Exception as exc:  # no text -> the static table alone decides
+                    logger.debug("ollama.show_failed", model=cand, error=str(exc))
+        choice = choose_model(self._candidates, pulled, texts, commercial_mode=self._commercial)
+        self._choice = (now, choice, pulled)
+        return choice, pulled
 
     async def health(self) -> dict[str, Any]:
         try:
-            async with httpx.AsyncClient(timeout=4) as c:
-                r = await c.get(f"{self._base}/api/tags")
-                r.raise_for_status()
-                names = [m["name"] for m in r.json().get("models", [])]
-            ok = any(n == self._model or n.split(":")[0] == self._model.split(":")[0] for n in names)
-            return {"status": "healthy" if ok else "degraded", "model": self._model,
-                    "detail": None if ok else f"model '{self._model}' not pulled (ollama pull {self._model})",
-                    "models": names[:20]}
+            choice, pulled = await self._select(force=True)
         except Exception as exc:
             return {"status": "unhealthy", "error": str(exc)}
+        if choice is None:
+            return {"status": "degraded", "model": None, "models": pulled[:20],
+                    "detail": f"none of {self._candidates} is pulled and licence-compatible "
+                              f"(try: ollama pull {self._model})"}
+        note = None if choice.model == self._model else \
+            f"using fallback '{choice.model}'; preferred '{self._model}' unavailable (ollama pull {self._model})"
+        return {"status": "healthy", "model": choice.model, "detail": note, "models": pulled[:20],
+                "license": choice.license.as_dict(),
+                "skipped": [{"model": m, "reason": why} for m, why in choice.skipped]}
 
     async def invoke(self, capability: str, payload: dict[str, Any]) -> dict[str, Any]:
         if capability != "story.generate":
             raise ProviderInvocationError(f"ollama does not support '{capability}'")
+        try:
+            choice, _ = await self._select()
+        except Exception as exc:  # Ollama not running — let the router fall back
+            raise ProviderInvocationError(f"Ollama request failed: {exc}") from exc
+        if choice is None:
+            raise ProviderInvocationError(
+                f"No licence-compatible Ollama model is available (wanted one of {self._candidates}; "
+                f"COMMERCIAL_MODE={self._commercial}). Run: ollama pull {self._model}")
+        model = choice.model
         brief, duration = payload["brief"], float(payload["duration"])
         messages = build_messages(brief, duration, payload.get("feedback", ""))
         brand = (brief.get("brand") or {}).get("colors") or []
@@ -69,9 +146,11 @@ class OllamaStoryProvider(MCPProvider):
             try:
                 async with httpx.AsyncClient(timeout=self._timeout) as c:
                     r = await c.post(f"{self._base}/api/chat", json={
-                        "model": self._model, "messages": messages, "stream": False,
-                        "format": "json", "options": {"temperature": 0.7 if attempt == 0 else 0.4,
-                                                       "num_ctx": 4096, "num_predict": 2200},
+                        "model": model, "messages": messages, "stream": False,
+                        "format": "json",
+                        "think": False,  # JSON mode: a reasoning preamble would only burn tokens on 4 GB GPUs
+                        "options": {"temperature": 0.7 if attempt == 0 else 0.4,
+                                    "num_ctx": 4096, "num_predict": 2200},
                         "keep_alive": "10m",
                     })
                     r.raise_for_status()
@@ -79,7 +158,8 @@ class OllamaStoryProvider(MCPProvider):
                 sb = coerce_storyboard(json.loads(content), duration=duration,
                                        brief_text=str(brief.get("brief") or ""), brand_colors=brand,
                                        require_dialogue=bool(brief.get("voice", True)))
-                return {"storyboard": sb.model_dump(), "model": self._model, "attempt": attempt + 1}
+                return {"storyboard": sb.model_dump(), "model": model, "attempt": attempt + 1,
+                        "model_license": choice.license.as_dict()}
             except (ValidationError, json.JSONDecodeError, KeyError) as exc:
                 last = exc
                 messages = messages + [{"role": "user", "content":
@@ -93,10 +173,16 @@ class OllamaStoryProvider(MCPProvider):
 # ── Story: deterministic template (fallback) ─────────────
 
 
+_OURS = LicenseInfo(license_class=LicenseClass.PERMISSIVE, spdx="MIT")
+_MVP_VERSION = "0.2.0"
+
+
 class TemplateStoryProvider(MCPProvider):
     name = "template_story"
     capabilities = ["story.generate"]
     cost_tier = "free_local"
+    license = _OURS
+    version = _MVP_VERSION
 
     async def health(self) -> dict[str, Any]:
         return {"status": "healthy"}
@@ -122,6 +208,9 @@ class ProceduralRenderProvider(MCPProvider):
     capabilities = ["character.concept_sheet", "character.expression_sheet", "scene.concept",
                     "shot.still", "render.timeline"]
     cost_tier = "free_local"
+    license = LicenseInfo(license_class=LicenseClass.PERMISSIVE, spdx="MIT",
+                          engine="Pillow (HPND), NumPy (BSD-3-Clause); in-process, no external engine")
+    version = _MVP_VERSION
 
     async def health(self) -> dict[str, Any]:
         return {"status": "healthy" if ff.ffmpeg_available() else "unhealthy",
@@ -173,6 +262,12 @@ class LocalAudioProvider(MCPProvider):
     name = "local_audio"
     capabilities = ["voice.synthesize", "music.generate", "audio.mix"]
     cost_tier = "free_local"
+    # Procedural music and the mixer are ours (MIT). Speech comes from the OS voice (SAPI / say / espeak-ng),
+    # whose redistribution terms we do not control, hence "community": allowed, with a notice.
+    license = LicenseInfo(license_class=LicenseClass.PERMISSIVE, spdx="MIT",
+                          engine="OS text-to-speech (SAPI/say/espeak-ng) run as an external process",
+                          weights_class=LicenseClass.COMMUNITY, weights_spdx="LicenseRef-OS-voice-terms")
+    version = _MVP_VERSION
 
     async def health(self) -> dict[str, Any]:
         engine = tts.available_engine()
@@ -205,10 +300,30 @@ class LocalAudioProvider(MCPProvider):
 # ── Video assembly: FFmpeg ───────────────────────────────
 
 
+@cache
+def _ffmpeg_version() -> str:
+    """'ffmpeg version 7.1-essentials_build-www.gyan.dev …' -> '7.1-essentials_build-www.gyan.dev'."""
+    try:
+        import subprocess
+
+        out = subprocess.run([ff.ffmpeg_exe(), "-version"], capture_output=True, text=True, timeout=10).stdout
+        return out.split()[2] if out.startswith("ffmpeg version") else "unknown"
+    except Exception:
+        return "unavailable"
+
+
 class FFmpegProvider(MCPProvider):
     name = "ffmpeg"
     capabilities = ["video.mux", "video.thumbnail"]
     cost_tier = "free_local"
+    # imageio-ffmpeg ships a gyan.dev build configured --enable-gpl --enable-version3 (checked with
+    # `ffmpeg -version`). It only ever runs as a separate process, which §3 permits for copyleft engines.
+    license = LicenseInfo(license_class=LicenseClass.COPYLEFT, spdx="GPL-3.0-or-later",
+                          engine="FFmpeg (external process); H.264/x264 output may need patent licences when distributed")
+
+    @property
+    def version(self) -> str:  # type: ignore[override]
+        return _ffmpeg_version()
 
     async def health(self) -> dict[str, Any]:
         try:

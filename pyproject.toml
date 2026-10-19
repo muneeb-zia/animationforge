@@ -23,8 +23,13 @@ dependencies = [
     "pillow>=10.1",
     "imageio-ffmpeg>=0.5",
     # Official MCP SDK (MIT). 2.x renamed FastMCP -> MCPServer; see docs/ARCHITECTURE.md "Deviations".
-    "mcp>=2.3,<3",
-    "jsonpatch>=1.33,<2",  # RFC 6902 patches for AnimationIR edits (BSD-3)
+    # Exact pins, per the verification protocol: bump deliberately, after re-running the contract tests.
+    "mcp==2.3.0",
+    # RFC 6902 patches for AnimationIR edits (BSD-3). Pinned to the 2023-2024 releases on purpose: newer
+    # jsonpatch/jsonpointer versions appeared hours before they were first installed here (2026-10-19),
+    # after years of silence, and were not yet vetted. See docs/PROVIDER_VERIFICATION.md.
+    "jsonpatch==1.33",
+    "jsonpointer==3.0.0",
 ]
 
 [project.optional-dependencies]
@@ -55,6 +60,9 @@ markers = [
     "e2e: full pipeline end-to-end tests",
     "golden: regression tests against known-good outputs",
 ]
+
+[tool.mypy]
+plugins = ["pydantic.mypy"]  # understands Field(alias=...) + populate_by_name (LicenseInfo, IR models)
 
 [tool.ruff]
 target-version = "py311"

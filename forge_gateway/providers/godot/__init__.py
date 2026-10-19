@@ -14,6 +14,7 @@ from core.config import get_settings
 from core.errors import ProviderInvocationError
 from core.logging import get_logger
 from forge_gateway.client import MCPProvider
+from forge_gateway.licensing import LicenseClass, LicenseInfo
 
 logger = get_logger(__name__)
 
@@ -31,6 +32,7 @@ class GodotMCPProvider(MCPProvider):
     name = "godot"
     capabilities = GODOT_CAPABILITIES
     cost_tier = "free_local"
+    license = LicenseInfo(license_class=LicenseClass.PERMISSIVE, spdx="MIT", engine="Godot MIT (external process); adapter UNVERIFIED stub")
 
     def __init__(self, base_url: str | None = None) -> None:
         self._base_url = base_url or get_settings().godot_mcp_url

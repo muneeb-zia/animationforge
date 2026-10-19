@@ -14,6 +14,7 @@ from core.config import get_settings
 from core.errors import ProviderInvocationError
 from core.logging import get_logger
 from forge_gateway.client import MCPProvider
+from forge_gateway.licensing import LicenseClass, LicenseInfo
 
 logger = get_logger(__name__)
 
@@ -37,6 +38,7 @@ class ComfyUIMCPProvider(MCPProvider):
     name = "comfyui"
     capabilities = COMFYUI_CAPABILITIES
     cost_tier = "free_local"
+    license = LicenseInfo(license_class=LicenseClass.PERMISSIVE, spdx="MIT", engine="ComfyUI GPL-3.0 (external process); model weights are licensed separately; adapter UNVERIFIED stub")
 
     def __init__(self, base_url: str | None = None) -> None:
         self._base_url = base_url or get_settings().comfyui_mcp_url

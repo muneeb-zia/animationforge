@@ -14,6 +14,7 @@ from core.config import get_settings
 from core.errors import ProviderInvocationError
 from core.logging import get_logger
 from forge_gateway.client import MCPProvider
+from forge_gateway.licensing import LicenseClass, LicenseInfo
 
 logger = get_logger(__name__)
 
@@ -36,6 +37,7 @@ class UnityMCPProvider(MCPProvider):
     name = "unity"
     capabilities = UNITY_CAPABILITIES
     cost_tier = "free_local"
+    license = LicenseInfo(license_class=LicenseClass.PROPRIETARY, spdx="LicenseRef-Unity-Terms", engine="Unity is proprietary with revenue thresholds; kept as a disabled stub")
 
     def __init__(self, base_url: str | None = None) -> None:
         self._base_url = base_url or get_settings().unity_mcp_url

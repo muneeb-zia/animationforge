@@ -1,8 +1,8 @@
-"""AnimationForge MCP — abstract provider interface.
+"""AnimationForge gateway — abstract provider interface.
 
-Every MCP adapter MUST subclass ``MCPProvider`` and implement ``health()``
-and ``invoke()``.  The ``cost_tier`` field prevents accidental use of paid
-APIs in the free MVP.
+Every adapter MUST subclass ``MCPProvider`` and implement ``health()`` and ``invoke()``.
+The ``cost_tier`` field prevents accidental use of paid APIs in the free MVP, and ``license``
+feeds the licence gate in the registry (architecture §3).
 """
 
 from __future__ import annotations
@@ -10,9 +10,11 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from typing import Any, Literal
 
+from forge_gateway.licensing import UNDECLARED, LicenseInfo
+
 
 class MCPProvider(ABC):
-    """Abstract base class for every MCP capability provider.
+    """Abstract base class for every capability provider.
 
     Attributes:
         name:         Human-readable provider identifier.
@@ -20,11 +22,16 @@ class MCPProvider(ABC):
                       (e.g. ``["scene.create", "render.frame"]``).
         cost_tier:    Must be one of ``"free_local"``, ``"free_remote"``,
                       or ``"paid"``.
+        license:      Licence of the code *and* of any weights/engine it drives. Left undeclared it is
+                      ``unknown`` and the registry will not enable the provider.
+        version:      Pinned version of the provider / engine it fronts (``"unversioned"`` if unpinned).
     """
 
     name: str
     capabilities: list[str]
     cost_tier: Literal["free_local", "free_remote", "paid"]
+    license: LicenseInfo = UNDECLARED
+    version: str = "unversioned"
 
     @abstractmethod
     async def health(self) -> dict[str, Any]:

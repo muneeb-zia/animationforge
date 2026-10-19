@@ -17,9 +17,11 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from core.errors import ProviderNotFoundError
+from core.config import get_settings
+from core.errors import LicenseViolationError, ProviderNotFoundError
 from core.logging import get_logger
 from forge_gateway.client import MCPProvider
+from forge_gateway.licensing import evaluate_license
 
 logger = get_logger(__name__)
 
@@ -57,11 +59,16 @@ class ProviderScore:
 
 @dataclass
 class RegisteredProvider:
-    """A provider entry in the registry."""
+    """A provider entry in the registry.
+
+    ``enabled`` is the *effective* state: it is False whenever the licence gate blocks the provider,
+    whatever the caller asked for. ``disabled_reason`` is set only for licence blocks.
+    """
 
     provider: MCPProvider
     score: ProviderScore = field(default_factory=ProviderScore)
     enabled: bool = True
+    disabled_reason: str | None = None
 
 
 class MCPRegistry:
@@ -72,10 +79,15 @@ class MCPRegistry:
         registry = MCPRegistry()
         registry.register(blender_provider, score=ProviderScore(quality=0.9))
         best = registry.resolve("scene.create")
+
+    The licence gate (architecture §3) is enforced here, in one place: a provider whose licence is not
+    allowed for ``commercial_mode`` is registered *disabled* and cannot be switched on.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, commercial_mode: bool | None = None) -> None:
         self._providers: dict[str, RegisteredProvider] = {}
+        # Safe default: read the deployment setting, which itself defaults to the strict mode.
+        self.commercial_mode = get_settings().commercial_mode if commercial_mode is None else commercial_mode
 
     # ── Registration ──────────────────────────────────
 
@@ -86,20 +98,41 @@ class MCPRegistry:
         score: ProviderScore | None = None,
         enabled: bool = True,
     ) -> None:
-        """Add *provider* to the registry."""
+        """Add *provider* to the registry; a licence-blocked provider is added but forced off."""
+        decision = evaluate_license(provider.license, commercial_mode=self.commercial_mode)
         entry = RegisteredProvider(
             provider=provider,
             score=score or ProviderScore(),
-            enabled=enabled,
+            enabled=enabled and decision.allowed,
+            disabled_reason=None if decision.allowed else decision.reason,
         )
         self._providers[provider.name] = entry
+        if not decision.allowed:
+            # Loud only when someone asked for it to be on; a stub registered disabled is just a fact.
+            log = logger.warning if enabled else logger.info
+            log("registry.license_blocked", provider=provider.name,
+                license=provider.license.effective_class.value, reason=decision.reason)
+        elif decision.notice:
+            logger.info("registry.license_notice", provider=provider.name, notice=decision.notice)
         logger.info(
             "registry.provider_registered",
             provider=provider.name,
             capabilities=provider.capabilities,
             cost_tier=provider.cost_tier,
             score=entry.score.total,
+            enabled=entry.enabled,
         )
+
+    def set_enabled(self, name: str, enabled: bool) -> None:
+        """Switch a provider on/off. Enabling a licence-blocked provider raises."""
+        entry = self._providers[name]
+        if enabled:
+            decision = evaluate_license(entry.provider.license, commercial_mode=self.commercial_mode)
+            if not decision.allowed:
+                raise LicenseViolationError(
+                    f"Cannot enable '{name}': {decision.reason}",
+                    details={"provider": name, "license": entry.provider.license.as_dict()})
+        entry.enabled = enabled
 
     def unregister(self, name: str) -> None:
         """Remove provider *name* from the registry."""
@@ -144,6 +177,9 @@ class MCPRegistry:
                 "cost_tier": e.provider.cost_tier,
                 "score": e.score.total,
                 "enabled": e.enabled,
+                "license": e.provider.license.as_dict(),
+                "version": e.provider.version,
+                "disabled_reason": e.disabled_reason,
             }
             for e in self._providers.values()
         ]

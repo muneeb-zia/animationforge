@@ -58,6 +58,8 @@ class PipelineState(BaseModel):
     # Immutable versioning: each (re)generation of a stage bumps its counter
     versions: dict[str, int] = Field(default_factory=dict)
     providers_used: dict[str, str] = Field(default_factory=dict)
+    # capability -> {"model": tag, "license": LicenseInfo dict}; feeds LICENSES.json
+    models_used: dict[str, dict[str, Any]] = Field(default_factory=dict)
     warnings: list[str] = Field(default_factory=list)
 
     # Accumulated outputs from each stage

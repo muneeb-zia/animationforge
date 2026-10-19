@@ -11,7 +11,9 @@ preview cut) so nothing is rendered at full quality until you are happy.
 ## Quick start (Windows)
 
 1. Install **Python 3.11+** (https://www.python.org/downloads/ — tick "Add to PATH").
-2. *(Recommended)* Install **Ollama** (https://ollama.com) and run once: `ollama pull qwen2.5:3b`
+2. *(Recommended)* Install **Ollama** (https://ollama.com) and run once: `ollama pull qwen3:4b`
+   (Apache-2.0, ~2.5 GB). Until it is pulled, a licence-compatible model you already have (`phi4-mini`,
+   `mistral:7b`) is used automatically.
 3. Double-click **`run.bat`**. First launch installs dependencies (~1–2 min), then your browser opens
    at **http://127.0.0.1:8000**.
 
@@ -56,9 +58,9 @@ Tips
 
 The built-in renderer produces **stylised 2D "cut-out" animation**: procedural characters with lip-flap,
 blinks, gestures, walk-ins and jumps, parallax camera moves, captions, fades. It is fast, fully
-offline and perfectly consistent. It is **not** Pixar-grade 3D. Photoreal / 3D output requires an
-external engine (Blender, ComfyUI) plugged in as an MCP provider — see `docs/MCP_PROVIDERS.md` and
-`docs/PRODUCT_ROADMAP.md`.
+offline and perfectly consistent. It is **not** Pixar-grade 3D. 3D output (Blender) is being added as the
+next tier on top of this renderer, which stays as the always-available fallback — see
+`docs/MCP_PROVIDERS.md` and `docs/PRODUCT_ROADMAP.md`.
 
 ## Configuration
 
@@ -66,7 +68,9 @@ Everything is optional; edit `.env` (created from `.env.example` on first run).
 
 | Setting | Purpose |
 |---|---|
-| `OLLAMA_MODEL` | Story model. Default `qwen2.5:3b` (fast on 4 GB GPUs). `llama3.1:8b` writes better stories but is slower. |
+| `OLLAMA_MODEL` | Preferred story model. Default `qwen3:4b` (Apache-2.0, fits 4 GB GPUs). |
+| `OLLAMA_FALLBACK_MODELS` | Tried in order if the preferred model isn't pulled. Default `phi4-mini,mistral:7b`. |
+| `COMMERCIAL_MODE` | Default `true`: refuses non-commercial / proprietary / unknown-licence models and providers (e.g. `qwen2.5:3b`). See `docs/LICENSING.md`. |
 | `API_KEY` | When set, all `/api` calls need `X-API-Key` (the UI prompts for it). Set this before exposing the server beyond localhost. |
 | `MAX_CONCURRENT_JOBS` | Simultaneous renders (default 1). |
 | `PIPER_*` | Use Piper for nicer voices instead of the OS voice. |
@@ -93,14 +97,19 @@ GET  /api/v1/providers  ·  /api/v1/providers/metrics  ·  /health
 
 ```bash
 pip install -e ".[dev]"
-python -m pytest                       # 50+ tests: unit, contract, e2e, golden, integration
+python -m pytest                       # 150 tests: unit, contract, e2e, golden, integration
 python -m pytest -m "not integration"  # skip tests needing live Ollama/TTS
 python tests/golden/test_golden.py --update   # intentionally refresh golden outputs
+python scripts/verify_providers.py     # what is wired up here: enabled? reachable? licence? version?
 ```
 
 Layout: `apps/api` (FastAPI + web UI in `apps/web`), `apps/worker` (Celery), `services/` (story, shot,
-render, audio, orchestrator), `mcp/` (registry, router, providers), `core/` (config, db, storage,
-security), `infra/` (Docker), `docs/`.
+render, audio, orchestrator, `ir`), `forge_gateway/` (registry, router, licence gate, providers),
+`core/` (config, db, storage, security), `scripts/`, `infra/` (Docker), `docs/`.
+
+`forge_gateway/` was called `mcp/` in v0.2; it was renamed so the official MCP SDK (`import mcp`) can be
+used. `services/ir` is the AnimationIR layer (hashing, JSON-Patch, storyboard converter) the 3D pipeline
+will compile from; see `docs/ARCHITECTURE.md`.
 
 ## Scale-out (Postgres + Redis/Celery + MinIO)
 
@@ -110,7 +119,9 @@ isn't verified in that mode.
 
 ## Troubleshooting
 
-- **"AI story: template"** — start Ollama (`ollama serve`) and `ollama pull qwen2.5:3b`.
+- **"AI story: template"** — start Ollama (`ollama serve`) and `ollama pull qwen3:4b`. If Ollama is
+  running but the chip stays on "template", run `python scripts/verify_providers.py`: the NOTE column says
+  which models were skipped and why (not pulled, or licence-blocked).
 - **No voice** — the status chip shows `Voice: none`. On Linux install `espeak-ng`; on Windows/macOS the OS voice is used.
 - **Port in use** — change `API_PORT` in `.env`.
 - **Slow render** — choose *Draft (faster)* quality or 480p; renders are CPU-bound.

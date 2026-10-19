@@ -53,9 +53,17 @@ class Settings(BaseSettings):
     minio_bucket: str = "animationforge"
     minio_secure: bool = False
 
+    # ── Licence policy (architecture §3) ─────────────
+    # True (default) blocks every non-commercial / proprietary / unknown-licence provider and model.
+    # Set false only for private, non-commercial use of research-licensed weights.
+    commercial_mode: bool = True
+
     # ── Ollama ───────────────────────────────────────
+    # Qwen3-4B-Instruct (Apache-2.0) replaces qwen2.5:3b, which ships under the non-commercial Qwen
+    # Research Licence. Fallbacks are tried in order and must be pulled *and* licence-compatible.
     ollama_base_url: str = "http://localhost:11434"
-    ollama_model: str = "qwen2.5:3b"
+    ollama_model: str = "qwen3:4b"
+    ollama_fallback_models: str = "phi4-mini,mistral:7b"
     ollama_timeout_seconds: float = 240.0
 
     # ── Audio ────────────────────────────────────────

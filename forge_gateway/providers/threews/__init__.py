@@ -13,6 +13,7 @@ from core.config import get_settings
 from core.errors import ProviderInvocationError
 from core.logging import get_logger
 from forge_gateway.client import MCPProvider
+from forge_gateway.licensing import LicenseClass, LicenseInfo
 
 logger = get_logger(__name__)
 
@@ -33,6 +34,7 @@ class ThreeWSMCPProvider(MCPProvider):
     name = "threews"
     capabilities = THREEWS_CAPABILITIES
     cost_tier = "free_remote"
+    license = LicenseInfo(license_class=LicenseClass.FREEMIUM_SAAS, spdx="LicenseRef-three.ws-SaaS", engine="hosted freemium service; never enabled")
 
     def __init__(self, base_url: str | None = None) -> None:
         self._base_url = base_url or get_settings().threews_mcp_url
