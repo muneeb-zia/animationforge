@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import sys
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator, AsyncIterator
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 import pytest
@@ -12,14 +13,15 @@ import pytest_asyncio
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 
-@pytest_asyncio.fixture
-async def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> AsyncIterator:
+@asynccontextmanager
+async def _running_app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, servers: bool) -> AsyncGenerator:
     monkeypatch.setenv("DATA_DIR", str(tmp_path / "data"))
     monkeypatch.setenv("DATABASE_URL", "")
     monkeypatch.setenv("OLLAMA_BASE_URL", "http://127.0.0.1:9")  # unreachable -> template fallback
     monkeypatch.setenv("RETRY_BACKOFF_SECONDS", "0")
     monkeypatch.setenv("LOG_LEVEL", "WARNING")
     monkeypatch.setenv("API_KEY", "")
+    monkeypatch.setenv("FORGE_SERVERS_ENABLED", "true" if servers else "false")
     from core import config, database
 
     config.get_settings.cache_clear()
@@ -35,3 +37,18 @@ async def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> AsyncIterat
             yield c
     await database.reset_engine()
     config.get_settings.cache_clear()
+
+
+@pytest_asyncio.fixture
+async def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> AsyncIterator:
+    """API with the in-process Tier-0 providers only. The MVP tests use this, so they double as the
+    "every MCP server is down" regression suite."""
+    async with _running_app(tmp_path, monkeypatch, servers=False) as c:
+        yield c
+
+
+@pytest_asyncio.fixture
+async def mcp_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> AsyncIterator:
+    """API with the forge-* MCP servers enabled (spawned lazily, stopped when the app shuts down)."""
+    async with _running_app(tmp_path, monkeypatch, servers=True) as c:
+        yield c

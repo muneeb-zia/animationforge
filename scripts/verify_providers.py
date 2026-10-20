@@ -24,8 +24,8 @@ _ROOT = Path(__file__).resolve().parent.parent
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-COLUMNS = [("name", "PROVIDER"), ("enabled", "ENABLED"), ("status", "HEALTH"), ("license_class", "LICENSE"),
-           ("spdx", "SPDX"), ("version", "VERSION"), ("note", "NOTE")]
+COLUMNS = [("name", "PROVIDER"), ("enabled", "ENABLED"), ("status", "HEALTH"), ("min_tier", "TIER"),
+           ("license_class", "LICENSE"), ("spdx", "SPDX"), ("version", "VERSION"), ("note", "NOTE")]
 
 
 async def collect() -> list[dict[str, Any]]:
@@ -34,16 +34,20 @@ async def collect() -> list[dict[str, Any]]:
     from forge_gateway.router import MCPRouter
 
     registry = build_registry()
-    health = await MCPRouter(registry).health_all()
+    try:
+        health = await MCPRouter(registry).health_all()  # starts each enabled MCP server to ask it
+    finally:
+        await registry.aclose()                          # ...and stops them again: this is a read-only check
     rows: list[dict[str, Any]] = []
     for info in registry.list_providers():
         h = health.get(info["name"], {})
         status = h.get("status", "unknown")
         lic = info["license"]
-        note = info.get("disabled_reason") or h.get("detail") or h.get("error") or ""
+        note = info.get("disabled_reason") or info.get("unavailable_reason") or h.get("detail") or h.get("error") or ""
         rows.append({
             "name": info["name"], "enabled": info["enabled"], "status": status,
             "reachable": status in ("healthy", "degraded"),
+            "min_tier": info["min_tier"], "tier_ok": info["tier_ok"],
             "license_class": lic.get("class", "unknown"), "spdx": lic.get("spdx", ""),
             "engine": lic.get("engine", ""), "version": info["version"], "capabilities": len(info["capabilities"]),
             "note": str(note),

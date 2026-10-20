@@ -1,0 +1,48 @@
+# forge-assembly — mux, thumbnails, captions (SRT/VTT), concat with transitions, quality control.
+# Outranks the in-process `ffmpeg` provider for video.mux / video.thumbnail; the router falls back to it.
+name: forge-assembly
+version: 0.1.0
+transport: stdio
+command: ["${PYTHON}", "-m", "forge_servers.assembly"]
+
+license:
+  class: permissive
+  spdx: MIT
+  engine: "FFmpeg 7.1 GPL-3.0 build, run as an external child process"
+
+cost_tier: free_local
+min_tier: T0
+max_concurrency: 2
+scores: {quality: 0.92, speed: 0.9, reliability: 0.96, consistency: 1.0}
+
+capabilities:
+  video.mux:
+    tool: mux
+    timeout_s: 600
+    path_args: [video, audio, out_path]
+    output_args: [out_path]
+  video.thumbnail:
+    tool: thumbnail
+    timeout_s: 60
+    path_args: [video, out_path]
+    output_args: [out_path]
+  captions.generate:
+    tool: build_captions
+    timeout_s: 30
+    path_args: [out_path]
+    output_args: [out_path]
+  assemble.film:
+    tool: assemble
+    timeout_s: 3600
+    progress: true
+    path_args: ["shots.*", audio_path, out_path]
+    output_args: [out_path]
+  qc.check:
+    tool: qc
+    timeout_s: 600
+    path_args: [video, out_path]
+
+healthcheck: {tool: health, interval_s: 30}
+sandbox:
+  allowed_paths: ["${DATA_DIR}/projects"]
+  network: false

@@ -1,0 +1,237 @@
+"""forge-audio MCP server (architecture §10).
+
+Tools: health, list_voices, synthesize, lipsync, compose_music, mix.
+
+NOTE: deliberately no ``from __future__ import annotations`` in this file. The MCP SDK builds each tool's
+argument schema (and detects the injected ``Context``) by inspecting the real annotations.
+"""
+
+import json
+import os
+import tempfile
+import time
+import wave
+from pathlib import Path
+from typing import Any
+
+import anyio
+import numpy as np
+from mcp.server.mcpserver import Context
+
+from core.errors import ErrorCode
+from core.hardware import worker_tier
+from core.modelstore import find_rhubarb, load_specs
+from forge_servers.audio import loudness, rhubarb, voices
+from forge_servers.audio.kokoro_engine import KokoroEngine
+from forge_servers.common.errors import ForgeToolError, guard, invalid, unavailable
+from forge_servers.common.ffmpeg import ffmpeg_exe, run_ffmpeg
+from forge_servers.common.runtime import envelope, make_server, safe_path
+from services.audio import mixer, music
+from services.render.ffmpeg import probe_duration
+
+SERVER_VERSION = "0.1.0"
+MAX_TEXT = 1000
+MOODS = ("upbeat", "calm", "dramatic", "playful", "mysterious")
+TRIM = ("silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
+        "silenceremove=start_periods=1:start_threshold=-45dB,areverse")  # same trimming as the MVP voice
+
+
+def _rhubarb_version() -> str | None:
+    for s in load_specs():
+        if s.id.startswith("rhubarb-") and find_rhubarb() is not None:
+            return s.id.split("-")[1]
+    return None
+
+
+def version_tag() -> str:
+    """Identity of everything that shapes the output; the gateway keys its result cache on this."""
+    parts = [SERVER_VERSION]
+    if KokoroEngine.status()["available"]:
+        parts.append(KokoroEngine.model_id())
+    if (rb := _rhubarb_version()):
+        parts.append(f"rhubarb-{rb}")
+    return "+".join(parts)
+
+
+VERSION = version_tag()
+app = make_server("forge-audio", VERSION, "Speech synthesis, lip-sync, music and loudness-normalised mixing.")
+
+
+@app.tool()
+@guard
+async def health() -> dict[str, Any]:
+    """Instant, side-effect-free status of every engine this server drives."""
+    kokoro = KokoroEngine.status()
+    rb = find_rhubarb()
+    try:
+        ffmpeg_ok, ffmpeg_detail = bool(ffmpeg_exe()), None
+    except Exception as exc:
+        ffmpeg_ok, ffmpeg_detail = False, str(exc)
+    status = "unhealthy" if not ffmpeg_ok else "healthy" if kokoro["available"] else "degraded"
+    return {"status": status, "pid": os.getpid(), "provider_version": VERSION, "tier": worker_tier().name,
+            "engines": {"kokoro": kokoro,
+                        "rhubarb": {"available": rb is not None, "detail": None if rb else f"run {'python scripts/fetch_models.py'}"},
+                        "ffmpeg": {"available": ffmpeg_ok, "detail": ffmpeg_detail}}}
+
+
+@app.tool()
+@guard
+async def list_voices() -> dict[str, Any]:
+    """Installed voices and which concrete voice each story voice class resolves to."""
+    available = await anyio.to_thread.run_sync(KokoroEngine.voices)
+    return {"voices": [{"id": v, "lang": voices.lang_of(v), "gender": "female" if v[1:2] == "f" else "male"}
+                       for v in sorted(available)],
+            "classes": {c: [v for v in pool if v in available] for c, pool in voices.POOLS.items()},
+            "provider_version": VERSION}
+
+
+@app.tool()
+@guard
+async def synthesize(
+    ctx: Context, text: str, out_path: str, voice: str = "neutral", speaker: str = "",
+    slot: int | None = None, rate: int = 0, speed: float | None = None,
+) -> dict[str, Any]:
+    """Speak *text* into a 44.1 kHz mono WAV at *out_path*.
+
+    ``voice`` is male/female/neutral or a Kokoro voice id. ``slot``/``speaker`` make the choice stable per
+    character. ``rate`` (-10..10) is the MVP's speed knob; ``speed`` overrides it directly.
+    """
+    clean = " ".join(text.split())
+    if not clean:
+        raise invalid("text is empty")
+    if len(clean) > MAX_TEXT:
+        raise invalid(f"text is {len(clean)} characters; the limit is {MAX_TEXT} per call")
+    out = safe_path(out_path, argument="out_path")
+    out.parent.mkdir(parents=True, exist_ok=True)
+
+    await ctx.report_progress(0.05, 1.0, "loading voice model")
+    available = await anyio.to_thread.run_sync(KokoroEngine.voices)
+    chosen = voices.resolve(voice, available, speaker=speaker, slot=slot)
+    spd = speed if speed is not None else voices.speed_from_rate(rate)
+    if not 0.5 <= spd <= 2.0:
+        raise invalid("speed must be between 0.5 and 2.0")
+
+    await ctx.report_progress(0.3, 1.0, f"synthesising ({chosen.voice_id})")
+    t0 = time.perf_counter()
+    samples, sr = await anyio.to_thread.run_sync(KokoroEngine.synthesize, clean, chosen.voice_id, chosen.lang, spd)
+    synth_s = time.perf_counter() - t0
+    if samples.size == 0:
+        raise ForgeToolError(ErrorCode.ENGINE_ERROR, "Kokoro produced no audio")
+
+    await ctx.report_progress(0.85, 1.0, "encoding")
+
+    def encode() -> float:
+        with tempfile.TemporaryDirectory() as tmp:
+            raw = Path(tmp) / "raw.wav"
+            pcm = (np.clip(samples, -1.0, 1.0) * 32767).astype("<i2")
+            with wave.open(str(raw), "wb") as w:
+                w.setnchannels(1)
+                w.setsampwidth(2)
+                w.setframerate(sr)
+                w.writeframes(pcm.tobytes())
+            run_ffmpeg(["-i", str(raw), "-af", TRIM, "-ar", "44100", "-ac", "1", "-sample_fmt", "s16", str(out)])
+        return probe_duration(str(out))
+
+    duration = await anyio.to_thread.run_sync(encode)
+    audio_s = samples.size / sr
+    return envelope(
+        {"path": str(out)}, VERSION,
+        {"synth_seconds": round(synth_s, 3), "audio_seconds": round(audio_s, 3),
+         "real_time_factor": round(synth_s / audio_s, 3) if audio_s else None, "characters": len(clean)},
+        path=str(out), duration=duration, engine="kokoro", voice_id=chosen.voice_id, sample_rate=44100)
+
+
+@app.tool()
+@guard
+async def lipsync(ctx: Context, wav_path: str, out_path: str, text: str = "",
+                  recognizer: str = "pocketSphinx") -> dict[str, Any]:
+    """Mouth shapes (visemes A-H, X) for a speech recording, as an ``animationforge.visemes/1`` JSON file."""
+    if recognizer not in ("pocketSphinx", "phonetic"):
+        raise invalid("recognizer must be 'pocketSphinx' (English) or 'phonetic'")
+    wav = safe_path(wav_path, must_exist=True, argument="wav_path")
+    out = safe_path(out_path, argument="out_path")
+    binary = find_rhubarb()
+    if binary is None:
+        raise unavailable("Rhubarb is not installed: run python scripts/fetch_models.py")
+    out.parent.mkdir(parents=True, exist_ok=True)
+
+    async def progress(p: float) -> None:
+        await ctx.report_progress(min(p, 0.99), 1.0, "analysing speech")
+
+    t0 = time.perf_counter()
+    raw = await rhubarb.run(binary, wav, text, recognizer, timeout=300, on_progress=progress)
+    try:
+        doc = rhubarb.to_viseme_document(raw, engine=f"rhubarb-{_rhubarb_version()}")
+    except (ValueError, KeyError) as exc:
+        raise ForgeToolError(ErrorCode.ENGINE_ERROR, f"unusable Rhubarb output: {exc}") from exc
+    out.write_bytes(json.dumps(doc).encode("utf-8"))  # platform-independent bytes (see assembly/captions)
+    return envelope({"path": str(out)}, VERSION,
+                    {"analysis_seconds": round(time.perf_counter() - t0, 3), "cues": len(doc["cues"])},
+                    path=str(out), cues=len(doc["cues"]), duration=doc["duration"])
+
+
+@app.tool()
+@guard
+async def compose_music(out_path: str, duration: float, mood: str = "upbeat", tempo: int = 110,
+                        seed: int = 1) -> dict[str, Any]:
+    """Procedural, royalty-free background music (deterministic for a given seed)."""
+    if mood not in MOODS:
+        raise invalid(f"mood must be one of {', '.join(MOODS)}")
+    if not 0.5 <= duration <= 600:
+        raise invalid("duration must be between 0.5 and 600 seconds")
+    if not 40 <= tempo <= 220:
+        raise invalid("tempo must be between 40 and 220 BPM")
+    out = safe_path(out_path, argument="out_path")
+    out.parent.mkdir(parents=True, exist_ok=True)
+
+    def build() -> None:
+        music.write_wav(out, music.generate_music(float(duration), mood, int(tempo), int(seed)))
+
+    await anyio.to_thread.run_sync(build)
+    return envelope({"path": str(out)}, VERSION, {"duration": duration}, path=str(out), duration=duration)
+
+
+@app.tool()
+@guard
+async def mix(ctx: Context, out_path: str, duration: float, voice_clips: list[dict[str, Any]] | None = None,
+              music_path: str | None = None, target: str | float = "web", music_gain: float = 0.32,
+              duck_gain: float = 0.12) -> dict[str, Any]:
+    """Mix speech clips over music (music ducks under speech), then normalise to EBU R128.
+
+    ``target``: ``web`` (-14 LUFS), ``broadcast`` (-23 LUFS) or a number of LUFS.
+    """
+    if not 0.5 <= duration <= 3600:
+        raise invalid("duration must be between 0.5 and 3600 seconds")
+    lufs = loudness.resolve_target(target)
+    out = safe_path(out_path, argument="out_path")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    clips = []
+    for i, c in enumerate(voice_clips or []):
+        if "path" not in c or "start" not in c:
+            raise invalid(f"voice_clips[{i}] needs 'path' and 'start'")
+        clips.append({"path": str(safe_path(c["path"], must_exist=True, argument=f"voice_clips.{i}.path")),
+                      "start": float(c["start"])})
+    music_audio = None
+    if music_path:
+        mp = safe_path(music_path, must_exist=True, argument="music_path")
+        music_audio, _ = await anyio.to_thread.run_sync(music.read_wav, mp)
+
+    await ctx.report_progress(0.2, 1.0, "mixing")
+    pre = out.with_name(out.stem + ".premix.wav")
+
+    def build() -> dict[str, Any]:
+        try:
+            mixer.mix_audio(pre, float(duration), music=music_audio, voice_clips=clips,
+                            music_gain=music_gain, duck_gain=duck_gain)
+            info = loudness.normalise(pre, out, lufs)
+            info["after"] = loudness.measure(out)
+            return info
+        finally:
+            pre.unlink(missing_ok=True)
+
+    await ctx.report_progress(0.5, 1.0, "normalising loudness")
+    info = await anyio.to_thread.run_sync(build)
+    return envelope({"path": str(out)}, VERSION,
+                    {"normalised": info["normalised"], "input_lufs": info.get("input_lufs"),
+                     "output": info["after"], "target_lufs": lufs, "clips": len(clips)},
+                    path=str(out))

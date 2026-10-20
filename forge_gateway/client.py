@@ -8,9 +8,13 @@ feeds the licence gate in the registry (architecture §3).
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
+from core.hardware import Tier
 from forge_gateway.licensing import UNDECLARED, LicenseInfo
+
+if TYPE_CHECKING:
+    from forge_gateway.cache import CacheSpec
 
 
 class MCPProvider(ABC):
@@ -32,6 +36,21 @@ class MCPProvider(ABC):
     cost_tier: Literal["free_local", "free_remote", "paid"]
     license: LicenseInfo = UNDECLARED
     version: str = "unversioned"
+    min_tier: Tier = Tier.T0
+
+    # ── optional hooks (defaults keep every MVP provider unchanged) ──
+
+    def cache_spec(self, capability: str) -> CacheSpec | None:
+        """Caching rules for *capability*, or ``None`` if its results must not be cached."""
+        return None
+
+    async def version_tag(self) -> str:
+        """Identity of everything that shapes this provider's output (model ids, engine version)."""
+        return self.version
+
+    async def aclose(self) -> None:
+        """Release processes/connections. Called at application shutdown."""
+        return None
 
     @abstractmethod
     async def health(self) -> dict[str, Any]:

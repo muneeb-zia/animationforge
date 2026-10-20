@@ -50,6 +50,27 @@ model it loaded, with class, SPDX id, engine note, any notice, and a `violations
 `COMMERCIAL_MODE=false` was used with restricted components). An `ATTRIBUTION.txt` for CC-BY assets will be
 added with the asset library (Phase 2); the plan is CC0-only, which needs none.
 
+## MCP servers and copyleft (Phase 1)
+
+Putting each engine behind an MCP server is also a *licensing* boundary: copyleft code can only "infect" the
+process it is loaded into, and the gateway talks to servers over a pipe, not by linking.
+
+| Server | What is inside | Class |
+|---|---|---|
+| `forge-audio` | our code (MIT) + kokoro-onnx (MIT) + Kokoro weights (Apache-2.0) + **phonemizer (GPL-3.0)** and **espeak-ng (GPL-3.0, via espeakng-loader)** loaded *in this process*; Rhubarb (MIT) and FFmpeg (GPL-3.0 build) as child processes | `copyleft` |
+| `forge-assembly` | our code (MIT); FFmpeg GPL-3.0 build as a child process | `permissive` (engine noted) |
+
+Consequences: the API process, the orchestrator and every other server are *not* combined with GPL code. Shipping
+`forge-audio` to a customer (a container image, an installer) is shipping a GPL-3.0 combined work: include the
+GPL text and a written source offer for it. That is easy to comply with — it is our own server plus
+unmodified upstream packages — but it is a launch task, not a nicety. Details and the way to remove the GPL
+dependency entirely are in `PROVIDER_VERIFICATION.md` (findings 7) and `PRODUCT_ROADMAP.md`.
+
+`scripts/fetch_models.py` applies the same gate to downloads: an entry whose licence the current
+`COMMERCIAL_MODE` forbids is refused, every file must match its pinned sha256, and archives are extracted with
+zip-slip and zip-bomb checks. `scripts/audit_deps.py` flags copyleft, non-commercial, unlicensed and
+suspiciously new Python packages before they are added.
+
 ## Known limitations (read before selling anything)
 
 * **Text classification trusts the licence text the model ships with.** Derivative models can carry
@@ -60,8 +81,11 @@ added with the asset library (Phase 2); the plan is CC0-only, which needs none.
   of it (provide the source offer). H.264 output can also carry **patent** licensing obligations for
   distribution, independent of copyright. Needs legal review before a commercial launch.
 * **OS text-to-speech** (SAPI/`say`/espeak-ng) is classed `community`: we do not control the redistribution
-  terms of audio generated with a vendor voice. Phase 1 replaces it with Kokoro (Apache-2.0, to be verified)
-  as the primary voice.
+  terms of audio generated with a vendor voice. Since Phase 1 the primary voice is **Kokoro-82M** (Apache-2.0
+  weights, verified); the OS voice is only the fallback when the audio server is unavailable. A film made with the
+  fallback says so in `LICENSES.json` (`local_audio`, class `community`).
+* **`espeakng-loader` ships a native espeak-ng library with no licence file and no repository link.** Upstream
+  espeak-ng is GPL-3.0-or-later. Isolated in the forge-audio process, but replace it before a commercial launch.
 * This is an engineering control, **not legal advice**.
 
 ## Adding a provider

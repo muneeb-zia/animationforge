@@ -33,6 +33,22 @@ static table wherever the table has an entry (`tests/integration/test_ollama_mod
 | deepseek-r1:1.5b / 7b | MIT License (DeepSeek) | permissive — but see *Limitations* in `LICENSING.md`: distilled models can carry base-model terms |
 | delcargo-ava | Llama 3.1 Community License (a local custom model) | community |
 
+## Verified (Phase 1)
+
+Dates 2026-10-19/20. Machine: i7-12650H (16 threads), RTX 3050 4 GB (not used by anything in Phase 1).
+
+| name | url | version | code licence | weights licence | class | tier | verified | status |
+|---|---|---|---|---|---|---|---|---|
+| **kokoro-onnx** | https://github.com/thewh1teagle/kokoro-onnx | `0.6.1` (PyPI 2026-08-19; repo README: "kokoro-onnx: MIT") | MIT | n/a | permissive | T0 | Installs on Python 3.13 without PyTorch. Real synthesis on this CPU. | **adopted**, pinned `==0.6.1` |
+| **Kokoro-82M** weights, ONNX build | https://huggingface.co/hexgrad/Kokoro-82M · release `model-files-v1.1` | `kokoro-v1.0.onnx` fp32, 325,505,369 B, sha256 `beb0d184…df3a` (GitHub release digest) | Apache-2.0 | Apache-2.0 (HF card; trained on "permissive/non-copyrighted audio", no extra restrictions stated) | permissive | T0 | **Measured RTF 0.22** (1.2 s to speak 5.6 s) and 0.28 on 49-char lines; 54 voices (`voices-v1.0.bin`, sha256 `bca610b8…bf7d`). | **adopted** |
+| Kokoro int8 ONNX | same release | `kokoro-v1.0.int8.onnx`, 114 MB | Apache-2.0 | Apache-2.0 | permissive | — | **RTF 2.4, ~10× slower than fp32 on this CPU** (thread count made no difference). | **rejected** (removed from the manifest) |
+| **Rhubarb Lip Sync** | https://github.com/DanielSWolf/rhubarb-lip-sync | `v1.14.0` (2025-04-03; repo pushed 2026-06-16) | MIT (`LICENSE.md`) | n/a (bundled PocketSphinx/CMU models and 14 other components: BSD/MIT/Boost/WTFPL/Unicode — none non-commercial) | permissive | T0 | Windows zip 87,374,842 B. **sha256 `62fa416a…` computed on first fetch** (upstream publishes none: trust-on-first-use, recorded in `config/models.lock.json`). Ran on Kokoro audio: 17 cues in 1.8 s for 2.9 s of speech; JSON + `--machineReadable` progress verified. | **adopted** |
+| **onnxruntime** | https://github.com/microsoft/onnxruntime | pinned `1.30.0` (2026-09-10, 39 days old) | MIT | n/a | permissive | T0 | CPU provider only. `1.31.0` (11 days old at audit) deliberately not used. | **adopted** |
+| **phonemizer** | https://github.com/bootphon/phonemizer | `3.4.0` (2026-07-31) | **GPL-3.0-or-later** (metadata + classifier) | n/a | **copyleft** | T0 | Hard dependency of kokoro-onnx; runs inside the forge-audio server process only. | **adopted with conditions** (see `LICENSING.md`) |
+| **espeakng-loader** | https://pypi.org/project/espeakng-loader/ | `0.2.4` (2025-01-17) | **no licence file, no licence metadata, no repository URL** | bundles `espeak-ng.dll` (419 KB) + language data; upstream espeak-ng is **GPL-3.0-or-later** (README; with BSD-2/Apache/UCD parts) | **copyleft, provenance unverified** | T0 | Hard dependency of kokoro-onnx. | **adopted with conditions** (see *Findings* 7) |
+| **Piper** (`rhasspy/piper`) | https://github.com/rhasspy/piper | archived 2025-10-06; successor `OHF-Voice/piper1-gpl` | MIT (archived repo) / successor GPL (name + README notice; licence text not read) | per voice, **not checked** | — | T0 | Not run. The MVP's optional Piper hook (`PIPER_BINARY`) is unchanged. | **not adopted** (Kokoro is primary; revisit only for languages Kokoro lacks) |
+| **MCP SDK behaviours** (`mcp==2.3.0`) | — | — | MIT | — | permissive | T0 | Spiked and then covered by tests: progress callbacks (`Context.report_progress` ↔ `progress_callback`); `ToolError("[CODE] …")` reaches the client as text, any other exception is reduced to `Error executing tool X`; bad arguments produce a pydantic validation text; a **print inside a tool call is safe** (the SDK claims fd 1) but a **print at import time before `run()` corrupts the stream**; `MCPError.code == -32000` means "connection closed". | **adopted** |
+
 ## Findings that changed the plan
 
 1. **`mcp` 2.x is a different API from 1.x.** `mcp.server.fastmcp` now raises `ModuleNotFoundError`;
@@ -50,11 +66,32 @@ static table wherever the table has an entry (`tests/integration/test_ollama_mod
 3. **`qwen2.5:3b` is non-commercial** — confirmed from both the model card and the licence text shipped in
    the locally installed weights. It was the MVP default and is still named in the developer's `.env`.
 
+### Phase 1 findings
+
+4. **Smaller is not faster: int8 Kokoro is ~10× slower than fp32** on this CPU (RTF 2.4 vs 0.22). The quantised
+   kernels fall off the fast path; threads did not help. Benchmark before assuming — the manifest now lists only fp32.
+5. **`scripts/audit_deps.py` shows the whole dependency tree is "young".** A fresh resolve today pulls packages
+   released 0–11 days ago (pydantic-settings *today*, starlette 2 days, SQLAlchemy 3 days …). The MVP's own
+   dependencies are unpinned (`>=`). Pinned and audited so far: `mcp`, `jsonpatch`, `jsonpointer`, `pyyaml`,
+   `kokoro-onnx`, `onnxruntime`. `requirements.lock.txt` snapshots the known-good set (73 packages, passes 330
+   tests) but is **not hash-pinned**: a hash-locked install is required before the first customer release.
+6. **Output files must not depend on the OS.** `Path.write_text` turned `\n` into `\r\n` on Windows, so identical
+   captions hashed differently per platform (constraint C6). Servers now write bytes.
+7. **`espeakng-loader` is an opaque native binary.** It loads an unlicensed-looking `espeak-ng.dll` from a package
+   with no repo link. Mitigations in place: it only ever loads inside the forge-audio process (own process, scrubbed
+   environment, sandboxed paths, no `.env`). **Before a commercial launch** replace it with a system-installed
+   espeak-ng of known provenance or, better, drop `phonemizer`/espeak entirely via `misaki` (Apache-2.0 G2P) and
+   `kokoro.create(..., is_phonemes=True)` — recorded in `PRODUCT_ROADMAP.md`.
+8. **MCP progress callbacks run in a different task context** than the call that asked for them (the SDK's
+   receive-loop task copied its context when the *session* started). Per-call data must be captured in the calling
+   task. A unit test had passed by accident until a test that warms the session first was added.
+9. **A circuit breaker must never skip the last remaining provider**: it only converts a slow failure into an instant
+   one and blocks recovery after the engine is repaired (found by the existing resilience test).
+
 ## Pending (will be verified in the phase that introduces them — nothing below is wired in yet)
 
 | project | phase | notes |
 |---|---|---|
-| Kokoro-82M, Piper, Rhubarb Lip Sync | 1 | The `forge-audio` server |
 | Blender (LTS to pin), Rigify, `ahujasid/blender-mcp`, Quaternius / Kenney / Poly Haven packs | 2 | Needs Blender installed (user step) |
 | ComfyUI + community ComfyUI MCP servers, SD 1.5, IP-Adapter, ControlNet | 3 | Needs ComfyUI installed (user step) |
 | MediaPipe, MoMask/MDM, Quaternius animation packs | 4 | |

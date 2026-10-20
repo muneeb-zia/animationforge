@@ -1,0 +1,202 @@
+{
+  "server": "forge-assembly",
+  "tools": [
+    {
+      "description": "Join rendered shot videos into one film, optionally with a uniform transition and a replacement audio track.\n\nClips are normalised to the first clip's size and frame rate, so shots from different renderers can be\njoined. Per-shot transitions arrive with the Phase 2 compositor; here one transition applies to every join.",
+      "input_schema": {
+        "properties": {
+          "audio_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Audio Path"
+          },
+          "crf": {
+            "default": 20,
+            "title": "Crf",
+            "type": "integer"
+          },
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "preset": {
+            "default": "veryfast",
+            "title": "Preset",
+            "type": "string"
+          },
+          "shots": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Shots",
+            "type": "array"
+          },
+          "transition": {
+            "default": "cut",
+            "title": "Transition",
+            "type": "string"
+          }
+        },
+        "required": [
+          "shots",
+          "out_path"
+        ],
+        "title": "assembleArguments",
+        "type": "object"
+      },
+      "name": "assemble"
+    },
+    {
+      "description": "Write SRT or WebVTT from ``[{start, end, text, speaker?}]`` (absolute seconds).",
+      "input_schema": {
+        "properties": {
+          "format": {
+            "default": "srt",
+            "title": "Format",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lines",
+          "out_path"
+        ],
+        "title": "build_captionsArguments",
+        "type": "object"
+      },
+      "name": "build_captions"
+    },
+    {
+      "description": "",
+      "input_schema": {
+        "properties": {},
+        "title": "healthArguments",
+        "type": "object"
+      },
+      "name": "health"
+    },
+    {
+      "description": "Combine a silent video with an audio track (video is stream-copied, audio becomes AAC).",
+      "input_schema": {
+        "properties": {
+          "audio": {
+            "title": "Audio",
+            "type": "string"
+          },
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "video": {
+            "title": "Video",
+            "type": "string"
+          }
+        },
+        "required": [
+          "video",
+          "audio",
+          "out_path"
+        ],
+        "title": "muxArguments",
+        "type": "object"
+      },
+      "name": "mux"
+    },
+    {
+      "description": "Quality-control a video: decodable, duration, A/V sync, black/frozen picture, silence, loudness, clipping.\n\nReturns ``status`` (pass/warn/fail) plus every check with its measured value. Writes the full report\nas JSON when ``out_path`` is given.",
+      "input_schema": {
+        "properties": {
+          "expect_audio": {
+            "default": true,
+            "title": "Expect Audio",
+            "type": "boolean"
+          },
+          "expect_duration": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expect Duration"
+          },
+          "out_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Out Path"
+          },
+          "target_lufs": {
+            "default": -14.0,
+            "title": "Target Lufs",
+            "type": "number"
+          },
+          "video": {
+            "title": "Video",
+            "type": "string"
+          }
+        },
+        "required": [
+          "video"
+        ],
+        "title": "qcArguments",
+        "type": "object"
+      },
+      "name": "qc"
+    },
+    {
+      "description": "One frame of *video* at *t* seconds as an image (PNG/JPG by extension).",
+      "input_schema": {
+        "properties": {
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "t": {
+            "default": 1.0,
+            "title": "T",
+            "type": "number"
+          },
+          "video": {
+            "title": "Video",
+            "type": "string"
+          }
+        },
+        "required": [
+          "video",
+          "out_path"
+        ],
+        "title": "thumbnailArguments",
+        "type": "object"
+      },
+      "name": "thumbnail"
+    }
+  ]
+}

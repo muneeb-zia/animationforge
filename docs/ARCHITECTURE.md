@@ -97,6 +97,58 @@ Properties:
 **Tooling.** `scripts/verify_providers.py` prints one row per provider (enabled, health, licence class, SPDX,
 version, note); `--json` and `--strict` (exit 1 if an enabled provider is unreachable).
 
+## v2 gateway and MCP servers (Phase 1)
+
+```
+ pipeline stage ──► ctx.invoke("voice.synthesize", payload)
+                          │
+                    MCPRouter.invoke  ── ranked providers (score), pinning (only/exclude), tier filter
+                          │   per provider:  circuit breaker → result cache → provider.invoke → audit + events
+        ┌─────────────────┴──────────────────┐
+  ManifestProvider (forge-audio)        in-process provider (local_audio)   ← Tier-0 fallback
+        │  sandbox check (core/sandbox)
+        │  ServerSession: owner task, supervised stdio connection, timeout→kill, backoff, orphan reaping
+        ▼  MCP over stdio (official SDK, mcp==2.3.0)
+  python -m forge_servers.audio      Kokoro · Rhubarb · music · EBU R128 mixer   (own process, scrubbed env)
+  python -m forge_servers.assembly   mux · thumbnails · captions · concat · QC
+```
+
+**Gateway** (`forge_gateway/`): `manifest.py` (YAML → validated model, `${VARS}` expanded, unknown fields are
+errors), `sessions.py` (supervised connection), `mcp_provider.py` (manifest ↔ provider adapter, output
+validation), `artifacts.py` (hash/size/MIME of everything a server claims it wrote), `circuit.py`, `cache.py`,
+`router.py`, `loader.py` (build the registry), `providers/legacy_inprocess.py` (the MVP providers as fallback).
+
+**Servers** (`forge_servers/`): each tool is `async`, wrapped in `guard` (every failure becomes
+`[CODE] message` with a stable code: `INVALID_INPUT`, `ENGINE_UNAVAILABLE`, `TIMEOUT`, `ENGINE_ERROR`), validates
+its own paths against the sandbox the gateway hands it (`FORGE_ALLOWED_PATHS`), and returns the standard
+envelope `{outputs, metrics, provider_version}` plus the MVP's flat keys so it is a drop-in for its fallback.
+
+**Failure semantics** (all covered by tests against real subprocesses):
+
+| Situation | Behaviour |
+|---|---|
+| Server not installed / models missing | `ENGINE_UNAVAILABLE` → router falls back; start retried with 1 s, 2 s, 4 s … 30 s backoff, never in a tight loop |
+| Call exceeds its manifest `timeout_s` | Process killed (tree), `TIMEOUT`, fresh process on the next call |
+| Server dies mid-call | `ENGINE_UNAVAILABLE`, respawn on next call |
+| 3 consecutive failures | Circuit opens: provider skipped instantly while a fallback exists; one probe after 30 s. The **last** provider is never skipped |
+| Caller mistake (`INVALID_INPUT`) | Never counts against the provider |
+| Voice engine changes part-way through a film | All lines re-recorded with the surviving engine: one narrator per film |
+| Server writes an empty/oversized file or outside its sandbox | Rejected at the boundary |
+
+**Security posture of a server process:** its environment is the SDK's minimal default plus a short list of
+*non-secret* settings; `FORGE_NO_DOTENV=1` stops it reading the repo's `.env`; path arguments are checked twice
+(gateway and server) against `${DATA_DIR}/projects`; stdout is the protocol channel and is verified clean at
+start-up by a test. OS-level network isolation is declared in the manifest but not enforced until containers (Phase 7).
+
+**Result cache** (`data/cache`): key = `sha256(capability, server version tag, inputs minus output paths, input
+file *contents* for declared content args, namespace)`. A hit copies the stored file to the caller's output path.
+Entries are hash-verified on read, written atomically, and pruned least-recently-used to a byte budget. Repeated
+identical TTS requests are byte-stable *because of* this cache (ONNX inference itself is not bit-reproducible).
+
+**Live events:** `core/events.py` has a thread-safe per-project hub (bounded queues, drop-oldest) feeding
+`GET /api/v1/projects/{id}/events` (SSE). Providers publish `job.progress`, the router `provider.fallback`, the
+runner `stage.started/completed`.
+
 ## Deviations (v2)
 
 | Architecture document | Implemented | Why |
@@ -108,10 +160,22 @@ version, note); `--json` and `--strict` (exit 1 if an enabled provider is unreac
 | `jsonpatch` (any version) | Pinned `jsonpatch==1.33`, `jsonpointer==3.0.0` | Newer releases were hours old after years of silence and unvetted. See `PROVIDER_VERIFICATION.md`. |
 | Default LLM `qwen3:4b/8b` (§6.1) | `qwen3:4b` default **but not yet pulled** here; chain falls back to `phi4-mini` → `mistral:7b` | Both fallbacks are installed and licence-verified; the architecture text names Mistral 7B / Llama 3.1 as fallbacks, `phi4-mini` (MIT, 3.8B) was added because it fits a 4 GB GPU. |
 | Phase 0 acceptance: existing tests untouched | One fixture line added to `tests/unit/test_registry_router.py` (`Fake.license = …`) | An undeclared licence is blocked by design; the test double needed a declaration. No assertion changed. |
+| API v2 path `/api/v2/projects/{id}/events` (§13) | SSE at `/api/v1/projects/{id}/events` | v1 is the only API today; the route moves with the rest of API v2 in Phase 6. Same payloads. |
+| Redis pub/sub for progress (§9.3) | In-process thread-safe event hub | Correct for one machine; the `publish`/`subscribe` surface is what Redis will sit behind (Phase 6/7). |
+| `forge-audio.search_sfx` (§10) | Not implemented | No CC0 SFX library exists yet (Phase 2 asset library). Listing a tool that returns nothing would be a stub dressed as a feature. |
+| `forge-assembly.encode(frames → video)` (§10) | Not implemented | Needs Blender frame sequences (Phase 2). |
+| `assemble(shots, transitions, …)` with per-shot transitions (§10) | One uniform transition (`cut`, `dissolve:d`, `fade:d`, `wipe:d`) | Per-shot transitions arrive with the Phase 2 compositor. |
+| Server `transport: stdio \| streamable_http \| sse` (§9.2) | stdio implemented and tested; the others are accepted by the manifest but raise "not wired yet" | Remote workers are Phase 7; claiming untested transports would be dishonest. |
+| TTS chain "Kokoro → Piper → OS voices" (§6.8) | Kokoro → OS voice (Piper only via the MVP's optional `PIPER_BINARY`) | The Piper project is archived (successor is GPL); Kokoro covers the need. |
+| Kokoro weights int8/fp16 for speed on small machines | fp32 only | Measured: int8 was ~10× *slower* here. |
+| Circuit breaker always applies (§9.3) | Never skips the last remaining provider | Skipping it blocks recovery after the user fixes the engine (found by the resilience test). |
+| Test fixture `client` uses MCP servers | `client` uses in-process providers only; `mcp_client` enables servers | Keeps the 52 MVP tests hermetic (they now double as the "all MCP down" suite); new e2e tests use `mcp_client`. |
+| Servers in `forge_servers/` standalone | They import `core.*` / `services.audio` / `services.render.ffmpeg` | Shared Tier-0 libraries, same distribution; "standalone" means independently runnable, not dependency-free. |
 
 ## Verification status
-Tested locally (Windows, Python 3.13): unit, contract, golden, full E2E through the API (including
-failure → resume, reject → regenerate, restart recovery), real Ollama story (`phi4-mini`), real SAPI
-voice-over, real MP4 with `LICENSES.json`.
-**Not verified**: Postgres/Celery/MinIO mode, Docker build, macOS/Linux TTS paths, Piper, `qwen3:4b` (not
-pulled), any external MCP engine.
+Tested locally (Windows, Python 3.13), 330 tests: unit, contract (real MCP server subprocesses), golden, full
+E2E through the API (failure → resume, reject → regenerate, restart recovery, **Kokoro voice through MCP,
+audio server killed mid-run → OS-voice fallback → run completes, cache hits on a second identical run**), live
+SSE over HTTP, real Ollama story (`phi4-mini`), real Kokoro + Rhubarb + EBU R128 mix + QC + captions.
+**Not verified**: Postgres/Celery/MinIO mode, Docker build, macOS/Linux (every Phase 1 path is exercised on
+Windows only), `qwen3:4b` (not pulled), any external MCP engine, `streamable_http`/`sse` transports, GPU use.

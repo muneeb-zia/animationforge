@@ -13,6 +13,20 @@ enabled providers by score (spec §5); on failure the router tries the next one 
 | `local_audio` | `voice.synthesize`, `music.generate`, `audio.mix` | SAPI / say / espeak / Piper; procedural music; ducking mixer |
 | `ffmpeg` | `video.mux`, `video.thumbnail` | Bundled via imageio-ffmpeg |
 
+## MCP servers (Phase 1) — real, tested, enabled by default
+
+Real MCP servers over stdio, declared in `config/mcp_servers/*.yaml` and started lazily by the gateway. Each
+outranks the in-process provider for the same capability; the router falls back to the in-process one if the
+server is missing, crashed, or timing out (`FORGE_SERVERS_ENABLED=false` turns them all off).
+
+| Server | Capabilities | Tools | Fallback |
+|---|---|---|---|
+| `forge-audio` | `voice.synthesize` (Kokoro-82M), `lipsync.visemes` (Rhubarb), `music.generate`, `audio.mix` (EBU R128 −14/−23 LUFS) | `health`, `list_voices`, `synthesize`, `lipsync`, `compose_music`, `mix` | `local_audio` (OS voice, MVP mixer); no fallback for lip-sync (optional) |
+| `forge-assembly` | `video.mux`, `video.thumbnail`, `captions.generate` (SRT/VTT), `assemble.film` (concat + dissolve/fade/wipe), `qc.check` | `health`, `mux`, `thumbnail`, `build_captions`, `assemble`, `qc` | `ffmpeg` for mux/thumbnail; captions and QC are skipped with a warning |
+
+Tool schemas are snapshotted in `docs/provider_snapshots/` and checked by the contract tests
+(`python scripts/snapshot_tools.py --check`). Operational detail: `docs/RUNBOOK.md`.
+
 ## External engines (disabled; `ENABLE_EXTERNAL_PROVIDERS=true` to register as active)
 
 `blender`, `comfyui`, `godot`, `unity`, `pinoc`, `threews` — HTTP adapters (`POST {url}/invoke`,

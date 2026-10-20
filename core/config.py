@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -15,7 +16,9 @@ class Settings(BaseSettings):
     """Application-wide settings loaded from environment variables / .env file."""
 
     model_config = SettingsConfigDict(
-        env_file=str(_REPO_ROOT / ".env"),
+        # MCP servers are spawned with FORGE_NO_DOTENV=1: they get the few non-secret settings they need via
+        # their environment and must not be able to read the repo's .env (API keys, DB passwords).
+        env_file=None if os.environ.get("FORGE_NO_DOTENV") else str(_REPO_ROOT / ".env"),
         env_file_encoding="utf-8",
         extra="ignore",
     )
@@ -70,6 +73,21 @@ class Settings(BaseSettings):
     piper_binary: str = ""  # optional path to piper executable
     piper_model_male: str = ""
     piper_model_female: str = ""
+
+    # ── Model store + MCP servers (Phase 1) ──────────
+    config_dir: str = str(_REPO_ROOT / "config")  # mcp_servers/*.yaml, models.yaml
+    models_dir: str = str(_REPO_ROOT / "models")  # downloaded weights/binaries (scripts/fetch_models.py)
+    rhubarb_binary: str = ""  # optional explicit path; else discovered under models_dir/rhubarb
+    kokoro_model: str = "kokoro-v1.0-fp32"  # id in config/models.yaml (fp32: ~10x faster than int8 on CPU)
+    # Spawn the forge-* MCP servers (forge-audio, forge-assembly). When false, or when a server is
+    # unavailable, the in-process MVP providers serve every capability.
+    forge_servers_enabled: bool = True
+    # Hardware tier of this worker (architecture §4): "auto" probes nvidia-smi; or force T0..T3.
+    worker_tier: str = "auto"
+    # Circuit breaker (per provider): open after N consecutive failures, probe again after the cooldown.
+    breaker_failures: int = 3
+    breaker_cooldown_seconds: float = 30.0
+    result_cache_enabled: bool = True
 
     # ── MCP Provider URLs (optional external providers) ─
     enable_external_providers: bool = False

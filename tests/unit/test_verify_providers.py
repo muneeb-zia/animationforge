@@ -38,11 +38,15 @@ async def test_collect_reports_licence_version_and_reachability_for_every_provid
     mod = load_script()
     rows = await mod.collect()
     by_name = {r["name"]: r for r in rows}
-    assert {"ollama", "template_story", "procedural2d", "local_audio", "ffmpeg", "blender", "pinoc"} <= set(by_name)
+    assert {"ollama", "template_story", "procedural2d", "local_audio", "ffmpeg", "blender", "pinoc",
+            "forge-audio", "forge-assembly"} <= set(by_name)
     for r in rows:
         assert {"name", "enabled", "license_class", "spdx", "version", "status", "reachable"} <= set(r)
         assert r["license_class"] != "unknown", f"{r['name']} has no declared licence"
     assert by_name["procedural2d"]["reachable"] is True
+    for server in ("forge-audio", "forge-assembly"):  # real MCP servers: started for the check, stopped after
+        assert by_name[server]["reachable"] is True and by_name[server]["min_tier"] == "T0", server
+    assert by_name["forge-audio"]["license_class"] == "copyleft"
     assert by_name["ollama"]["reachable"] is False  # dead port in this fixture
     # freemium SaaS stubs are present in the table but can never be switched on
     assert by_name["pinoc"]["enabled"] is False and by_name["pinoc"]["license_class"] == "freemium-saas"

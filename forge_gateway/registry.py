@@ -17,8 +17,10 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+from core import hardware
 from core.config import get_settings
 from core.errors import LicenseViolationError, ProviderNotFoundError
+from core.hardware import Tier
 from core.logging import get_logger
 from forge_gateway.client import MCPProvider
 from forge_gateway.licensing import evaluate_license
@@ -84,10 +86,17 @@ class MCPRegistry:
     allowed for ``commercial_mode`` is registered *disabled* and cannot be switched on.
     """
 
-    def __init__(self, commercial_mode: bool | None = None) -> None:
+    def __init__(self, commercial_mode: bool | None = None, worker_tier: Tier | None = None) -> None:
         self._providers: dict[str, RegisteredProvider] = {}
         # Safe default: read the deployment setting, which itself defaults to the strict mode.
         self.commercial_mode = get_settings().commercial_mode if commercial_mode is None else commercial_mode
+        self._tier = worker_tier  # None -> probed lazily (nvidia-smi) the first time it matters
+
+    @property
+    def worker_tier(self) -> Tier:
+        if self._tier is None:
+            self._tier = hardware.worker_tier()
+        return self._tier
 
     # ── Registration ──────────────────────────────────
 
@@ -180,6 +189,10 @@ class MCPRegistry:
                 "license": e.provider.license.as_dict(),
                 "version": e.provider.version,
                 "disabled_reason": e.disabled_reason,
+                "min_tier": e.provider.min_tier.name,
+                "tier_ok": e.provider.min_tier <= self.worker_tier,
+                "unavailable_reason": None if e.provider.min_tier <= self.worker_tier else
+                f"needs tier {e.provider.min_tier.name}, this worker is {self.worker_tier.name}",
             }
             for e in self._providers.values()
         ]
@@ -203,5 +216,13 @@ class MCPRegistry:
         return [
             e
             for e in self._providers.values()
-            if e.enabled and e.provider.supports(capability)
+            if e.enabled and e.provider.supports(capability) and e.provider.min_tier <= self.worker_tier
         ]
+
+    async def aclose(self) -> None:
+        """Shut down every provider that holds a process or connection (application shutdown)."""
+        for entry in self._providers.values():
+            try:
+                await entry.provider.aclose()
+            except Exception as exc:  # shutdown must visit every provider even if one misbehaves
+                logger.warning("registry.close_failed", provider=entry.provider.name, error=str(exc))

@@ -1,0 +1,53 @@
+# forge-audio — neural speech (Kokoro), lip-sync (Rhubarb), procedural music, EBU R128 mixing.
+# Outranks the in-process `local_audio` provider for the same capabilities; the router falls back to it
+# (OS voice + the MVP mixer) if this server is missing, crashed or timing out.
+name: forge-audio
+version: 0.1.0
+transport: stdio
+command: ["${PYTHON}", "-m", "forge_servers.audio"]
+
+license:
+  class: copyleft            # phonemizer (GPL-3.0) + espeak-ng (GPL-3.0) are loaded inside this process
+  spdx: MIT                  # our server code
+  engine: "Kokoro-82M via kokoro-onnx (MIT); phonemizer/espeakng-loader GPL-3.0 in-process (this server only); Rhubarb MIT and FFmpeg GPL-3.0 as child processes"
+  weights_class: permissive
+  weights_spdx: Apache-2.0   # Kokoro-82M
+
+cost_tier: free_local
+min_tier: T0                 # Kokoro runs on CPU (RTF ~0.25 on the dev laptop)
+max_concurrency: 1           # one synthesis at a time: the ONNX session is not re-entrant and RAM is finite
+scores: {quality: 0.85, speed: 0.7, reliability: 0.9, consistency: 1.0}
+
+capabilities:
+  voice.synthesize:
+    tool: synthesize
+    timeout_s: 120
+    progress: true
+    cacheable: true
+    path_args: [out_path]
+    output_args: [out_path]
+  lipsync.visemes:
+    tool: lipsync
+    timeout_s: 300
+    progress: true
+    cacheable: true
+    path_args: [wav_path, out_path]
+    output_args: [out_path]
+    content_args: [wav_path]   # cache on the audio's bytes, not on which project folder it sits in
+  music.generate:
+    tool: compose_music
+    timeout_s: 120
+    cacheable: true
+    path_args: [out_path]
+    output_args: [out_path]
+  audio.mix:
+    tool: mix
+    timeout_s: 300
+    progress: true
+    path_args: [out_path, music_path, "voice_clips.*.path"]
+    output_args: [out_path]
+
+healthcheck: {tool: health, interval_s: 30}
+sandbox:
+  allowed_paths: ["${DATA_DIR}/projects"]
+  network: false

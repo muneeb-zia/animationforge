@@ -62,8 +62,10 @@ class StageContext:
     def rel(self, path: Path | str) -> str:
         return relative_to_project(self.project_id, path)
 
-    async def invoke(self, capability: str, payload: dict[str, Any]) -> dict[str, Any]:
-        result = await self.router.invoke(capability, payload, project_id=self.project_id)
+    async def invoke(self, capability: str, payload: dict[str, Any], *, only: list[str] | None = None,
+                     exclude: list[str] | None = None) -> dict[str, Any]:
+        result = await self.router.invoke(capability, payload, project_id=self.project_id,
+                                          only=only, exclude=exclude)
         provider = result.get("_provider", "unknown")
         self.current_provider = provider
         self.state.providers_used[capability] = provider
@@ -225,6 +227,83 @@ def retarget(tl: dict[str, Any], *, short_side: int, fmt: str, fps: int) -> dict
     return {**tl, "width": w, "height": h, "fps": fps}
 
 
+def _voice_slots(characters: list[dict[str, Any]]) -> dict[str, int]:
+    """Each character's index among those sharing its voice class (male #0, male #1, female #0 …).
+
+    Sent with every line so the audio engine gives two male characters two *different* voices, and the same
+    character the same voice in every line and every re-run.
+    """
+    seen: dict[str, int] = {}
+    slots: dict[str, int] = {}
+    for c in characters:
+        cls = c.get("voice", "neutral")
+        slots[c["id"]] = seen.get(cls, 0)
+        seen[cls] = seen.get(cls, 0) + 1
+    return slots
+
+
+async def _speak_all(
+    ctx: StageContext, lines: list[tuple[str, str, str]], voices: dict[str, str], slots: dict[str, int],
+    audio_dir: Path, ver: int,
+) -> tuple[dict[str, float], dict[str, str], str | None]:
+    """Synthesise every dialogue line with ONE voice engine.
+
+    Lines are tried through the normal fallback chain. If the engine changed part-way (Kokoro died, the OS
+    voice took over), the film would have two different narrators, so everything is re-synthesised with the
+    engine that is still alive. If even that fails, the mixed result is kept and flagged rather than lost.
+    """
+    async def run(only: list[str] | None) -> tuple[dict[str, float], dict[str, str], str | None, list[str], list[Any]]:
+        durations: dict[str, float] = {}
+        clips: dict[str, str] = {}
+        providers: list[str] = []
+        records: list[Any] = []
+        engine: str | None = None
+        for key, text, cid in lines:
+            out = audio_dir / f"{key}.wav"
+            res = await ctx.invoke("voice.synthesize", {
+                "text": text, "voice": voices.get(cid, "neutral"), "out_path": str(out),
+                "speaker": cid, "slot": slots.get(cid, 0)}, only=only)
+            durations[key] = float(res["duration"])
+            clips[key] = str(out)
+            engine = res.get("engine")
+            providers.append(res["_provider"])
+            records.append((out, res["_provider"], key))
+        return durations, clips, engine, providers, records
+
+    durations, clips, engine, providers, records = await run(None)
+    if len(set(providers)) > 1:
+        survivor = providers[-1]
+        try:
+            durations, clips, engine, providers, records = await run([survivor])
+            ctx.state.warnings.append(
+                f"The voice engine changed during synthesis; all lines were re-recorded with '{survivor}' "
+                "so every character keeps one consistent voice.")
+        except Exception:
+            ctx.state.warnings.append(
+                "The voice engine changed part-way through; some characters may sound different between shots.")
+    for out, provider, key in records:
+        ctx.asset("voice_line", out, provider, ver, line=key)
+    return durations, clips, engine
+
+
+async def _lipsync_all(ctx: StageContext, clips: dict[str, str], texts: dict[str, str], audio_dir: Path,
+                       ver: int) -> dict[str, str]:
+    """Mouth-shape timelines for each voiced line (best effort: the 2D renderer does not need them yet,
+    the 3D compiler will). Stops at the first failure instead of paying a timeout per line."""
+    out: dict[str, str] = {}
+    for key, wav in clips.items():
+        target = audio_dir / f"{key}.visemes.json"
+        try:
+            res = await ctx.invoke("lipsync.visemes", {"wav_path": wav, "out_path": str(target),
+                                                       "text": texts.get(key, "")})
+        except Exception as exc:
+            if "No provider registered" not in str(exc):  # not installed at all is normal, a failure is not
+                ctx.state.warnings.append(f"Lip-sync data unavailable ({str(exc)[:120]}); continuing without it.")
+            break
+        out[key] = ctx.asset("visemes", target, res["_provider"], ver, line=key)
+    return out
+
+
 async def plan_shots(ctx: StageContext) -> None:
     """Voice synthesis (to fix real timing), timeline, music and storyboard stills."""
     ver = ctx.version("shots", bump=True)
@@ -232,35 +311,30 @@ async def plan_shots(ctx: StageContext) -> None:
     audio_dir = ctx.dir / "audio" / f"v{ver}"
     audio_dir.mkdir(parents=True, exist_ok=True)
     voices = {c["id"]: c.get("voice", "neutral") for c in ctx.state.story["characters"]}
+    slots = _voice_slots(ctx.state.story["characters"])
 
     durations: dict[str, float] = {}
     clips: dict[str, str] = {}
+    texts: dict[str, str] = {}
     engine: str | None = None
     if b.get("voice", True):
-        for sh in ctx.state.story["shots"]:
-            for i, line in enumerate(sh["dialogue"]):
-                key = f"{sh['id']}_{i}"
-                out = audio_dir / f"{key}.wav"
-                try:
-                    res = await ctx.invoke("voice.synthesize", {
-                        "text": line["text"], "voice": voices.get(line["character_id"], "neutral"),
-                        "out_path": str(out)})
-                except Exception as exc:
-                    ctx.state.warnings.append(f"Voice-over unavailable ({exc}); continuing without speech.")
-                    durations, clips = {}, {}
-                    break
-                durations[key] = float(res["duration"])
-                clips[key] = str(out)
-                engine = res.get("engine")
-                ctx.asset("voice_line", out, res["_provider"], ver, line=key)
-            else:
-                continue
-            break
+        lines = [(f"{sh['id']}_{i}", line["text"], line["character_id"])
+                 for sh in ctx.state.story["shots"] for i, line in enumerate(sh["dialogue"])]
+        try:
+            durations, clips, engine = await _speak_all(ctx, lines, voices, slots, audio_dir, ver)
+            texts = {key: text for key, text, _ in lines}
+        except Exception as exc:
+            ctx.state.warnings.append(f"Voice-over unavailable ({exc}); continuing without speech.")
+            durations, clips = {}, {}
+
+    visemes = await _lipsync_all(ctx, clips, texts, audio_dir, ver)
 
     tl = _canonical_timeline(ctx, durations)
     for sh in tl["shots"]:
         for ln in sh["lines"]:
             ln["audio"] = clips.get(ln["key"])
+            if ln["key"] in visemes:
+                ln["visemes"] = visemes[ln["key"]]
     tl_path = ctx.dir / f"timeline_v{ver}.json"
     tl_path.write_text(json.dumps(tl, indent=2), encoding="utf-8")
     ctx.asset("timeline", tl_path, "orchestrator", ver, duration=tl["duration"])
@@ -351,12 +425,14 @@ async def export_video(ctx: StageContext) -> None:
         "video": str(ctx.dir / ctx.state.artifacts["silent_video"]),
         "audio": str(ctx.dir / ctx.state.artifacts["mix"]), "out_path": str(out)})
     thumb = ctx.dir / "final" / f"{name}_v{ver}.png"
-    await ctx.invoke("video.thumbnail", {"video": str(out), "out_path": str(thumb), "t": 1.5})
+    thumb_res = await ctx.invoke("video.thumbnail", {"video": str(out), "out_path": str(thumb), "t": 1.5})
+    extras = await _captions_and_qc(ctx, out, name, ver)  # before the manifest: QC warnings belong in it
     manifest = {
         "project_id": ctx.project_id, "title": ctx.state.story.get("title"),
         "duration": res["duration"], "video": ctx.rel(out), "thumbnail": ctx.rel(thumb),
         "checksum": sha256_file(out), "quality": ctx.state.quality, "versions": ctx.state.versions,
         "providers": ctx.state.providers_used, "voice_engine": ctx.state.audio.get("engine"),
+        "captions": {k: v for k, v in extras.items() if k.startswith("captions")}, "qc": extras.get("qc"),
         "warnings": ctx.state.warnings,
     }
     man = ctx.dir / "final" / f"manifest_v{ver}.json"
@@ -364,12 +440,50 @@ async def export_video(ctx: StageContext) -> None:
     lic = ctx.dir / "final" / "LICENSES.json"  # always the latest export's bill of materials
     lic.write_text(json.dumps(_licenses_report(ctx), indent=2), encoding="utf-8")
     ctx.asset("final_video", out, res["_provider"], ver, duration=res["duration"])
-    ctx.asset("thumbnail", thumb, "ffmpeg", ver)
+    ctx.asset("thumbnail", thumb, thumb_res["_provider"], ver)
     ctx.asset("manifest", man, "orchestrator", ver)
     ctx.asset("licenses", lic, "orchestrator", ver)
     mirror_to_object_store(ctx.project_id, out)
     ctx.state.final_output = {"video": ctx.rel(out), "thumbnail": ctx.rel(thumb),
-                              "manifest": ctx.rel(man), "licenses": ctx.rel(lic), "duration": res["duration"]}
+                              "manifest": ctx.rel(man), "licenses": ctx.rel(lic), "duration": res["duration"],
+                              **extras}
+
+
+async def _captions_and_qc(ctx: StageContext, video: Path, name: str, ver: int) -> dict[str, Any]:
+    """Deliverables beyond the MP4: SRT/VTT captions from the dialogue timing, and a quality-control report.
+
+    Both are best-effort by design: a film that rendered is delivered, with a warning if QC finds a problem
+    (QC *informs* the human at the final gate; it does not silently discard their work).
+    """
+    out: dict[str, Any] = {}
+    tl = _load_timeline(ctx)
+    lines = [{"start": sh["start"] + ln["start"], "end": sh["start"] + ln["end"], "text": ln["text"],
+              "speaker": ln["name"]} for sh in tl["shots"] for ln in sh["lines"] if ln.get("text")]
+    if lines:
+        for fmt in ("srt", "vtt"):
+            path = ctx.dir / "final" / f"{name}_v{ver}.{fmt}"
+            try:
+                res = await ctx.invoke("captions.generate", {"lines": lines, "out_path": str(path), "format": fmt})
+            except Exception as exc:
+                if "No provider registered" not in str(exc):
+                    ctx.state.warnings.append(f"Captions unavailable ({str(exc)[:120]}).")
+                break
+            out[f"captions_{fmt}"] = ctx.asset("captions", path, res["_provider"], ver, format=fmt)
+
+    report = ctx.dir / "final" / f"qc_report_v{ver}.json"
+    try:
+        res = await ctx.invoke("qc.check", {
+            "video": str(video), "expect_duration": tl["duration"], "out_path": str(report),
+            "expect_audio": bool(ctx.state.audio.get("voice") or ctx.state.audio.get("music"))})
+    except Exception as exc:
+        if "No provider registered" not in str(exc):
+            ctx.state.warnings.append(f"Quality check unavailable ({str(exc)[:120]}).")
+        return out
+    out["qc"] = {"status": res["status"], "summary": res.get("summary", []),
+                 "report": ctx.asset("qc_report", report, res["_provider"], ver)}
+    if res["status"] != "pass":
+        ctx.state.warnings.append(f"Quality check {res['status']}: " + "; ".join(res.get("summary", [])[:3]))
+    return out
 
 
 def _licenses_report(ctx: StageContext) -> dict[str, Any]:

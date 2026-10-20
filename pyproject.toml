@@ -30,9 +30,15 @@ dependencies = [
     # after years of silence, and were not yet vetted. See docs/PROVIDER_VERIFICATION.md.
     "jsonpatch==1.33",
     "jsonpointer==3.0.0",
+    "pyyaml==6.0.3",  # server manifests + model manifest (config/*.yaml)
 ]
 
 [project.optional-dependencies]
+# Neural TTS for forge-audio (Kokoro-82M via ONNX, CPU-capable; no PyTorch). Exact pins; every package was
+# checked with scripts/audit_deps.py. onnxruntime is held at 1.30.0 because 1.31.0 was 11 days old at audit
+# time. NOTE: phonemizer (GPL-3.0) and espeakng-loader (bundles espeak-ng, GPL-3.0) load inside the
+# forge-audio server process only — see docs/LICENSING.md.
+audio = ["kokoro-onnx==0.6.1", "onnxruntime==1.30.0"]
 # Scale-out stack (docker-compose): Postgres, Celery workers, MinIO
 postgres = ["asyncpg>=0.29,<1", "alembic>=1.13,<2"]
 celery = ["celery[redis]>=5.4,<6", "redis>=5,<7"]
@@ -47,7 +53,7 @@ dev = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["apps*", "services*", "forge_gateway*", "core*"]
+include = ["apps*", "services*", "forge_gateway*", "forge_servers*", "core*"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
@@ -56,7 +62,7 @@ filterwarnings = ["ignore::DeprecationWarning"]
 markers = [
     "unit: fast isolated tests",
     "contract: MCP provider contract tests",
-    "integration: tests requiring live services (Ollama, TTS)",
+    "integration: tests requiring live services (Ollama, TTS, Kokoro, Rhubarb)",
     "e2e: full pipeline end-to-end tests",
     "golden: regression tests against known-good outputs",
 ]

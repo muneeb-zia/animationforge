@@ -19,8 +19,16 @@ preview cut) so nothing is rendered at full quality until you are happy.
 
 macOS / Linux: `./run.sh`
 
-That's it — no Docker, database, Redis or Blender needed. The status chips at the top-left of the UI
-show what is active:
+That's it — no Docker, database, Redis or Blender needed. For the **neural voice, lip-sync, loudness-normalised
+audio, captions and quality control** (the forge-* MCP servers) run once, in the project folder:
+
+```
+.venv\Scripts\python.exe -m pip install -e ".[audio]"
+.venv\Scripts\python.exe scripts\fetch_models.py      # ~440 MB, checksum-verified, licence-gated
+```
+
+Without them everything still works using the OS voice and the built-in mixer. See `docs/RUNBOOK.md`.
+The status chips at the top-left of the UI show what is active:
 
 | Chip | Meaning |
 |---|---|
@@ -90,6 +98,7 @@ POST /api/v1/projects/{id}/artifacts/{gate}/reject    {feedback} -> regenerate t
 POST /api/v1/projects/{id}/characters/{cid}/select    {variant: 0..2}
 POST /api/v1/projects/{id}/resume                  continue after failure / restart
 GET  /api/v1/projects/{id}/export                  download the final MP4
+GET  /api/v1/projects/{id}/events                  live progress (Server-Sent Events)
 GET  /api/v1/providers  ·  /api/v1/providers/metrics  ·  /health
 ```
 
@@ -97,15 +106,20 @@ GET  /api/v1/providers  ·  /api/v1/providers/metrics  ·  /health
 
 ```bash
 pip install -e ".[dev]"
-python -m pytest                       # 150 tests: unit, contract, e2e, golden, integration
+python -m pytest                       # 330 tests: unit, contract, e2e, golden, integration (~4 min)
 python -m pytest -m "not integration"  # skip tests needing live Ollama/TTS
 python tests/golden/test_golden.py --update   # intentionally refresh golden outputs
 python scripts/verify_providers.py     # what is wired up here: enabled? reachable? licence? version?
+python scripts/fetch_models.py --list  # which models/binaries are installed
+python scripts/snapshot_tools.py --check      # have MCP tool schemas drifted?
+python scripts/audit_deps.py --project ".[audio]"   # supply-chain check of what an install would bring in
 ```
 
 Layout: `apps/api` (FastAPI + web UI in `apps/web`), `apps/worker` (Celery), `services/` (story, shot,
-render, audio, orchestrator, `ir`), `forge_gateway/` (registry, router, licence gate, providers),
-`core/` (config, db, storage, security), `scripts/`, `infra/` (Docker), `docs/`.
+render, audio, orchestrator, `ir`), `forge_gateway/` (MCP host: registry, router, sessions, cache, circuit
+breaker, licence gate), `forge_servers/` (our MCP servers: `audio`, `assembly`), `config/` (server manifests,
+model manifest), `core/` (config, db, storage, security, sandbox, events, hardware), `scripts/`, `infra/`
+(Docker), `docs/`. New to the codebase? Start with `docs/GUIDE_PHASE_0_1.md`.
 
 `forge_gateway/` was called `mcp/` in v0.2; it was renamed so the official MCP SDK (`import mcp`) can be
 used. `services/ir` is the AnimationIR layer (hashing, JSON-Patch, storyboard converter) the 3D pipeline

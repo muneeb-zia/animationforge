@@ -1,0 +1,225 @@
+{
+  "server": "forge-audio",
+  "tools": [
+    {
+      "description": "Procedural, royalty-free background music (deterministic for a given seed).",
+      "input_schema": {
+        "properties": {
+          "duration": {
+            "title": "Duration",
+            "type": "number"
+          },
+          "mood": {
+            "default": "upbeat",
+            "title": "Mood",
+            "type": "string"
+          },
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "seed": {
+            "default": 1,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "tempo": {
+            "default": 110,
+            "title": "Tempo",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "out_path",
+          "duration"
+        ],
+        "title": "compose_musicArguments",
+        "type": "object"
+      },
+      "name": "compose_music"
+    },
+    {
+      "description": "Instant, side-effect-free status of every engine this server drives.",
+      "input_schema": {
+        "properties": {},
+        "title": "healthArguments",
+        "type": "object"
+      },
+      "name": "health"
+    },
+    {
+      "description": "Mouth shapes (visemes A-H, X) for a speech recording, as an ``animationforge.visemes/1`` JSON file.",
+      "input_schema": {
+        "properties": {
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "recognizer": {
+            "default": "pocketSphinx",
+            "title": "Recognizer",
+            "type": "string"
+          },
+          "text": {
+            "default": "",
+            "title": "Text",
+            "type": "string"
+          },
+          "wav_path": {
+            "title": "Wav Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "wav_path",
+          "out_path"
+        ],
+        "title": "lipsyncArguments",
+        "type": "object"
+      },
+      "name": "lipsync"
+    },
+    {
+      "description": "Installed voices and which concrete voice each story voice class resolves to.",
+      "input_schema": {
+        "properties": {},
+        "title": "list_voicesArguments",
+        "type": "object"
+      },
+      "name": "list_voices"
+    },
+    {
+      "description": "Mix speech clips over music (music ducks under speech), then normalise to EBU R128.\n\n``target``: ``web`` (-14 LUFS), ``broadcast`` (-23 LUFS) or a number of LUFS.",
+      "input_schema": {
+        "properties": {
+          "duck_gain": {
+            "default": 0.12,
+            "title": "Duck Gain",
+            "type": "number"
+          },
+          "duration": {
+            "title": "Duration",
+            "type": "number"
+          },
+          "music_gain": {
+            "default": 0.32,
+            "title": "Music Gain",
+            "type": "number"
+          },
+          "music_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Music Path"
+          },
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "default": "web",
+            "title": "Target"
+          },
+          "voice_clips": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Voice Clips"
+          }
+        },
+        "required": [
+          "out_path",
+          "duration"
+        ],
+        "title": "mixArguments",
+        "type": "object"
+      },
+      "name": "mix"
+    },
+    {
+      "description": "Speak *text* into a 44.1 kHz mono WAV at *out_path*.\n\n``voice`` is male/female/neutral or a Kokoro voice id. ``slot``/``speaker`` make the choice stable per\ncharacter. ``rate`` (-10..10) is the MVP's speed knob; ``speed`` overrides it directly.",
+      "input_schema": {
+        "properties": {
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "rate": {
+            "default": 0,
+            "title": "Rate",
+            "type": "integer"
+          },
+          "slot": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Slot"
+          },
+          "speaker": {
+            "default": "",
+            "title": "Speaker",
+            "type": "string"
+          },
+          "speed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Speed"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "voice": {
+            "default": "neutral",
+            "title": "Voice",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "out_path"
+        ],
+        "title": "synthesizeArguments",
+        "type": "object"
+      },
+      "name": "synthesize"
+    }
+  ]
+}

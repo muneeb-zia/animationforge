@@ -226,7 +226,11 @@ async def _run_step(project_id: str, state: PipelineState, step: Any) -> bool:
         ctx = StageContext(project_id=project_id, router=_router, state=state.model_copy(deep=True))
         try:
             logger.info("pipeline.step_start", project_id=project_id, stage=step.stage.value, attempt=attempt)
+            publish(DomainEvent(event_type="stage.started", payload={
+                "project_id": project_id, "stage": step.stage.value, "label": step.label, "attempt": attempt}))
             await step.handler(ctx)
+            publish(DomainEvent(event_type="stage.completed", payload={
+                "project_id": project_id, "stage": step.stage.value, "label": step.label}))
             new = ctx.state
             new.stage, new.error, new.failed_step, new.attempts = step.stage, None, None, 0
             await _persist_assets(project_id, ctx.new_assets)

@@ -67,6 +67,9 @@ async def list_providers(registry: MCPRegistry = Depends(get_registry),
     return {
         "providers": [{**p, "health": health.get(p["name"], {})} for p in registry.list_providers()],
         "policy": CAPABILITY_POLICY,
+        "worker_tier": registry.worker_tier.name,
+        "breakers": mcp_router.breakers.snapshot(),  # closed / open / half_open per provider
+        "stats": mcp_router.stats(),
     }
 
 
