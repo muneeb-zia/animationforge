@@ -62,7 +62,16 @@ async def assembly(tmp_path, work):
     await p.aclose()
 
 
-SERVERS = ["forge-audio", "forge-assembly"]
+SERVERS = ["forge-audio", "forge-assembly", "forge-blender"]
+
+
+def ok_statuses(server) -> tuple[str, ...]:
+    """forge-blender is honest about a missing engine: without Blender its health is 'unhealthy'."""
+    from core.blender import find_blender
+
+    if server.name == "forge-blender" and not find_blender().supported:
+        return ("unhealthy",)
+    return ("healthy", "degraded")
 
 
 @pytest.fixture(params=SERVERS)
@@ -101,7 +110,7 @@ async def test_live_tools_list_matches_the_committed_snapshot(server):
 
 async def test_health_reports_status_pid_tier_and_a_version(server):
     h = await server.health()
-    assert h["status"] in ("healthy", "degraded") and isinstance(h["pid"], int)
+    assert h["status"] in ok_statuses(server) and isinstance(h["pid"], int)
     assert h["tier"] in ("T0", "T1", "T2", "T3") and h["provider_version"]
     assert server.session.server_version == h["provider_version"]
 
@@ -115,7 +124,7 @@ async def test_every_capability_rejects_empty_and_ill_typed_input_with_invalid_i
             await server.invoke(capability, {})
         assert e.value.details["code"] == ErrorCode.INVALID_INPUT.value, capability
     # the server is still healthy after being fed garbage
-    assert (await server.health())["status"] in ("healthy", "degraded")
+    assert (await server.health())["status"] in ok_statuses(server)
 
 
 async def test_paths_outside_the_sandbox_are_refused_before_they_reach_the_server(server, tmp_path):
@@ -272,6 +281,21 @@ async def test_assemble_cut_and_dissolve_have_the_expected_durations_and_mime(as
     assert abs(dis["duration"] - 6.5) < 0.2  # each 0.5 s dissolve overlaps neighbouring shots
     qc = await assembly.invoke("qc.check", {"video": dis["path"], "expect_duration": 6.5})
     assert qc["status"] in ("pass", "warn")  # synthetic tones are quiet: loudness may warn, nothing may fail
+
+
+@needs_ffmpeg
+async def test_per_join_transitions_keep_the_film_in_sync_with_its_soundtrack(assembly, work):
+    """Phase 2: cut + dissolve mixed per join, and the total length stays the sum of the shots."""
+    clips = []
+    for i, tone in enumerate((440, 550, 660)):
+        make_clip(work / f"j{i}.mp4", 2.0, tone)
+        clips.append(str(work / f"j{i}.mp4"))
+    out = await assembly.invoke("assemble.film", {"shots": clips, "out_path": str(work / "joins.mp4"),
+                                                  "transitions": ["cut", "dissolve:0.4"]})
+    assert abs(out["duration"] - 6.0) < 0.15  # no overlap shortening: shot starts match the timeline
+    with pytest.raises(Exception, match="one entry per join"):
+        await assembly.invoke("assemble.film", {"shots": clips, "out_path": str(work / "bad.mp4"),
+                                                "transitions": ["cut"]})
 
 
 @needs_ffmpeg

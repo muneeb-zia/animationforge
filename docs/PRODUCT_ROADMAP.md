@@ -28,13 +28,20 @@ resume, versioned checksummed artifacts, provider audit log, API-key auth, web U
 | **Remove the GPL/opaque-binary TTS dependency**: swap `phonemizer` + `espeakng-loader` for `misaki` G2P (Apache-2.0) with `kokoro.create(..., is_phonemes=True)`, or a system espeak-ng of known provenance | GPL-3.0 combined work in the audio server; unlicensed-looking DLL | Phase 1 |
 | **Legal review**: FFmpeg GPL-3 build + H.264 patent licensing; GPL source offer for shipped forge-audio images | See `LICENSING.md` | Phase 0/1 |
 | **Music variety**: the MVP composer only consumes its seed for low-density moods, so most films with the same mood and tempo get the *same* backing track; add stems, mood→key, per-scene cues (architecture §6.8) | `tests/contract/test_forge_servers.py::test_music_is_deterministic_for_a_seed` | Phase 1 |
-| **Per-shot transitions** in `assemble.film` (today one transition applies to every join) | The IR has per-shot in/out transitions; arrives with the Phase 2 compositor | Phase 1 |
-| `search_sfx` and `encode(frames → video)` tools | Need the CC0 asset library (Phase 2) and Blender frame output (Phase 2) | Phase 1 |
+| ~~Per-shot transitions~~ | Done in Phase 2 (`transitions` argument, duration-preserving) | Phase 1 → 2 |
+| `search_sfx` tool | Needs a CC0 SFX library (none installed yet) | Phase 1 |
+| **Use the Quaternius kits** once the user downloads them: inspect the rig, map bones to `rig.SKELETON`, retarget the clips; pick generated vs kit characters per project | Highest-impact visual upgrade still available at zero cost; contents unverified until ingested | Phase 2 |
+| **Persistent Blender worker** (one process, many shots) and frame-chunk parallelism for single long shots | Process start is ~4 s and 24 samples ≈ 1.4 s/frame; fine now, matters at scale | Phase 2 |
+| Cycles final renders (T2+), EXR passes for ComfyUI restyle | The IR already carries `engine`/`passes`; the runtime renders Eevee beauty only | Phase 2 |
+| 3D character viewer in the Characters gate (GLB export exists via `character.build`, the UI still shows PNG sheets) | Phase 6 UI | Phase 2 |
+| Facial/body variety: more hair styles, body shapes (proportion shape keys from IR `proportions`), outfit meshes | Characters are pleasant but share one body plan per kind | Phase 2 |
 | Redis/Valkey pub/sub behind the event hub; `streamable_http` server transport | In-process hub and stdio transport are correct for one machine; remote workers need both (Phase 6/7) | Phase 1 |
 | Per-organisation cache namespace | `ResultCache.key(namespace=…)` exists; the API must pass the tenant id (Phase 6) | Phase 1 |
 
 ## Known limitations
-- Output is stylised 2D, not 3D.
+- 2D "storybook" looks are stylised cut-outs; 3D looks (default for "pixar/3D cartoon/toon/clay") are rendered in Blender
+  with generated characters. They are clean and consistent, not film-studio quality: faces are simple, there is no cloth
+  or hair simulation, and motion is procedural (no mocap library yet).
 - Duration is a target: shots stretch to fit speech (a 5 s brief may run ~7 s).
 - Small LLMs (3B) can write generic stories; the template fallback is intentionally plain.
 - Celery/Postgres/MinIO mode and Docker images are provided but unverified.

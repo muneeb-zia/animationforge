@@ -15,3 +15,6 @@ models/
 # node (Next.js studio, phase 6)
 node_modules/
 .next/
+data_demo3d/
+assets/inbox/*
+!assets/inbox/.gitkeep

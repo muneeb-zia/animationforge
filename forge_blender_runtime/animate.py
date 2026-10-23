@@ -1,0 +1,126 @@
+"""Bake the pure-Python animation model (``motion``, ``face``) into Blender F-curves, one key per frame.
+
+Blender 5 removed ``Action.fcurves``; keys are written through ``Action.fcurve_ensure_for_datablock`` (which
+creates the layered-action slot, layer and strip as needed) and ``keyframe_points.foreach_set`` — two
+orders of magnitude faster than ``keyframe_insert`` per frame, which matters at 24 fps x 20 bones.
+"""
+
+from __future__ import annotations
+
+import math
+
+import bpy
+from mathutils import Euler, Matrix, Quaternion, Vector
+
+from forge_blender_runtime import face, motion
+from forge_blender_runtime.characters import CharacterRig, rest_matrices
+
+
+class Baker:
+    """Collects per-frame samples per (datablock, path, index) and writes them in one go."""
+
+    def __init__(self) -> None:
+        self._tracks: dict[tuple[int, str, int], tuple[bpy.types.ID, list[float], list[float]]] = {}
+
+    def add(self, id_data: bpy.types.ID, path: str, index: int, frame: float, value: float) -> None:
+        key = (id_data.as_pointer(), path, index)
+        if key not in self._tracks:
+            self._tracks[key] = (id_data, [], [])
+        _, frames, values = self._tracks[key]
+        frames.append(frame)
+        values.append(value)
+
+    def vector(self, id_data: bpy.types.ID, path: str, frame: float, values) -> None:
+        for i, v in enumerate(values):
+            self.add(id_data, path, i, frame, float(v))
+
+    def write(self) -> None:
+        for id_data, path, index, frames, values in ((v[0], k[1], k[2], v[1], v[2]) for k, v in self._tracks.items()):
+            ad = id_data.animation_data or id_data.animation_data_create()
+            if ad.action is None:
+                ad.action = bpy.data.actions.new(f"{id_data.name}_action")
+            fc = ad.action.fcurve_ensure_for_datablock(id_data, path, index=index)
+            kp = fc.keyframe_points
+            kp.add(len(frames))
+            kp.foreach_set("co", [x for pair in zip(frames, values, strict=True) for x in pair])
+            fc.update()
+        self._tracks.clear()
+
+
+def _local_rotation(rest: Matrix, euler_deg) -> Quaternion:
+    """Armature-axis rotation about the joint -> the bone's local pose rotation (conjugation by its rest)."""
+    q = Euler([math.radians(a) for a in euler_deg], "XYZ").to_matrix()
+    return (rest.inverted() @ q @ rest).to_quaternion()
+
+
+def _local_vector(rest: Matrix, v) -> Vector:
+    return rest.inverted() @ Vector(v)
+
+
+def _local_scale(rest: Matrix, world_scale) -> Vector:
+    m = rest.inverted() @ Matrix.Diagonal(Vector(world_scale)) @ rest
+    return Vector((abs(m[0][0]), abs(m[1][1]), abs(m[2][2])))
+
+
+def bake_character(baker: Baker, rig: CharacterRig, actor: motion.Actor, *, frames: int, fps: float,
+                   lines: list[dict], emotion: str, frame_start: int = 1) -> None:
+    rests = rest_matrices(rig)
+    arm = rig.armature
+    blinks = motion.blink_times(actor.seed, actor.duration + 1)
+    _, (brow_raise, brow_tilt) = face.emotion_targets(emotion)
+    previous: dict[str, Quaternion] = {}
+    if rig.kind == "robot":
+        brow_raise *= 0.6
+    for i in range(frames):
+        t = i / fps
+        f = frame_start + i
+        pose = motion.pose_at(actor, t)
+        baker.vector(arm, "location", f, pose.location)
+        baker.vector(arm, "rotation_euler", f, (0.0, 0.0, math.radians(pose.yaw)))
+        baker.vector(arm, 'pose.bones["hips"].location', f, _local_vector(rests["hips"], pose.hips_offset))
+        speaking = any(ln["start"] <= t <= ln["end"] for ln in lines)
+        joints = dict(pose.joints)
+        lift = brow_raise + (0.004 * max(0.0, math.sin(t * 5.1 + actor.seed)) if speaking else 0.0)
+        for side, sign in (("L", 1.0), ("R", -1.0)):
+            x, y, z = joints.get(f"brow.{side}", (0.0, 0.0, 0.0))
+            joints[f"brow.{side}"] = (x, y + sign * brow_tilt, z)
+            baker.vector(arm, f'pose.bones["brow.{side}"].location', f,
+                         _local_vector(rests[f"brow.{side}"], (0.0, 0.0, lift)))
+            lid = motion.eyelid_open(t, blinks)
+            baker.vector(arm, f'pose.bones["eye.{side}"].scale', f,
+                         _local_scale(rests[f"eye.{side}"], (1.0, 1.0, lid)))
+        for name, euler in joints.items():
+            if name not in rests:
+                continue
+            q = _local_rotation(rests[name], euler)
+            prev = previous.get(name)
+            if prev is not None and prev.dot(q) < 0:  # keep the quaternion hemisphere: no 360° flips
+                q.negate()
+            previous[name] = q
+            baker.vector(arm, f'pose.bones["{name}"].rotation_quaternion', f, q)
+    keys = rig.mouth.data.shape_keys
+    track = face.mouth_track(frames, fps, lines, emotion, actor.seed)
+    for shape, values in track.items():
+        for i, v in enumerate(values):
+            baker.add(keys, f'key_blocks["{shape}"].value', 0, frame_start + i, v)
+
+
+def pose_static(rig: CharacterRig, actor: motion.Actor, t: float, emotion: str) -> None:
+    """Set a single pose directly (no keys) — concept sheets, turnarounds, expression sheets."""
+    rests = rest_matrices(rig)
+    pose = motion.pose_at(actor, t)
+    rig.armature.location = pose.location
+    rig.armature.rotation_euler = (0.0, 0.0, math.radians(pose.yaw))
+    pbs = rig.armature.pose.bones
+    pbs["hips"].location = _local_vector(rests["hips"], pose.hips_offset)
+    base, (brow_raise, brow_tilt) = face.emotion_targets(emotion)
+    joints = dict(pose.joints)
+    for side, sign in (("L", 1.0), ("R", -1.0)):
+        x, y, z = joints.get(f"brow.{side}", (0.0, 0.0, 0.0))
+        joints[f"brow.{side}"] = (x, y + sign * brow_tilt, z)
+        pbs[f"brow.{side}"].location = _local_vector(rests[f"brow.{side}"], (0.0, 0.0, brow_raise))
+    for name, euler in joints.items():
+        if name in pbs:
+            pbs[name].rotation_quaternion = _local_rotation(rests[name], euler)
+    for shape in face.SHAPES:
+        rig.mouth.data.shape_keys.key_blocks[shape].value = base.get(shape, 0.0)

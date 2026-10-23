@@ -53,6 +53,9 @@ def _style_preset(style: str) -> str:
     return "pixar_like"
 
 
+style_preset_for = _style_preset  # public name: the orchestrator picks the renderer from the look
+
+
 def _camera(move: str, look_at: str, duration: float) -> tuple[str, list[dict[str, Any]]]:
     """(rig, keys) for a storyboard camera move."""
     def key(t: float, x: float, y: float) -> dict[str, Any]:

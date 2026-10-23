@@ -1,0 +1,239 @@
+"""Job handlers (bpy). One Blender process runs exactly one job and exits; a job is a JSON document.
+
+Kinds: ``shot`` (render frames / a still / a playblast of one IR shot), ``concept_sheet`` (three character
+options side by side), ``expressions`` (one head per emotion), ``environment`` (an empty set), ``character``
+(turnaround views + .blend + .glb).
+
+Protocol on stdout (everything else Blender prints is ignored by the server):
+    FORGE_PROGRESS <done> <total>
+    FORGE_RESULT <json>
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import time
+
+import bpy
+
+from forge_blender_runtime import RUNTIME_VERSION, motion, rig, styles
+from forge_blender_runtime.animate import Baker, bake_character, pose_static
+from forge_blender_runtime.build import new_collection, reset_scene
+from forge_blender_runtime.camera import build_camera
+from forge_blender_runtime.characters import build_character, yaw_matrix
+from forge_blender_runtime.environments import build_environment
+
+
+def emit(tag: str, payload) -> None:
+    print(f"{tag} {payload if isinstance(payload, str) else json.dumps(payload)}", flush=True)
+
+
+def _fresh(style: str) -> bpy.types.Scene:
+    styles.reset_cache()
+    return reset_scene()
+
+
+def _render_still(scene: bpy.types.Scene, path: str) -> None:
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    scene.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+
+
+def _cast(spec: dict, scene: bpy.types.Scene, style: str, frames: int, fps: float, baker: Baker) -> dict:
+    col = new_collection("cast")
+    marks = {a["character"]: tuple(a.get("mark", (0, 0, 0))) for a in spec.get("actors", [])}
+    lines = spec.get("dialogue", [])
+    info = {"accessories_unmapped": {}}
+    for a in spec.get("actors", []):
+        cid = a["character"]
+        ident = spec["characters"][cid]
+        r = build_character({**ident, "id": cid}, style, col)
+        if r.accessories_unmapped:
+            info["accessories_unmapped"][cid] = r.accessories_unmapped
+        facing = a.get("facing", "camera")
+        other = marks.get(facing) if facing != "camera" else None
+        gaze = a.get("gaze")
+        gaze_pt = None
+        if gaze == "camera":
+            k0 = spec["camera"]["keys"][0]
+            gaze_pt = tuple(k0["pos"])
+        elif gaze:
+            gaze_pt = rig.target_point(gaze, marks)
+        own = [ln for ln in lines if ln["character"] == cid]
+        actor = motion.Actor(
+            id=cid, action=a.get("action", "idle") if a.get("action") in motion.ACTIONS else "idle",
+            mark=marks[cid], facing_yaw=motion.facing_yaw(marks[cid], other), duration=frames / fps,
+            speaking=[(ln["start"], ln["end"]) for ln in own],
+            listening=[(ln["start"], ln["end"]) for ln in lines if ln["character"] != cid],
+            gaze=gaze_pt, kind=r.kind, seed=int(ident.get("seed", 0)))
+        bake_character(baker, r, actor, frames=frames, fps=fps, lines=own, emotion=a.get("emotion", "neutral"))
+    return {"marks": marks, **info}
+
+
+def build_shot(job: dict) -> tuple[bpy.types.Scene, int, dict]:
+    spec = job["shot"]
+    style = spec.get("style", "pixar_like")
+    fps = float(job.get("fps", 24))
+    width, height = job["resolution"]
+    scene = _fresh(style)
+    frames = max(1, int(round(float(spec["duration_s"]) * fps)))
+    t0 = time.perf_counter()
+    env_info = build_environment(scene, spec["environment"], style, new_collection("set"), job.get("hdri"))
+    baker = Baker()
+    cast = _cast(spec, scene, style, frames, fps, baker)
+    build_camera(scene, spec["camera"], cast["marks"], fps=fps, frames=frames, width=width, height=height,
+                 collection=new_collection("camera"), baker=baker, style=style, seed=len(spec.get("id", "")))
+    baker.write()
+    scene.frame_start, scene.frame_end = 1, frames
+    styles.configure_render(scene, style=style, quality=job.get("quality", "final"), width=width, height=height,
+                            fps=fps)
+    info = {"frames": frames, "fps": fps, "width": width, "height": height, "style": style,
+            "environment": env_info, "accessories_unmapped": cast["accessories_unmapped"],
+            "build_seconds": round(time.perf_counter() - t0, 3)}
+    return scene, frames, info
+
+
+def job_shot(job: dict) -> dict:
+    scene, frames, info = build_shot(job)
+    if job.get("blend_path"):
+        os.makedirs(os.path.dirname(job["blend_path"]), exist_ok=True)
+        bpy.ops.wm.save_as_mainfile(filepath=job["blend_path"], copy=True)
+    t0 = time.perf_counter()
+    if job.get("still_path"):
+        t = float(job.get("t", 0.0))
+        scene.frame_set(min(frames, 1 + int(round(t * info["fps"]))))
+        _render_still(scene, job["still_path"])
+        info["still_path"] = job["still_path"]
+    else:
+        out_dir = job["frames_dir"]
+        os.makedirs(out_dir, exist_ok=True)
+        first, last = job.get("frame_range") or (1, frames)
+        scene.frame_start, scene.frame_end = int(first), int(min(last, frames))
+        total = scene.frame_end - scene.frame_start + 1
+        done = {"n": 0}
+
+        def on_write(*_args) -> None:
+            done["n"] += 1
+            emit("FORGE_PROGRESS", f"{done['n']} {total}")
+
+        bpy.app.handlers.render_write.append(on_write)
+        scene.render.filepath = os.path.join(out_dir, "f_")
+        bpy.ops.render.render(animation=True)
+        info.update(frames_dir=out_dir, frame_start=scene.frame_start, frame_end=scene.frame_end)
+    info["render_seconds"] = round(time.perf_counter() - t0, 3)
+    return info
+
+
+def _studio(scene, accent: str, style: str, camera: dict, width: int, height: int) -> None:
+    env = {"template": "generic", "time_of_day": "day", "accent": accent}
+    build_environment(scene, env, style, new_collection("set"), None)
+    baker = Baker()
+    build_camera(scene, camera, {}, fps=24, frames=1, width=width, height=height,
+                 collection=new_collection("camera"), baker=baker, style=style)
+    baker.write()
+    scene.frame_set(1)
+    styles.configure_render(scene, style=style, quality="still", width=width, height=height, fps=24)
+
+
+def job_concept_sheet(job: dict) -> dict:
+    style = job.get("style", "pixar_like")
+    variants = job["variants"]
+    scene = _fresh(style)
+    col = new_collection("cast")
+    n = len(variants)
+    spacing = 1.25
+    for i, ident in enumerate(variants):
+        r = build_character({**ident, "id": f"{ident['id']}_v{i}"}, style, col)
+        x = (i - (n - 1) / 2) * spacing
+        actor = motion.Actor(id=r.id, mark=(x, 0.0, 0.0), facing_yaw=-14.0 * (1 if x > 0 else -1 if x < 0 else 0),
+                             kind=r.kind, seed=int(ident.get("seed", 0)))
+        pose_static(r, actor, 1.3, "happy")
+    w, h = job.get("resolution", (1280, 720))
+    _studio(scene, variants[0].get("accent", "#FFD166"), style,
+            {"lens_mm": 42, "keys": [{"t": 0, "pos": (0.0, -5.4, 1.35), "look_at": "set.center"}]}, w, h)
+    _render_still(scene, job["out_path"])
+    return {"path": job["out_path"], "variants": n}
+
+
+def job_expressions(job: dict) -> dict:
+    style = job.get("style", "pixar_like")
+    ident = job["identity"]
+    scene = _fresh(style)
+    r = build_character({**ident, "id": ident["id"]}, style, new_collection("cast"))
+    w, h = job.get("resolution", (420, 420))
+    _studio(scene, ident.get("accent", "#FFD166"), style,
+            {"lens_mm": 60, "keys": [{"t": 0, "pos": (0.35, -2.2, 1.42), "look_at": f"{r.id}.head"}]}, w, h)
+    scene.camera.data.dof.use_dof = False
+    out = []
+    actor = motion.Actor(id=r.id, kind=r.kind, seed=int(ident.get("seed", 0)),
+                         gaze=(0.35, -2.2, 1.42))
+    for emotion, path in zip(job["emotions"], job["out_paths"], strict=True):
+        pose_static(r, actor, 0.0, emotion)
+        _render_still(scene, path)
+        out.append(path)
+    return {"paths": out}
+
+
+def job_environment(job: dict) -> dict:
+    style = job.get("style", "pixar_like")
+    scene = _fresh(style)
+    info = build_environment(scene, job["environment"], style, new_collection("set"), job.get("hdri"))
+    w, h = job.get("resolution", (960, 540))
+    baker = Baker()
+    build_camera(scene, {"lens_mm": 30, "keys": [{"t": 0, "pos": (0.0, -6.8, 1.7), "look_at": "set.center"}]},
+                 {}, fps=24, frames=1, width=w, height=h, collection=new_collection("camera"), baker=baker,
+                 style=style)
+    baker.write()
+    styles.configure_render(scene, style=style, quality="still", width=w, height=h, fps=24)
+    if job.get("blend_path"):
+        bpy.ops.wm.save_as_mainfile(filepath=job["blend_path"], copy=True)
+    _render_still(scene, job["out_path"])
+    return {"path": job["out_path"], **info}
+
+
+def job_character(job: dict) -> dict:
+    style = job.get("style", "pixar_like")
+    ident = job["identity"]
+    scene = _fresh(style)
+    r = build_character(ident, style, new_collection("cast"))
+    actor = motion.Actor(id=r.id, kind=r.kind, seed=int(ident.get("seed", 0)))
+    pose_static(r, actor, 1.0, "happy")
+    w, h = job.get("resolution", (512, 640))
+    _studio(scene, ident.get("accent", "#FFD166"), style,
+            {"lens_mm": 50, "keys": [{"t": 0, "pos": (0.0, -4.6, 1.05), "look_at": f"{r.id}.body"}]}, w, h)
+    views = []
+    for yaw, path in zip((0.0, 35.0, 90.0, 180.0), job.get("view_paths", []), strict=False):
+        r.armature.rotation_euler = yaw_matrix(yaw).to_euler()
+        _render_still(scene, path)
+        views.append(path)
+    r.armature.rotation_euler = (0.0, 0.0, 0.0)
+    result = {"views": views, "bones": [b.name for b in r.armature.data.bones], "kind": r.kind,
+              "accessories_unmapped": r.accessories_unmapped}
+    if job.get("blend_path"):
+        bpy.ops.wm.save_as_mainfile(filepath=job["blend_path"], copy=True)
+        result["blend_path"] = job["blend_path"]
+    if job.get("glb_path"):
+        for o in bpy.context.view_layer.objects:
+            if o is not None:
+                o.select_set(o in (r.armature, r.body, r.mouth))
+        bpy.ops.export_scene.gltf(filepath=job["glb_path"], export_format="GLB", use_selection=True,
+                                  export_animations=False)
+        result["glb_path"] = job["glb_path"]
+    return result
+
+
+HANDLERS = {"shot": job_shot, "concept_sheet": job_concept_sheet, "expressions": job_expressions,
+            "environment": job_environment, "character": job_character}
+
+
+def run(job: dict) -> dict:
+    kind = job.get("kind")
+    if kind not in HANDLERS:
+        raise ValueError(f"unknown job kind {kind!r}")
+    t0 = time.perf_counter()
+    result = HANDLERS[kind](job)
+    result["seconds"] = round(time.perf_counter() - t0, 3)
+    result["runtime_version"] = RUNTIME_VERSION
+    result["blender"] = bpy.app.version_string
+    return result

@@ -1,0 +1,2012 @@
+{
+  "server": "forge-blender",
+  "tools": [
+    {
+      "description": "Rigged 3D character: turnaround sheet (front, 3/4, side, back) + optional .glb (web viewer) and .blend.",
+      "input_schema": {
+        "$defs": {
+          "Identity": {
+            "properties": {
+              "accent": {
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "title": "Accent",
+                "type": "string"
+              },
+              "accessories": {
+                "items": {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                "maxItems": 12,
+                "title": "Accessories",
+                "type": "array"
+              },
+              "hair": {
+                "default": "#2B1B12",
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "title": "Hair",
+                "type": "string"
+              },
+              "hair_style": {
+                "default": 0,
+                "maximum": 16,
+                "minimum": 0,
+                "title": "Hair Style",
+                "type": "integer"
+              },
+              "id": {
+                "default": "",
+                "title": "Id",
+                "type": "string"
+              },
+              "kind": {
+                "default": "human",
+                "enum": [
+                  "human",
+                  "robot",
+                  "creature"
+                ],
+                "title": "Kind",
+                "type": "string"
+              },
+              "name": {
+                "default": "",
+                "title": "Name",
+                "type": "string"
+              },
+              "primary": {
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "title": "Primary",
+                "type": "string"
+              },
+              "secondary": {
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "title": "Secondary",
+                "type": "string"
+              },
+              "seed": {
+                "default": 0,
+                "title": "Seed",
+                "type": "integer"
+              },
+              "skin": {
+                "default": "#F5CBA7",
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "title": "Skin",
+                "type": "string"
+              }
+            },
+            "required": [
+              "primary",
+              "secondary",
+              "accent"
+            ],
+            "title": "Identity",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "blend_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Blend Path"
+          },
+          "glb_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Glb Path"
+          },
+          "identity": {
+            "$ref": "#/$defs/Identity"
+          },
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "style": {
+            "default": "pixar_like",
+            "enum": [
+              "pixar_like",
+              "toon",
+              "clay"
+            ],
+            "title": "Style",
+            "type": "string"
+          }
+        },
+        "required": [
+          "identity",
+          "out_path"
+        ],
+        "title": "build_characterArguments",
+        "type": "object"
+      },
+      "name": "build_character"
+    },
+    {
+      "description": "Build a set and render its establishing view (scene concept); optionally save the .blend.",
+      "input_schema": {
+        "$defs": {
+          "EnvironmentSpec": {
+            "properties": {
+              "accent": {
+                "default": "#FFD166",
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "title": "Accent",
+                "type": "string"
+              },
+              "environment": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Environment"
+              },
+              "id": {
+                "default": "",
+                "title": "Id",
+                "type": "string"
+              },
+              "name": {
+                "default": "",
+                "title": "Name",
+                "type": "string"
+              },
+              "props": {
+                "items": {
+                  "maxLength": 60,
+                  "type": "string"
+                },
+                "maxItems": 12,
+                "title": "Props",
+                "type": "array"
+              },
+              "template": {
+                "default": "generic",
+                "title": "Template",
+                "type": "string"
+              },
+              "time_of_day": {
+                "default": "day",
+                "enum": [
+                  "morning",
+                  "day",
+                  "evening",
+                  "night"
+                ],
+                "title": "Time Of Day",
+                "type": "string"
+              }
+            },
+            "title": "EnvironmentSpec",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "accent": {
+            "default": "#FFD166",
+            "title": "Accent",
+            "type": "string"
+          },
+          "blend_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Blend Path"
+          },
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "scene": {
+            "$ref": "#/$defs/EnvironmentSpec"
+          },
+          "style": {
+            "default": "pixar_like",
+            "enum": [
+              "pixar_like",
+              "toon",
+              "clay"
+            ],
+            "title": "Style",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene",
+          "out_path"
+        ],
+        "title": "build_environmentArguments",
+        "type": "object"
+      },
+      "name": "build_environment"
+    },
+    {
+      "description": "The character options side by side in 3D, with option labels and colour swatches.",
+      "input_schema": {
+        "$defs": {
+          "Identity": {
+            "properties": {
+              "accent": {
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "title": "Accent",
+                "type": "string"
+              },
+              "accessories": {
+                "items": {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                "maxItems": 12,
+                "title": "Accessories",
+                "type": "array"
+              },
+              "hair": {
+                "default": "#2B1B12",
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "title": "Hair",
+                "type": "string"
+              },
+              "hair_style": {
+                "default": 0,
+                "maximum": 16,
+                "minimum": 0,
+                "title": "Hair Style",
+                "type": "integer"
+              },
+              "id": {
+                "default": "",
+                "title": "Id",
+                "type": "string"
+              },
+              "kind": {
+                "default": "human",
+                "enum": [
+                  "human",
+                  "robot",
+                  "creature"
+                ],
+                "title": "Kind",
+                "type": "string"
+              },
+              "name": {
+                "default": "",
+                "title": "Name",
+                "type": "string"
+              },
+              "primary": {
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "title": "Primary",
+                "type": "string"
+              },
+              "secondary": {
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "title": "Secondary",
+                "type": "string"
+              },
+              "seed": {
+                "default": 0,
+                "title": "Seed",
+                "type": "integer"
+              },
+              "skin": {
+                "default": "#F5CBA7",
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "title": "Skin",
+                "type": "string"
+              }
+            },
+            "required": [
+              "primary",
+              "secondary",
+              "accent"
+            ],
+            "title": "Identity",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "label": {
+            "default": "",
+            "title": "Label",
+            "type": "string"
+          },
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "style": {
+            "default": "pixar_like",
+            "enum": [
+              "pixar_like",
+              "toon",
+              "clay"
+            ],
+            "title": "Style",
+            "type": "string"
+          },
+          "variants": {
+            "items": {
+              "$ref": "#/$defs/Identity"
+            },
+            "title": "Variants",
+            "type": "array"
+          }
+        },
+        "required": [
+          "variants",
+          "out_path"
+        ],
+        "title": "concept_sheetArguments",
+        "type": "object"
+      },
+      "name": "concept_sheet"
+    },
+    {
+      "description": "Head close-ups of the locked character in each emotion (the expression reference).",
+      "input_schema": {
+        "$defs": {
+          "Identity": {
+            "properties": {
+              "accent": {
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "title": "Accent",
+                "type": "string"
+              },
+              "accessories": {
+                "items": {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                "maxItems": 12,
+                "title": "Accessories",
+                "type": "array"
+              },
+              "hair": {
+                "default": "#2B1B12",
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "title": "Hair",
+                "type": "string"
+              },
+              "hair_style": {
+                "default": 0,
+                "maximum": 16,
+                "minimum": 0,
+                "title": "Hair Style",
+                "type": "integer"
+              },
+              "id": {
+                "default": "",
+                "title": "Id",
+                "type": "string"
+              },
+              "kind": {
+                "default": "human",
+                "enum": [
+                  "human",
+                  "robot",
+                  "creature"
+                ],
+                "title": "Kind",
+                "type": "string"
+              },
+              "name": {
+                "default": "",
+                "title": "Name",
+                "type": "string"
+              },
+              "primary": {
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "title": "Primary",
+                "type": "string"
+              },
+              "secondary": {
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "title": "Secondary",
+                "type": "string"
+              },
+              "seed": {
+                "default": 0,
+                "title": "Seed",
+                "type": "integer"
+              },
+              "skin": {
+                "default": "#F5CBA7",
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "title": "Skin",
+                "type": "string"
+              }
+            },
+            "required": [
+              "primary",
+              "secondary",
+              "accent"
+            ],
+            "title": "Identity",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "identity": {
+            "$ref": "#/$defs/Identity"
+          },
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "style": {
+            "default": "pixar_like",
+            "enum": [
+              "pixar_like",
+              "toon",
+              "clay"
+            ],
+            "title": "Style",
+            "type": "string"
+          }
+        },
+        "required": [
+          "identity",
+          "out_path"
+        ],
+        "title": "expression_sheetArguments",
+        "type": "object"
+      },
+      "name": "expression_sheet"
+    },
+    {
+      "description": "",
+      "input_schema": {
+        "properties": {},
+        "title": "healthArguments",
+        "type": "object"
+      },
+      "name": "health"
+    },
+    {
+      "description": "Fast low-sample preview of one shot (the preview gate).",
+      "input_schema": {
+        "$defs": {
+          "ActorSpec": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "default": "idle",
+                "enum": [
+                  "idle",
+                  "walk_in",
+                  "wave",
+                  "jump",
+                  "talk",
+                  "celebrate",
+                  "think"
+                ],
+                "title": "Action",
+                "type": "string"
+              },
+              "character": {
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9_\\-]*$",
+                "title": "Character",
+                "type": "string"
+              },
+              "emotion": {
+                "default": "neutral",
+                "enum": [
+                  "neutral",
+                  "happy",
+                  "sad",
+                  "surprised",
+                  "excited",
+                  "angry",
+                  "afraid",
+                  "thinking"
+                ],
+                "title": "Emotion",
+                "type": "string"
+              },
+              "facing": {
+                "default": "camera",
+                "title": "Facing",
+                "type": "string"
+              },
+              "gaze": {
+                "anyOf": [
+                  {
+                    "pattern": "^([a-z0-9][a-z0-9_\\-]*\\.(head|body|feet)|set\\.center|camera)$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": "camera",
+                "title": "Gaze"
+              },
+              "mark": {
+                "default": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "maxItems": 3,
+                "minItems": 3,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "title": "Mark",
+                "type": "array"
+              }
+            },
+            "required": [
+              "character"
+            ],
+            "title": "ActorSpec",
+            "type": "object"
+          },
+          "CameraKey": {
+            "additionalProperties": false,
+            "properties": {
+              "look_at": {
+                "pattern": "^([a-z0-9][a-z0-9_\\-]*\\.(head|body|feet)|set\\.center|camera)$",
+                "title": "Look At",
+                "type": "string"
+              },
+              "pos": {
+                "maxItems": 3,
+                "minItems": 3,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "title": "Pos",
+                "type": "array"
+              },
+              "t": {
+                "minimum": 0,
+                "title": "T",
+                "type": "number"
+              }
+            },
+            "required": [
+              "t",
+              "pos",
+              "look_at"
+            ],
+            "title": "CameraKey",
+            "type": "object"
+          },
+          "CameraSpec": {
+            "additionalProperties": false,
+            "properties": {
+              "dof": {
+                "anyOf": [
+                  {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Dof"
+              },
+              "keys": {
+                "items": {
+                  "$ref": "#/$defs/CameraKey"
+                },
+                "maxItems": 32,
+                "minItems": 1,
+                "title": "Keys",
+                "type": "array"
+              },
+              "lens_mm": {
+                "default": 35.0,
+                "maximum": 200,
+                "minimum": 10,
+                "title": "Lens Mm",
+                "type": "number"
+              },
+              "rig": {
+                "default": "static",
+                "enum": [
+                  "dolly",
+                  "orbit",
+                  "static",
+                  "handheld",
+                  "crane"
+                ],
+                "title": "Rig",
+                "type": "string"
+              }
+            },
+            "required": [
+              "keys"
+            ],
+            "title": "CameraSpec",
+            "type": "object"
+          },
+          "EnvironmentSpec": {
+            "properties": {
+              "accent": {
+                "default": "#FFD166",
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "title": "Accent",
+                "type": "string"
+              },
+              "environment": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Environment"
+              },
+              "id": {
+                "default": "",
+                "title": "Id",
+                "type": "string"
+              },
+              "name": {
+                "default": "",
+                "title": "Name",
+                "type": "string"
+              },
+              "props": {
+                "items": {
+                  "maxLength": 60,
+                  "type": "string"
+                },
+                "maxItems": 12,
+                "title": "Props",
+                "type": "array"
+              },
+              "template": {
+                "default": "generic",
+                "title": "Template",
+                "type": "string"
+              },
+              "time_of_day": {
+                "default": "day",
+                "enum": [
+                  "morning",
+                  "day",
+                  "evening",
+                  "night"
+                ],
+                "title": "Time Of Day",
+                "type": "string"
+              }
+            },
+            "title": "EnvironmentSpec",
+            "type": "object"
+          },
+          "Identity": {
+            "properties": {
+              "accent": {
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "title": "Accent",
+                "type": "string"
+              },
+              "accessories": {
+                "items": {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                "maxItems": 12,
+                "title": "Accessories",
+                "type": "array"
+              },
+              "hair": {
+                "default": "#2B1B12",
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "title": "Hair",
+                "type": "string"
+              },
+              "hair_style": {
+                "default": 0,
+                "maximum": 16,
+                "minimum": 0,
+                "title": "Hair Style",
+                "type": "integer"
+              },
+              "id": {
+                "default": "",
+                "title": "Id",
+                "type": "string"
+              },
+              "kind": {
+                "default": "human",
+                "enum": [
+                  "human",
+                  "robot",
+                  "creature"
+                ],
+                "title": "Kind",
+                "type": "string"
+              },
+              "name": {
+                "default": "",
+                "title": "Name",
+                "type": "string"
+              },
+              "primary": {
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "title": "Primary",
+                "type": "string"
+              },
+              "secondary": {
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "title": "Secondary",
+                "type": "string"
+              },
+              "seed": {
+                "default": 0,
+                "title": "Seed",
+                "type": "integer"
+              },
+              "skin": {
+                "default": "#F5CBA7",
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "title": "Skin",
+                "type": "string"
+              }
+            },
+            "required": [
+              "primary",
+              "secondary",
+              "accent"
+            ],
+            "title": "Identity",
+            "type": "object"
+          },
+          "LineSpec": {
+            "additionalProperties": false,
+            "properties": {
+              "character": {
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9_\\-]*$",
+                "title": "Character",
+                "type": "string"
+              },
+              "end": {
+                "minimum": 0,
+                "title": "End",
+                "type": "number"
+              },
+              "mouth": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "maxItems": 2,
+                      "minItems": 2,
+                      "prefixItems": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "enum": [
+                            "A",
+                            "B",
+                            "C",
+                            "D",
+                            "E",
+                            "F",
+                            "G",
+                            "H",
+                            "X"
+                          ],
+                          "type": "string"
+                        }
+                      ],
+                      "type": "array"
+                    },
+                    "maxItems": 6000,
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Mouth"
+              },
+              "start": {
+                "minimum": 0,
+                "title": "Start",
+                "type": "number"
+              },
+              "text": {
+                "default": "",
+                "maxLength": 600,
+                "title": "Text",
+                "type": "string"
+              }
+            },
+            "required": [
+              "character",
+              "start",
+              "end"
+            ],
+            "title": "LineSpec",
+            "type": "object"
+          },
+          "ShotSpec": {
+            "additionalProperties": false,
+            "properties": {
+              "actors": {
+                "items": {
+                  "$ref": "#/$defs/ActorSpec"
+                },
+                "maxItems": 8,
+                "title": "Actors",
+                "type": "array"
+              },
+              "camera": {
+                "$ref": "#/$defs/CameraSpec"
+              },
+              "characters": {
+                "maxProperties": 8,
+                "patternProperties": {
+                  "^[a-z0-9][a-z0-9_\\-]*$": {
+                    "$ref": "#/$defs/Identity"
+                  }
+                },
+                "propertyNames": {
+                  "maxLength": 64
+                },
+                "title": "Characters",
+                "type": "object"
+              },
+              "dialogue": {
+                "items": {
+                  "$ref": "#/$defs/LineSpec"
+                },
+                "maxItems": 40,
+                "title": "Dialogue",
+                "type": "array"
+              },
+              "duration_s": {
+                "exclusiveMinimum": 0,
+                "maximum": 120,
+                "title": "Duration S",
+                "type": "number"
+              },
+              "environment": {
+                "$ref": "#/$defs/EnvironmentSpec"
+              },
+              "id": {
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9_\\-]*$",
+                "title": "Id",
+                "type": "string"
+              },
+              "style": {
+                "default": "pixar_like",
+                "enum": [
+                  "pixar_like",
+                  "toon",
+                  "clay"
+                ],
+                "title": "Style",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "duration_s",
+              "environment",
+              "characters",
+              "camera"
+            ],
+            "title": "ShotSpec",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "fps": {
+            "default": 12,
+            "title": "Fps",
+            "type": "integer"
+          },
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "resolution": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Resolution"
+          },
+          "shot3d": {
+            "$ref": "#/$defs/ShotSpec"
+          }
+        },
+        "required": [
+          "shot3d",
+          "out_path"
+        ],
+        "title": "render_playblastArguments",
+        "type": "object"
+      },
+      "name": "render_playblast"
+    },
+    {
+      "description": "Render one IR shot to an MP4 (Eevee). ``blend_path`` additionally saves the scene for artists.",
+      "input_schema": {
+        "$defs": {
+          "ActorSpec": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "default": "idle",
+                "enum": [
+                  "idle",
+                  "walk_in",
+                  "wave",
+                  "jump",
+                  "talk",
+                  "celebrate",
+                  "think"
+                ],
+                "title": "Action",
+                "type": "string"
+              },
+              "character": {
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9_\\-]*$",
+                "title": "Character",
+                "type": "string"
+              },
+              "emotion": {
+                "default": "neutral",
+                "enum": [
+                  "neutral",
+                  "happy",
+                  "sad",
+                  "surprised",
+                  "excited",
+                  "angry",
+                  "afraid",
+                  "thinking"
+                ],
+                "title": "Emotion",
+                "type": "string"
+              },
+              "facing": {
+                "default": "camera",
+                "title": "Facing",
+                "type": "string"
+              },
+              "gaze": {
+                "anyOf": [
+                  {
+                    "pattern": "^([a-z0-9][a-z0-9_\\-]*\\.(head|body|feet)|set\\.center|camera)$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": "camera",
+                "title": "Gaze"
+              },
+              "mark": {
+                "default": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "maxItems": 3,
+                "minItems": 3,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "title": "Mark",
+                "type": "array"
+              }
+            },
+            "required": [
+              "character"
+            ],
+            "title": "ActorSpec",
+            "type": "object"
+          },
+          "CameraKey": {
+            "additionalProperties": false,
+            "properties": {
+              "look_at": {
+                "pattern": "^([a-z0-9][a-z0-9_\\-]*\\.(head|body|feet)|set\\.center|camera)$",
+                "title": "Look At",
+                "type": "string"
+              },
+              "pos": {
+                "maxItems": 3,
+                "minItems": 3,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "title": "Pos",
+                "type": "array"
+              },
+              "t": {
+                "minimum": 0,
+                "title": "T",
+                "type": "number"
+              }
+            },
+            "required": [
+              "t",
+              "pos",
+              "look_at"
+            ],
+            "title": "CameraKey",
+            "type": "object"
+          },
+          "CameraSpec": {
+            "additionalProperties": false,
+            "properties": {
+              "dof": {
+                "anyOf": [
+                  {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Dof"
+              },
+              "keys": {
+                "items": {
+                  "$ref": "#/$defs/CameraKey"
+                },
+                "maxItems": 32,
+                "minItems": 1,
+                "title": "Keys",
+                "type": "array"
+              },
+              "lens_mm": {
+                "default": 35.0,
+                "maximum": 200,
+                "minimum": 10,
+                "title": "Lens Mm",
+                "type": "number"
+              },
+              "rig": {
+                "default": "static",
+                "enum": [
+                  "dolly",
+                  "orbit",
+                  "static",
+                  "handheld",
+                  "crane"
+                ],
+                "title": "Rig",
+                "type": "string"
+              }
+            },
+            "required": [
+              "keys"
+            ],
+            "title": "CameraSpec",
+            "type": "object"
+          },
+          "EnvironmentSpec": {
+            "properties": {
+              "accent": {
+                "default": "#FFD166",
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "title": "Accent",
+                "type": "string"
+              },
+              "environment": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Environment"
+              },
+              "id": {
+                "default": "",
+                "title": "Id",
+                "type": "string"
+              },
+              "name": {
+                "default": "",
+                "title": "Name",
+                "type": "string"
+              },
+              "props": {
+                "items": {
+                  "maxLength": 60,
+                  "type": "string"
+                },
+                "maxItems": 12,
+                "title": "Props",
+                "type": "array"
+              },
+              "template": {
+                "default": "generic",
+                "title": "Template",
+                "type": "string"
+              },
+              "time_of_day": {
+                "default": "day",
+                "enum": [
+                  "morning",
+                  "day",
+                  "evening",
+                  "night"
+                ],
+                "title": "Time Of Day",
+                "type": "string"
+              }
+            },
+            "title": "EnvironmentSpec",
+            "type": "object"
+          },
+          "Identity": {
+            "properties": {
+              "accent": {
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "title": "Accent",
+                "type": "string"
+              },
+              "accessories": {
+                "items": {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                "maxItems": 12,
+                "title": "Accessories",
+                "type": "array"
+              },
+              "hair": {
+                "default": "#2B1B12",
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "title": "Hair",
+                "type": "string"
+              },
+              "hair_style": {
+                "default": 0,
+                "maximum": 16,
+                "minimum": 0,
+                "title": "Hair Style",
+                "type": "integer"
+              },
+              "id": {
+                "default": "",
+                "title": "Id",
+                "type": "string"
+              },
+              "kind": {
+                "default": "human",
+                "enum": [
+                  "human",
+                  "robot",
+                  "creature"
+                ],
+                "title": "Kind",
+                "type": "string"
+              },
+              "name": {
+                "default": "",
+                "title": "Name",
+                "type": "string"
+              },
+              "primary": {
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "title": "Primary",
+                "type": "string"
+              },
+              "secondary": {
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "title": "Secondary",
+                "type": "string"
+              },
+              "seed": {
+                "default": 0,
+                "title": "Seed",
+                "type": "integer"
+              },
+              "skin": {
+                "default": "#F5CBA7",
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "title": "Skin",
+                "type": "string"
+              }
+            },
+            "required": [
+              "primary",
+              "secondary",
+              "accent"
+            ],
+            "title": "Identity",
+            "type": "object"
+          },
+          "LineSpec": {
+            "additionalProperties": false,
+            "properties": {
+              "character": {
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9_\\-]*$",
+                "title": "Character",
+                "type": "string"
+              },
+              "end": {
+                "minimum": 0,
+                "title": "End",
+                "type": "number"
+              },
+              "mouth": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "maxItems": 2,
+                      "minItems": 2,
+                      "prefixItems": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "enum": [
+                            "A",
+                            "B",
+                            "C",
+                            "D",
+                            "E",
+                            "F",
+                            "G",
+                            "H",
+                            "X"
+                          ],
+                          "type": "string"
+                        }
+                      ],
+                      "type": "array"
+                    },
+                    "maxItems": 6000,
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Mouth"
+              },
+              "start": {
+                "minimum": 0,
+                "title": "Start",
+                "type": "number"
+              },
+              "text": {
+                "default": "",
+                "maxLength": 600,
+                "title": "Text",
+                "type": "string"
+              }
+            },
+            "required": [
+              "character",
+              "start",
+              "end"
+            ],
+            "title": "LineSpec",
+            "type": "object"
+          },
+          "ShotSpec": {
+            "additionalProperties": false,
+            "properties": {
+              "actors": {
+                "items": {
+                  "$ref": "#/$defs/ActorSpec"
+                },
+                "maxItems": 8,
+                "title": "Actors",
+                "type": "array"
+              },
+              "camera": {
+                "$ref": "#/$defs/CameraSpec"
+              },
+              "characters": {
+                "maxProperties": 8,
+                "patternProperties": {
+                  "^[a-z0-9][a-z0-9_\\-]*$": {
+                    "$ref": "#/$defs/Identity"
+                  }
+                },
+                "propertyNames": {
+                  "maxLength": 64
+                },
+                "title": "Characters",
+                "type": "object"
+              },
+              "dialogue": {
+                "items": {
+                  "$ref": "#/$defs/LineSpec"
+                },
+                "maxItems": 40,
+                "title": "Dialogue",
+                "type": "array"
+              },
+              "duration_s": {
+                "exclusiveMinimum": 0,
+                "maximum": 120,
+                "title": "Duration S",
+                "type": "number"
+              },
+              "environment": {
+                "$ref": "#/$defs/EnvironmentSpec"
+              },
+              "id": {
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9_\\-]*$",
+                "title": "Id",
+                "type": "string"
+              },
+              "style": {
+                "default": "pixar_like",
+                "enum": [
+                  "pixar_like",
+                  "toon",
+                  "clay"
+                ],
+                "title": "Style",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "duration_s",
+              "environment",
+              "characters",
+              "camera"
+            ],
+            "title": "ShotSpec",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "blend_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Blend Path"
+          },
+          "crf": {
+            "default": 18,
+            "title": "Crf",
+            "type": "integer"
+          },
+          "fps": {
+            "default": 24,
+            "title": "Fps",
+            "type": "integer"
+          },
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "quality": {
+            "default": "final",
+            "enum": [
+              "final",
+              "preview"
+            ],
+            "title": "Quality",
+            "type": "string"
+          },
+          "resolution": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Resolution"
+          },
+          "shot3d": {
+            "$ref": "#/$defs/ShotSpec"
+          }
+        },
+        "required": [
+          "shot3d",
+          "out_path"
+        ],
+        "title": "render_shotArguments",
+        "type": "object"
+      },
+      "name": "render_shot"
+    },
+    {
+      "description": "One frame of a shot at *t_local* seconds into it (storyboard stills).",
+      "input_schema": {
+        "$defs": {
+          "ActorSpec": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "default": "idle",
+                "enum": [
+                  "idle",
+                  "walk_in",
+                  "wave",
+                  "jump",
+                  "talk",
+                  "celebrate",
+                  "think"
+                ],
+                "title": "Action",
+                "type": "string"
+              },
+              "character": {
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9_\\-]*$",
+                "title": "Character",
+                "type": "string"
+              },
+              "emotion": {
+                "default": "neutral",
+                "enum": [
+                  "neutral",
+                  "happy",
+                  "sad",
+                  "surprised",
+                  "excited",
+                  "angry",
+                  "afraid",
+                  "thinking"
+                ],
+                "title": "Emotion",
+                "type": "string"
+              },
+              "facing": {
+                "default": "camera",
+                "title": "Facing",
+                "type": "string"
+              },
+              "gaze": {
+                "anyOf": [
+                  {
+                    "pattern": "^([a-z0-9][a-z0-9_\\-]*\\.(head|body|feet)|set\\.center|camera)$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": "camera",
+                "title": "Gaze"
+              },
+              "mark": {
+                "default": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "maxItems": 3,
+                "minItems": 3,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "title": "Mark",
+                "type": "array"
+              }
+            },
+            "required": [
+              "character"
+            ],
+            "title": "ActorSpec",
+            "type": "object"
+          },
+          "CameraKey": {
+            "additionalProperties": false,
+            "properties": {
+              "look_at": {
+                "pattern": "^([a-z0-9][a-z0-9_\\-]*\\.(head|body|feet)|set\\.center|camera)$",
+                "title": "Look At",
+                "type": "string"
+              },
+              "pos": {
+                "maxItems": 3,
+                "minItems": 3,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "title": "Pos",
+                "type": "array"
+              },
+              "t": {
+                "minimum": 0,
+                "title": "T",
+                "type": "number"
+              }
+            },
+            "required": [
+              "t",
+              "pos",
+              "look_at"
+            ],
+            "title": "CameraKey",
+            "type": "object"
+          },
+          "CameraSpec": {
+            "additionalProperties": false,
+            "properties": {
+              "dof": {
+                "anyOf": [
+                  {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Dof"
+              },
+              "keys": {
+                "items": {
+                  "$ref": "#/$defs/CameraKey"
+                },
+                "maxItems": 32,
+                "minItems": 1,
+                "title": "Keys",
+                "type": "array"
+              },
+              "lens_mm": {
+                "default": 35.0,
+                "maximum": 200,
+                "minimum": 10,
+                "title": "Lens Mm",
+                "type": "number"
+              },
+              "rig": {
+                "default": "static",
+                "enum": [
+                  "dolly",
+                  "orbit",
+                  "static",
+                  "handheld",
+                  "crane"
+                ],
+                "title": "Rig",
+                "type": "string"
+              }
+            },
+            "required": [
+              "keys"
+            ],
+            "title": "CameraSpec",
+            "type": "object"
+          },
+          "EnvironmentSpec": {
+            "properties": {
+              "accent": {
+                "default": "#FFD166",
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "title": "Accent",
+                "type": "string"
+              },
+              "environment": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Environment"
+              },
+              "id": {
+                "default": "",
+                "title": "Id",
+                "type": "string"
+              },
+              "name": {
+                "default": "",
+                "title": "Name",
+                "type": "string"
+              },
+              "props": {
+                "items": {
+                  "maxLength": 60,
+                  "type": "string"
+                },
+                "maxItems": 12,
+                "title": "Props",
+                "type": "array"
+              },
+              "template": {
+                "default": "generic",
+                "title": "Template",
+                "type": "string"
+              },
+              "time_of_day": {
+                "default": "day",
+                "enum": [
+                  "morning",
+                  "day",
+                  "evening",
+                  "night"
+                ],
+                "title": "Time Of Day",
+                "type": "string"
+              }
+            },
+            "title": "EnvironmentSpec",
+            "type": "object"
+          },
+          "Identity": {
+            "properties": {
+              "accent": {
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "title": "Accent",
+                "type": "string"
+              },
+              "accessories": {
+                "items": {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                "maxItems": 12,
+                "title": "Accessories",
+                "type": "array"
+              },
+              "hair": {
+                "default": "#2B1B12",
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "title": "Hair",
+                "type": "string"
+              },
+              "hair_style": {
+                "default": 0,
+                "maximum": 16,
+                "minimum": 0,
+                "title": "Hair Style",
+                "type": "integer"
+              },
+              "id": {
+                "default": "",
+                "title": "Id",
+                "type": "string"
+              },
+              "kind": {
+                "default": "human",
+                "enum": [
+                  "human",
+                  "robot",
+                  "creature"
+                ],
+                "title": "Kind",
+                "type": "string"
+              },
+              "name": {
+                "default": "",
+                "title": "Name",
+                "type": "string"
+              },
+              "primary": {
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "title": "Primary",
+                "type": "string"
+              },
+              "secondary": {
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "title": "Secondary",
+                "type": "string"
+              },
+              "seed": {
+                "default": 0,
+                "title": "Seed",
+                "type": "integer"
+              },
+              "skin": {
+                "default": "#F5CBA7",
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "title": "Skin",
+                "type": "string"
+              }
+            },
+            "required": [
+              "primary",
+              "secondary",
+              "accent"
+            ],
+            "title": "Identity",
+            "type": "object"
+          },
+          "LineSpec": {
+            "additionalProperties": false,
+            "properties": {
+              "character": {
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9_\\-]*$",
+                "title": "Character",
+                "type": "string"
+              },
+              "end": {
+                "minimum": 0,
+                "title": "End",
+                "type": "number"
+              },
+              "mouth": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "maxItems": 2,
+                      "minItems": 2,
+                      "prefixItems": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "enum": [
+                            "A",
+                            "B",
+                            "C",
+                            "D",
+                            "E",
+                            "F",
+                            "G",
+                            "H",
+                            "X"
+                          ],
+                          "type": "string"
+                        }
+                      ],
+                      "type": "array"
+                    },
+                    "maxItems": 6000,
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Mouth"
+              },
+              "start": {
+                "minimum": 0,
+                "title": "Start",
+                "type": "number"
+              },
+              "text": {
+                "default": "",
+                "maxLength": 600,
+                "title": "Text",
+                "type": "string"
+              }
+            },
+            "required": [
+              "character",
+              "start",
+              "end"
+            ],
+            "title": "LineSpec",
+            "type": "object"
+          },
+          "ShotSpec": {
+            "additionalProperties": false,
+            "properties": {
+              "actors": {
+                "items": {
+                  "$ref": "#/$defs/ActorSpec"
+                },
+                "maxItems": 8,
+                "title": "Actors",
+                "type": "array"
+              },
+              "camera": {
+                "$ref": "#/$defs/CameraSpec"
+              },
+              "characters": {
+                "maxProperties": 8,
+                "patternProperties": {
+                  "^[a-z0-9][a-z0-9_\\-]*$": {
+                    "$ref": "#/$defs/Identity"
+                  }
+                },
+                "propertyNames": {
+                  "maxLength": 64
+                },
+                "title": "Characters",
+                "type": "object"
+              },
+              "dialogue": {
+                "items": {
+                  "$ref": "#/$defs/LineSpec"
+                },
+                "maxItems": 40,
+                "title": "Dialogue",
+                "type": "array"
+              },
+              "duration_s": {
+                "exclusiveMinimum": 0,
+                "maximum": 120,
+                "title": "Duration S",
+                "type": "number"
+              },
+              "environment": {
+                "$ref": "#/$defs/EnvironmentSpec"
+              },
+              "id": {
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9_\\-]*$",
+                "title": "Id",
+                "type": "string"
+              },
+              "style": {
+                "default": "pixar_like",
+                "enum": [
+                  "pixar_like",
+                  "toon",
+                  "clay"
+                ],
+                "title": "Style",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "duration_s",
+              "environment",
+              "characters",
+              "camera"
+            ],
+            "title": "ShotSpec",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "resolution": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Resolution"
+          },
+          "shot3d": {
+            "$ref": "#/$defs/ShotSpec"
+          },
+          "t_local": {
+            "title": "T Local",
+            "type": "number"
+          }
+        },
+        "required": [
+          "shot3d",
+          "t_local",
+          "out_path"
+        ],
+        "title": "shot_stillArguments",
+        "type": "object"
+      },
+      "name": "shot_still"
+    }
+  ]
+}

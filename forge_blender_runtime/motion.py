@@ -1,0 +1,363 @@
+"""Procedural body animation (pure Python): ``pose_at(actor, t)`` -> joint rotations + root transform.
+
+A pose is the sum of layers, each a smooth function of time, so the result has no pops and is identical
+on every run (seeded per character):
+
+1. **Action** (one per actor per shot, from the storyboard): idle, walk_in, wave, jump, talk, celebrate,
+   think. Each runs in a time window with eased in/out envelopes.
+2. **Idle life** (always): breathing, weight shift, small head drift. Animators call this "never let a
+   character freeze" — a perfectly still 3D character reads as dead.
+3. **Speech gestures**: beat gestures and nods while *this* actor speaks; small listening nods while
+   someone else speaks.
+4. **Gaze**: the head (60 %) and eyes (the rest) turn towards the gaze target.
+
+Physical plausibility the eye notices: walking speed and leg phase are derived from distance travelled
+(no foot skating); when a leg swings, the hips drop by exactly ``L(1 - cos θ)`` so the planted foot stays on
+the floor; jumps have anticipation, a ballistic arc and a landing squash.
+
+Angles are degrees in armature axes (see ``rig``); the root carries location and body yaw.
+"""
+
+from __future__ import annotations
+
+import math
+import random
+from dataclasses import dataclass, field
+
+from forge_blender_runtime.rig import EYE_HEIGHT, LEG_LENGTH, SCALE
+
+Euler = tuple[float, float, float]
+
+ACTIONS = ("idle", "walk_in", "wave", "jump", "talk", "celebrate", "think")
+STRIDE = 0.9          # metres per full gait cycle (two steps)
+WALK_SPEED = 1.15     # m/s, a relaxed cartoon walk
+ENTRY_DISTANCE = 3.4  # how far off-mark a walk-in starts
+CHEAT_YAW = 32.0      # two characters "facing" each other still open up towards the camera
+
+
+@dataclass
+class Actor:
+    id: str
+    action: str = "idle"
+    mark: tuple[float, float, float] = (0.0, 0.0, 0.0)
+    facing_yaw: float = 0.0             # final body yaw in degrees (0 = towards camera)
+    duration: float = 3.0               # shot length
+    speaking: list[tuple[float, float]] = field(default_factory=list)  # (start, end) of own lines
+    listening: list[tuple[float, float]] = field(default_factory=list)  # others' lines
+    gaze: tuple[float, float, float] | None = None  # world point to look at
+    kind: str = "human"                 # robot moves stiffer, creature bouncier
+    seed: int = 0
+
+
+@dataclass
+class Pose:
+    location: tuple[float, float, float]
+    yaw: float
+    joints: dict[str, Euler]
+    hips_offset: tuple[float, float, float]
+
+
+# ── easing helpers ──────────────────────────────────────
+
+
+def clamp(x: float, lo: float = 0.0, hi: float = 1.0) -> float:
+    return lo if x < lo else hi if x > hi else x
+
+
+def smoothstep(x: float) -> float:
+    x = clamp(x)
+    return x * x * (3 - 2 * x)
+
+
+def window(t: float, start: float, end: float, ramp: float) -> float:
+    """1 inside [start, end] with smooth ramps of *ramp* seconds at both ends, 0 outside."""
+    if end <= start:
+        return 0.0
+    ramp = max(1e-3, min(ramp, (end - start) / 2))
+    return smoothstep((t - start) / ramp) * smoothstep((end - t) / ramp)
+
+
+def _noise(t: float, seed: float, freq: float) -> float:
+    """Cheap smooth pseudo-noise in [-1, 1] (sum of incommensurate sines, phase-shifted by seed)."""
+    return (math.sin(t * freq * 6.283 + seed) * 0.6 + math.sin(t * freq * 2.71 * 6.283 + seed * 1.7) * 0.3
+            + math.sin(t * freq * 5.13 * 6.283 + seed * 2.3) * 0.1)
+
+
+def _add(j: dict[str, Euler], name: str, dx: float = 0.0, dy: float = 0.0, dz: float = 0.0, w: float = 1.0) -> None:
+    x, y, z = j.get(name, (0.0, 0.0, 0.0))
+    j[name] = (x + dx * w, y + dy * w, z + dz * w)
+
+
+def yaw_towards(src: tuple[float, float, float], dst: tuple[float, float, float]) -> float:
+    """Body yaw (degrees, 0 = facing -Y) that points from *src* towards *dst* on the floor plane."""
+    dx, dy = dst[0] - src[0], dst[1] - src[1]
+    if abs(dx) < 1e-6 and abs(dy) < 1e-6:
+        return 0.0
+    return math.degrees(math.atan2(dx, -dy))
+
+
+def facing_yaw(mark: tuple[float, float, float], other: tuple[float, float, float] | None) -> float:
+    """'Face the other character' as a film cheat: turned towards them but still open to the camera."""
+    if other is None:
+        return 0.0
+    full = yaw_towards(mark, other)
+    return math.copysign(min(abs(full), CHEAT_YAW), full)
+
+
+# ── actions ─────────────────────────────────────────────
+
+
+def walk_window(actor: Actor) -> tuple[float, float]:
+    walk = min(ENTRY_DISTANCE / WALK_SPEED, max(1.0, actor.duration * 0.55))
+    return 0.0, walk
+
+
+def entry_side(actor: Actor) -> float:
+    """Walk in from the nearer frame edge: a character marked left enters from the left."""
+    return -1.0 if actor.mark[0] < -0.01 else 1.0
+
+
+def _gait(j: dict[str, Euler], phase: float, amount: float, kind: str) -> tuple[float, float]:
+    """Leg/arm swing for gait *phase* (radians). Returns (hips drop, sway) in metres."""
+    knee = {"robot": 26.0, "creature": 48.0}.get(kind, 40.0)
+    swing = 27.0
+    s, c = math.sin(phase), math.cos(phase)
+    th_l, th_r = -swing * s, swing * s           # negative X = leg forward
+    _add(j, "thigh.L", th_l, w=amount)
+    _add(j, "thigh.R", th_r, w=amount)
+    _add(j, "shin.L", knee * max(0.0, c) ** 1.5, w=amount)   # knee bends during its swing phase
+    _add(j, "shin.R", knee * max(0.0, -c) ** 1.5, w=amount)
+    _add(j, "foot.L", -10 * max(0.0, -c), w=amount)
+    _add(j, "foot.R", -10 * max(0.0, c), w=amount)
+    _add(j, "upper_arm.L", 21 * s, w=amount)     # arms counter-swing the legs
+    _add(j, "upper_arm.R", -21 * s, w=amount)
+    _add(j, "forearm.L", -14, w=amount)
+    _add(j, "forearm.R", -14, w=amount)
+    _add(j, "spine", 3, 0, 5 * s, w=amount)      # slight forward lean, counter-twist
+    _add(j, "hips", 0, 0, -4 * s, w=amount)
+    drop = LEG_LENGTH * (1 - math.cos(math.radians(swing * abs(s)))) * amount
+    bounce = {"creature": 0.035, "robot": 0.008}.get(kind, 0.018) * abs(c) * amount
+    return drop - bounce, 0.0
+
+
+def _arm_raise(j: dict[str, Euler], side: str, abduct: float, forward: float, w: float) -> None:
+    """Raise one arm sideways (*abduct* degrees from hanging) and forward (*forward* degrees)."""
+    sign = -1.0 if side == "L" else 1.0          # +Y swings a hanging limb towards -X
+    _add(j, f"upper_arm.{side}", -forward, sign * abduct, 0, w=w)
+
+
+def _wave(j: dict[str, Euler], t: float, actor: Actor) -> None:
+    start = min(max(0.3, actor.duration * 0.15), max(0.0, actor.duration - 1.2))
+    end = min(actor.duration - 0.2, start + max(1.4, min(2.4, actor.duration * 0.6)))
+    w = window(t, start, end, 0.55)  # an arm travelling 150° needs ~half a second to read as natural
+    if w <= 0:
+        return
+    side = "R" if actor.mark[0] <= 0.01 else "L"  # the arm on the frame-edge side never crosses a co-star
+    sign = -1.0 if side == "L" else 1.0
+    _arm_raise(j, side, 150, 12, w)
+    wag = math.sin((t - start) * 2.6 * 6.283)
+    _add(j, f"forearm.{side}", 0, sign * (-28 + 24 * wag), 0, w=w)
+    _add(j, f"hand.{side}", 0, sign * 10 * wag, 0, w=w)
+    _add(j, "head", 0, sign * -4, 0, w=w)        # a friendly head tilt away from the waving arm
+
+
+def _jump(t: float, actor: Actor, j: dict[str, Euler]) -> tuple[float, float]:
+    """Returns (crouch drop, airborne height)."""
+    t0 = min(max(0.3, actor.duration * 0.3), max(0.0, actor.duration - 1.3))
+    ant, air, land = 0.28, 0.58, 0.45
+    h = {"creature": 0.45, "robot": 0.25}.get(actor.kind, 0.36)
+    crouch = 0.0
+    height = 0.0
+    u = t - t0
+    if 0 <= u < ant:
+        crouch = 0.13 * smoothstep(u / ant)
+    elif ant <= u < ant + air:
+        v = (u - ant) / air
+        height = 4 * h * v * (1 - v)
+        crouch = 0.13 * (1 - smoothstep(v / 0.35))  # legs extend through take-off, no snap
+        lift = math.sin(math.pi * v)
+        for side in ("L", "R"):
+            _arm_raise(j, side, 70 * lift, 35 * lift, 1.0)
+            _add(j, f"shin.{side}", 30 * lift)
+            _add(j, f"thigh.{side}", -18 * lift)
+    elif ant + air <= u < ant + air + land:
+        v = (u - ant - air) / land
+        crouch = 0.08 * math.sin(math.pi * v) ** 2
+    # Crouch curves start quadratically: knee angle ~ sqrt(crouch) (acos near 1), so a linear onset would snap.
+    if crouch:  # fold the legs so the feet stay planted while the hips drop
+        phi = math.degrees(math.acos(clamp(1 - crouch / LEG_LENGTH, -1, 1)))
+        for side in ("L", "R"):
+            _add(j, f"thigh.{side}", -phi)
+            _add(j, f"shin.{side}", 2 * phi)
+            _add(j, f"foot.{side}", -phi)
+        _add(j, "spine", phi * 0.5)
+        for side in ("L", "R"):
+            _arm_raise(j, side, 10, -25 * crouch / 0.13, 1.0)  # arms swing back to load the jump
+    return crouch, height
+
+
+def _celebrate(j: dict[str, Euler], t: float, actor: Actor) -> float:
+    start = min(actor.duration * 0.25, max(0.0, actor.duration - 1.0))
+    w = window(t, start, actor.duration + 1.0, 0.4)
+    if w <= 0:
+        return 0.0
+    pump = math.sin((t - start) * 2.0 * 6.283)
+    for side in ("L", "R"):
+        _arm_raise(j, side, 150 + 12 * pump, 15, w)
+        sign = -1.0 if side == "L" else 1.0
+        _add(j, f"forearm.{side}", 0, sign * -15, 0, w=w)
+    _add(j, "head", -6, 0, 0, w=w)
+    return w * 0.07 * max(0.0, math.sin((t - start) * 2.0 * 6.283))  # little hops
+
+
+def _think(j: dict[str, Euler], t: float, actor: Actor) -> None:
+    start = min(max(0.25, actor.duration * 0.2), max(0.0, actor.duration - 0.8))
+    w = window(t, start, actor.duration + 1.0, 0.5)
+    if w <= 0:
+        return
+    _add(j, "upper_arm.R", -62, -18, 0, w=w)   # hand to chin
+    _add(j, "forearm.R", -112, -10, 0, w=w)
+    _add(j, "upper_arm.L", -28, 8, 0, w=w)     # other arm across the belly
+    _add(j, "forearm.L", -82, -30, 0, w=w)
+    _add(j, "head", -5, 9, 6 * math.sin(t * 0.9), w=w)
+
+
+def _talk_gestures(j: dict[str, Euler], t: float, actor: Actor, intensity: float, busy_arms: float) -> None:
+    speak = max((window(t, a, b, 0.25) for a, b in actor.speaking), default=0.0)
+    listen = max((window(t, a, b, 0.4) for a, b in actor.listening), default=0.0)
+    if speak > 0:
+        beat = 0.5 + 0.5 * _noise(t, actor.seed + 3.1, 0.55)       # slow gesture rhythm
+        free = speak * intensity * (1 - busy_arms)
+        for side, ph in (("L", 0.0), ("R", 1.9)):
+            lift = 0.5 + 0.5 * _noise(t, actor.seed + ph, 0.7)
+            sign = -1.0 if side == "L" else 1.0
+            _add(j, f"upper_arm.{side}", -18 * lift * beat, sign * 14 * lift, 0, w=free)
+            _add(j, f"forearm.{side}", -48 * lift * beat, sign * -12 * lift, 0, w=free)
+        _add(j, "head", 3.5 * math.sin(t * 2.2 * 6.283 * 0.5), 0, 3 * _noise(t, actor.seed, 0.4), w=speak)
+        _add(j, "spine", 2.5 * beat, 0, 0, w=speak)
+    if listen > 0:
+        nod = max(0.0, math.sin(t * 0.9 * 6.283 + actor.seed)) ** 6
+        _add(j, "head", 6 * nod, 0, 0, w=listen)
+
+
+def _idle(j: dict[str, Euler], t: float, actor: Actor, amount: float) -> float:
+    breath = math.sin(t * 6.283 / 3.6 + actor.seed)
+    stiff = 0.4 if actor.kind == "robot" else 1.0
+    _add(j, "spine", 1.4 * breath * stiff, 0, 0, w=amount)
+    _add(j, "neck", -0.8 * breath * stiff, 0, 0, w=amount)
+    _add(j, "head", 2.2 * _noise(t, actor.seed + 1, 0.11), 2.0 * _noise(t, actor.seed + 2, 0.09),
+         3.0 * _noise(t, actor.seed + 4, 0.07), w=amount * stiff)
+    for side in ("L", "R"):  # arms hang slightly away from the body, breathing with it
+        sign = -1.0 if side == "L" else 1.0
+        _add(j, f"upper_arm.{side}", -3 + 1.5 * breath, sign * (7 + 1.2 * breath), 0)
+        _add(j, f"forearm.{side}", -9, 0, 0)
+    return 0.012 * _noise(t, actor.seed + 7, 0.09) * amount * stiff  # weight-shift sway (m)
+
+
+# ── gaze ────────────────────────────────────────────────
+
+
+def gaze_angles(actor: Actor, body_loc: tuple[float, float, float], body_yaw: float) -> tuple[Euler, Euler]:
+    """(head rotation, eye rotation) towards ``actor.gaze`` relative to the body."""
+    if actor.gaze is None:
+        return (0.0, 0.0, 0.0), (0.0, 0.0, 0.0)
+    eye = (body_loc[0], body_loc[1], body_loc[2] + EYE_HEIGHT * SCALE)
+    yaw = yaw_towards(eye, actor.gaze) - body_yaw
+    yaw = (yaw + 180) % 360 - 180
+    dist = math.hypot(actor.gaze[0] - eye[0], actor.gaze[1] - eye[1]) or 1.0
+    pitch = -math.degrees(math.atan2(actor.gaze[2] - eye[2], dist))  # +X tips the face down
+    head_yaw = max(-45.0, min(45.0, yaw * 0.6))
+    head_pitch = max(-20.0, min(20.0, pitch * 0.6))
+    eye_yaw = max(-22.0, min(22.0, yaw - head_yaw))
+    eye_pitch = max(-12.0, min(12.0, pitch - head_pitch))
+    return (head_pitch, 0.0, head_yaw), (eye_pitch, 0.0, eye_yaw)
+
+
+# ── main entry ──────────────────────────────────────────
+
+
+def pose_at(actor: Actor, t: float) -> Pose:
+    j: dict[str, Euler] = {}
+    x, y, z = actor.mark
+    yaw = actor.facing_yaw
+    drop = 0.0
+    lift = 0.0
+    idle_amount = 1.0
+    busy_arms = 0.0
+
+    if actor.action == "walk_in":
+        w0, w1 = walk_window(actor)
+        side = entry_side(actor)
+        start_x = x + side * ENTRY_DISTANCE
+        if t < w1:
+            u = clamp(t / w1)
+            # constant cruise with a short ease-out into the mark: (u * (2 - u)) is "ease-out quad"
+            eased = 0.35 * u + 0.65 * (u * (2 - u))
+            cur_x = start_x + (x - start_x) * eased
+            travelled = abs(cur_x - start_x)
+            phase = travelled / STRIDE * 6.283
+            amount = 1.0 - smoothstep((u - 0.86) / 0.14)  # legs settle as the walker arrives
+            gd, _ = _gait(j, phase, amount, actor.kind)
+            drop += gd
+            travel_yaw = -side * 68.0  # mostly profile, opened up so we still see the face
+            turn = smoothstep((u - 0.8) / 0.2)
+            yaw = travel_yaw + (actor.facing_yaw - travel_yaw) * turn
+            x = cur_x
+            idle_amount = 0.3
+            busy_arms = amount
+        else:
+            settle = smoothstep((t - w1) / 0.35)
+            yaw = actor.facing_yaw
+            idle_amount = settle
+    elif actor.action == "wave":
+        _wave(j, t, actor)
+        busy_arms = 0.8
+    elif actor.action == "jump":
+        crouch, height = _jump(t, actor, j)
+        drop += crouch
+        lift += height
+        busy_arms = 0.7
+    elif actor.action == "celebrate":
+        lift += _celebrate(j, t, actor)
+        busy_arms = 1.0
+    elif actor.action == "think":
+        _think(j, t, actor)
+        busy_arms = 1.0
+
+    sway = _idle(j, t, actor, idle_amount)
+    _talk_gestures(j, t, actor, 1.0 if actor.action != "talk" else 1.35, busy_arms)
+
+    loc = (x, y, z + lift)
+    head, eyes = gaze_angles(actor, loc, yaw)
+    _add(j, "head", *head)
+    _add(j, "eye.L", *eyes)
+    _add(j, "eye.R", *eyes)
+    return Pose(location=loc, yaw=yaw, joints=j, hips_offset=(sway, 0.0, -drop))
+
+
+# ── blinks ──────────────────────────────────────────────
+
+
+def blink_times(seed: int, duration: float) -> list[float]:
+    """Seeded blink onsets: every 2.2–4.8 s, the rhythm of a relaxed human."""
+    rng = random.Random(seed * 7919 + 17)
+    t = 0.5 + rng.random() * 1.4
+    out: list[float] = []
+    while t < duration:
+        out.append(round(t, 3))
+        t += 2.2 + rng.random() * 2.6
+    return out
+
+
+def eyelid_open(t: float, blinks: list[float]) -> float:
+    """1 = eye open, ~0.08 = closed. Fast close (60 ms), short hold, slower open (90 ms)."""
+    v = 1.0
+    for b in blinks:
+        u = t - b
+        if 0 <= u < 0.06:
+            v = min(v, 1 - 0.92 * (u / 0.06))
+        elif 0.06 <= u < 0.1:
+            v = min(v, 0.08)
+        elif 0.1 <= u < 0.19:
+            v = min(v, 0.08 + 0.92 * ((u - 0.1) / 0.09))
+    return v

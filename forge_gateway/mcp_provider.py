@@ -29,7 +29,8 @@ logger = get_logger(__name__)
 # a compromised or buggy engine must not be able to read what it has no business with.
 _FORWARD_SETTINGS = {"DATA_DIR": "data_dir", "MODELS_DIR": "models_dir", "CONFIG_DIR": "config_dir",
                      "KOKORO_MODEL": "kokoro_model", "RHUBARB_BINARY": "rhubarb_binary",
-                     "WORKER_TIER": "worker_tier"}
+                     "WORKER_TIER": "worker_tier", "BLENDER_BINARY": "blender_binary",
+                     "ASSET_LIBRARY": "asset_library", "BLENDER_MAX_PARALLEL": "blender_max_parallel"}
 
 
 def server_environment(manifest: ServerManifest, sandbox: PathSandbox) -> dict[str, str]:

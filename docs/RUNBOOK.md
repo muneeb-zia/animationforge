@@ -10,7 +10,18 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e ".[audio,dev]"        # app + neural TTS + test tools
 .\.venv\Scripts\python.exe scripts\fetch_models.py                  # Kokoro (326 MB + 28 MB) and Rhubarb (87 MB)
 ollama pull qwen3:4b                                                # story model, Apache-2.0, 2.5 GB
+.\.venv\Scripts\python.exe scripts\fetch_models.py --only blender-5.2.2-windows   # 3D renderer: 404 MB download, ~1.2 GB on disk
+.\.venv\Scripts\python.exe scripts\fetch_assets.py                                # HDRIs (CC0, 11 MB); lists optional manual packs
 ```
+
+`fetch_models.py` with no arguments installs everything for your platform, Blender included. Downloads resume
+after a dropped connection (re-run the same command). Blender needs **no installer and no admin rights**: it is
+unpacked under `models/blender/` and is separate from any Blender you installed yourself. On Linux use
+`blender-5.2.2-linux`; on macOS install Blender 5.2 LTS from blender.org and set `BLENDER_BINARY`.
+
+**Optional, better characters (manual, free):** download the *Standard* zips of Quaternius' *Universal Base
+Characters* and *Universal Animation Library* (steps are printed by `fetch_assets.py`) into `assets/inbox/`, then
+re-run `fetch_assets.py`. They are verified and installed, but no render uses them yet (see ARCHITECTURE.md, Phase 2).
 
 `fetch_models.py` verifies every file's sha256 and refuses entries the licence policy forbids. It is safe to
 re-run; `--list` shows what is installed, `--check` re-hashes it. Nothing downloads at runtime: a missing model is
@@ -31,6 +42,7 @@ reported as `ENGINE_UNAVAILABLE` with this command in the message, and the produ
 | `python scripts/audit_deps.py --project ".[audio]"` | Age, licence and copyleft flags for every package an install would bring in |
 | `GET /api/v1/providers` | Same as `verify_providers`, plus circuit-breaker state and per-provider counters |
 | `GET /health` | Aggregate health for the UI |
+| `python scripts/fetch_assets.py --list` | Which CC0 assets are installed / waiting for a manual download |
 
 ## 4. Watching a run live
 
@@ -66,6 +78,11 @@ Events: `stage.started` / `stage.completed`, `job.progress` (per-provider, with 
 | `circuit open (retry in Ns)` in an error | A provider failed 3 times in a row; it is skipped while a fallback exists | Fix the cause; it is probed again after the cooldown (`BREAKER_COOLDOWN_SECONDS`). The *last* remaining provider is never skipped |
 | A server will not start | Bad manifest (typo is fatal at API start) or missing dependency | API log `mcp.server_start_failed … reason`; run `python -m forge_servers.audio` by hand to see its stderr |
 | Orphaned `python -m forge_servers.*` processes | A hard kill of the API skips cleanup | List them with `Get-CimInstance Win32_Process \| ? CommandLine -match forge_servers` and stop only those PIDs (never `taskkill /IM python.exe`: that kills every Python program). A normal exit reaps its children automatically |
+| Film warning "3D render unavailable … 2D fallback" | Blender missing/wrong version, GPU tier below T1, or a shot failed twice | The warning carries the reason. `verify_providers.py` shows `forge-blender` health and why; `fetch_models.py --only blender-5.2.2-windows`; `WORKER_TIER=T1` forces the tier if auto-detection is wrong |
+| `Blender X found … validated on 5.2 LTS only` | A different release line is installed/configured | Use the pinned build (`fetch_models.py`), or `FORGE_BLENDER_ANY_VERSION=1` to accept other lines at your own risk (renders may differ) |
+| 3D shots are slow | ~1.4 s/frame at 720p/24 samples on an RTX 3050 | Lower the resolution or choose *draft* quality (15 fps, 8 samples); `BLENDER_MAX_PARALLEL` (default 2) raises throughput only if VRAM allows |
+| A render takes far longer than the log says it should, or progress freezes then jumps | The laptop went to sleep (Windows Modern Standby pauses every process). Seen in Phase 2: 26 min of rendering took 83 min | Plug in, keep the screen on, and set *Sleep → Never* while rendering (Settings → System → Power). The server also asks Windows to stay awake during renders, but that is **unverified** against Modern Standby |
+| Orphaned `blender.exe` after a hard kill | Same as the servers: a hard kill skips cleanup | Stop only the PIDs whose command line contains `forge_blender_runtime` |
 | `COMMERCIAL_MODE` blocks something you need | Policy working as intended | `docs/LICENSING.md`; only set `COMMERCIAL_MODE=false` for private non-commercial use |
 
 ## 7. Tests
@@ -78,7 +95,19 @@ Events: `stage.started` / `stage.completed`, `job.progress` (per-provider, with 
 
 Tests that need Ollama, Kokoro, Rhubarb or an OS voice skip themselves when those are absent.
 
-## 8. Settings added in Phase 1
+## 8. Settings added in Phase 2
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `BLENDER_BINARY` | *(auto)* | Explicit Blender path; otherwise the pinned build in `models/blender/`, then standard install locations, then `PATH` |
+| `ASSET_LIBRARY` | `assets_library/` | Where `fetch_assets.py` installs and forge-blender reads CC0 assets |
+| `BLENDER_MAX_PARALLEL` | `2` | Concurrent Blender processes per worker (each ~0.6–1 GB VRAM at 720p) |
+| `FORGE_BLENDER_ANY_VERSION` | unset | `1` accepts a Blender outside the validated 5.2 line |
+
+3D is chosen by the project's *style*: "pixar", "3D cartoon", "toon/anime", "clay" render in 3D; "storybook/2D/flat/
+paper/watercolour" stay on the 2D renderer. Run the acceptance film: `python scripts/demo_story.py --auto --3d`.
+
+## 9. Settings added in Phase 1
 
 | Variable | Default | Meaning |
 |---|---|---|

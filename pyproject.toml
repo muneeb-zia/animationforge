@@ -53,7 +53,7 @@ dev = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["apps*", "services*", "forge_gateway*", "forge_servers*", "core*"]
+include = ["apps*", "services*", "forge_gateway*", "forge_servers*", "forge_blender_runtime*", "core*"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
@@ -69,6 +69,12 @@ markers = [
 
 [tool.mypy]
 plugins = ["pydantic.mypy"]  # understands Field(alias=...) + populate_by_name (LicenseInfo, IR models)
+
+# forge_blender_runtime's bpy modules run inside Blender's own Python (bpy/bmesh/mathutils exist only there);
+# their pure-Python siblings (rig, motion, face, colors) are type-checked normally.
+[[tool.mypy.overrides]]
+module = ["bpy", "bpy.*", "bmesh", "bmesh.*", "mathutils", "mathutils.*"]
+ignore_missing_imports = true
 
 [tool.ruff]
 target-version = "py311"

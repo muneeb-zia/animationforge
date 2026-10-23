@@ -149,6 +149,57 @@ identical TTS requests are byte-stable *because of* this cache (ONNX inference i
 `GET /api/v1/projects/{id}/events` (SSE). Providers publish `job.progress`, the router `provider.fallback`, the
 runner `stage.started/completed`.
 
+## 3D production path (Phase 2)
+
+```
+ storyboard ──► ir/compile3d.build_ir(story, voice-timed timeline)   AnimationIR with MEASURED shot lengths
+                     │  shot_specs(): one self-contained spec per shot (identities, set, camera, actors,
+                     │                dialogue + lip-sync cues inlined; no paths, no timeline position)
+                     ▼
+ render.shot ─► MCPRouter ─► forge-blender (MCP, stdio) ─► ONE headless Blender per shot
+                     │  result cache keyed by the spec        blender --background --factory-startup
+                     │                                          --python forge_blender_runtime/run.py -- job.json
+                     ▼                                          stdout protocol: FORGE_PROGRESS / RESULT / ERROR
+ assemble.film (forge-assembly): per-join transitions, total length preserved ─► mux with the mixed audio
+```
+
+**Why a spec per shot.** The result cache hashes the spec, so "change one line of dialogue" changes exactly one
+spec and re-renders exactly one shot (`tests/integration/test_blender_render.py`: `[False,False,False]` then
+`[True,False,True]`). Anything that must *not* invalidate a render (project folder, timeline position) is
+excluded from the spec by construction and by test.
+
+**The runtime** (`forge_blender_runtime/`, runs inside Blender's Python): pure modules `rig`, `motion`, `face`,
+`colors` are unit-tested without Blender; `build`, `characters`, `environments`, `styles`, `animate`, `camera`,
+`jobs` need `bpy` and are covered by the integration tests.
+
+| Part | What it does |
+|---|---|
+| Characters | Generated from the locked 2D identity (colours, kind, hair, accessories) so a character keeps its look from concept sheet to final shot. Human / robot / creature body plans on one 21-bone skeleton, rigid skinning, mouth mesh with 5 shape keys, 12 accessories (hat, cap, glasses, tie, bow, scarf, apron, backpack, headphones, crown, helmet, badge). Unknown accessories are reported (`accessories_unmapped`), not faked. |
+| Motion | Layered and procedural, deterministic per character seed: action (walk-in with gait phase from distance travelled and hip drop so feet stay planted; wave; jump with anticipation, ballistic arc and landing; celebrate; think), idle life (breathing, weight shift, head drift), speech gestures, listening nods, gaze (head 60 % / eyes the rest), blinks. A test asserts no joint rotates > 25° between frames. |
+| Face | Rhubarb shapes A–H,X → mouth shape keys, ~1 frame **ahead** of the audio, smoothed; text-timed flap when no visemes exist; 8 emotions set resting mouth and brows. |
+| Sets | 9 templates (café, office, home, street, city, park, space, lab, studio) × 4 times of day, three-point lighting + rim, stylised sky (stars at night), Poly Haven CC0 HDRI for reflections/GI when installed; storyboard props matched by keyword into free slots (nothing placed in the acting area). |
+| Looks | `pixar_like` (Principled, subsurface skin, AgX Punchy, soft DOF), `toon` (cel ramp + inverted-hull outlines, Standard view transform), `clay`. `storybook` stays on the 2D renderer. |
+| Camera | IR keys with Bezier easing, look-at tracking; pulled back automatically when the actors do not fit the frame (9:16 has a third of the horizontal field of view); 1 cm "breathing" on static shots, handheld shake. |
+
+**Routing and fallback.** The orchestrator picks the renderer from the look: 3D looks send `style` to every visual
+capability and prefer `forge-blender`; storybook looks exclude it. If Blender is missing, the GPU tier is
+below T1, or a shot fails twice, `_render_3d` raises `Render3DUnavailable` and the stage falls back to
+`procedural2d` (the Tier-0 renderer) **with a warning in the run, the manifest and the UI** — a film is always
+delivered. The fallback is tested both ways (`tests/e2e/test_blender_pipeline.py`).
+
+**Performance (RTX 3050 4 GB, 720p Eevee, measured):** Blender start ~4 s (shaders cached by the driver after the
+first ever render); 24 samples ≈ 1.4 s/frame for a two-character shot; two Blender processes run in parallel
+(`BLENDER_MAX_PARALLEL`) for **~62 frames/min overall**. The 12-shot, 66 s demo film is 1,584 frames ≈ **26 min of
+rendering** (extrapolated from an uninterrupted 10.5-minute stretch: the full run was paused by laptop sleep, see
+`PROVIDER_VERIFICATION.md` finding 16). Previews use 8 samples at 360p/12 fps (~0.2 s/frame, 2.4 min for the demo).
+The status bar follows frames (`_Render3DProgress`), and a keep-awake request is held while Blender runs.
+
+**Assets** (`config/assets.yaml`, `scripts/fetch_assets.py`, `assets_library/manifest.json`): 7 Poly Haven HDRIs
+(CC0) installed and pinned. Quaternius kits are `source: manual` (itch.io has no scripted download): drop the zips
+in `assets/inbox/`. The library fingerprint is part of the server version, so installing an asset invalidates
+exactly the renders that could use it. **The Quaternius characters/clips are not used by any render yet** (their
+contents are unverified until ingested); every render today uses the generated characters.
+
 ## Deviations (v2)
 
 | Architecture document | Implemented | Why |
@@ -162,18 +213,35 @@ runner `stage.started/completed`.
 | Phase 0 acceptance: existing tests untouched | One fixture line added to `tests/unit/test_registry_router.py` (`Fake.license = …`) | An undeclared licence is blocked by design; the test double needed a declaration. No assertion changed. |
 | API v2 path `/api/v2/projects/{id}/events` (§13) | SSE at `/api/v1/projects/{id}/events` | v1 is the only API today; the route moves with the rest of API v2 in Phase 6. Same payloads. |
 | Redis pub/sub for progress (§9.3) | In-process thread-safe event hub | Correct for one machine; the `publish`/`subscribe` surface is what Redis will sit behind (Phase 6/7). |
-| `forge-audio.search_sfx` (§10) | Not implemented | No CC0 SFX library exists yet (Phase 2 asset library). Listing a tool that returns nothing would be a stub dressed as a feature. |
-| `forge-assembly.encode(frames → video)` (§10) | Not implemented | Needs Blender frame sequences (Phase 2). |
-| `assemble(shots, transitions, …)` with per-shot transitions (§10) | One uniform transition (`cut`, `dissolve:d`, `fade:d`, `wipe:d`) | Per-shot transitions arrive with the Phase 2 compositor. |
+| `forge-audio.search_sfx` (§10) | Not implemented | No CC0 SFX library is installed (Phase 2 only added HDRIs). Listing a tool that returns nothing would be a stub dressed as a feature. |
+| `forge-assembly.encode(frames → video)` (§10) | Not implemented as a tool | forge-blender encodes its own frame sequences (needs the frames on its own disk); a separate encode tool would only add a hop. |
+| `assemble(shots, transitions, …)` with per-shot transitions (§10) | **Done in Phase 2**: `transitions` = one entry per join, duration-preserving (the outgoing shot's last frame is held through the dissolve); the uniform `transition` argument keeps its overlapping behaviour | Overlapping transitions shorten the film and would desynchronise the separately mixed soundtrack. |
 | Server `transport: stdio \| streamable_http \| sse` (§9.2) | stdio implemented and tested; the others are accepted by the manifest but raise "not wired yet" | Remote workers are Phase 7; claiming untested transports would be dishonest. |
 | TTS chain "Kokoro → Piper → OS voices" (§6.8) | Kokoro → OS voice (Piper only via the MVP's optional `PIPER_BINARY`) | The Piper project is archived (successor is GPL); Kokoro covers the need. |
 | Kokoro weights int8/fp16 for speed on small machines | fp32 only | Measured: int8 was ~10× *slower* here. |
 | Circuit breaker always applies (§9.3) | Never skips the last remaining provider | Skipping it blocks recovery after the user fixes the engine (found by the resilience test). |
 | Test fixture `client` uses MCP servers | `client` uses in-process providers only; `mcp_client` enables servers | Keeps the 52 MVP tests hermetic (they now double as the "all MCP down" suite); new e2e tests use `mcp_client`. |
+| Characters from CC0 kits (Quaternius/Kenney) customised procedurally (§6.7, §8) | **Generated** characters are the default; the Quaternius import path exists but is not used by renders yet | The kits are only downloadable through an interactive itch.io page, and their contents/rig are unverified until the user supplies the zips. The generated characters ship now, at zero manual steps, and are driven by the same identity the 2D gate locks. |
+| Character rigs via Rigify + auto weights (§6.7) | A fixed 21-bone skeleton with rigid skinning, generated in code | Deterministic, glTF-exportable, no automatic-weight artefacts; Rigify adds controls we do not need for procedural animation. |
+| Toon outlines with the Line Art modifier (§8) | Inverted-hull outlines (Solidify + back-face-culled material) | Renderer-agnostic and unaffected by the Grease Pencil API changes in Blender 4.3+/5. |
+| Blender 4.2 LTS (§6.2) | **5.2.2 LTS** | 4.2 is no longer an LTS line; the page lists 5.2 and 4.5. 5.2.3 was a day old, so 5.2.2 was pinned. Eevee in 5.x is the "Next" renderer (id `BLENDER_EEVEE`). |
+| Eevee final quality (§8: "samples 64") | 24 samples (preview 8) | Measured: render time is linear in samples and 16 ≈ 64 visually; 64 would put a 60 s film at ~85 min, the target is < 45 min. |
+| Render per shot "in parallel" across frame chunks (§8) | Parallel across shots (max 2 Blender processes), one process per shot | Simpler and crash-isolated; frame-chunk splitting matters for single long shots and is a Phase 7 optimisation. |
+| Blender "worker image" (§15 Phase 2) | A pinned portable Blender fetched by `fetch_models.py`; no container image | Containers are Phase 7. |
+| Motion library clips + retargeting (§6.6) | Procedural motion (T0 layer from §6.6) only | Retargeting the Quaternius clips needs them ingested and inspected; text-to-motion/mocap are Phase 4. |
+| Fixture `mcp_client` enables every server | Pinned to tier T0 (no Blender); `blender_client` runs the 3D path | Keeps the Phase 1 e2e tests fast and deterministic. |
 | Servers in `forge_servers/` standalone | They import `core.*` / `services.audio` / `services.render.ffmpeg` | Shared Tier-0 libraries, same distribution; "standalone" means independently runnable, not dependency-free. |
 
 ## Verification status
-Tested locally (Windows, Python 3.13), 330 tests: unit, contract (real MCP server subprocesses), golden, full
+**Phase 2 additions** (Windows, RTX 3050, Blender 5.2.2): contract tests of forge-blender against a real server
+process, integration tests against real Blender (sheets, rigged GLB with 21 joints, shot MP4 of the right length,
+one-line edit = one shot re-rendered, missing Blender = clean `ENGINE_UNAVAILABLE`), a perceptual-hash golden test
+on a 2-shot IR, and e2e through the API: a 3D film (3D review images, 3D shots, assembled with per-join
+transitions, bill of materials) and the no-Blender 2D fallback with its warning. **Not verified:** other
+GPUs/OSes (Linux Blender path is untested), `BLENDER_MAX_PARALLEL` > 2, the Quaternius kits, 9:16 and 1:1 3D films
+beyond camera-fit unit logic, `toon`/`clay` full films (frames inspected, not full runs).
+
+Phase 1 (Windows, Python 3.13), 330 tests: unit, contract (real MCP server subprocesses), golden, full
 E2E through the API (failure → resume, reject → regenerate, restart recovery, **Kokoro voice through MCP,
 audio server killed mid-run → OS-voice fallback → run completes, cache hits on a second identical run**), live
 SSE over HTTP, real Ollama story (`phi4-mini`), real Kokoro + Rhubarb + EBU R128 mix + QC + captions.

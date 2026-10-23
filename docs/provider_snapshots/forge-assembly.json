@@ -2,7 +2,7 @@
   "server": "forge-assembly",
   "tools": [
     {
-      "description": "Join rendered shot videos into one film, optionally with a uniform transition and a replacement audio track.\n\nClips are normalised to the first clip's size and frame rate, so shots from different renderers can be\njoined. Per-shot transitions arrive with the Phase 2 compositor; here one transition applies to every join.",
+      "description": "Join rendered shot videos into one film, optionally with transitions and a replacement audio track.\n\nClips are normalised to the first clip's size and frame rate, so shots from different renderers can be\njoined. ``transition`` applies one transition to every join (clips overlap, the film gets shorter).\n``transitions`` gives one entry per join and **keeps the total duration** equal to the sum of the clips:\nthe outgoing shot's last frame is held for the length of the dissolve, so every incoming shot starts\nexactly where the timeline (and therefore the separately mixed soundtrack) expects it. Clip audio is\ndropped on that path; pass ``audio_path``.",
       "input_schema": {
         "properties": {
           "audio_path": {
@@ -42,6 +42,21 @@
             "default": "cut",
             "title": "Transition",
             "type": "string"
+          },
+          "transitions": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Transitions"
           }
         },
         "required": [

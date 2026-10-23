@@ -34,8 +34,9 @@ class ModelSpec(BaseModel):
     dest: str
     license: LicenseInfo
     platform: Literal["windows", "linux", "macos"] | None = None
-    archive: Literal["zip"] | None = None
+    archive: Literal["zip", "tar.xz"] | None = None
     executable: str | None = None  # path inside the extracted archive
+    max_extracted_bytes: int | None = None  # zip-bomb guard override for big engines (Blender)
 
 
 def current_platform() -> str:

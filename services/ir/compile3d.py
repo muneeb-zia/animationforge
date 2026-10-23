@@ -1,0 +1,100 @@
+"""AnimationIR + real timings -> self-contained 3D shot specs for ``forge-blender`` (architecture §7-§8).
+
+``build_ir`` produces the project's IR with the *measured* timings (shot lengths stretched to the recorded
+voice, dialogue placed where the audio actually starts) instead of estimates. ``shot_spec`` compiles one IR
+shot into the document the Blender runtime renders.
+
+A shot spec deliberately contains **everything that affects its pixels and nothing else**: no file paths
+(lip-sync cues are inlined), no timeline position, no other shots. The gateway's result cache hashes the
+spec, so this property is exactly what makes "edit one line of dialogue -> re-render one shot" true.
+"""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Mapping
+from pathlib import Path
+from typing import Any
+
+from services.ir.from_storyboard import storyboard_to_ir
+from services.ir.models import AnimationIR
+from services.story.schemas import Storyboard
+
+STYLES_3D = ("pixar_like", "toon", "clay")
+IDENTITY_KEYS = ("kind", "primary", "secondary", "accent", "skin", "hair", "hair_style", "accessories", "seed",
+                 "name")
+_ACTION_OF_CLIP = {"talk_gesture": "talk"}
+
+
+def build_ir(story: Mapping[str, Any], timeline: Mapping[str, Any], *, project_id: str,
+             brief: Mapping[str, Any] | None = None) -> AnimationIR:
+    """IR with shot durations and dialogue starts taken from the voice-timed *timeline*."""
+    sb = Storyboard.model_validate(story)
+    durations = {s["id"]: s["duration"] for s in timeline["shots"]}
+    sb = sb.model_copy(update={"shots": [s.model_copy(update={"duration": durations.get(s.id, s.duration)})
+                                         for s in sb.shots]})
+    ir = storyboard_to_ir(sb, project_id=project_id, brief=brief)
+    doc = ir.to_json_dict()
+    for ir_shot, tl_shot in zip(doc["shots"], timeline["shots"], strict=True):
+        for line, tl_line in zip(ir_shot["dialogue"], tl_shot["lines"], strict=True):
+            line["t"] = tl_line["start"]
+    return AnimationIR.model_validate(doc)
+
+
+def uses_3d(ir: AnimationIR) -> bool:
+    return ir.project.style_preset in STYLES_3D
+
+
+def load_cues(path: Path | None) -> list[list[Any]] | None:
+    """Rhubarb viseme document (``animationforge.visemes/1``) -> ``[[start_s, shape], ...]``."""
+    if path is None or not path.is_file():
+        return None
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    return [[round(float(c["start"]), 3), c["shape"]] for c in doc.get("cues", [])]
+
+
+def shot_spec(ir: AnimationIR, shot_index: int, timeline: Mapping[str, Any],
+              identities: Mapping[str, Mapping[str, Any]], *, project_dir: Path | None = None) -> dict[str, Any]:
+    shot = ir.shots[shot_index]
+    tl_shot = timeline["shots"][shot_index]
+    env = next(e for e in ir.environments if e.id == shot.environment)
+    scene = timeline.get("scenes", {}).get(tl_shot["scene_id"], {})
+    cast = sorted({a.character for a in shot.actors} | {d.character for d in shot.dialogue})
+
+    actors = []
+    for a in shot.actors:
+        clip = next((t for t in a.tracks if t.type == "clip"), None)
+        emotion = next((t for t in a.tracks if t.type == "emotion"), None)
+        gaze = next((t for t in a.tracks if t.type == "gaze"), None)
+        name = clip.clip.rsplit("/", 1)[-1] if clip else "idle"
+        actors.append({
+            "character": a.character, "mark": list(a.mark), "facing": a.facing,
+            "action": _ACTION_OF_CLIP.get(name, name), "emotion": emotion.value if emotion else "neutral",
+            "gaze": gaze.target if gaze else "camera",
+        })
+
+    dialogue = []
+    for line, tl_line in zip(shot.dialogue, tl_shot["lines"], strict=True):
+        cues = None
+        if project_dir is not None and tl_line.get("visemes"):
+            cues = load_cues(project_dir / tl_line["visemes"])
+        dialogue.append({"character": line.character, "start": round(tl_line["start"], 3),
+                         "end": round(tl_line["end"], 3), "text": line.text, "mouth": cues})
+
+    return {
+        "id": shot.id,
+        "duration_s": shot.duration_s,
+        "style": ir.project.style_preset if uses_3d(ir) else "pixar_like",
+        "environment": {"id": env.id, "template": env.template, "time_of_day": env.time_of_day,
+                        "props": [p.tag for p in env.props if p.tag], "accent": scene.get("accent", "#FFD166")},
+        "characters": {cid: {k: identities[cid][k] for k in IDENTITY_KEYS if k in identities[cid]}
+                       for cid in cast if cid in identities},
+        "camera": shot.camera.model_dump(mode="json"),
+        "actors": actors,
+        "dialogue": dialogue,
+    }
+
+
+def shot_specs(ir: AnimationIR, timeline: Mapping[str, Any], identities: Mapping[str, Mapping[str, Any]], *,
+               project_dir: Path | None = None) -> list[dict[str, Any]]:
+    return [shot_spec(ir, i, timeline, identities, project_dir=project_dir) for i in range(len(ir.shots))]

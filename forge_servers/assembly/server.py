@@ -118,20 +118,55 @@ def _parse_transition(spec: str) -> tuple[str, float]:
     return kind, d
 
 
+def _per_join(parts: list[str], joins: list[tuple[str, float]], durs: list[float]) -> str:
+    """Append a duration-preserving filter chain for per-join transitions; returns the output label.
+
+    Every stream is put on one timebase (``settb=AVTB``): concat and xfade emit different ones, and xfade
+    refuses inputs that disagree.
+    """
+    n = len(durs)
+    lens = list(durs)
+    for i in range(n):  # hold the outgoing shot's last frame through its dissolve
+        hold = joins[i][1] if i < n - 1 and joins[i][0] != "cut" else 0.0
+        pad = f"tpad=stop_mode=clone:stop_duration={hold:.3f}," if hold else ""
+        parts.append(f"[v{i}]{pad}settb=AVTB[w{i}]")
+        lens[i] += hold
+    acc, acc_len = "w0", lens[0]
+    for i, (jk, jd) in enumerate(joins):
+        nxt, out = f"w{i + 1}", f"vj{i + 1}"
+        if jk == "cut":
+            parts.append(f"[{acc}][{nxt}]concat=n=2:v=1:a=0,settb=AVTB[{out}]")
+            acc_len += lens[i + 1]
+        else:
+            parts.append(f"[{acc}][{nxt}]xfade=transition={XFADE[jk]}:duration={jd:.3f}:offset={acc_len - jd:.3f},"
+                         f"settb=AVTB[{out}]")
+            acc_len += lens[i + 1] - jd
+        acc = out
+    return acc
+
+
 @app.tool()
 @guard
 async def assemble(ctx: Context, shots: list[str], out_path: str, transition: str = "cut",
-                   audio_path: str | None = None, crf: int = 20, preset: str = "veryfast") -> dict[str, Any]:
-    """Join rendered shot videos into one film, optionally with a uniform transition and a replacement audio track.
+                   audio_path: str | None = None, crf: int = 20, preset: str = "veryfast",
+                   transitions: list[str] | None = None) -> dict[str, Any]:
+    """Join rendered shot videos into one film, optionally with transitions and a replacement audio track.
 
     Clips are normalised to the first clip's size and frame rate, so shots from different renderers can be
-    joined. Per-shot transitions arrive with the Phase 2 compositor; here one transition applies to every join.
+    joined. ``transition`` applies one transition to every join (clips overlap, the film gets shorter).
+    ``transitions`` gives one entry per join and **keeps the total duration** equal to the sum of the clips:
+    the outgoing shot's last frame is held for the length of the dissolve, so every incoming shot starts
+    exactly where the timeline (and therefore the separately mixed soundtrack) expects it. Clip audio is
+    dropped on that path; pass ``audio_path``.
     """
     if not 1 <= len(shots) <= MAX_CLIPS:
         raise invalid(f"shots must contain between 1 and {MAX_CLIPS} files")
     if not 0 <= crf <= 40 or preset not in ("ultrafast", "superfast", "veryfast", "faster", "fast", "medium"):
         raise invalid("crf must be 0-40 and preset one of ultrafast..medium")
     kind, d = _parse_transition(transition)
+    joins = [_parse_transition(t) for t in transitions] if transitions is not None else None
+    if joins is not None and len(joins) != len(shots) - 1:
+        raise invalid("transitions must have exactly one entry per join (len(shots) - 1)")
     files = [safe_path(s, must_exist=True, argument=f"shots.{i}") for i, s in enumerate(shots)]
     audio = safe_path(audio_path, must_exist=True, argument="audio_path") if audio_path else None
     out = safe_path(out_path, argument="out_path")
@@ -146,8 +181,12 @@ async def assemble(ctx: Context, shots: list[str], out_path: str, transition: st
             raise invalid(f"every shot must be longer than twice the transition ({2 * d:.2f}s)")
         base = infos[0].video
         assert base is not None  # guaranteed by the check above; narrows the type
-        use_audio = audio is None and all(i.audio for i in infos)
+        use_audio = audio is None and all(i.audio for i in infos) and joins is None
         n = len(files)
+        if joins is not None:
+            for i, (jk, jd) in enumerate(joins):
+                if jk != "cut" and min(durs[i], durs[i + 1]) < jd + 0.05:
+                    raise invalid(f"shots {i} and {i + 1} must be longer than their transition ({jd:.2f}s)")
 
         parts = [f"[{i}:v]scale={base.width}:{base.height}:force_original_aspect_ratio=decrease,"
                  f"pad={base.width}:{base.height}:(ow-iw)/2:(oh-ih)/2,fps={base.fps:g},format=yuv420p,setsar=1[v{i}]"
@@ -156,6 +195,8 @@ async def assemble(ctx: Context, shots: list[str], out_path: str, transition: st
             parts += [f"[{i}:a]aresample=44100,aformat=sample_fmts=fltp:channel_layouts=mono[a{i}]" for i in range(n)]
         if n == 1:
             vlabel, alabel = "v0", "a0"
+        elif joins is not None:
+            vlabel, alabel = _per_join(parts, joins, durs), "a0"
         elif kind == "cut":
             inputs = "".join(f"[v{i}]" + (f"[a{i}]" if use_audio else "") for i in range(n))
             parts.append(f"{inputs}concat=n={n}:v=1:a={1 if use_audio else 0}[vout]" + ("[aout]" if use_audio else ""))
@@ -186,7 +227,8 @@ async def assemble(ctx: Context, shots: list[str], out_path: str, transition: st
             cmd += ["-c:a", "aac", "-b:a", "192k"]
         cmd += ["-movflags", "+faststart", str(out)]
         run_ffmpeg(cmd, timeout=3600)
-        return {"duration": probe_duration(str(out)), "expected": sum(durs) - d * (n - 1) * (kind != "cut"),
+        overlap = 0.0 if joins is not None else d * (n - 1) * (kind != "cut")
+        return {"duration": probe_duration(str(out)), "expected": sum(durs) - overlap,
                 "audio": bool(audio or use_audio), "clips": n}
 
     await ctx.report_progress(0.1, 1.0, f"joining {len(files)} shot(s)")

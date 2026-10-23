@@ -1,0 +1,190 @@
+"""Look development: materials per style preset, toon outlines, colour management and render settings.
+
+Presets (architecture §8)
+* ``pixar_like`` — Principled BSDF, subsurface skin, sheen on cloth, soft area lights, AgX "Punchy".
+* ``toon``       — cel shading (Diffuse -> Shader to RGB -> constant ramp -> Emission), inverted-hull
+                   outlines, Standard view transform so the palette is reproduced exactly.
+* ``clay``       — rough, slightly desaturated plasticine materials, AgX base contrast.
+
+Outlines use the inverted-hull technique (Solidify with flipped normals + a back-face-culled black
+material) rather than Line Art: it is renderer-agnostic, costs one modifier, and cannot break across the
+Grease Pencil v3 API change in Blender 4.3+.
+"""
+
+from __future__ import annotations
+
+import bpy
+
+from forge_blender_runtime.colors import adjust, hex_to_linear
+
+_CACHE: dict[tuple, bpy.types.Material] = {}
+
+QUALITY = {
+    #           samples, raytracing, shadow_rays, film filter
+    # Measured on the RTX 3050 at 720p: render time is ~linear in samples (64: 3.4 s, 32: 1.9 s, 16: 1.0 s per
+    # frame) and 16 is visually indistinguishable from 64 for these stylised looks; 24 keeps a margin for DOF.
+    "final": {"samples": 24, "raytracing": True, "shadow_rays": 2},
+    "still": {"samples": 32, "raytracing": True, "shadow_rays": 2},
+    "preview": {"samples": 8, "raytracing": False, "shadow_rays": 1},
+}
+
+MOUTH = "#5B1F27"
+
+
+def reset_cache() -> None:
+    _CACHE.clear()
+
+
+def _set(node, name: str, value) -> None:
+    sock = node.inputs.get(name)
+    if sock is not None:
+        sock.default_value = value
+
+
+def _principled(name: str, color: str, **inputs) -> bpy.types.Material:
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    bsdf = mat.node_tree.nodes.get("Principled BSDF")
+    _set(bsdf, "Base Color", hex_to_linear(color))
+    for key, value in inputs.items():
+        _set(bsdf, key, value)
+    mat.diffuse_color = hex_to_linear(color)
+    return mat
+
+
+def _emission(name: str, color: str, strength: float) -> bpy.types.Material:
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = hex_to_linear(color)
+    em.inputs["Strength"].default_value = strength
+    nt.links.new(em.outputs["Emission"], out.inputs["Surface"])
+    mat.diffuse_color = hex_to_linear(color)
+    return mat
+
+
+def _toon(name: str, color: str) -> bpy.types.Material:
+    """Cel shading: two hard light bands plus a highlight band, unaffected by light colour casts."""
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    diffuse = nt.nodes.new("ShaderNodeBsdfDiffuse")
+    to_rgb = nt.nodes.new("ShaderNodeShaderToRGB")
+    bw = nt.nodes.new("ShaderNodeRGBToBW")
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    em = nt.nodes.new("ShaderNodeEmission")
+    ramp.color_ramp.interpolation = "CONSTANT"
+    els = ramp.color_ramp.elements
+    els[0].position = 0.0
+    els[0].color = hex_to_linear(adjust(color, light=0.62, sat=1.1))
+    els[1].position = 0.18
+    els[1].color = hex_to_linear(color)
+    hi = els.new(0.62)
+    hi.color = hex_to_linear(adjust(color, light=1.18, sat=0.95))
+    nt.links.new(diffuse.outputs["BSDF"], to_rgb.inputs["Shader"])
+    nt.links.new(to_rgb.outputs["Color"], bw.inputs["Color"])
+    nt.links.new(bw.outputs["Val"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], em.inputs["Color"])
+    nt.links.new(em.outputs["Emission"], out.inputs["Surface"])
+    mat.diffuse_color = hex_to_linear(color)
+    return mat
+
+
+def material(style: str, kind: str, color: str) -> bpy.types.Material:
+    """Shared material for (*style*, *kind*, *color*). *kind* says how the surface behaves, not its colour."""
+    key = (style, kind, color.upper())
+    if key in _CACHE:
+        return _CACHE[key]
+    name = f"{kind}_{color.lstrip('#')}_{style}"
+    if kind in ("emit", "catchlight", "screen"):
+        strength = {"emit": 3.0, "catchlight": 6.0, "screen": 1.6}[kind]
+        mat = _emission(name, color, strength if style != "toon" else max(1.0, strength * 0.5))
+    elif style == "toon" and kind not in ("glass",):
+        mat = _toon(name, color)
+    else:
+        clay = style == "clay"
+        c = adjust(color, light=1.05, sat=0.6) if clay else color
+        presets = {
+            "skin": {"Roughness": 0.5, "Subsurface Weight": 0.0 if clay else 0.22,
+                     "Subsurface Radius": (1.0, 0.45, 0.3), "Subsurface Scale": 0.04},
+            "cloth": {"Roughness": 0.8, "Sheen Weight": 0.0 if clay else 0.35},
+            "hair": {"Roughness": 0.5, "Coat Weight": 0.0 if clay else 0.15},
+            "metal": {"Metallic": 0.0 if clay else 0.7, "Roughness": 0.34},
+            "plastic": {"Roughness": 0.4},
+            "rubber": {"Roughness": 0.65},
+            "eye": {"Roughness": 0.08, "Coat Weight": 0.0 if clay else 0.8},
+            "iris": {"Roughness": 0.15},
+            "mouth": {"Roughness": 0.55},
+            "wood": {"Roughness": 0.6},
+            "stone": {"Roughness": 0.85},
+            "glossy": {"Roughness": 0.12},
+            "glass": {"Roughness": 0.05, "Transmission Weight": 0.0 if clay else 0.9, "IOR": 1.45},
+            "foliage": {"Roughness": 0.7, "Sheen Weight": 0.2},
+        }.get(kind, {"Roughness": 0.5})
+        if clay:
+            presets = {**presets, "Roughness": 0.9}
+        mat = _principled(name, c, **presets)
+    _CACHE[key] = mat
+    return mat
+
+
+def outline_material() -> bpy.types.Material:
+    key = ("outline",)
+    if key not in _CACHE:
+        mat = _emission("outline", "#141418", 1.0)
+        mat.use_backface_culling = True
+        _CACHE[key] = mat
+    return _CACHE[key]
+
+
+def add_outline(obj: bpy.types.Object, thickness: float = 0.012) -> None:
+    """Inverted-hull outline: the hull's back faces show as a dark rim around the silhouette."""
+    if obj.type != "MESH":
+        return
+    obj.data.materials.append(outline_material())
+    mod = obj.modifiers.new("outline", "SOLIDIFY")
+    mod.thickness = thickness
+    mod.offset = 1.0
+    mod.use_flip_normals = True
+    mod.use_rim = False
+    mod.material_offset = len(obj.data.materials) - 1
+    mod.material_offset_rim = len(obj.data.materials) - 1
+
+
+def configure_render(scene: bpy.types.Scene, *, style: str, quality: str, width: int, height: int,
+                     fps: float) -> None:
+    q = QUALITY.get(quality, QUALITY["final"])
+    r = scene.render
+    r.engine = "BLENDER_EEVEE"
+    r.resolution_x, r.resolution_y = int(width), int(height)
+    r.resolution_percentage = 100
+    r.fps = int(round(fps))
+    r.fps_base = 1.0
+    r.film_transparent = False
+    r.image_settings.file_format = "PNG"
+    r.image_settings.color_mode = "RGB"
+    r.image_settings.compression = 15
+    ee = scene.eevee
+    ee.taa_render_samples = q["samples"]
+    if hasattr(ee, "use_raytracing"):
+        ee.use_raytracing = bool(q["raytracing"]) and style != "toon"
+    if hasattr(ee, "use_shadows"):
+        ee.use_shadows = True
+    if hasattr(ee, "shadow_ray_count"):
+        ee.shadow_ray_count = q["shadow_rays"]
+    if hasattr(ee, "use_fast_gi"):
+        ee.use_fast_gi = bool(q["raytracing"]) and style != "toon"
+    vs = scene.view_settings
+    if style == "toon":
+        vs.view_transform = "Standard"
+        vs.look = "None"
+    else:
+        vs.view_transform = "AgX"
+        vs.look = "AgX - Punchy" if style == "pixar_like" else "AgX - Base Contrast"
+    vs.exposure = 0.0
+    vs.gamma = 1.0

@@ -1,0 +1,108 @@
+# Local CC0 asset library (architecture §6.7). Consumed by scripts/fetch_assets.py and forge-blender.
+#
+# Renders never download anything: an asset is used only once it is installed here, hash-verified and its
+# licence has passed the gate. Two sources:
+#   url    — direct download; size + upstream md5 checked, sha256 pinned on first fetch (assets.lock.json)
+#   manual — the publisher only offers an interactive download page (itch.io "name your price"); you put the
+#            file in assets/inbox/ and fetch_assets.py verifies, pins and unpacks it
+#
+# Verification record for every entry: docs/PROVIDER_VERIFICATION.md (Phase 2).
+
+assets:
+  # ── HDRIs (Poly Haven, CC0; 1k is plenty: they light the scene, our own sky is what the camera sees) ──
+  - id: polyhaven-studio_small_09
+    kind: hdri
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_09_1k.hdr
+    md5: d5d7eb9d26d341d6aa4d11c1a54fd97c
+    size_bytes: 1615248
+    dest: hdri/studio_small_09_1k.hdr
+    tags: [interior, day]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven HDRI 'Studio Small 09' (polyhaven.com)"}
+
+  - id: polyhaven-lebombo
+    kind: hdri
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/lebombo_1k.hdr
+    md5: eb75d6df7d824e83940e2c7f2ef65c70
+    size_bytes: 1476953
+    dest: hdri/lebombo_1k.hdr
+    tags: [interior, morning]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven HDRI 'Lebombo' (polyhaven.com)"}
+
+  - id: polyhaven-brown_photostudio_02
+    kind: hdri
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/brown_photostudio_02_1k.hdr
+    md5: 1362911793f932724326e6e56421f102
+    size_bytes: 1648130
+    dest: hdri/brown_photostudio_02_1k.hdr
+    tags: [interior, evening, night]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven HDRI 'Brown Photostudio 02' (polyhaven.com)"}
+
+  - id: polyhaven-kloofendal_48d_partly_cloudy_puresky
+    kind: hdri
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/kloofendal_48d_partly_cloudy_puresky_1k.hdr
+    md5: c69498687e876bf68d2a8b8a62234eb9
+    size_bytes: 1435119
+    dest: hdri/kloofendal_48d_partly_cloudy_puresky_1k.hdr
+    tags: [exterior, day]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven HDRI 'Kloofendal 48d Partly Cloudy (Pure Sky)'"}
+
+  - id: polyhaven-kiara_1_dawn
+    kind: hdri
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/kiara_1_dawn_1k.hdr
+    md5: fcefd321c51b468ead9d5e1a369a3735
+    size_bytes: 1475077
+    dest: hdri/kiara_1_dawn_1k.hdr
+    tags: [exterior, morning]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven HDRI 'Kiara 1 Dawn' (polyhaven.com)"}
+
+  - id: polyhaven-venice_sunset
+    kind: hdri
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/venice_sunset_1k.hdr
+    md5: a5ec4d30fc3421c214a17b208fb66d5f
+    size_bytes: 1440400
+    dest: hdri/venice_sunset_1k.hdr
+    tags: [exterior, evening]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven HDRI 'Venice Sunset' (polyhaven.com)"}
+
+  - id: polyhaven-moonless_golf
+    kind: hdri
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/moonless_golf_1k.hdr
+    md5: da9edde9ad39465900a7935dc15ab8d7
+    size_bytes: 1672754
+    dest: hdri/moonless_golf_1k.hdr
+    tags: [exterior, night]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven HDRI 'Moonless Golf' (polyhaven.com)"}
+
+  # ── Characters & motion (Quaternius, CC0; itch.io offers only an interactive "name your price" page) ──
+  - id: quaternius-universal-base-characters-standard
+    kind: character_kit
+    source: manual
+    inbox_glob: ["*Universal*Base*Characters*Standard*.zip"]
+    page: https://quaternius.itch.io/universal-base-characters
+    instructions: >-
+      Open the page, click "Download Now", choose "No thanks, just take me to the downloads" and download
+      "Universal Base Characters[Standard].zip" (the free tier; not "Source"). Put the zip, unopened, into
+      animationforge/assets/inbox/ and run: python scripts/fetch_assets.py
+    archive: zip
+    dest: quaternius/universal-base-characters/
+    tags: [humanoid, rigged]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Quaternius 'Universal Base Characters' Standard (quaternius.com)"}
+
+  - id: quaternius-universal-animation-library-standard
+    kind: motion_library
+    source: manual
+    inbox_glob: ["*Universal*Animation*Library*Standard*.zip", "*Universal*Animation*Library*.zip"]
+    page: https://quaternius.itch.io/universal-animation-library
+    instructions: >-
+      Same steps on this page: download the Standard (free) zip into animationforge/assets/inbox/.
+    archive: zip
+    dest: quaternius/universal-animation-library/
+    tags: [humanoid, clips]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Quaternius 'Universal Animation Library' Standard (quaternius.com)"}

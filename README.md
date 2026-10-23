@@ -3,7 +3,7 @@
 Turn a text brief into a finished animated MP4 — storyboard, characters, scenes, voice-over, music and
 final render — **entirely on your own machine, with no paid APIs**.
 
-`Brief → Storyboard → Characters → Scenes → Shots → Voice + Music → Final MP4`
+`Brief → Storyboard → Characters → Scenes → Shots → Voice + Music → Final MP4` (2D storybook or 3D via Blender)
 
 You stay in control: the pipeline pauses at four approval gates (storyboard, characters, scenes,
 preview cut) so nothing is rendered at full quality until you are happy.
@@ -28,6 +28,16 @@ audio, captions and quality control** (the forge-* MCP servers) run once, in the
 ```
 
 Without them everything still works using the OS voice and the built-in mixer. See `docs/RUNBOOK.md`.
+
+For **3D animation** (Blender, GPU with ≥4 GB VRAM) add:
+
+```
+.venv\Scripts\python.exe scripts\fetch_models.py --only blender-5.2.2-windows   # 404 MB, portable, no installer
+.venv\Scripts\python.exe scripts\fetch_assets.py                                # CC0 HDRIs for lighting
+```
+
+Then write a style like "friendly 3D cartoon" or "Pixar-like" in the brief (or `toon`, `clay`). A "storybook/2D" style
+uses the 2D renderer. If Blender or the GPU is unavailable the film is still delivered in 2D, with a visible warning.
 The status chips at the top-left of the UI show what is active:
 
 | Chip | Meaning |
@@ -64,11 +74,15 @@ Tips
 
 ## What it renders (and what it doesn't — yet)
 
-The built-in renderer produces **stylised 2D "cut-out" animation**: procedural characters with lip-flap,
-blinks, gestures, walk-ins and jumps, parallax camera moves, captions, fades. It is fast, fully
-offline and perfectly consistent. It is **not** Pixar-grade 3D. 3D output (Blender) is being added as the
-next tier on top of this renderer, which stays as the always-available fallback — see
-`docs/MCP_PROVIDERS.md` and `docs/PRODUCT_ROADMAP.md`.
+**3D (Blender 5.2 LTS, Eevee):** rigged characters (human, robot, creature) generated from the locked identity, nine
+dressed sets with three-point lighting, walk-ins / waves / jumps / gestures, blinks, gaze, lip-sync from Rhubarb,
+eight emotions, easing camera moves, `pixar_like` / `toon` / `clay` looks, per-shot transitions. Editing one line of
+dialogue re-renders only that shot. Measured on an RTX 3050 4 GB at 720p: ~1.4 s per frame (see `docs/ARCHITECTURE.md`).
+It is clean, consistent and fully offline — it is **not** film-studio quality (simple faces, no cloth/hair simulation,
+procedural motion; Quaternius kits and a motion library are the next upgrade, see `docs/PRODUCT_ROADMAP.md`).
+
+**2D storybook:** the original procedural cut-out renderer — fast, offline, perfectly consistent, and the
+always-available fallback.
 
 ## Configuration
 
@@ -106,18 +120,20 @@ GET  /api/v1/providers  ·  /api/v1/providers/metrics  ·  /health
 
 ```bash
 pip install -e ".[dev]"
-python -m pytest                       # 330 tests: unit, contract, e2e, golden, integration (~4 min)
+python -m pytest                       # unit, contract, e2e, golden, integration (Blender tests skip without Blender)
 python -m pytest -m "not integration"  # skip tests needing live Ollama/TTS
 python tests/golden/test_golden.py --update   # intentionally refresh golden outputs
 python scripts/verify_providers.py     # what is wired up here: enabled? reachable? licence? version?
-python scripts/fetch_models.py --list  # which models/binaries are installed
+python scripts/fetch_models.py --list  # which models/binaries (incl. Blender) are installed
+python scripts/fetch_assets.py --list  # CC0 assets: installed / waiting for a manual download
 python scripts/snapshot_tools.py --check      # have MCP tool schemas drifted?
 python scripts/audit_deps.py --project ".[audio]"   # supply-chain check of what an install would bring in
 ```
 
 Layout: `apps/api` (FastAPI + web UI in `apps/web`), `apps/worker` (Celery), `services/` (story, shot,
 render, audio, orchestrator, `ir`), `forge_gateway/` (MCP host: registry, router, sessions, cache, circuit
-breaker, licence gate), `forge_servers/` (our MCP servers: `audio`, `assembly`), `config/` (server manifests,
+breaker, licence gate), `forge_servers/` (our MCP servers: `audio`, `assembly`, `blender`),
+`forge_blender_runtime/` (the compiler that runs inside Blender), `config/` (server manifests,
 model manifest), `core/` (config, db, storage, security, sandbox, events, hardware), `scripts/`, `infra/`
 (Docker), `docs/`. New to the codebase? Start with `docs/GUIDE_PHASE_0_1.md`.
 

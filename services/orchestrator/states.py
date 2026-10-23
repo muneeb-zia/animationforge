@@ -71,3 +71,5 @@ class PipelineState(BaseModel):
     audio: dict[str, Any] = Field(default_factory=dict)
     artifacts: dict[str, Any] = Field(default_factory=dict)
     final_output: dict[str, Any] = Field(default_factory=dict)
+    # Which renderer produced the film and why ({"engine": "3d" | "2d" | "2d-fallback", "reason", ...})
+    render: dict[str, Any] = Field(default_factory=dict)

@@ -24,6 +24,12 @@ server is missing, crashed, or timing out (`FORGE_SERVERS_ENABLED=false` turns t
 | `forge-audio` | `voice.synthesize` (Kokoro-82M), `lipsync.visemes` (Rhubarb), `music.generate`, `audio.mix` (EBU R128 −14/−23 LUFS) | `health`, `list_voices`, `synthesize`, `lipsync`, `compose_music`, `mix` | `local_audio` (OS voice, MVP mixer); no fallback for lip-sync (optional) |
 | `forge-assembly` | `video.mux`, `video.thumbnail`, `captions.generate` (SRT/VTT), `assemble.film` (concat + dissolve/fade/wipe), `qc.check` | `health`, `mux`, `thumbnail`, `build_captions`, `assemble`, `qc` | `ffmpeg` for mux/thumbnail; captions and QC are skipped with a warning |
 
+| `forge-blender` (T1+) | `character.concept_sheet`, `character.expression_sheet`, `character.build` (turnaround + GLB), `scene.concept`, `scene.build`, `shot.still`, `render.playblast`, `render.shot` | `health`, `concept_sheet`, `expression_sheet`, `build_character`, `build_environment`, `shot_still`, `render_playblast`, `render_shot` | `procedural2d` (the whole 2D look); the pipeline warns when it falls back |
+
+`forge-blender` (Phase 2) runs Blender 5.2 LTS headless, one process per job. It needs a T1+ GPU; on a T0 worker it is
+not offered and the 2D renderer serves everything. `render.shot` / `render.playblast` have no 2D twin (the 2D
+renderer renders the whole timeline in one call), so the orchestrator handles that fallback itself.
+
 Tool schemas are snapshotted in `docs/provider_snapshots/` and checked by the contract tests
 (`python scripts/snapshot_tools.py --check`). Operational detail: `docs/RUNBOOK.md`.
 

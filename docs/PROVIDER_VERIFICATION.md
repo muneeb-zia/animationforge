@@ -49,6 +49,22 @@ Dates 2026-10-19/20. Machine: i7-12650H (16 threads), RTX 3050 4 GB (not used by
 | **Piper** (`rhasspy/piper`) | https://github.com/rhasspy/piper | archived 2025-10-06; successor `OHF-Voice/piper1-gpl` | MIT (archived repo) / successor GPL (name + README notice; licence text not read) | per voice, **not checked** | — | T0 | Not run. The MVP's optional Piper hook (`PIPER_BINARY`) is unchanged. | **not adopted** (Kokoro is primary; revisit only for languages Kokoro lacks) |
 | **MCP SDK behaviours** (`mcp==2.3.0`) | — | — | MIT | — | permissive | T0 | Spiked and then covered by tests: progress callbacks (`Context.report_progress` ↔ `progress_callback`); `ToolError("[CODE] …")` reaches the client as text, any other exception is reduced to `Error executing tool X`; bad arguments produce a pydantic validation text; a **print inside a tool call is safe** (the SDK claims fd 1) but a **print at import time before `run()` corrupts the stream**; `MCPError.code == -32000` means "connection closed". | **adopted** |
 
+## Verified (Phase 2)
+
+Date 2026-10-23. Machine: i7-12650H, RTX 3050 Laptop 4 GB (driver 566.07), Windows 11. Blender runs on the GPU
+through OpenGL (`gpu.platform` reports `OPENGL / NVIDIA GeForce RTX 3050 Laptop GPU`).
+
+| name | url | version | code licence | weights / asset licence | class | tier | verified | status |
+|---|---|---|---|---|---|---|---|---|
+| **Blender** | https://www.blender.org/download/lts/ · https://download.blender.org/release/Blender5.2/ | **5.2.2 LTS** (2026-09-15). LTS page lists 5.2 LTS (5.2.3) and 4.5 LTS (4.5.15). 5.2.3 was 1 day old at pin time, so 5.2.2 per the fresh-release rule. Portable zip 404,453,484 B, sha256 `3849d17a…b535` from blender.org's own `blender-5.2.2.sha256` | GPL-2.0-or-later | n/a | copyleft, **external process only** | T1 | Installed by `fetch_models.py` (resumable, hash-verified). `--version` = `Blender 5.2.2 LTS`. Probed the live Python API before coding: bundled Python 3.13.13; render engine id is `BLENDER_EEVEE` (the 4.x `BLENDER_EEVEE_NEXT` is gone); `Action.fcurves` **removed** (layered actions; we use `fcurve_ensure_for_datablock`); colour looks are named `AgX - Punchy` etc.; Eevee settings `taa_render_samples`, `use_raytracing`, `use_fast_gi`, `shadow_ray_count` exist; `export_scene.gltf` present. Measured: process start ~4 s, 0.14 s/frame for a trivial scene at 640×360; real 2-character café shot at 720p: **3.4 s/frame at 64 samples, 1.9 at 32, 1.0 at 16** (linear in samples; 16 is visually indistinguishable here) → final preset = 24 samples. | **adopted** (forge-blender) |
+| **Poly Haven HDRIs** ×7 | https://polyhaven.com · API https://api.polyhaven.com (repo `Poly-Haven/Public-API`) | 1k `.hdr`: studio_small_09, lebombo, brown_photostudio_02, kloofendal_48d_partly_cloudy_puresky, kiara_1_dawn, venice_sunset, moonless_golf (1.2–1.9 MB each) | API: "free to use for any purpose, personal or commercial" (live-API use asks for a "Powered by Poly Haven" credit — we do not call it at runtime) | **CC0** ("the assets themselves are CC0 and never require attribution") | permissive | T1 | Each file's existence, size and md5 read from `api.polyhaven.com/files/<id>`; installed by `fetch_assets.py`, which checks size + md5 and pins sha256 on first install (`config/assets.lock.json`). Lighting only — the camera sees our own stylised sky. | **adopted** |
+| **Quaternius Universal Base Characters** | https://quaternius.itch.io/universal-base-characters | Standard (free) zip, 122 MB | n/a | **CC0** ("free to use in personal, educational and commercial projects"); Source tier ($19.99, .blend) **not used** | permissive | T1 | Page read: 6 humanoids, "rigged with a Humanoid rig", compatible with the Universal Animation Library. Download is an interactive itch.io "name your price" flow → `source: manual` in `config/assets.yaml` (user downloads to `assets/inbox/`; we verify, pin, unpack). **Contents/format UNVERIFIED** until the zip is ingested. | **pending user download** — code path built, not yet used by renders |
+| **Quaternius Universal Animation Library** | https://quaternius.itch.io/universal-animation-library | Standard (free) | n/a | **CC0** | permissive | T1 | Page read: 120+ clips on a universal humanoid rig; free Standard tier ≈45 clips (per OpenGameArt listing). Same manual ingest path. **Contents UNVERIFIED.** | **pending user download** |
+| Kenney Animated Characters | https://kenney-assets.itch.io/animated-characters-3 | — | n/a | CC0 | permissive | — | One rig, 4 skins, **3 animations** (idle/jump/run): too little motion for storytelling. | **rejected** (insufficient) |
+| `ahujasid/blender-mcp` | https://github.com/ahujasid/blender-mcp | no tagged releases (250 commits) | MIT | — | permissive | T1 | README read: 9 tools (`execute_blender_code`, `look`, `get_scene_info`, `generate_3d`, `search_assets`, `import_asset`, `get_addon_status`, `disable_telemetry`, `record_trajectory_feedback`); needs a **GUI Blender with the add-on socket**; **anonymous telemetry on by default** (`DISABLE_TELEMETRY=true` to stop); integrations include paid/freemium services (Meshy, Hyper3D Rodin, Hunyuan3D cloud, Sketchfab). Not run. | **deferred** to the optional studio mode (architecture §6.2); when adopted it must run with `DISABLE_TELEMETRY=true` and the freemium integrations off |
+| Rigify | in Blender | — | GPL (in-Blender) | — | — | — | Not needed: our characters are generated with a rig (rigid skinning on a 21-bone canonical skeleton). Revisit for kit characters if their rig needs controls. | **not used** |
+| `6xvl/blender-mcp`, StraySpark | — | — | — | — | — | — | Not evaluated: nothing in Phase 2 needs them (see architecture §6.2: "adopt only if they beat the above on a concrete feature"). | **not evaluated** |
+
 ## Findings that changed the plan
 
 1. **`mcp` 2.x is a different API from 1.x.** `mcp.server.fastmcp` now raises `ModuleNotFoundError`;
@@ -88,17 +104,61 @@ Dates 2026-10-19/20. Machine: i7-12650H (16 threads), RTX 3050 4 GB (not used by
 9. **A circuit breaker must never skip the last remaining provider**: it only converts a slow failure into an instant
    one and blocks recovery after the engine is repaired (found by the existing resilience test).
 
+### Phase 2 findings
+
+10. **First-render shader compilation is a one-off, not a per-process cost.** The very first Eevee render on this
+    machine took 18 s for a sphere; afterwards ~2.5 s for the first frame of a new process (the NVIDIA driver caches
+    compiled shaders on disk). This decided the design: **one Blender process per shot** (simple, crash-isolated,
+    parallel) instead of a long-lived Blender worker. A persistent worker remains an optimisation for later.
+11. **Render time is linear in Eevee samples and 16 ≈ 64 visually for stylised looks** (cropped side-by-side at
+    720p). 64 samples would put a 60 s film at ~85 min on the RTX 3050; 24 samples (~1.4 s/frame) meets the
+    architecture's "< 45 min for 60 s at 720p" target with margin for DOF.
+12. **Blender 5 removed `Action.fcurves`** (layered actions). Code written for 4.x tutorials fails with
+    `AttributeError`. We bake keys through `Action.fcurve_ensure_for_datablock` + `keyframe_points.foreach_set`,
+    which is also ~100× faster than per-frame `keyframe_insert`.
+13. **A quietly closed HTTP connection is a short read, not an exception.** The first Blender download stalled at
+    ~290 MB; the fetcher would have reported success on a truncated file had the size check not caught it.
+    `fetch_models.py` now treats `bytes < Content-Length` as an error and resumes with HTTP Range (tested with a
+    server that drops the connection mid-file).
+14. **IR camera positions assume ~1.7 m humans.** Our modelled characters are 1.56 m, which framed them small and
+    below eye level; the rig is scaled ×1.12 at object level instead of changing the IR (the IR stays the single
+    source of truth for every renderer).
+15. **`acos` makes linear crouches snap.** Knee angle ≈ √(crouch depth) near zero, so any crouch that starts
+    linearly produces a one-frame "pop"; crouch curves start quadratically. Caught by the motion continuity test
+    (no joint may rotate > 25° between frames at 24 fps).
+
+
+16. **Phase 2 acceptance run (the 12-shot demo story, 3D, 1280×720, 24 fps, final quality).** Result: 65.9 s film,
+    h264 + AAC, all 12 shots rendered by `forge-blender` (0 cache hits, no 2D fallback), QC all ten checks pass,
+    mean volume −13.4 dB, SRT/VTT + `LICENSES.json` delivered. Wall-clock **83 min — not a valid benchmark**: Windows
+    entered Modern Standby repeatedly from 13:27 and paused every render (event log: Kernel-Power 506/507). The
+    uninterrupted stretch (five shots, 652 frames, 10.5 min) gives **~62 frames/min → ≈ 26 min of rendering for the whole
+    1,584-frame film** (target < 45 min). The extrapolation, not an end-to-end uninterrupted run, is what is recorded.
+    Preview cut (360p/12 fps/8 samples): 2.4 min. **Not re-run end-to-end after the fixes below.**
+17. **A first full look at real output found what unit tests could not.** In the demo film the "dark city, blackout"
+    scenes rendered bright beige with facades like 1 m tiles. Fixed (still-verified, not re-rendered as a film): 0.4 m window
+    panes with ~1/3 lit and the rest dark, paving/key/fill/rim and world light lowered for night, daytime street re-checked.
+    Lesson: judge frames, not just exit codes.
+18. **The progress bar did not move during a 3D render** (only the 2D renderer wrote the progress file). Fixed with a
+    duration-weighted tracker fed by the per-frame `job.progress` events; unit-tested, and the e2e test now asserts the bar
+    shows more distinct values than the 13 pipeline steps alone.
+19. **Long renders and laptop sleep.** `forge-blender` now holds a reference-counted `SetThreadExecutionState`
+    request while any job runs (`forge_servers/common/keepawake.py`; round-trip with the OS tested). **UNVERIFIED** that it
+    prevents *Modern Standby* (documented for classic sleep); until verified, users should keep the screen on / set sleep to
+    "never" for long renders (RUNBOOK).
+
 ## Pending (will be verified in the phase that introduces them — nothing below is wired in yet)
 
 | project | phase | notes |
 |---|---|---|
-| Blender (LTS to pin), Rigify, `ahujasid/blender-mcp`, Quaternius / Kenney / Poly Haven packs | 2 | Needs Blender installed (user step) |
+| `ahujasid/blender-mcp` (studio mode) | 6 | Verified on paper in Phase 2 (see above); run it only with telemetry disabled |
 | ComfyUI + community ComfyUI MCP servers, SD 1.5, IP-Adapter, ControlNet | 3 | Needs ComfyUI installed (user step) |
-| MediaPipe, MoMask/MDM, Quaternius animation packs | 4 | |
+| MediaPipe, MoMask/MDM; retargeting the Quaternius clips once ingested | 4 | |
 | Godot 4, `Coding-Solo/godot-mcp` | 5 | Needs Godot installed (user step) |
 | Keycloak, Valkey/Redis, SeaweedFS/MinIO, OpenTelemetry stack | 6 | |
 | k3s, Helm, KEDA, Locust | 7 | |
 | Unity MCP, PINOC, three.ws | — | **Rejected by policy** (proprietary / freemium SaaS). The registry keeps disabled stubs that can never be enabled. Their existence was *not* re-verified. |
 
 Existing HTTP adapters for `blender`, `comfyui`, `godot` were written against a hypothetical bridge and have
-never run against a real server; they stay disabled until their phase.
+never run against a real server; they stay disabled. The 3D path is `forge-blender` (MCP, stdio); the `blender`
+HTTP stub is kept only as the slot for blender-mcp studio mode.

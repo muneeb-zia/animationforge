@@ -79,6 +79,10 @@ class Settings(BaseSettings):
     models_dir: str = str(_REPO_ROOT / "models")  # downloaded weights/binaries (scripts/fetch_models.py)
     rhubarb_binary: str = ""  # optional explicit path; else discovered under models_dir/rhubarb
     kokoro_model: str = "kokoro-v1.0-fp32"  # id in config/models.yaml (fp32: ~10x faster than int8 on CPU)
+    # ── 3D (Phase 2) ──
+    blender_binary: str = ""  # optional explicit path; else the pinned portable build under models_dir/blender
+    asset_library: str = str(_REPO_ROOT / "assets_library")  # CC0 packs installed by scripts/fetch_assets.py
+    blender_max_parallel: int = 2  # concurrent Blender renders per worker (each needs ~0.6-1 GB VRAM)
     # Spawn the forge-* MCP servers (forge-audio, forge-assembly). When false, or when a server is
     # unavailable, the in-process MVP providers serve every capability.
     forge_servers_enabled: bool = True

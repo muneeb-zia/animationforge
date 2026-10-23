@@ -6,6 +6,7 @@ Usage (server must be running, e.g. via run.bat):
     python scripts/demo_story.py              # create project, load story, stop at the story gate
     python scripts/demo_story.py --auto       # also approve every gate and wait for the final MP4
     python scripts/demo_story.py --auto --draft   # same, but fast 480p draft render
+    python scripts/demo_story.py --auto --3d      # the Phase 2 acceptance film: 3D (Blender), 720p final
 Options: --base http://127.0.0.1:8000  --api-key KEY  --voice-off
 """
 
@@ -123,7 +124,10 @@ def main() -> int:
     ap.add_argument("--auto", action="store_true", help="approve all gates and wait for the MP4")
     ap.add_argument("--draft", action="store_true", help="fast 480p draft render")
     ap.add_argument("--voice-off", action="store_true")
+    ap.add_argument("--3d", dest="three_d", action="store_true",
+                    help="render in 3D with Blender (style 'friendly 3D cartoon') instead of the 2D storybook look")
     a = ap.parse_args()
+    style = "friendly 3D cartoon, Pixar-like" if a.three_d else "warm storybook 2D animation"
 
     headers = {"X-API-Key": a.api_key} if a.api_key else {}
     c = httpx.Client(base_url=a.base, headers=headers, timeout=60)
@@ -133,7 +137,7 @@ def main() -> int:
     try:
         p = c.post(api, json={
             "name": "The Night Pip Kept the Lights On", "brief": BRIEF, "duration_seconds": total,
-            "style": "warm storybook 2D animation", "audience": "families", "voice": not a.voice_off,
+            "style": style, "audience": "families", "voice": not a.voice_off,
             "music": True}).raise_for_status().json()
     except httpx.HTTPError as exc:
         print(f"Cannot reach the server at {a.base}: {exc}\nStart it with run.bat first.")
@@ -170,7 +174,7 @@ def main() -> int:
         if s["run_state"] == "awaiting_approval":
             c.post(f"{api}/{pid}/artifacts/{s['awaiting']}/approve").raise_for_status()
         elif s["run_state"] == "completed":
-            print(f"\nDone! {s['final_output']['duration']:.1f}s film.\nWatch/download: {ui}")
+            print(f"\nDone! {s['final_output']['duration']:.1f}s film in {time.time() - t0:.0f}s.\nWatch/download: {ui}")
             print(f"File: data/projects/{pid}/{s['final_output']['video']}")
             return 0
         elif s["run_state"] == "failed":

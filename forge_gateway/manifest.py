@@ -112,7 +112,7 @@ def default_variables() -> dict[str, str]:
     s = get_settings()
     return {"PYTHON": sys.executable, "DATA_DIR": str(s.data_path), "MODELS_DIR": s.models_dir,
             "CONFIG_DIR": s.config_dir, "REPO_ROOT": str(REPO_ROOT),
-            "ASSET_LIBRARY": str(REPO_ROOT / "assets_library")}
+            "ASSET_LIBRARY": s.asset_library}
 
 
 def expand(value: str, variables: dict[str, str]) -> str:

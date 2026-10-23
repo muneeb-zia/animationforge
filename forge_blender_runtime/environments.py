@@ -1,0 +1,666 @@
+"""Environments (bpy): storyboard scene (template, time of day, props) -> a dressed, lit 3D set.
+
+Layout rules shared by every template, so any storyboard composes well:
+* the acting area is x in [-2.3, 2.3], y in [-1.5, 1.0]: nothing is placed there (props never block faces);
+* set dressing lives behind (y > 1.4) or at the frame edges (|x| > 3);
+* storyboard props are matched to builders by keyword and placed in free "feature slots"; anything we have
+  no builder for is reported back (``unmapped``) instead of being silently faked.
+
+Lighting is a three-point setup (warm key, cool fill, strong rim) tuned per time of day; exteriors add a
+sun. The world uses a Poly Haven CC0 HDRI for lighting/reflections when the asset library has one, while
+camera rays see our own stylised sky — realistic light, art-directed backgrounds.
+"""
+
+from __future__ import annotations
+
+import math
+import random
+
+import bpy
+from mathutils import Vector
+
+from forge_blender_runtime import styles
+from forge_blender_runtime.build import PartMesh, trs
+from forge_blender_runtime.colors import adjust, hex_to_linear
+
+INTERIOR = {"cafe", "office", "home", "lab", "generic"}
+
+SKY = {  # (horizon, zenith)
+    "morning": ("#FBD9B5", "#8FB8E8"),
+    "day": ("#CFE6FA", "#5B9BE0"),
+    "evening": ("#F7A86B", "#5A4E8C"),
+    "night": ("#1E2A4A", "#070B18"),
+}
+KEY = {"morning": ("#FFE0B8", 700), "day": ("#FFF4E6", 850), "evening": ("#FFB27A", 650), "night": ("#9FB4F5", 175)}
+FILL = {"morning": ("#C9DCFF", 220), "day": ("#D6E6FF", 260), "evening": ("#9FB4FF", 200), "night": ("#4A5E9A", 80)}
+RIM = {"morning": ("#FFF0D8", 520), "day": ("#FFFFFF", 600), "evening": ("#8CB4FF", 760), "night": ("#7FA2FF", 380)}
+SUN = {"morning": (2.4, 18, "#FFD9A8"), "day": (3.4, 52, "#FFF6E8"), "evening": (2.2, 9, "#FF9C5C"),
+       "night": (0.15, 40, "#9FB6FF")}
+
+
+class Kit:
+    """Builds named objects from primitives with style-aware materials."""
+
+    def __init__(self, style: str, collection: bpy.types.Collection) -> None:
+        self.style = style
+        self.col = collection
+        self.objects: list[bpy.types.Object] = []
+
+    def m(self, kind: str, color: str):
+        return styles.material(self.style, kind, color)
+
+    def obj(self, name: str, build) -> bpy.types.Object:
+        pm = PartMesh()
+        build(pm)
+        o = pm.to_object(name, self.col)
+        self.objects.append(o)
+        return o
+
+    # reusable props ------------------------------------------------------
+    def plant(self, x: float, y: float, s: float = 1.0, pot: str = "#C8643B") -> None:
+        leaf = self.m("foliage", "#4E9A4A")
+        leaf2 = self.m("foliage", "#3B7D3E")
+        self.obj("plant", lambda pm: (
+            pm.cylinder(0.2 * s, 0.15 * s, 0.38 * s, trs((x, y, 0.19 * s)), self.m("plastic", pot)),
+            [pm.sphere(r * s, trs((x + dx * s, y + dy * s, z * s)), leaf if i % 2 else leaf2, seg=16, rings=8)
+             for i, (dx, dy, z, r) in enumerate(((0, 0, 0.7, 0.26), (0.15, 0.05, 0.92, 0.2), (-0.14, -0.03, 0.95, 0.19),
+                                                 (0.02, 0.06, 1.15, 0.17)))]))
+
+    def table(self, x: float, y: float, top: str = "#9A6A44", r: float = 0.45, h: float = 0.75) -> None:
+        wood = self.m("wood", top)
+        metal = self.m("metal", "#3A3A40")
+        self.obj("table", lambda pm: (pm.cylinder(r, r, 0.05, trs((x, y, h)), wood, seg=32),
+                                      pm.cylinder(0.04, 0.04, h, trs((x, y, h / 2)), metal, seg=12),
+                                      pm.cylinder(0.22, 0.26, 0.03, trs((x, y, 0.015)), metal, seg=24)))
+
+    def chair(self, x: float, y: float, rot: float, color: str) -> None:
+        mat = self.m("plastic", color)
+        leg = self.m("metal", "#3A3A40")
+        c, s = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+
+        def p(dx, dy, z):
+            return (x + dx * c - dy * s, y + dx * s + dy * c, z)
+
+        def build(pm):
+            pm.box((0.42, 0.42, 0.05), trs(p(0, 0, 0.46), rot=(0, 0, rot)), mat, bevel=0.02)
+            pm.box((0.42, 0.05, 0.42), trs(p(0, 0.19, 0.7), rot=(0, 0, rot)), mat, bevel=0.02)
+            for dx, dy in ((0.17, 0.17), (-0.17, 0.17), (0.17, -0.17), (-0.17, -0.17)):
+                pm.cylinder(0.018, 0.018, 0.46, trs(p(dx, dy, 0.23)), leg, seg=8)
+        self.obj("chair", build)
+
+    def lamp_pendant(self, x: float, y: float, z: float, warm: str) -> None:
+        shade = self.m("metal", "#2E3A3A")
+        bulb = self.m("emit", warm)
+        self.obj("pendant", lambda pm: (pm.cylinder(0.006, 0.006, 3.5 - z, trs((x, y, z + (3.5 - z) / 2)), shade, seg=6),
+                                        pm.cylinder(0.05, 0.2, 0.18, trs((x, y, z)), shade, seg=24),
+                                        pm.sphere(0.06, trs((x, y, z - 0.08)), bulb, seg=12, rings=6)))
+
+    def window(self, x: float, y: float, z: float, w: float, h: float, glass: str, frame: str = "#F4F1EA") -> None:
+        fm = self.m("wood", frame)
+        gm = self.m("screen", glass)
+        self.obj("window", lambda pm: (pm.box((w + 0.12, 0.08, h + 0.12), trs((x, y + 0.02, z)), fm, bevel=0.01, segments=2),
+                                       pm.box((w, 0.04, h), trs((x, y - 0.03, z)), gm),
+                                       pm.box((0.05, 0.06, h), trs((x, y - 0.05, z)), fm),
+                                       pm.box((w, 0.06, 0.05), trs((x, y - 0.05, z)), fm)))
+
+    def screen_desk(self, x: float, y: float, screen: str) -> None:
+        wood = self.m("wood", "#C9A27A")
+        dark = self.m("plastic", "#24262C")
+        scr = self.m("screen", screen)
+        self.obj("desk", lambda pm: (pm.box((1.4, 0.7, 0.05), trs((x, y, 0.74)), wood, bevel=0.01, segments=2),
+                                     [pm.box((0.05, 0.65, 0.72), trs((x + sx * 0.65, y, 0.36)), wood) for sx in (1, -1)],
+                                     pm.box((0.62, 0.04, 0.38), trs((x, y + 0.12, 1.06)), dark, bevel=0.01, segments=2),
+                                     pm.box((0.56, 0.01, 0.32), trs((x, y + 0.095, 1.06)), scr),
+                                     pm.box((0.06, 0.06, 0.16), trs((x, y + 0.14, 0.84)), dark)))
+
+    def tree(self, x: float, y: float, s: float = 1.0) -> None:
+        bark = self.m("wood", "#6B4A2F")
+        g1, g2 = self.m("foliage", "#4C9A43"), self.m("foliage", "#3D8040")
+        self.obj("tree", lambda pm: (pm.cylinder(0.12 * s, 0.17 * s, 2.2 * s, trs((x, y, 1.1 * s)), bark, seg=12),
+                                     pm.sphere(1.0 * s, trs((x, y, 2.7 * s)), g1, seg=20, rings=12),
+                                     pm.sphere(0.7 * s, trs((x + 0.6 * s, y + 0.2, 2.3 * s)), g2, seg=16, rings=8),
+                                     pm.sphere(0.65 * s, trs((x - 0.55 * s, y - 0.1, 2.4 * s)), g2, seg=16, rings=8)))
+
+    def bench(self, x: float, y: float) -> None:
+        wood = self.m("wood", "#A0683F")
+        metal = self.m("metal", "#2F3236")
+        self.obj("bench", lambda pm: ([pm.box((1.6, 0.09, 0.04), trs((x, y - 0.1 + 0.11 * i, 0.46)), wood, bevel=0.01, segments=2)
+                                       for i in range(3)],
+                                      pm.box((1.6, 0.04, 0.3), trs((x, y + 0.22, 0.72), rot=(-12, 0, 0)), wood, bevel=0.01, segments=2),
+                                      [pm.box((0.05, 0.4, 0.46), trs((x + sx * 0.7, y, 0.23)), metal) for sx in (1, -1)]))
+
+    def street_lamp(self, x: float, y: float, lit: bool) -> None:
+        metal = self.m("metal", "#2B2F36")
+        glow = self.m("emit" if lit else "plastic", "#FFE2A8")
+        self.obj("street_lamp", lambda pm: (pm.cylinder(0.06, 0.08, 3.6, trs((x, y, 1.8)), metal, seg=12),
+                                            pm.box((0.5, 0.08, 0.08), trs((x - 0.2, y, 3.6)), metal),
+                                            pm.sphere(0.16, trs((x - 0.42, y, 3.48), scale=(1, 1, 0.7)), glow, seg=16, rings=8)))
+
+    def building(self, x: float, y: float, w: float, d: float, h: float, wall: str, lit: bool) -> None:
+        mat = _brick_windows(self.style, wall, lit)
+        roof = self.m("stone", adjust(wall, light=0.75))
+        self.obj("building", lambda pm: (pm.box((w, d, h), trs((x, y, h / 2)), mat),
+                                         pm.box((w + 0.1, d + 0.1, 0.15), trs((x, y, h + 0.07)), roof)))
+
+    def car(self, x: float, y: float, color: str) -> None:
+        body = self.m("metal", color)
+        glass = self.m("glossy", "#20303F")
+        tyre = self.m("rubber", "#1A1A1C")
+        self.obj("car", lambda pm: (pm.box((2.1, 0.95, 0.5), trs((x, y, 0.55)), body, bevel=0.15),
+                                    pm.box((1.2, 0.85, 0.42), trs((x - 0.1, y, 0.98)), glass, bevel=0.14),
+                                    [pm.cylinder(0.27, 0.27, 0.18, trs((x + dx, y + dy, 0.28), rot=(90, 0, 0)), tyre)
+                                     for dx in (0.68, -0.68) for dy in (0.45, -0.45)]))
+
+    def shelf(self, x: float, y: float, z: float, rng: random.Random) -> None:
+        wood = self.m("wood", "#8A5A3A")
+        colors = ("#C0392B", "#2E86AB", "#F4D35E", "#3C9D5D", "#8E5EA2", "#EE964B")
+
+        def build(pm):
+            pm.box((1.5, 0.3, 0.04), trs((x, y, z)), wood)
+            cx = x - 0.65
+            while cx < x + 0.65:
+                w = 0.05 + rng.random() * 0.05
+                h = 0.22 + rng.random() * 0.12
+                pm.box((w, 0.22, h), trs((cx + w / 2, y, z + 0.02 + h / 2)), self.m("cloth", colors[rng.randrange(6)]))
+                cx += w + 0.008
+        self.obj("shelf", build)
+
+    def cup(self, x: float, y: float, z: float) -> None:
+        self.obj("cup", lambda pm: pm.cylinder(0.045, 0.038, 0.1, trs((x, y, z + 0.05)), self.m("plastic", "#FAF7F0"),
+                                                 seg=16))
+
+    def sign(self, x: float, y: float, z: float, color: str) -> None:
+        board = self.m("plastic", "#2B2D33")
+        ink = self.m("emit", color)
+        self.obj("sign", lambda pm: (pm.box((1.2, 0.05, 0.7), trs((x, y, z)), board, bevel=0.02, segments=2),
+                                     [pm.box((0.75 - 0.2 * (i % 2), 0.01, 0.045), trs((x - 0.1 * (i % 2), y - 0.03, z + 0.2 - i * 0.13)), ink)
+                                      for i in range(4)]))
+
+    def flask(self, x: float, y: float, z: float, liquid: str) -> None:
+        glass = self.m("glass", "#DDEFFF")
+        liq = self.m("emit", liquid)
+        self.obj("flask", lambda pm: (pm.sphere(0.09, trs((x, y, z + 0.09)), glass, seg=16, rings=8),
+                                      pm.cylinder(0.025, 0.025, 0.12, trs((x, y, z + 0.22)), glass, seg=10),
+                                      pm.sphere(0.07, trs((x, y, z + 0.075), scale=(1, 1, 0.7)), liq, seg=14, rings=7)))
+
+    def sofa(self, x: float, y: float, color: str) -> None:
+        fabric = self.m("cloth", color)
+        self.obj("sofa", lambda pm: (pm.box((2.2, 0.9, 0.42), trs((x, y, 0.3)), fabric, bevel=0.08),
+                                     pm.box((2.2, 0.25, 0.6), trs((x, y + 0.36, 0.72)), fabric, bevel=0.1),
+                                     [pm.box((0.25, 0.9, 0.62), trs((x + sx * 1.05, y, 0.42)), fabric, bevel=0.1) for sx in (1, -1)]))
+
+
+def _brick_windows(style: str, wall: str, lit: bool) -> bpy.types.Material:
+    """Building facade: Blender's Brick texture used as a window grid (bricks = panes, mortar = wall)."""
+    key = (style, "facade", wall, lit)
+    if key in styles._CACHE:
+        return styles._CACHE[key]
+    mat = bpy.data.materials.new(f"facade_{wall.lstrip('#')}_{int(lit)}")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    bsdf = nt.nodes["Principled BSDF"]
+    coord = nt.nodes.new("ShaderNodeTexCoord")
+    brick = nt.nodes.new("ShaderNodeTexBrick")
+    brick.offset = 0.0
+    brick.inputs["Scale"].default_value = 2.4          # ~0.4 m panes: reads as windows, not giant tiles
+    brick.inputs["Mortar Size"].default_value = 0.2    # wide wall between windows
+    brick.inputs["Bias"].default_value = 0.3           # -1 = only Color1, +1 = only Color2: ~a third lit
+    brick.inputs["Brick Width"].default_value = 0.8
+    brick.inputs["Row Height"].default_value = 1.0
+    wall_dark = adjust(wall, light=0.55 if lit else 0.9)
+    brick.inputs["Color1"].default_value = hex_to_linear("#FFD98A" if lit else "#B9D3E8")
+    brick.inputs["Color2"].default_value = hex_to_linear("#1B2230" if lit else "#8FB0CB")
+    brick.inputs["Mortar"].default_value = hex_to_linear(wall_dark)
+    mapping = nt.nodes.new("ShaderNodeMapping")  # facades span X/Z; Brick reads X/Y -> rotate 90° about X
+    mapping.inputs["Rotation"].default_value = (math.radians(90), 0.0, 0.0)
+    nt.links.new(coord.outputs["Object"], mapping.inputs["Vector"])
+    nt.links.new(mapping.outputs["Vector"], brick.inputs["Vector"])
+    nt.links.new(brick.outputs["Color"], bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = 0.6
+    if lit:  # only lit panes glow: the glow is the pane colour's brightness, so dark panes and walls stay dark
+        lum = nt.nodes.new("ShaderNodeRGBToBW")
+        nt.links.new(brick.outputs["Color"], lum.inputs["Color"])
+        gate = nt.nodes.new("ShaderNodeMath")
+        gate.operation = "GREATER_THAN"
+        gate.inputs[1].default_value = 0.35
+        inv = nt.nodes.new("ShaderNodeMath")
+        inv.operation = "SUBTRACT"
+        inv.inputs[0].default_value = 1.0
+        nt.links.new(brick.outputs["Fac"], inv.inputs[1])
+        both = nt.nodes.new("ShaderNodeMath")
+        both.operation = "MULTIPLY"
+        nt.links.new(lum.outputs["Val"], gate.inputs[0])
+        nt.links.new(gate.outputs[0], both.inputs[0])
+        nt.links.new(inv.outputs[0], both.inputs[1])
+        mul = nt.nodes.new("ShaderNodeMath")
+        mul.operation = "MULTIPLY"
+        mul.inputs[1].default_value = 3.0
+        nt.links.new(both.outputs[0], mul.inputs[0])
+        nt.links.new(brick.outputs["Color"], bsdf.inputs["Emission Color"])
+        nt.links.new(mul.outputs[0], bsdf.inputs["Emission Strength"])
+    styles._CACHE[key] = mat
+    return mat
+
+
+# ── floors, walls, world ────────────────────────────────
+
+
+def _floor(kit: Kit, color: str, kind: str = "wood", planks: bool = False) -> None:
+    if planks:
+        mat = bpy.data.materials.new("floor_planks")
+        mat.use_nodes = True
+        nt = mat.node_tree
+        bsdf = nt.nodes["Principled BSDF"]
+        coord = nt.nodes.new("ShaderNodeTexCoord")
+        brick = nt.nodes.new("ShaderNodeTexBrick")
+        brick.inputs["Scale"].default_value = 1.0
+        brick.inputs["Brick Width"].default_value = 1.6
+        brick.inputs["Row Height"].default_value = 0.16
+        brick.inputs["Mortar Size"].default_value = 0.008
+        brick.inputs["Color1"].default_value = hex_to_linear(color)
+        brick.inputs["Color2"].default_value = hex_to_linear(adjust(color, light=0.85))
+        brick.inputs["Mortar"].default_value = hex_to_linear(adjust(color, light=0.55))
+        nt.links.new(coord.outputs["Object"], brick.inputs["Vector"])
+        nt.links.new(brick.outputs["Color"], bsdf.inputs["Base Color"])
+        bsdf.inputs["Roughness"].default_value = 0.45
+        if kit.style == "toon":
+            mat = kit.m("wood", color)
+    else:
+        mat = kit.m(kind, color)
+    kit.obj("floor", lambda pm: pm.box((60, 60, 0.1), trs((0, 0, -0.05)), mat))
+
+
+def _walls(kit: Kit, color: str, trim: str | None = None, y: float = 3.4) -> None:
+    wall = kit.m("stone", color)
+    kit.obj("back_wall", lambda pm: pm.box((22, 0.2, 7), trs((0, y + 0.1, 3.5)), wall))
+    kit.obj("side_walls", lambda pm: [pm.box((0.2, 14, 7), trs((sx * 8.5, y - 6, 3.5)), wall) for sx in (1, -1)])
+    if trim:
+        t = kit.m("wood", trim)
+        kit.obj("wainscot", lambda pm: pm.box((22, 0.08, 1.0), trs((0, y - 0.02, 0.5)), t))
+
+
+def _world(scene: bpy.types.Scene, time_of_day: str, hdri: str | None, interior: bool, style: str) -> None:
+    world = bpy.data.worlds.new("forge_world")
+    scene.world = world
+    world.use_nodes = True
+    nt = world.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputWorld")
+    horizon, zenith = SKY[time_of_day]
+    # camera rays: stylised gradient sky
+    coord = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.0
+    ramp.color_ramp.elements[0].color = hex_to_linear(horizon)
+    ramp.color_ramp.elements[1].position = 0.55
+    ramp.color_ramp.elements[1].color = hex_to_linear(zenith)
+    nt.links.new(coord.outputs["Generated"], sep.inputs["Vector"])
+    nt.links.new(sep.outputs["Z"], ramp.inputs["Fac"])
+    sky = nt.nodes.new("ShaderNodeBackground")
+    nt.links.new(ramp.outputs["Color"], sky.inputs["Color"])
+    sky.inputs["Strength"].default_value = 1.0
+    if time_of_day == "night":
+        stars = nt.nodes.new("ShaderNodeTexVoronoi")
+        stars.inputs["Scale"].default_value = 180.0
+        thresh = nt.nodes.new("ShaderNodeMath")
+        thresh.operation = "LESS_THAN"
+        thresh.inputs[1].default_value = 0.035
+        add = nt.nodes.new("ShaderNodeMix")
+        add.data_type = "RGBA"
+        add.blend_type = "ADD"
+        nt.links.new(coord.outputs["Generated"], stars.inputs["Vector"])
+        nt.links.new(stars.outputs["Distance"], thresh.inputs[0])
+        nt.links.new(thresh.outputs[0], add.inputs["Factor"])
+        nt.links.new(ramp.outputs["Color"], add.inputs["A"])
+        add.inputs["B"].default_value = (0.9, 0.9, 1.0, 1.0)
+        nt.links.new(add.outputs["Result"], sky.inputs["Color"])
+    # lighting rays: HDRI if we have one, else the sky colour
+    light = nt.nodes.new("ShaderNodeBackground")
+    strength = {"morning": 0.5, "day": 0.65, "evening": 0.35, "night": 0.05}[time_of_day] * (0.6 if interior else 1.0)
+    if style == "toon":
+        strength *= 1.4
+    light.inputs["Strength"].default_value = strength
+    if hdri:
+        env = nt.nodes.new("ShaderNodeTexEnvironment")
+        env.image = bpy.data.images.load(hdri, check_existing=True)
+        nt.links.new(env.outputs["Color"], light.inputs["Color"])
+    else:
+        light.inputs["Color"].default_value = hex_to_linear(adjust(zenith, light=1.3, sat=0.5))
+    path = nt.nodes.new("ShaderNodeLightPath")
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(path.outputs["Is Camera Ray"], mix.inputs["Fac"])
+    nt.links.new(light.outputs["Background"], mix.inputs[1])
+    nt.links.new(sky.outputs["Background"], mix.inputs[2])
+    nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
+
+
+def _area(name: str, loc, target, color: str, power: float, size: float, collection) -> None:
+    data = bpy.data.lights.new(name, "AREA")
+    data.energy = power
+    data.color = hex_to_linear(color)[:3]
+    data.size = size
+    obj = bpy.data.objects.new(name, data)
+    obj.location = loc
+    direction = Vector(target) - Vector(loc)
+    obj.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
+    collection.objects.link(obj)
+
+
+def _lights(time_of_day: str, interior: bool, style: str, collection) -> None:
+    k = 1.25 if style == "toon" else 1.0
+    kc, kp = KEY[time_of_day]
+    fc, fp = FILL[time_of_day]
+    rc, rp = RIM[time_of_day]
+    _area("key", (-3.4, -3.8, 4.4), (0, 0, 1.0), kc, kp * k, 3.0, collection)
+    _area("fill", (4.2, -3.2, 2.4), (0, 0, 1.0), fc, fp * k * (1.5 if style == "toon" else 1.0), 4.0, collection)
+    _area("rim", (2.2, 3.0, 3.6), (0, 0, 1.2), rc, rp, 1.6, collection)
+    _area("rim2", (-2.6, 2.8, 3.2), (0, 0, 1.2), rc, rp * 0.6, 1.4, collection)
+    if not interior:
+        strength, elevation, color = SUN[time_of_day]
+        data = bpy.data.lights.new("sun", "SUN")
+        data.energy = strength
+        data.color = hex_to_linear(color)[:3]
+        data.angle = math.radians(3.0)
+        sun = bpy.data.objects.new("sun", data)
+        sun.rotation_euler = (math.radians(90 - elevation), 0.0, math.radians(-35))
+        collection.objects.link(sun)
+
+
+def _point(name: str, loc, color: str, power: float, collection) -> None:
+    data = bpy.data.lights.new(name, "POINT")
+    data.energy = power
+    data.color = hex_to_linear(color)[:3]
+    data.shadow_soft_size = 0.15
+    obj = bpy.data.objects.new(name, data)
+    obj.location = loc
+    collection.objects.link(obj)
+
+
+# ── templates ───────────────────────────────────────────
+
+
+def _cafe(kit: Kit, tod: str, accent: str, rng: random.Random) -> None:
+    _floor(kit, "#8B5A3C", planks=True)
+    _walls(kit, "#F1E2C4", trim="#6B4226")
+    glass = "#FFE9C2" if tod == "evening" else "#CFE8FF" if tod != "night" else "#1C2846"
+    kit.window(3.6, 3.32, 1.9, 2.4, 1.6, glass)
+    counter = kit.m("wood", "#7A4A2C")
+    top = kit.m("stone", "#E8E1D5")
+    kit.obj("counter", lambda pm: (pm.box((3.6, 0.7, 1.0), trs((-1.6, 2.4, 0.5)), counter, bevel=0.03),
+                                   pm.box((3.75, 0.8, 0.06), trs((-1.6, 2.4, 1.03)), top, bevel=0.01, segments=2)))
+    machine = kit.m("metal", "#C9CCD1")
+    kit.obj("coffee_machine", lambda pm: (pm.box((0.6, 0.45, 0.55), trs((-2.3, 2.55, 1.34)), machine, bevel=0.04),
+                                          pm.box((0.5, 0.05, 0.12), trs((-2.3, 2.3, 1.5)), kit.m("plastic", accent), bevel=0.01, segments=2),
+                                          pm.cylinder(0.03, 0.03, 0.1, trs((-2.3, 2.28, 1.17)), kit.m("metal", "#3A3A40"), seg=10)))
+    for i in range(4):
+        kit.cup(-1.1 + i * 0.18, 2.45, 1.06)
+    kit.sign(-1.6, 3.28, 2.5, accent)
+    warm = "#FFD08A"
+    for x in (-2.0, 0.0, 2.0):
+        kit.lamp_pendant(x, 1.6, 2.65, warm)
+        _point(f"pendant_{x}", (x, 1.6, 2.45), warm, 60 if tod != "night" else 120, kit.col)
+    kit.table(3.6, 0.9, r=0.4)
+    kit.chair(3.6, 1.6, 180, accent)
+    kit.chair(-3.9, 0.8, 90, accent)
+    kit.table(-3.6, 1.2, r=0.4)
+    kit.plant(5.0, 2.7, 1.1)
+    kit.plant(-5.3, 2.6, 0.9, pot="#E0B04A")
+    kit.shelf(1.4, 3.15, 2.3, rng)
+
+
+def _office(kit: Kit, tod: str, accent: str, rng: random.Random) -> None:
+    _floor(kit, "#6E7F99", kind="cloth")
+    _walls(kit, "#E9EDF2")
+    city = "#9CC7EE" if tod in ("day", "morning") else "#F2B680" if tod == "evening" else "#203055"
+    kit.window(-2.8, 3.32, 1.8, 3.4, 1.8, city, frame="#D8DCE2")
+    kit.window(2.8, 3.32, 1.8, 3.4, 1.8, city, frame="#D8DCE2")
+    kit.screen_desk(-2.6, 1.9, "#9FD3FF")
+    kit.screen_desk(2.6, 1.9, "#B9F5D0")
+    kit.chair(-2.6, 1.3, 0, "#30343C")
+    kit.chair(2.6, 1.3, 0, "#30343C")
+    board = kit.m("plastic", "#FAFAFA")
+    kit.obj("whiteboard", lambda pm: (pm.box((1.6, 0.04, 1.0), trs((0.0, 3.26, 1.7)), board, bevel=0.01, segments=2),
+                                      [pm.box((0.9 - i * 0.2, 0.01, 0.03), trs((-0.2 + i * 0.05, 3.23, 1.95 - i * 0.18)),
+                                              kit.m("plastic", accent if i == 0 else "#5A6475")) for i in range(4)]))
+    kit.plant(4.6, 2.4, 1.2)
+    kit.plant(-4.6, 2.4, 1.0, pot="#5A6475")
+    panel = kit.m("emit", "#F4F7FF")
+    kit.obj("ceiling_lights", lambda pm: [pm.box((1.2, 0.4, 0.03), trs((x, 1.2, 3.6)), panel) for x in (-2.5, 0, 2.5)])
+
+
+def _home(kit: Kit, tod: str, accent: str, rng: random.Random) -> None:
+    _floor(kit, "#A9764E", planks=True)
+    _walls(kit, "#F4D9C6", trim="#FFFFFF")
+    sky = "#CFE8FF" if tod in ("day", "morning") else "#F6B784" if tod == "evening" else "#1A2440"
+    kit.window(-3.2, 3.32, 1.8, 1.8, 1.5, sky)
+    curtain = kit.m("cloth", accent)
+    kit.obj("curtains", lambda pm: [pm.box((0.35, 0.08, 2.0), trs((-3.2 + sx * 1.15, 3.2, 1.75)), curtain, bevel=0.03)
+                                    for sx in (1, -1)])
+    kit.sofa(1.2, 2.5, adjust(accent, light=0.8, sat=0.7))
+    rug = kit.m("cloth", adjust(accent, light=1.25, sat=0.5))
+    kit.obj("rug", lambda pm: pm.cylinder(1.9, 1.9, 0.015, trs((0, 0.2, 0.008), scale=(1.3, 1.0, 1.0)), rug, seg=48))
+    lamp = kit.m("emit", "#FFE2B0")
+    kit.obj("floor_lamp", lambda pm: (pm.cylinder(0.025, 0.025, 1.6, trs((3.2, 2.6, 0.8)), kit.m("metal", "#30302F"), seg=8),
+                                      pm.cylinder(0.25, 0.16, 0.32, trs((3.2, 2.6, 1.7)), lamp, seg=24)))
+    _point("lamp", (3.2, 2.6, 1.6), "#FFD39A", 80 if tod != "night" else 160, kit.col)
+    kit.shelf(-4.4, 3.15, 1.2, rng)
+    kit.shelf(-4.4, 3.15, 1.75, rng)
+    frame = kit.m("wood", "#3E2C22")
+    art = kit.m("plastic", adjust(accent, light=1.1))
+    kit.obj("picture", lambda pm: (pm.box((0.9, 0.04, 0.65), trs((1.2, 3.28, 2.1)), frame),
+                                   pm.box((0.78, 0.03, 0.53), trs((1.2, 3.25, 2.1)), art)))
+    kit.plant(4.6, 2.8, 1.0)
+
+
+def _street(kit: Kit, tod: str, accent: str, rng: random.Random, tall: bool = False) -> None:
+    lit = tod in ("evening", "night")
+    dim = {"night": 0.38, "evening": 0.8}.get(tod, 1.0)  # paving darkens with the light, not just the sky
+    walk = adjust("#B9B6B0", light=dim)
+    kit.obj("sidewalk", lambda pm: pm.box((60, 6, 0.12), trs((0, -1.5, -0.06)), kit.m("stone", walk)))
+    kit.obj("road", lambda pm: (pm.box((60, 5, 0.1), trs((0, 4.0, -0.1)), kit.m("stone", adjust("#3A3C40", light=dim))),
+                                [pm.box((1.4, 0.15, 0.01), trs((x, 4.0, -0.045)), kit.m("plastic", "#F2F0E6"))
+                                 for x in range(-14, 15, 3)]))
+    kit.obj("curb", lambda pm: pm.box((60, 0.25, 0.18), trs((0, 1.5, -0.03)), kit.m("stone", adjust("#8F8C86", light=dim))))
+    kit.obj("far_walk", lambda pm: pm.box((60, 3, 0.12), trs((0, 8.0, -0.06)), kit.m("stone", adjust("#A8A49C", light=dim))))
+    palette = ["#D98E73", "#E6C27A", "#9DB4C0", "#C97B84", "#A3B18A", "#E0A96D"]
+    x = -16.0
+    while x < 16:
+        w = 3.2 + rng.random() * 2.5
+        h = (6 + rng.random() * 9) * (2.2 if tall else 1.0)
+        kit.building(x + w / 2, 11.0 + rng.random() * 1.5, w, 4.0, h, palette[rng.randrange(len(palette))], lit)
+        x += w + 0.25
+    if tall:  # distant skyline
+        for i in range(14):
+            h = 25 + rng.random() * 40
+            kit.building(-40 + i * 6.5, 40 + rng.random() * 10, 5.5, 5.0, h, "#7C8BA6", lit)
+    for sx in (1, -1):
+        kit.street_lamp(sx * 3.4, 1.15, lit)
+        if lit:
+            _point(f"street_{sx}", (sx * 3.4 - 0.42, 1.15, 3.35), "#FFD9A0", 400, kit.col)
+    kit.tree(-5.6, 0.8, 0.8)
+    kit.tree(6.0, 0.6, 0.85)
+    kit.car(4.6, 3.3, accent)
+    kit.car(-7.5, 4.8, "#5B7DB1")
+
+
+def _park(kit: Kit, tod: str, accent: str, rng: random.Random) -> None:
+    grass = _grass(kit)
+    kit.obj("ground", lambda pm: pm.box((80, 80, 0.1), trs((0, 0, -0.05)), grass))
+    kit.obj("path", lambda pm: pm.box((60, 2.6, 0.02), trs((0, -0.3, 0.0)), kit.m("stone", "#D8C9A6")))
+    for x, y, s in ((-4.5, 3.5, 1.2), (4.8, 4.2, 1.35), (-8.5, 7.0, 1.6), (0.8, 9.5, 1.8), (9.0, 8.5, 1.5),
+                    (-13, 12, 2.0), (13, 13, 2.1)):
+        kit.tree(x, y, s)
+    bush = kit.m("foliage", "#447F3B")
+    kit.obj("bushes", lambda pm: [pm.sphere(0.5 + rng.random() * 0.3, trs((x, 2.2 + rng.random(), 0.3)), bush, seg=16, rings=8)
+                                  for x in (-6.2, -3.0, 2.6, 6.4, 8.0)])
+    kit.bench(3.3, 1.6)
+    kit.street_lamp(-3.4, 1.3, tod in ("evening", "night"))
+    hills = kit.m("foliage", "#6FA36A")
+    kit.obj("hills", lambda pm: [pm.sphere(1.0, trs((x, 45, -6), scale=(28, 10, 14)), hills, seg=24, rings=12)
+                                 for x in (-30, 10, 45)])
+    flower_cols = ("#F25F5C", "#FFE066", "#F7A1C4", "#FFFFFF")
+    kit.obj("flowers", lambda pm: [pm.sphere(0.06, trs((rng.uniform(-8, 8), rng.uniform(1.5, 4.5), 0.08)),
+                                             kit.m("plastic", flower_cols[i % 4]), seg=8, rings=4) for i in range(60)])
+
+
+def _grass(kit: Kit) -> bpy.types.Material:
+    if kit.style == "toon":
+        return kit.m("foliage", "#6DB85F")
+    mat = bpy.data.materials.new("grass")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    bsdf = nt.nodes["Principled BSDF"]
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 0.35
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color = hex_to_linear("#4F9A45")
+    ramp.color_ramp.elements[1].color = hex_to_linear("#7DBA5C")
+    nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = 0.85
+    return mat
+
+
+def _space(kit: Kit, tod: str, accent: str, rng: random.Random) -> None:
+    deck = kit.m("metal", "#4B5566")
+    glow = kit.m("emit", accent)
+    kit.obj("deck", lambda pm: (pm.cylinder(6.5, 6.5, 0.2, trs((0, 1.0, -0.1)), deck, seg=64),
+                                pm.torus(6.5, 0.04, trs((0, 1.0, 0.0)), glow, seg=96, ring=8),
+                                [pm.box((12.5, 0.03, 0.005), trs((0, 1.0 + y, 0.002)), glow) for y in (-2.5, 0.0, 2.5)]))
+    console = kit.m("plastic", "#2A3140")
+    kit.obj("consoles", lambda pm: [(pm.box((1.4, 0.6, 0.9), trs((x, 3.6, 0.45), rot=(0, 0, rz)), console, bevel=0.05),
+                                     pm.box((1.2, 0.02, 0.4), trs((x, 3.28, 0.95), rot=(-30, 0, rz)), kit.m("screen", "#7FD6FF")))
+                                    for x, rz in ((-2.4, 12), (0, 0), (2.4, -12))])
+    planet = kit.m("screen", "#B8693A")  # nothing lights a planet in space: it glows on its own
+    kit.obj("planet", lambda pm: (pm.sphere(9.0, trs((14, 60, 10)), planet, seg=48, rings=24),
+                                  pm.torus(14.0, 0.5, trs((14, 60, 10), rot=(70, 10, 0), scale=(1, 1, 0.08)),
+                                           kit.m("screen", "#C9A57E"), seg=96, ring=6)))
+    moon = kit.m("screen", "#9EA3B0")
+    kit.obj("moon", lambda pm: pm.sphere(2.5, trs((-18, 70, 18)), moon, seg=32, rings=16))
+    _point("deck_glow", (0, 1.0, 0.4), accent, 150, kit.col)
+
+
+def _lab(kit: Kit, tod: str, accent: str, rng: random.Random) -> None:
+    tiles = bpy.data.materials.new("lab_tiles")
+    tiles.use_nodes = True
+    nt = tiles.node_tree
+    chk = nt.nodes.new("ShaderNodeTexChecker")
+    chk.inputs["Scale"].default_value = 18.0
+    chk.inputs["Color1"].default_value = hex_to_linear("#EEF2F5")
+    chk.inputs["Color2"].default_value = hex_to_linear("#D5DEE6")
+    coord = nt.nodes.new("ShaderNodeTexCoord")
+    nt.links.new(coord.outputs["Object"], chk.inputs["Vector"])
+    nt.links.new(chk.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
+    nt.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.3
+    floor = tiles if kit.style != "toon" else kit.m("stone", "#E6ECF0")
+    kit.obj("floor", lambda pm: pm.box((60, 60, 0.1), trs((0, 0, -0.05)), floor))
+    _walls(kit, "#DDE8EE")
+    bench = kit.m("plastic", "#F8FAFB")
+    top = kit.m("stone", "#2E3B44")
+    for x in (-2.6, 2.6):
+        kit.obj("lab_bench", lambda pm, x=x: (pm.box((1.8, 0.7, 0.85), trs((x, 2.3, 0.425)), bench, bevel=0.02),
+                                              pm.box((1.9, 0.78, 0.05), trs((x, 2.3, 0.875)), top)))
+    for i, liquid in enumerate(("#4FE3C1", "#FF6B9A", "#FFD24F", "#7AA8FF", "#4FE3C1", "#FF6B9A")):
+        kit.flask(-3.3 + (i % 3) * 0.35 + (5.2 if i >= 3 else 0), 2.3, 0.9, liquid)
+    kit.obj("monitors", lambda pm: [pm.box((1.1, 0.04, 0.65), trs((x, 3.27, 2.0)), kit.m("screen", "#8EE6FF"))
+                                    for x in (-1.5, 1.5)])
+    panel = kit.m("emit", "#F4FAFF")
+    kit.obj("ceiling_lights", lambda pm: [pm.box((1.6, 0.4, 0.03), trs((x, 1.0, 3.6)), panel) for x in (-2.2, 2.2)])
+    kit.plant(4.8, 2.6, 0.9, pot="#E0E6EA")
+
+
+def _generic(kit: Kit, tod: str, accent: str, rng: random.Random) -> None:
+    """A studio cyclorama: floor curving seamlessly into the back wall, tinted by the brand accent."""
+    tint = adjust(accent, light=1.35, sat=0.45)
+    mat = kit.m("stone", tint)
+
+    def build(pm):
+        pm.box((40, 8, 0.1), trs((0, -1.0, -0.05)), mat)
+        r = 3.0
+        for i in range(12):
+            a0, a1 = math.pi / 2 * i / 12, math.pi / 2 * (i + 1) / 12
+            y = 3.0 + r * math.sin((a0 + a1) / 2)
+            z = r - r * math.cos((a0 + a1) / 2)
+            pm.box((40, r * (a1 - a0) * 1.02, 0.1), trs((0, y, z), rot=(math.degrees((a0 + a1) / 2), 0, 0)), mat)
+        pm.box((40, 0.1, 10), trs((0, 3.0 + r, r + 5)), mat)
+    kit.obj("cyclorama", build)
+
+
+TEMPLATES = {"cafe": _cafe, "office": _office, "home": _home, "street": _street,
+             "city": lambda k, t, a, r: _street(k, t, a, r, tall=True), "park": _park, "space": _space,
+             "lab": _lab, "generic": _generic}
+
+PROP_WORDS: list[tuple[tuple[str, ...], str]] = [
+    (("plant", "flower", "fern"), "plant"), (("table",), "table"), (("chair", "stool", "seat"), "chair"),
+    (("lamp", "light"), "lamp"), (("computer", "laptop", "monitor", "screen", "desk"), "desk"),
+    (("cup", "mug", "coffee", "tea"), "cup"), (("sofa", "couch"), "sofa"), (("book", "shelf"), "shelf"),
+    (("tree",), "tree"), (("bench",), "bench"), (("sign", "board", "menu", "poster"), "sign"),
+    (("car", "taxi"), "car"), (("flask", "beaker", "potion"), "flask"),
+]
+SLOTS = [(-3.3, 1.2), (3.3, 1.2), (-4.6, 0.2), (4.6, 0.2), (0.0, 2.6), (-1.6, 2.9)]
+
+
+def _feature_props(kit: Kit, props: list[str], accent: str, rng: random.Random) -> tuple[list[str], list[str]]:
+    placed, unmapped = [], []
+    slot = 0
+    for raw in props[:8]:
+        word = raw.lower()
+        kind = next((k for words, k in PROP_WORDS if any(w in word for w in words)), None)
+        if kind is None:
+            unmapped.append(raw)
+            continue
+        if slot >= len(SLOTS):
+            break
+        x, y = SLOTS[slot]
+        slot += 1
+        if kind == "plant":
+            kit.plant(x, y)
+        elif kind in ("table", "cup"):
+            kit.table(x, y, r=0.38)
+            if kind == "cup":
+                kit.cup(x, y, 0.775)
+        elif kind == "chair":
+            kit.chair(x, y, 180 if x > 0 else 0, accent)
+        elif kind == "lamp":
+            kit.street_lamp(x, y, True)
+        elif kind == "desk":
+            kit.screen_desk(x, y + 0.3, "#9FD3FF")
+        elif kind == "sofa":
+            kit.sofa(x, y + 0.4, accent)
+        elif kind == "shelf":
+            kit.shelf(x, y + 0.4, 1.0, rng)
+        elif kind == "tree":
+            kit.tree(x, y + 1.0, 0.8)
+        elif kind == "bench":
+            kit.bench(x, y)
+        elif kind == "sign":
+            kit.sign(x, y + 0.3, 1.2, accent)
+        elif kind == "car":
+            kit.car(x * 1.4, y + 2.4, accent)
+        elif kind == "flask":
+            kit.table(x, y, r=0.35)
+            kit.flask(x, y, 0.78, accent)
+        placed.append(raw)
+    return placed, unmapped
+
+
+def build_environment(scene: bpy.types.Scene, env: dict, style: str, collection: bpy.types.Collection,
+                      hdri: str | None = None) -> dict:
+    template = env.get("template") if env.get("template") in TEMPLATES else "generic"
+    tod = env.get("time_of_day") if env.get("time_of_day") in SKY else "day"
+    accent = env.get("accent") or "#FFD166"
+    rng = random.Random(f"{template}:{env.get('id', '')}")
+    kit = Kit(style, collection)
+    TEMPLATES[template](kit, tod, accent, rng)
+    placed, unmapped = _feature_props(kit, list(env.get("props") or []), accent, rng)
+    interior = template in INTERIOR
+    _world(scene, tod, hdri, interior, style)
+    _lights(tod, interior, style, collection)
+    if style == "toon":
+        for o in kit.objects:
+            if o.name.split(".")[0] not in ("floor", "ground", "back_wall", "side_walls", "road", "sidewalk",
+                                             "far_walk", "hills", "cyclorama", "path"):
+                styles.add_outline(o, 0.018)
+    return {"template": template, "time_of_day": tod, "props_placed": placed, "props_unmapped": unmapped,
+            "objects": len(kit.objects)}

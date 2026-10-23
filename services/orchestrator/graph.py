@@ -11,6 +11,7 @@ project directory.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import re
 from collections.abc import Awaitable, Callable
@@ -19,7 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from core.errors import PipelineError, ValidationError
-from core.events import DomainEvent, publish
+from core.events import DomainEvent, hub, publish
 from core.logging import get_logger
 from core.storage import (
     mirror_to_object_store,
@@ -29,6 +30,8 @@ from core.storage import (
 )
 from forge_gateway.licensing import LicenseInfo, licenses_report
 from forge_gateway.router import MCPRouter
+from services.ir.compile3d import STYLES_3D, build_ir, shot_specs
+from services.ir.from_storyboard import style_preset_for
 from services.orchestrator.states import PipelineStage, PipelineState
 from services.render.characters import make_identity
 from services.shot import build_timeline, resolution_for
@@ -38,6 +41,7 @@ logger = get_logger(__name__)
 
 PREVIEW_SHORT_SIDE = 360
 FORMATS = ("16:9", "9:16", "1:1")
+BLENDER = "forge-blender"
 
 
 @dataclass
@@ -97,6 +101,27 @@ class Step:
 
 def _slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "animation"
+
+
+def _style(ctx: StageContext) -> str:
+    """The project's look (IR style preset) — decides which renderer is preferred."""
+    guide = (ctx.state.story.get("style_guide") or {}).get("style") if ctx.state.story else ""
+    return style_preset_for(str(ctx.state.brief.get("style") or guide or ""))
+
+
+def _engine(ctx: StageContext) -> dict[str, Any]:
+    """Routing for visual capabilities: 2D looks (storybook) never go to the 3D renderer; 3D looks prefer it
+    and the router falls back to the 2D renderer per call if Blender is unavailable."""
+    return {} if _style(ctx) in STYLES_3D else {"exclude": [BLENDER]}
+
+
+def _visual_payload(ctx: StageContext, payload: dict[str, Any]) -> dict[str, Any]:
+    style = _style(ctx)
+    return {**payload, "style": style} if style in STYLES_3D else payload
+
+
+class Render3DUnavailable(Exception):
+    """The 3D path cannot produce this film; the caller falls back to the 2D renderer with a warning."""
 
 
 # ── Stage handlers ───────────────────────────────────────
@@ -159,8 +184,8 @@ async def generate_characters(ctx: StageContext) -> None:
     for c in ctx.state.story["characters"]:
         variants = [make_identity(c, v).to_dict() for v in range(3)]
         out = ctx.dir / "characters" / c["id"] / f"concepts_v{ver}.png"
-        res = await ctx.invoke("character.concept_sheet", {
-            "variants": variants, "out_path": str(out), "label": c["name"]})
+        res = await ctx.invoke("character.concept_sheet", _visual_payload(ctx, {
+            "variants": variants, "out_path": str(out), "label": c["name"]}), **_engine(ctx))
         rel = ctx.asset("character_concept", out, res["_provider"], ver, character=c["id"])
         chars.append({
             "id": c["id"], "name": c["name"], "kind": c["kind"], "description": c.get("description", ""),
@@ -183,7 +208,8 @@ async def lock_characters(ctx: StageContext) -> None:
         ident_path.write_text(json.dumps(ident, indent=2), encoding="utf-8")
         ctx.asset("character_identity", ident_path, "orchestrator", ver, character=ch["id"])
         exp = base / f"expressions_v{ver}.png"
-        res = await ctx.invoke("character.expression_sheet", {"identity": ident, "out_path": str(exp)})
+        res = await ctx.invoke("character.expression_sheet",
+                               _visual_payload(ctx, {"identity": ident, "out_path": str(exp)}), **_engine(ctx))
         ch["expression_image"] = ctx.asset("character_expressions", exp, res["_provider"], ver,
                                            character=ch["id"])
         ch["identity"] = ident
@@ -195,7 +221,8 @@ async def generate_scenes(ctx: StageContext) -> None:
     scenes: list[dict[str, Any]] = []
     for s in ctx.state.story["scenes"]:
         out = ctx.dir / "scenes" / f"{s['id']}_v{ver}.png"
-        res = await ctx.invoke("scene.concept", {"scene": s, "accent": accent, "out_path": str(out)})
+        res = await ctx.invoke("scene.concept", _visual_payload(ctx, {"scene": s, "accent": accent,
+                                                                       "out_path": str(out)}), **_engine(ctx))
         rel = ctx.asset("scene_concept", out, res["_provider"], ver, scene=s["id"])
         scenes.append({**s, "concept_image": rel})
     ctx.state.scenes = scenes
@@ -335,6 +362,8 @@ async def plan_shots(ctx: StageContext) -> None:
             ln["audio"] = clips.get(ln["key"])
             if ln["key"] in visemes:
                 ln["visemes"] = visemes[ln["key"]]
+    if _style(ctx) in STYLES_3D:
+        _compile_3d(ctx, tl, ver)
     tl_path = ctx.dir / f"timeline_v{ver}.json"
     tl_path.write_text(json.dumps(tl, indent=2), encoding="utf-8")
     ctx.asset("timeline", tl_path, "orchestrator", ver, duration=tl["duration"])
@@ -349,12 +378,19 @@ async def plan_shots(ctx: StageContext) -> None:
 
     # storyboard stills (one per shot, taken mid-shot)
     prev = retarget(tl, short_side=PREVIEW_SHORT_SIDE, fmt=b["format"], fps=12)
-    shots: list[dict[str, Any]] = []
-    for sh in tl["shots"]:
+
+    async def take_still(sh: dict[str, Any]) -> tuple[Path, dict[str, Any]]:
         still = ctx.dir / "shots" / f"v{ver}" / f"{sh['id']}.png"
-        res = await ctx.invoke("shot.still", {
-            "timeline": prev, "t": sh["start"] + min(sh["duration"] * 0.55, sh["duration"] - 0.1),
-            "out_path": str(still), "supersample": 1.25})
+        t_local = min(sh["duration"] * 0.55, sh["duration"] - 0.1)
+        payload: dict[str, Any] = {"timeline": prev, "t": sh["start"] + t_local, "out_path": str(still),
+                                   "supersample": 1.25}
+        if "shot3d" in sh:  # same capability, extra inputs for the 3D renderer; the 2D one ignores them
+            payload.update(shot3d=sh["shot3d"], t_local=t_local, resolution=[prev["width"], prev["height"]])
+        return still, await ctx.invoke("shot.still", payload, **_engine(ctx))
+
+    stills = await asyncio.gather(*(take_still(sh) for sh in tl["shots"]))  # the gateway bounds concurrency
+    shots: list[dict[str, Any]] = []
+    for sh, (still, res) in zip(tl["shots"], stills, strict=True):
         shots.append({"id": sh["id"], "scene_id": sh["scene_id"], "start": sh["start"],
                       "duration": sh["duration"], "beat": sh["beat"], "camera": sh["camera"],
                       "dialogue": [{"name": ln["name"], "text": ln["text"]} for ln in sh["lines"]],
@@ -369,6 +405,148 @@ async def plan_shots(ctx: StageContext) -> None:
 
 def _load_timeline(ctx: StageContext) -> dict[str, Any]:
     return json.loads((ctx.dir / ctx.state.artifacts["timeline"]).read_text(encoding="utf-8"))
+
+
+def _compile_3d(ctx: StageContext, tl: dict[str, Any], ver: int) -> None:
+    """Voice-timed IR (saved as a versioned artifact) and one self-contained 3D spec per shot."""
+    ir = build_ir(ctx.state.story, tl, project_id=ctx.project_id, brief=ctx.state.brief)
+    ir_path = ctx.dir / "ir" / f"ir_v{ver}.json"
+    ir_path.parent.mkdir(parents=True, exist_ok=True)
+    ir_path.write_text(json.dumps(ir.to_json_dict(), indent=2), encoding="utf-8")
+    ctx.state.artifacts["ir"] = ctx.asset("ir", ir_path, "orchestrator", ver, shots=len(ir.shots))
+    identities = {c["id"]: c["identity"] for c in ctx.state.characters}
+    for sh, spec in zip(tl["shots"], shot_specs(ir, tl, identities, project_dir=ctx.dir), strict=True):
+        sh["shot3d"] = spec
+    tl["transitions3d"] = [s.transitions.out for s in ir.shots[:-1]]
+
+
+def _uses_3d(ctx: StageContext, tl: dict[str, Any]) -> bool:
+    return _style(ctx) in STYLES_3D and all("shot3d" in sh for sh in tl["shots"])
+
+
+def _error_code(exc: BaseException) -> str:
+    m = re.search(r"\[([A-Z_]+)\]", str(exc))
+    return m.group(1) if m else ""
+
+
+async def _render_3d(ctx: StageContext, tl: dict[str, Any], *, final: bool, out: Path,
+                     audio: Path | None, ver: int) -> str:
+    """Render every shot in 3D (in parallel, bounded by the gateway) and join them with their transitions.
+
+    Shots are the unit of caching: each spec carries everything that affects its pixels, so after an edit
+    only the shots whose spec changed are rendered again; the rest are result-cache hits.
+    Raises ``Render3DUnavailable`` when the film cannot be made in 3D; the caller falls back to 2D.
+    """
+    fmt = ctx.state.brief["format"]
+    w, h = _final_dims(ctx) if final else resolution_for(fmt, PREVIEW_SHORT_SIDE)
+    draft = final and ctx.state.quality != "final"
+    fps = (15 if draft else 24) if final else 12
+    cap = "render.shot" if final else "render.playblast"
+    shot_dir = ctx.dir / "shots3d" / f"{'final' if final else 'preview'}_v{ver}"
+
+    tracker = _Render3DProgress(ctx, tl["shots"], cap)
+
+    async def one(sh: dict[str, Any]) -> dict[str, Any]:
+        payload: dict[str, Any] = {"shot3d": sh["shot3d"], "out_path": str(shot_dir / f"{sh['id']}.mp4"),
+                                   "fps": fps, "resolution": [w, h]}
+        if final:
+            payload["quality"] = "preview" if draft else "final"
+        last: BaseException | None = None
+        for _attempt in range(2):  # one retry per shot: a GPU hiccup should not cost the whole 3D film
+            try:
+                result = await ctx.invoke(cap, payload, only=[BLENDER])
+                tracker.done(sh["id"])
+                return result
+            except Exception as exc:
+                last = exc
+                if "No provider" in str(exc) or _error_code(exc) in ("ENGINE_UNAVAILABLE", "INVALID_INPUT"):
+                    break
+        raise Render3DUnavailable(f"shot {sh['id']}: {last}")
+
+    with tracker:
+        results = await asyncio.gather(*(one(sh) for sh in tl["shots"]), return_exceptions=True)
+    failed = [r for r in results if isinstance(r, BaseException)]
+    if failed:
+        raise Render3DUnavailable(str(failed[0])) from failed[0]
+    rendered = [r for r in results if isinstance(r, dict)]
+    try:
+        res = await ctx.invoke("assemble.film", {
+            "shots": [r["path"] for r in rendered], "out_path": str(out),
+            "transitions": tl.get("transitions3d") or ["cut"] * (len(rendered) - 1),
+            "audio_path": str(audio) if audio else None,
+            "crf": 18 if final and not draft else 26, "preset": "medium" if final and not draft else "veryfast"})
+    except Exception as exc:
+        raise Render3DUnavailable(f"assembly failed: {exc}") from exc
+    for r in rendered:
+        for a in r.get("assets_used") or []:
+            ctx.state.models_used[f"asset:{a['id']}"] = {"model": a["id"], "license": a["license"]}
+    hits = sum(1 for r in rendered if r.get("_cache") == "hit")
+    ctx.state.render = {"engine": "3d", "style": _style(ctx), "shots": len(rendered), "cache_hits": hits,
+                        "rendered": len(rendered) - hits, "stage": "final" if final else "preview"}
+    return str(res["_provider"])
+
+
+_SHOT_PROGRESS = re.compile(r"rendering (\S+) ")
+_RENDER_SHARE = 0.96  # the last few percent belong to joining the shots
+
+
+class _Render3DProgress:
+    """Turns forge-blender's per-frame ``job.progress`` events into the progress file the status bar reads.
+
+    Shots render concurrently, so the overall fraction is the duration-weighted mean of each shot's fraction
+    (without this the bar would sit still for the whole 3D render). Writes are best-effort: a progress bar must
+    never fail a render.
+    """
+
+    def __init__(self, ctx: StageContext, shots: list[dict[str, Any]], capability: str) -> None:
+        self._path = Path(ctx.progress_file())
+        self._cap = capability
+        self._weights = {sh["id"]: float(sh["duration"]) for sh in shots}
+        self._frac = dict.fromkeys(self._weights, 0.0)
+        self._sub = hub.subscribe(ctx.project_id)
+        self._task: asyncio.Task[None] | None = None
+        self._write()
+
+    def done(self, shot_id: str) -> None:
+        self._frac[shot_id] = 1.0
+        self._write()
+
+    def _write(self) -> None:
+        total = sum(self._weights.values()) or 1.0
+        value = sum(self._weights[k] * v for k, v in self._frac.items()) / total * _RENDER_SHARE
+        try:
+            self._path.write_text(json.dumps({"progress": round(value, 4)}))
+        except OSError:
+            pass
+
+    async def _pump(self) -> None:
+        while True:
+            ev = await self._sub.get()
+            p = ev.payload
+            if ev.event_type != "job.progress" or p.get("capability") != self._cap:
+                continue
+            m = _SHOT_PROGRESS.match(p.get("message") or "")
+            if m and m[1] in self._frac and p.get("progress") is not None:
+                self._frac[m[1]] = max(self._frac[m[1]], min(1.0, float(p["progress"]) / 0.92))
+                self._write()
+
+    def __enter__(self) -> _Render3DProgress:
+        self._task = asyncio.ensure_future(self._pump())
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        if self._task:
+            self._task.cancel()
+        self._sub.close()
+
+
+def _fallback_2d(ctx: StageContext, exc: BaseException) -> None:
+    reason = str(exc)
+    if "No provider" in reason:
+        reason = "3D rendering is not available on this machine (Blender server not enabled or GPU tier too low)"
+    ctx.state.render = {"engine": "2d-fallback", "style": _style(ctx), "reason": reason[:300]}
+    ctx.state.warnings.append("3D render unavailable: this film was rendered with the 2D fallback renderer. "
+                              f"Reason: {reason[:200]}")
 
 
 async def _mix(ctx: StageContext, tl: dict[str, Any], out: Path) -> str:
@@ -387,6 +565,16 @@ async def render_previews(ctx: StageContext) -> None:
     mix = ctx.dir / "audio" / f"mix_preview_v{ver}.wav"
     await _mix(ctx, tl, mix)
     out = ctx.dir / "preview" / f"preview_v{ver}.mp4"
+    if _uses_3d(ctx, tl):
+        try:
+            provider = await _render_3d(ctx, tl, final=False, out=out, audio=mix, ver=ver)
+            ctx.state.artifacts["preview"] = ctx.asset("preview_video", out, provider, ver, duration=tl["duration"],
+                                                       engine="3d")
+            return
+        except Render3DUnavailable as exc:
+            _fallback_2d(ctx, exc)
+    elif _style(ctx) not in STYLES_3D:
+        ctx.state.render = {"engine": "2d", "style": _style(ctx)}
     res = await ctx.invoke("render.timeline", {
         "timeline": retarget(tl, short_side=PREVIEW_SHORT_SIDE, fmt=fmt, fps=12),
         "out_path": str(out), "audio_path": str(mix), "supersample": 1.25, "crf": 28,
@@ -401,6 +589,14 @@ async def final_render(ctx: StageContext) -> None:
     w, h = _final_dims(ctx)
     final_q = ctx.state.quality == "final"
     out = ctx.dir / "final" / f"silent_v{ver}.mp4"
+    if _uses_3d(ctx, tl) and ctx.state.render.get("engine") != "2d-fallback":
+        try:
+            provider = await _render_3d(ctx, tl, final=True, out=out, audio=None, ver=ver)
+            ctx.state.artifacts["silent_video"] = ctx.rel(out)
+            ctx.asset("final_video_silent", out, provider, ver, width=w, height=h, engine="3d")
+            return
+        except Render3DUnavailable as exc:
+            _fallback_2d(ctx, exc)
     res = await ctx.invoke("render.timeline", {
         "timeline": {**tl, "width": w, "height": h, "fps": 24 if final_q else 15},
         "out_path": str(out), "supersample": 2.0 if final_q else 1.25, "crf": 18 if final_q else 23,
@@ -433,7 +629,7 @@ async def export_video(ctx: StageContext) -> None:
         "checksum": sha256_file(out), "quality": ctx.state.quality, "versions": ctx.state.versions,
         "providers": ctx.state.providers_used, "voice_engine": ctx.state.audio.get("engine"),
         "captions": {k: v for k, v in extras.items() if k.startswith("captions")}, "qc": extras.get("qc"),
-        "warnings": ctx.state.warnings,
+        "render": ctx.state.render, "warnings": ctx.state.warnings,
     }
     man = ctx.dir / "final" / f"manifest_v{ver}.json"
     man.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
@@ -494,8 +690,9 @@ def _licenses_report(ctx: StageContext) -> dict[str, Any]:
         provider = registry.get(name)
         if provider is not None:
             entries.append((name, "provider", provider.license))
-    for used in ctx.state.models_used.values():
-        entries.append((used["model"], "model", LicenseInfo.model_validate(used["license"])))
+    for key, used in ctx.state.models_used.items():
+        kind = "asset" if key.startswith("asset:") else "model"
+        entries.append((used["model"], kind, LicenseInfo.model_validate(used["license"])))
     return licenses_report(entries, commercial_mode=registry.commercial_mode)
 
 
