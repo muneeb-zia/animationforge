@@ -14,9 +14,10 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
 
 from core.config import get_settings
+from core.hardware import Tier
 from forge_gateway.licensing import LicenseInfo
 
 PENDING = "PENDING-FIRST-FETCH"
@@ -34,9 +35,26 @@ class ModelSpec(BaseModel):
     dest: str
     license: LicenseInfo
     platform: Literal["windows", "linux", "macos"] | None = None
-    archive: Literal["zip", "tar.xz"] | None = None
+    archive: Literal["zip", "tar.xz", "7z"] | None = None
     executable: str | None = None  # path inside the extracted archive
-    max_extracted_bytes: int | None = None  # zip-bomb guard override for big engines (Blender)
+    max_extracted_bytes: int | None = None  # zip-bomb guard override for big engines (Blender, ComfyUI)
+    title: str | None = None  # human name for messages ("FLUX.1-dev"); falls back to ``id``
+    # Alternatives of one product (ComfyUI built for CUDA 13 vs CUDA 12.6): the installer takes the newest one
+    # whose driver requirement this machine meets. ``min_nvidia_driver`` is the Windows driver (e.g. 580.0).
+    group: str | None = None
+    min_nvidia_driver: float | None = None
+    min_tier: Tier = Tier.T0  # not installed on workers below this tier (a CPU box has no use for SD weights)
+    optional: bool = False  # only installed when named with --only (big, T2+ or situational files)
+    gated: bool = False  # the publisher requires an account/terms acceptance: never downloaded by the script
+
+    @field_validator("min_tier", mode="before")
+    @classmethod
+    def _tier(cls, v: object) -> object:
+        return Tier.parse(v) if isinstance(v, str) else v
+
+    @property
+    def display(self) -> str:
+        return self.title or self.id
 
 
 def current_platform() -> str:

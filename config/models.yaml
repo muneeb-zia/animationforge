@@ -92,3 +92,86 @@ models:
     dest: blender/
     executable: blender-5.2.2-linux-x64/blender
     license: {class: copyleft, spdx: GPL-2.0-or-later, engine: "Blender 5.2.2 LTS, run as a separate process (no linking)"}
+
+  # ── Phase 3: images (ComfyUI, GPL-3.0, run as an external process like Blender) ────────────────────────
+  # ComfyUI ships PyTorch inside its portable build, so the build must match the NVIDIA *driver*, not just the
+  # GPU: the default build uses CUDA 13 (driver >= 580); the cu126 build needs driver >= 560.76. Both are listed
+  # under one `group`; the installer takes the newest build this machine's driver can run. Pinned to v0.39.0
+  # (2026-10-05, 20 days old when pinned; v0.40-0.42 were < 14 days old, weekly releases). sha256 = the digest
+  # GitHub publishes for each asset. Windows only: on Linux point COMFYUI_DIR/COMFYUI_URL at your install.
+  - id: comfyui-0.39.0-windows-cu130
+    title: ComfyUI 0.39.0 (CUDA 13)
+    purpose: forge-comfy image engine (ComfyUI v0.39.0 portable, PyTorch CUDA 13, Python 3.13)
+    url: https://github.com/Comfy-Org/ComfyUI/releases/download/v0.39.0/ComfyUI_windows_portable_nvidia.7z
+    sha256: 3dca347842ed1c6c833105fafb1669284685a3e54df41578d5f94bcc898ae039
+    sha256_source: release-digest
+    size_bytes: 2003629308
+    platform: windows
+    archive: 7z
+    max_extracted_bytes: 16000000000
+    dest: comfyui/cu130/
+    executable: ComfyUI_windows_portable/python_embeded/python.exe
+    group: comfyui
+    min_nvidia_driver: 580.0
+    min_tier: T1
+    license: {class: copyleft, spdx: GPL-3.0-only, engine: "ComfyUI 0.39.0, run as a separate process (no linking); bundles PyTorch (BSD-3) and NVIDIA CUDA runtime libraries (NVIDIA EULA, redistributable)"}
+
+  - id: comfyui-0.39.0-windows-cu126
+    title: ComfyUI 0.39.0 (CUDA 12.6)
+    purpose: forge-comfy image engine (ComfyUI v0.39.0 portable, PyTorch CUDA 12.6) for drivers 560.76 - 579
+    url: https://github.com/Comfy-Org/ComfyUI/releases/download/v0.39.0/ComfyUI_windows_portable_nvidia_cu126.7z
+    sha256: c42e7d5f6a5e931f6551dcf102d739a55c5f4a4df921f748e1de9de9f648d6a2
+    sha256_source: release-digest
+    size_bytes: 1895335518
+    platform: windows
+    archive: 7z
+    max_extracted_bytes: 16000000000
+    dest: comfyui/cu126/
+    executable: ComfyUI_windows_portable/python_embeded/python.exe
+    group: comfyui
+    min_nvidia_driver: 560.76
+    min_tier: T1
+    license: {class: copyleft, spdx: GPL-3.0-only, engine: "ComfyUI 0.39.0 (cu126 build), run as a separate process (no linking); bundles PyTorch (BSD-3) and NVIDIA CUDA runtime libraries (NVIDIA EULA, redistributable)"}
+
+  # Stable Diffusion 1.5 (CreativeML OpenRAIL-M): the T1 default. The original runwayml repository was removed by
+  # its publisher in 2024; this is the community-maintained repository (stable-diffusion-v1-5/stable-diffusion-v1-5),
+  # whose LFS sha256 matches the checkpoint's long-published hash.
+  - id: sd15-emaonly
+    title: Stable Diffusion 1.5
+    purpose: forge-comfy default checkpoint (SD 1.5, EMA-only, 512px; fits a 4 GB GPU)
+    url: https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5/resolve/main/v1-5-pruned-emaonly.safetensors
+    sha256: 6ce0161689b3853acaa03779ec93eafe75a02f4ced659bee03f50797806fa2fa
+    sha256_source: release-digest
+    size_bytes: 4265146304
+    dest: comfy-models/checkpoints/v1-5-pruned-emaonly.safetensors
+    min_tier: T1
+    license: {class: permissive, spdx: MIT, engine: "ComfyUI loads the weights (external process)", weights_class: open-rail, weights_spdx: CreativeML-OpenRAIL-M}
+
+  - id: controlnet-canny-sd15
+    title: ControlNet 1.1 Canny (SD 1.5, fp16)
+    purpose: "forge-comfy restyle_controlnet workflow (T2+, off by default; frame-to-frame flicker)"
+    url: https://huggingface.co/lllyasviel/control_v11p_sd15_canny/resolve/main/diffusion_pytorch_model.fp16.safetensors
+    sha256: 9ed3a7f834aca0d2b26f9c7f186b3ee29465de1d13e152459e8c9cbb25a0c0bc
+    sha256_source: release-digest
+    size_bytes: 722598642
+    dest: comfy-models/controlnet/control_v11p_sd15_canny_fp16.safetensors
+    min_tier: T2
+    optional: true
+    license: {class: permissive, spdx: MIT, engine: "ComfyUI loads the weights (external process)", weights_class: open-rail, weights_spdx: CreativeML-OpenRAIL-M}
+
+  # FLUX.1-dev is catalogued ONLY so the licence gate has a real non-commercial model to refuse: its weights licence
+  # (flux-1-dev-non-commercial-license) forbids commercial use, so fetch_models.py and forge-comfy both refuse it while
+  # COMMERCIAL_MODE=true. The repository is gated (account + terms); it is never downloaded by the script, and the
+  # publisher masks the sha256, so none is pinned.
+  - id: flux1-dev
+    title: FLUX.1-dev
+    purpose: concept_art_flux_dev workflow (T3). NON-COMMERCIAL weights; gated download
+    url: https://huggingface.co/black-forest-labs/FLUX.1-dev/resolve/main/flux1-dev.safetensors
+    sha256: PENDING-FIRST-FETCH
+    sha256_source: first-fetch
+    size_bytes: 23802932552
+    dest: comfy-models/unet/flux1-dev.safetensors
+    min_tier: T3
+    optional: true
+    gated: true
+    license: {class: permissive, spdx: MIT, engine: "ComfyUI loads the weights (external process)", weights_class: non-commercial, weights_spdx: LicenseRef-FLUX.1-dev-Non-Commercial}

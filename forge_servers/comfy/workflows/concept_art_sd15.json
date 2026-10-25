@@ -1,0 +1,221 @@
+{
+  "schema": "animationforge.workflow/1",
+  "id": "concept_art_sd15",
+  "version": "1.0.0",
+  "min_tier": "T1",
+  "description": "Character/prop concept art with Stable Diffusion 1.5 (512x512 default; fits a 4 GB GPU).",
+  "models": [
+    {
+      "id": "sd15-emaonly",
+      "file": "checkpoints/v1-5-pruned-emaonly.safetensors"
+    }
+  ],
+  "params": {
+    "prompt": {
+      "type": "str",
+      "required": true,
+      "max_len": 1200,
+      "bind": [
+        [
+          "2",
+          "text"
+        ]
+      ]
+    },
+    "negative": {
+      "type": "str",
+      "default": "blurry, low quality, deformed, bad anatomy, extra limbs, cropped, cut off, text, watermark, signature",
+      "max_len": 1200,
+      "bind": [
+        [
+          "3",
+          "text"
+        ]
+      ]
+    },
+    "seed": {
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 4294967295,
+      "bind": [
+        [
+          "5",
+          "seed"
+        ]
+      ]
+    },
+    "steps": {
+      "type": "int",
+      "default": 22,
+      "min": 8,
+      "max": 60,
+      "bind": [
+        [
+          "5",
+          "steps"
+        ]
+      ]
+    },
+    "cfg": {
+      "type": "float",
+      "default": 7.0,
+      "min": 1.0,
+      "max": 14.0,
+      "bind": [
+        [
+          "5",
+          "cfg"
+        ]
+      ]
+    },
+    "width": {
+      "type": "int",
+      "default": 512,
+      "min": 256,
+      "max": 1024,
+      "multiple_of": 8,
+      "bind": [
+        [
+          "4",
+          "width"
+        ]
+      ]
+    },
+    "height": {
+      "type": "int",
+      "default": 512,
+      "min": 256,
+      "max": 1024,
+      "multiple_of": 8,
+      "bind": [
+        [
+          "4",
+          "height"
+        ]
+      ]
+    },
+    "sampler": {
+      "type": "enum",
+      "default": "dpmpp_2m",
+      "choices": [
+        "euler",
+        "euler_ancestral",
+        "dpmpp_2m",
+        "dpmpp_sde",
+        "ddim",
+        "uni_pc"
+      ],
+      "bind": [
+        [
+          "5",
+          "sampler_name"
+        ]
+      ]
+    },
+    "scheduler": {
+      "type": "enum",
+      "default": "karras",
+      "choices": [
+        "normal",
+        "karras",
+        "simple"
+      ],
+      "bind": [
+        [
+          "5",
+          "scheduler"
+        ]
+      ]
+    }
+  },
+  "outputs": [
+    "7"
+  ],
+  "post": [],
+  "graph": {
+    "1": {
+      "class_type": "CheckpointLoaderSimple",
+      "inputs": {
+        "ckpt_name": "v1-5-pruned-emaonly.safetensors"
+      }
+    },
+    "2": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "text": "",
+        "clip": [
+          "1",
+          1
+        ]
+      }
+    },
+    "3": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "text": "blurry, low quality, deformed, bad anatomy, extra limbs, cropped, cut off, text, watermark, signature",
+        "clip": [
+          "1",
+          1
+        ]
+      }
+    },
+    "4": {
+      "class_type": "EmptyLatentImage",
+      "inputs": {
+        "width": 512,
+        "height": 512,
+        "batch_size": 1
+      }
+    },
+    "5": {
+      "class_type": "KSampler",
+      "inputs": {
+        "seed": 0,
+        "steps": 22,
+        "cfg": 7.0,
+        "sampler_name": "dpmpp_2m",
+        "scheduler": "karras",
+        "denoise": 1.0,
+        "model": [
+          "1",
+          0
+        ],
+        "positive": [
+          "2",
+          0
+        ],
+        "negative": [
+          "3",
+          0
+        ],
+        "latent_image": [
+          "4",
+          0
+        ]
+      }
+    },
+    "6": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "5",
+          0
+        ],
+        "vae": [
+          "1",
+          2
+        ]
+      }
+    },
+    "7": {
+      "class_type": "PreviewImage",
+      "inputs": {
+        "images": [
+          "6",
+          0
+        ]
+      }
+    }
+  }
+}

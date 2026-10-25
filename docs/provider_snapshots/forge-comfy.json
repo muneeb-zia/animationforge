@@ -1,0 +1,278 @@
+{
+  "server": "forge-comfy",
+  "tools": [
+    {
+      "description": "A painted backdrop (no people), 16:9 by default.",
+      "input_schema": {
+        "properties": {
+          "height": {
+            "default": 432,
+            "title": "Height",
+            "type": "integer"
+          },
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          },
+          "seed": {
+            "default": 0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "style": {
+            "default": "pixar_like",
+            "title": "Style",
+            "type": "string"
+          },
+          "width": {
+            "default": 768,
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "prompt",
+          "out_path"
+        ],
+        "title": "backgroundArguments",
+        "type": "object"
+      },
+      "name": "background"
+    },
+    {
+      "description": "Several concept options for one subject (one seed each), as a labelled sheet plus each option's palette.\n\nThe palette (primary / secondary / accent) is read from each option's own image, so choosing an option at the\ncharacter gate can set the 3D character's colours exactly.",
+      "input_schema": {
+        "properties": {
+          "cfg": {
+            "default": 7.0,
+            "title": "Cfg",
+            "type": "number"
+          },
+          "height": {
+            "default": 512,
+            "title": "Height",
+            "type": "integer"
+          },
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          },
+          "seeds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Seeds"
+          },
+          "steps": {
+            "default": 22,
+            "title": "Steps",
+            "type": "integer"
+          },
+          "style": {
+            "default": "pixar_like",
+            "title": "Style",
+            "type": "string"
+          },
+          "width": {
+            "default": 512,
+            "title": "Width",
+            "type": "integer"
+          },
+          "workflow": {
+            "default": "concept_art_sd15",
+            "title": "Workflow",
+            "type": "string"
+          }
+        },
+        "required": [
+          "prompt",
+          "out_path"
+        ],
+        "title": "concept_artArguments",
+        "type": "object"
+      },
+      "name": "concept_art"
+    },
+    {
+      "description": "",
+      "input_schema": {
+        "properties": {},
+        "title": "healthArguments",
+        "type": "object"
+      },
+      "name": "health"
+    },
+    {
+      "description": "Every workflow with its parameters and whether it can run on this machine (tier, licence, weights).",
+      "input_schema": {
+        "properties": {},
+        "title": "list_workflowsArguments",
+        "type": "object"
+      },
+      "name": "list_workflows"
+    },
+    {
+      "description": "Re-paint one rendered frame, keeping its edges (Canny ControlNet). Needs tier T2 and the ControlNet weights.",
+      "input_schema": {
+        "properties": {
+          "control_strength": {
+            "default": 0.8,
+            "title": "Control Strength",
+            "type": "number"
+          },
+          "denoise": {
+            "default": 0.55,
+            "title": "Denoise",
+            "type": "number"
+          },
+          "image_path": {
+            "title": "Image Path",
+            "type": "string"
+          },
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          },
+          "seed": {
+            "default": 0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "style": {
+            "default": "pixar_like",
+            "title": "Style",
+            "type": "string"
+          }
+        },
+        "required": [
+          "image_path",
+          "prompt",
+          "out_path"
+        ],
+        "title": "restyle_framesArguments",
+        "type": "object"
+      },
+      "name": "restyle_frames"
+    },
+    {
+      "description": "Run any catalogued workflow with its typed parameters; the first image is written to ``out_path``.",
+      "input_schema": {
+        "properties": {
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "params": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Params"
+          },
+          "workflow": {
+            "title": "Workflow",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workflow",
+          "out_path"
+        ],
+        "title": "run_workflowArguments",
+        "type": "object"
+      },
+      "name": "run_workflow"
+    },
+    {
+      "description": "A seamless square texture (e.g. 'weathered red brick wall', 'knitted wool'). ``seam_before``/``seam_after``\nare the mean edge mismatch (0-255) so the effect of the tiling step is measurable.",
+      "input_schema": {
+        "properties": {
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          },
+          "seed": {
+            "default": 0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "size": {
+            "default": 512,
+            "title": "Size",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "prompt",
+          "out_path"
+        ],
+        "title": "textureArguments",
+        "type": "object"
+      },
+      "name": "texture"
+    },
+    {
+      "description": "EXPERIMENTAL front/side/back character sheet. SD 1.5 alone does not keep a character identical across views.",
+      "input_schema": {
+        "properties": {
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          },
+          "seed": {
+            "default": 0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "style": {
+            "default": "pixar_like",
+            "title": "Style",
+            "type": "string"
+          }
+        },
+        "required": [
+          "prompt",
+          "out_path"
+        ],
+        "title": "turnaroundArguments",
+        "type": "object"
+      },
+      "name": "turnaround"
+    }
+  ]
+}

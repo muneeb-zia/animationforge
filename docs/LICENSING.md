@@ -83,6 +83,21 @@ downloaded by the user and verified the same way; **only the free "Standard" tie
 zips are ignored by name). Blender is distributed as GPL: shipping the pinned build to customers requires the GPL
 text and a source offer for Blender (a link to blender.org's source for 5.2.2 satisfies this for an unmodified build).
 
+### Images (Phase 3)
+
+| Component | Licence | How it is used | What it means for a product |
+|---|---|---|---|
+| ComfyUI | GPL-3.0 | Separate child process, loopback only, never imported | Same position as Blender/FFmpeg: shipping the portable build to customers makes us a GPL distributor of it — include the GPL text and a source offer (a pointer to the pinned v0.39.0 source is enough for an unmodified build). It bundles PyTorch (BSD-3) and NVIDIA CUDA runtime libraries (NVIDIA's redistribution terms) — review before packaging. |
+| Stable Diffusion 1.5 weights | CreativeML OpenRAIL-M | Loaded by ComfyUI | **Commercial use is allowed and we do not claim rights in outputs, but the licence's use-based restrictions (Attachment A: e.g. no unlawful content, no harming minors, no disinformation, no discrimination) must be passed on to users, and the licence text must accompany redistribution of the weights.** Put them in the product's terms of service. `LICENSES.json` carries a notice for every film that used them. |
+| ControlNet 1.1 Canny | OpenRAIL | Optional, T2 | Same obligations as above. |
+| FLUX.1-dev | flux-1-dev non-commercial | **Never** | Refused by `fetch_models.py` and by forge-comfy while `COMMERCIAL_MODE=true`; gated download. |
+
+Open questions that are a lawyer's, not an engineer's: whether purely AI-generated concept images are copyrightable in a
+customer's jurisdiction (the **final films are our own 3D renders**; the AI image only chooses a colour scheme), and
+whether SD 1.5's training-data provenance is acceptable to enterprise customers (some will ask; offering the Blender-only
+path with no AI weights at all is a legitimate product configuration: it is what a CPU-only or `FORGE_SERVERS_ENABLED`
+install does).
+
 ## Known limitations (read before selling anything)
 
 * **Text classification trusts the licence text the model ships with.** Derivative models can carry

@@ -36,6 +36,14 @@ For **3D animation** (Blender, GPU with ≥4 GB VRAM) add:
 .venv\Scripts\python.exe scripts\fetch_assets.py                                # CC0 HDRIs for lighting
 ```
 
+For **AI concept art** at the character gate (three AI options per character; the one you choose sets the 3D colours)
+add ComfyUI + Stable Diffusion 1.5 (≈ 6 GB; the installer picks the ComfyUI build that matches your NVIDIA driver):
+
+```
+.venv\Scripts\python.exe scripts\fetch_models.py --list      # see what this machine will get
+.venv\Scripts\python.exe scripts\fetch_models.py             # download + verify it
+```
+
 Then write a style like "friendly 3D cartoon" or "Pixar-like" in the brief (or `toon`, `clay`). A "storybook/2D" style
 uses the 2D renderer. If Blender or the GPU is unavailable the film is still delivered in 2D, with a visible warning.
 The status chips at the top-left of the UI show what is active:
@@ -96,6 +104,7 @@ Everything is optional; edit `.env` (created from `.env.example` on first run).
 | `API_KEY` | When set, all `/api` calls need `X-API-Key` (the UI prompts for it). Set this before exposing the server beyond localhost. |
 | `MAX_CONCURRENT_JOBS` | Simultaneous renders (default 1). |
 | `PIPER_*` | Use Piper for nicer voices instead of the OS voice. |
+| `COMFYUI_DIR` / `COMFYUI_URL` | Use your own ComfyUI folder, or attach to one running elsewhere (see `docs/RUNBOOK.md`). |
 | `DATABASE_URL`, `JOB_RUNNER=celery`, `STORAGE_BACKEND=minio` | Scale-out stack (see below). |
 
 ## API
@@ -132,7 +141,7 @@ python scripts/audit_deps.py --project ".[audio]"   # supply-chain check of what
 
 Layout: `apps/api` (FastAPI + web UI in `apps/web`), `apps/worker` (Celery), `services/` (story, shot,
 render, audio, orchestrator, `ir`), `forge_gateway/` (MCP host: registry, router, sessions, cache, circuit
-breaker, licence gate), `forge_servers/` (our MCP servers: `audio`, `assembly`, `blender`),
+breaker, licence gate), `forge_servers/` (our MCP servers: `audio`, `assembly`, `blender`, `comfy`),
 `forge_blender_runtime/` (the compiler that runs inside Blender), `config/` (server manifests,
 model manifest), `core/` (config, db, storage, security, sandbox, events, hardware), `scripts/`, `infra/`
 (Docker), `docs/`. New to the codebase? Start with `docs/GUIDE_PHASE_0_1.md`.

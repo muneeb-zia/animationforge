@@ -178,20 +178,69 @@ async def approve_story(ctx: StageContext) -> None:
     """Gate step: nothing to compute — the human approval is the work."""
 
 
+def _warn_once(ctx: StageContext, message: str) -> None:
+    if message not in ctx.state.warnings:
+        ctx.state.warnings.append(message)
+
+
+async def _ai_concepts(ctx: StageContext, char: dict[str, Any], variants: list[dict[str, Any]],
+                       ver: int, sheet: Path) -> list[dict[str, Any]] | None:
+    """Three AI concept options for *char* (forge-comfy). Recolours *variants* in place from each option's palette.
+
+    Returns the per-option metadata, or ``None`` when AI concepts are unavailable here (no GPU tier, ComfyUI or
+    weights not installed, engine failure). That is never fatal: the generated options are used instead.
+    """
+    from services.orchestrator.concepts import apply_palette, concept_seeds, concept_subject
+
+    try:
+        res = await ctx.invoke("concept.character", {
+            "prompt": concept_subject(char), "style": _style(ctx), "out_path": str(sheet),
+            "seeds": concept_seeds(ctx.project_id, char["id"], ver)})
+    except Exception as exc:
+        if "No provider registered" in str(exc):
+            return None  # this worker has no GPU tier: nothing to report
+        reason = str(exc).split("] ", 1)[-1][:160]
+        _warn_once(ctx, f"AI concept art is not available ({reason}); the character options were generated "
+                        "without it. See docs/RUNBOOK.md to set up ComfyUI.")
+        return None
+    options = res.get("options") or []
+    if len(options) < len(variants):
+        return None
+    for i, variant in enumerate(variants):
+        variants[i] = apply_palette(variant, options[i]["palette"], char.get("kind", "human"))
+    return options
+
+
 async def generate_characters(ctx: StageContext) -> None:
+    from PIL import Image
+
+    from forge_servers.comfy.imaging import stack
+
     ver = ctx.version("characters", bump=True)
     chars: list[dict[str, Any]] = []
+    ai_available = True  # once an engine says "not here", stop asking for the remaining characters
     for c in ctx.state.story["characters"]:
         variants = [make_identity(c, v).to_dict() for v in range(3)]
-        out = ctx.dir / "characters" / c["id"] / f"concepts_v{ver}.png"
+        base = ctx.dir / "characters" / c["id"]
+        out = base / f"concepts_v{ver}.png"
+        ai_sheet = base / f"ai_concepts_v{ver}.png"
+        options = await _ai_concepts(ctx, c, variants, ver, ai_sheet) if ai_available else None
+        ai_available = ai_available and options is not None
+        render_sheet = out if options is None else base / f"render_v{ver}.png"
         res = await ctx.invoke("character.concept_sheet", _visual_payload(ctx, {
-            "variants": variants, "out_path": str(out), "label": c["name"]}), **_engine(ctx))
+            "variants": variants, "out_path": str(render_sheet), "label": c["name"]}), **_engine(ctx))
+        if options is not None:  # AI concepts above, the 3D/2D result of those exact colours below
+            with Image.open(ai_sheet) as top, Image.open(render_sheet) as bottom:
+                stack([top, bottom]).save(out)
+            ctx.asset("character_concept_ai", ai_sheet, ctx.state.providers_used.get("concept.character", ""), ver,
+                      character=c["id"])
         rel = ctx.asset("character_concept", out, res["_provider"], ver, character=c["id"])
         chars.append({
             "id": c["id"], "name": c["name"], "kind": c["kind"], "description": c.get("description", ""),
             "variants": variants, "selected": ctx.state.selected_variants.get(c["id"], 0),
             "concept_image": rel,
-        })
+            "concept_options": [{"seed": o["seed"], "palette": o["palette"]} for o in options] if options else [],
+            "concept_source": "ai" if options else "generated"})
     ctx.state.characters = chars
 
 

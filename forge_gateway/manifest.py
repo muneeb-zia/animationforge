@@ -85,6 +85,8 @@ class ServerManifest(_Strict):
     sandbox: SandboxSpec = Field(default_factory=SandboxSpec)
     env: list[str] = Field(default_factory=list)  # extra environment variable NAMES to pass through
     max_concurrency: int = Field(1, ge=1)
+    # VRAM one concurrent call needs (MiB). The gateway leases it from the shared GPU budget (forge_gateway.gpu).
+    gpu_mb: int = Field(0, ge=0)
     enabled: bool = True
 
     @field_validator("min_tier", mode="before")

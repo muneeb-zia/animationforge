@@ -14,6 +14,7 @@ license:
 cost_tier: free_local
 min_tier: T1             # Eevee needs a GPU (architecture §4); T0 workers keep the 2D renderer
 max_concurrency: 2       # = BLENDER_MAX_PARALLEL default; each Blender uses ~0.6-1 GB VRAM at 720p
+gpu_mb: 900              # leased from the shared GPU budget (forge_gateway.gpu), so it never collides with Stable Diffusion
 scores: {quality: 0.95, speed: 0.55, reliability: 0.85, consistency: 1.0}
 
 capabilities:

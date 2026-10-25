@@ -200,6 +200,59 @@ in `assets/inbox/`. The library fingerprint is part of the server version, so in
 exactly the renders that could use it. **The Quaternius characters/clips are not used by any render yet** (their
 contents are unverified until ingested); every render today uses the generated characters.
 
+## AI images path (Phase 3)
+
+```
+ character gate ─► concept.character ─► MCPRouter ─► forge-comfy (MCP, stdio) ─► ComfyUI (child process, loopback)
+                       │  cache: prompt+seeds+style+size+workflow fingerprint     ▲ locked down, weights from OUR store
+                       │  GPU lease: 3000 MB (Blender renders lease 900 MB each)  │
+                       ▼                                                          │ /prompt  /ws (progress)  /history  /view
+ 3 options: image + palette(primary, secondary, accent) each ─────────────────────┘
+        │  palette -> identity colours (apply_palette, readability repaired)
+        ▼
+ character.concept_sheet (Blender 3D or 2D) renders those exact colours  ─►  one stacked image at the gate
+        │  user picks option k  ─►  lock_characters freezes identity k  ─►  every shot is built from it
+```
+
+**Workflows are data** (`forge_servers/comfy/workflows/*.json`): a ComfyUI API-format graph plus a version, the models it
+loads, the minimum tier, and typed, bounded parameters that name the node input each one drives. Callers can only turn
+those knobs; they cannot send a graph, swap a checkpoint or add a node. Shipped: `concept_art_sd15`, `turnaround_sd15`
+(experimental), `texture_tileable_sd15`, `background_sd15`, `restyle_controlnet_sd15` (T2, experimental),
+`concept_art_flux_dev` (T3, **refused in commercial mode**). The catalogue fingerprint is part of the server version, so
+editing a template invalidates exactly the cached images that used it.
+
+**The licence gate runs before anything else.** `check_licenses` → tier → weights present → parameters. A request for FLUX
+in commercial mode is answered with the licence, whatever the machine; a missing file names the command that fixes it.
+
+**Engine hardening** (`process.launch_args`): loopback only on a free port; `--disable-all-custom-nodes` (third-party code
+never runs); `--offline` (no partner/paid API nodes, no calls home); `--disable-metadata`; weights from
+`models/comfy-models` through a generated `extra_model_paths.yaml` (upgrading ComfyUI cannot lose them); scratch folders
+and an in-memory database under `DATA_DIR`; a scrubbed environment (no parent secrets) with offline Hugging Face flags.
+`COMFYUI_URL` instead attaches to an engine somebody else runs (a GPU box on the LAN; the tests use a fake).
+
+**The GPU is a shared, leased resource** (`forge_gateway/gpu.py`). Each manifest declares what one call needs
+(`gpu_mb`); the gateway admits calls only while the sum fits 90 % of the card, strict FIFO, cancellation-safe, clamped
+to the whole card so an oversized request cannot deadlock. On a 4 GB laptop Stable Diffusion (3000) and two Blender
+renders (900 each) therefore never overlap, and after each image call on small GPUs ComfyUI unloads its weights
+(`/free`) so Blender can have the card.
+
+**Failure semantics** (tested with a fake engine that speaks the real protocol):
+
+| Situation | Code | Behaviour |
+|---|---|---|
+| ComfyUI not installed / not reachable / did not start in 4 min | `ENGINE_UNAVAILABLE` | the gate shows generated options and one warning with the reason |
+| Weights missing, or ComfyUI cannot see them | `ENGINE_UNAVAILABLE` | message names `fetch_models.py --only …` |
+| Licence forbids the workflow's model | `INVALID_INPUT` | never counts against the provider; nothing reaches the engine |
+| Wrong tier (restyle on T1) | `ENGINE_UNAVAILABLE` | before any upload |
+| Out-of-memory / error while sampling | `ENGINE_ERROR` | the engine's own message (+ hint to lower the resolution); the next call works |
+| Job exceeds its timeout, or the caller is cancelled | `TIMEOUT` / cancel | the engine is **interrupted** so it stops burning the GPU |
+| Engine returns bytes that are not an image | `ENGINE_ERROR` | rejected here, not three stages later |
+
+**Palette extraction** (`forge_servers/comfy/imaging.py`): the backdrop colour is the median of the image border; the
+subject's colours are median-cut clusters, merged when close, weighted by area × (0.35 + saturation), with near-black
+(outlines) and **skin-like hues down-weighted** so a human character's shirt does not become skin-coloured; secondary
+and accent must be distinguishable from what is already chosen, and are derived when the picture has fewer colours.
+
 ## Deviations (v2)
 
 | Architecture document | Implemented | Why |
@@ -230,9 +283,28 @@ contents are unverified until ingested); every render today uses the generated c
 | Blender "worker image" (§15 Phase 2) | A pinned portable Blender fetched by `fetch_models.py`; no container image | Containers are Phase 7. |
 | Motion library clips + retargeting (§6.6) | Procedural motion (T0 layer from §6.6) only | Retargeting the Quaternius clips needs them ingested and inspected; text-to-motion/mocap are Phase 4. |
 | Fixture `mcp_client` enables every server | Pinned to tier T0 (no Blender); `blender_client` runs the 3D path | Keeps the Phase 1 e2e tests fast and deterministic. |
+| Concept options from forge-comfy via `concept.character` (§11 stage 3: "`concept.character` ×3 options") | One tool call renders all 3 seeds and returns ONE labelled sheet + a palette per option | One cache entry per request; the palette is read from each option's own image and travels in the cached result; the pipeline needs only the colours (the 3D character is built from the identity, not from the image) |
+| `background(prompt, depth?)` / `background_depth` (§10, §15 Phase 3) | `background_sd15` **without a depth map** | A depth map needs a depth-estimation model (licences differ by model size, some non-commercial) or a custom node (we run ComfyUI without any). Nothing in the pipeline consumes depth yet. |
+| IP-Adapter for character consistency (§6.3) | **Not adopted** | Requires custom nodes (third-party code in the engine) — contrary to `--disable-all-custom-nodes`. Cross-view consistency comes from Blender; `turnaround_sd15` is flagged experimental. |
+| "chosen concept drives material colours/texture" (§15 Phase 3) | **Colours: done. Texture: generated (`image.texture`, seamless) but not yet applied to the 3D materials** | Applying an image to a material changes the shot spec's cache key (content, not path) and the Blender runtime; scheduled as a follow-up rather than half-done. |
+| Community ComfyUI MCP server wrapped (§6.3) | Own `forge-comfy` | The two community servers lack versioned workflows, bounded parameters, step progress and a licence gate (see `PROVIDER_VERIFICATION.md`). |
+| `restyle_frames(frames_uri, control=depth\|lineart)` | `restyle_frames(image_path)` with a **Canny** ControlNet, one frame per call, T2+ | Canny works from any frame; depth/lineart need Blender passes the runtime does not render yet. UNVERIFIED on hardware. |
+| SD 1.5 single-file fp16 weights | The official 4.27 GB checkpoint (ComfyUI casts to fp16 on the GPU) | No ungated single-file fp16 build from a publisher whose licence we have read. |
+| `forge-llm` MCP server (§10) | Still not built | Phase 3 is images; the story model still runs through the in-process Ollama provider. |
 | Servers in `forge_servers/` standalone | They import `core.*` / `services.audio` / `services.render.ffmpeg` | Shared Tier-0 libraries, same distribution; "standalone" means independently runnable, not dependency-free. |
 
 ## Verification status
+**Phase 3 additions:** unit tests (GPU budget; workflow catalogue incl. the licence gate; palette extraction and tiling;
+prompt composition; client against a protocol-faithful fake ComfyUI: progress, validation errors, execution errors, timeout and
+cancellation both interrupt the engine, corrupt outputs; installer selection by driver/tier/gating; real `.7z` extraction),
+contract tests (the real forge-comfy server subprocess through the gateway: cache, VRAM release, every error code, bad
+arguments never reach the engine) and e2e through the API (3 AI options per character with palettes, the chosen option becomes the
+locked colours, "request changes" gives new pictures, graceful fallback with one warning, silent on CPU-only workers).
+**Not verified until ComfyUI is installed on the dev machine:** that ComfyUI v0.39.0 (cu126 build) starts on driver 566.07
+and an RTX 3050, the flags above against the v0.39.0 tag, SD 1.5 image quality and speed on 4 GB, the node names used by the
+ControlNet and FLUX workflows, the VRAM hand-over between ComfyUI and Blender on one card, Linux/macOS (no portable build
+exists; `COMFYUI_DIR` / `COMFYUI_URL`).
+
 **Phase 2 additions** (Windows, RTX 3050, Blender 5.2.2): contract tests of forge-blender against a real server
 process, integration tests against real Blender (sheets, rigged GLB with 21 joints, shot MP4 of the right length,
 one-line edit = one shot re-rendered, missing Blender = clean `ENGINE_UNAVAILABLE`), a perceptual-hash golden test

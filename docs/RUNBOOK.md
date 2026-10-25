@@ -14,7 +14,19 @@ ollama pull qwen3:4b                                                # story mode
 .\.venv\Scripts\python.exe scripts\fetch_assets.py                                # HDRIs (CC0, 11 MB); lists optional manual packs
 ```
 
-`fetch_models.py` with no arguments installs everything for your platform, Blender included. Downloads resume
+```powershell
+.\.venv\Scripts\python.exe scripts\fetch_models.py --list      # what THIS machine would get (tier + NVIDIA driver aware)
+.\.venv\Scripts\python.exe scripts\fetch_models.py             # ComfyUI (1.9 GB) + Stable Diffusion 1.5 (4.3 GB) + the rest
+```
+
+**AI concept art (Phase 3)** needs a GPU worker (tier T1+, ≥ 4 GB) and ~6.2 GB of downloads: ComfyUI's portable build and the
+SD 1.5 weights. ComfyUI bundles its own PyTorch, so the build must match your **NVIDIA driver**: CUDA 13 needs driver ≥ 580,
+the CUDA 12.6 build ≥ 560.76. The installer picks for you (`--list` shows the choice). If the driver is too old for both it says
+so; update it from https://www.nvidia.com/drivers (free). Without ComfyUI everything still works: the character gate shows the
+generated options and one warning that says why.
+
+`fetch_models.py` with no arguments installs what your platform, GPU tier and NVIDIA driver need, Blender included
+(`--all` adds optional/T2+ entries; `--only comfyui` forces the group). Downloads resume
 after a dropped connection (re-run the same command). Blender needs **no installer and no admin rights**: it is
 unpacked under `models/blender/` and is separate from any Blender you installed yourself. On Linux use
 `blender-5.2.2-linux`; on macOS install Blender 5.2 LTS from blender.org and set `BLENDER_BINARY`.
@@ -82,6 +94,10 @@ Events: `stage.started` / `stage.completed`, `job.progress` (per-provider, with 
 | `Blender X found … validated on 5.2 LTS only` | A different release line is installed/configured | Use the pinned build (`fetch_models.py`), or `FORGE_BLENDER_ANY_VERSION=1` to accept other lines at your own risk (renders may differ) |
 | 3D shots are slow | ~1.4 s/frame at 720p/24 samples on an RTX 3050 | Lower the resolution or choose *draft* quality (15 fps, 8 samples); `BLENDER_MAX_PARALLEL` (default 2) raises throughput only if VRAM allows |
 | A render takes far longer than the log says it should, or progress freezes then jumps | The laptop went to sleep (Windows Modern Standby pauses every process). Seen in Phase 2: 26 min of rendering took 83 min | Plug in, keep the screen on, and set *Sleep → Never* while rendering (Settings → System → Power). The server also asks Windows to stay awake during renders, but that is **unverified** against Modern Standby |
+| Character gate says "AI concept art is not available (…)" | ComfyUI missing, weights missing, or the engine failed (the reason is in the warning) | `fetch_models.py --list`; `python scripts/verify_providers.py` (`forge-comfy` row); engine log: `data/comfy/comfyui.log` |
+| ComfyUI exits at start ("no NVIDIA driver", "CUDA driver version is insufficient") | NVIDIA driver older than the build's CUDA | Update the driver, or `fetch_models.py --only comfyui-0.39.0-windows-cu126` (CUDA 12.6, driver ≥ 560.76) |
+| First concept image takes minutes | ComfyUI starts (imports PyTorch, initialises CUDA) and loads the 4 GB checkpoint the first time | Normal once per session; later images are seconds. Set `COMFY_FREE_AFTER_JOB=false` on ≥ 8 GB cards to keep the weights loaded |
+| Out-of-memory in a concept job | Another GPU program holds VRAM | Close it; or `COMFY_EXTRA_ARGS=--lowvram`; or lower `width`/`height` |
 | Orphaned `blender.exe` after a hard kill | Same as the servers: a hard kill skips cleanup | Stop only the PIDs whose command line contains `forge_blender_runtime` |
 | `COMMERCIAL_MODE` blocks something you need | Policy working as intended | `docs/LICENSING.md`; only set `COMMERCIAL_MODE=false` for private non-commercial use |
 
@@ -94,6 +110,16 @@ Events: `stage.started` / `stage.completed`, `job.progress` (per-provider, with 
 ```
 
 Tests that need Ollama, Kokoro, Rhubarb or an OS voice skip themselves when those are absent.
+
+## 8a. Settings added in Phase 3
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `COMFYUI_DIR` | *(auto)* | A ComfyUI folder (containing `main.py`, or a portable root with `ComfyUI/` and `python_embeded/`); otherwise the build in `models/comfyui/` |
+| `COMFYUI_URL` | *(unset)* | Attach to a ComfyUI somebody else runs (e.g. `http://gpu-box:8188`) instead of managing one |
+| `COMFY_EXTRA_ARGS` | *(empty)* | Extra ComfyUI flags for unusual hardware, e.g. `--lowvram` |
+| `COMFY_FREE_AFTER_JOB` | `auto` | Unload the weights after each call (`auto` = on 4–6 GB GPUs, so Blender can use the card) |
+| `GPU_BUDGET_MB` | `0` | VRAM the gateway lets servers lease at once: 0 = 90 % of the detected card, −1 = unlimited |
 
 ## 8. Settings added in Phase 2
 

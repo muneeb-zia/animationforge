@@ -182,3 +182,136 @@ def test_tar_xz_archives_are_extracted_safely(fm, tmp_path):
         t.addfile(info, io.BytesIO(b"x"))
     with pytest.raises(RuntimeError, match="unsafe path"):
         fm.safe_extract(evil, tmp_path / "out2", "tar.xz")
+
+
+# ── Phase 3: driver-aware alternatives, tiers, optional/gated entries, 7z ──
+
+
+def mk(id_: str, **kw) -> ModelSpec:
+    base = dict(id=id_, purpose="t", url="file:///x", sha256="0" * 64, sha256_source="release-digest", size_bytes=10,
+                dest=f"m/{id_}", license=LicenseInfo(license_class=LicenseClass.PERMISSIVE, spdx="X"))
+    return ModelSpec(**{**base, **kw})
+
+
+COMFY = [mk("comfy-cu130", group="comfyui", min_nvidia_driver=580.0, min_tier="T1"),
+         mk("comfy-cu126", group="comfyui", min_nvidia_driver=560.76, min_tier="T1")]
+
+
+@pytest.mark.parametrize(("driver", "expected"), [(591.0, "comfy-cu130"), (580.0, "comfy-cu130"), (579.99, "comfy-cu126"),
+                                                  (566.07, "comfy-cu126"), (560.76, "comfy-cu126")])
+def test_the_newest_build_this_driver_can_run_is_chosen(fm, driver, expected):
+    chosen, notes = fm.select_for_install(COMFY, tier=fm.Tier.T1, driver=driver)
+    assert [s.id for s in chosen] == [expected] and not notes
+
+
+def test_a_driver_that_is_too_old_for_every_build_says_what_to_install(fm):
+    chosen, notes = fm.select_for_install(COMFY, tier=fm.Tier.T1, driver=531.0)
+    assert chosen == [] and "560.76" in notes[0] and "531" in notes[0]
+
+
+def test_an_unknown_driver_picks_the_most_compatible_build_and_says_so(fm):
+    chosen, notes = fm.select_for_install(COMFY, tier=fm.Tier.T1, driver=None)
+    assert [s.id for s in chosen] == ["comfy-cu126"] and "driver" in notes[0].lower()
+
+
+def test_default_installs_skip_optional_gated_and_too_big_for_this_gpu(fm):
+    specs = [mk("always"), mk("sd", min_tier="T1"), mk("controlnet", min_tier="T2", optional=True),
+             mk("flux", min_tier="T3", optional=True, gated=True), mk("bigcard", min_tier="T2")]
+    chosen, _ = fm.select_for_install(specs, tier=fm.Tier.T1, driver=566.07)
+    assert [s.id for s in chosen] == ["always", "sd"]
+    everything, _ = fm.select_for_install(specs, tier=fm.Tier.T3, driver=566.07, include_optional=True)
+    assert {s.id for s in everything} == {"always", "sd", "controlnet", "flux", "bigcard"}
+
+
+def test_a_cpu_only_worker_installs_no_gpu_weights(fm):
+    chosen, _ = fm.select_for_install([mk("sd", min_tier="T1"), mk("tiny")], tier=fm.Tier.T0, driver=None)
+    assert [s.id for s in chosen] == ["tiny"]
+
+
+def test_a_gated_download_is_refused_with_manual_instructions_even_when_named(fm, capsys):
+    spec = mk("flux", gated=True, url="https://example.com/flux.safetensors")
+    assert not fm.fetch(spec, commercial_mode=False)
+    out = capsys.readouterr().out
+    assert "GATED" in out and "https://example.com/flux.safetensors" in out and "m/flux" in out
+
+
+def test_the_shipped_manifest_offers_comfyui_for_both_cuda_generations_and_gates_flux():
+    from core.modelstore import load_specs
+
+    specs = {s.id: s for s in load_specs()}
+    assert {"comfyui-0.39.0-windows-cu130", "comfyui-0.39.0-windows-cu126", "sd15-emaonly", "flux1-dev"} <= set(specs)
+    assert specs["comfyui-0.39.0-windows-cu130"].min_nvidia_driver == 580.0
+    assert specs["comfyui-0.39.0-windows-cu126"].min_nvidia_driver == 560.76
+    assert specs["flux1-dev"].gated and specs["flux1-dev"].optional and specs["flux1-dev"].license.effective_class.value == "non-commercial"
+    assert specs["sd15-emaonly"].license.effective_class.value == "open-rail"
+
+
+def test_flux_is_refused_by_the_licence_gate_in_commercial_mode_before_gating_is_even_mentioned(fm, capsys, monkeypatch):
+    from core import config
+    from core.modelstore import load_specs
+
+    monkeypatch.setenv("CONFIG_DIR", str(ROOT / "config"))  # the real manifest, not the fixture's empty folder
+    config.get_settings.cache_clear()
+
+    flux = next(s for s in load_specs() if s.id == "flux1-dev")
+    assert not fm.fetch(flux, commercial_mode=True)
+    assert "REFUSED" in capsys.readouterr().out
+
+
+def _can_write_7z(tmp_path):
+    import shutil
+    import subprocess
+
+    if not shutil.which("tar"):
+        return False
+    probe = tmp_path / "probe"
+    probe.mkdir()
+    (probe / "a.txt").write_text("x")
+    r = subprocess.run(["tar", "--format", "7zip", "-cf", str(tmp_path / "probe.7z"), "-C", str(probe), "."],
+                       capture_output=True)
+    return r.returncode == 0 and (tmp_path / "probe.7z").exists()
+
+
+def test_7z_archives_are_extracted_with_the_executable_in_place(fm, tmp_path):
+    import subprocess
+
+    if not _can_write_7z(tmp_path):
+        pytest.skip("this tar cannot write 7z archives")
+    src = tmp_path / "pkg" / "portable" / "python_embeded"
+    src.mkdir(parents=True)
+    (src / "python.exe").write_bytes(b"MZ fake interpreter")
+    (tmp_path / "pkg" / "portable" / "ComfyUI").mkdir()
+    (tmp_path / "pkg" / "portable" / "ComfyUI" / "main.py").write_text("print('hi')")
+    archive = tmp_path / "comfy.7z"
+    subprocess.run(["tar", "--format", "7zip", "-cf", str(archive), "-C", str(tmp_path / "pkg"), "."], check=True)
+    spec = ModelSpec(id="comfy", purpose="t", url=archive.as_uri(), sha256=hashlib.sha256(archive.read_bytes()).hexdigest(),
+                     sha256_source="release-digest", size_bytes=archive.stat().st_size, dest="comfyui/", archive="7z",
+                     executable="portable/python_embeded/python.exe",
+                     license=LicenseInfo(license_class=LicenseClass.PERMISSIVE, spdx="X"))
+    assert fm.fetch(spec, commercial_mode=True)
+    assert (tmp_path / "models" / "comfyui" / "portable" / "ComfyUI" / "main.py").read_text() == "print('hi')"
+    assert fm.installed(spec)
+
+
+def test_a_7z_that_expands_beyond_its_limit_is_removed_and_refused(fm, tmp_path):
+    import subprocess
+
+    if not _can_write_7z(tmp_path):
+        pytest.skip("this tar cannot write 7z archives")
+    pkg = tmp_path / "pkg"
+    pkg.mkdir()
+    (pkg / "big.bin").write_bytes(b"\0" * 200_000)
+    archive = tmp_path / "bomb.7z"
+    subprocess.run(["tar", "--format", "7zip", "-cf", str(archive), "-C", str(pkg), "."], check=True)
+    with pytest.raises(RuntimeError, match="safety limit"):
+        fm.safe_extract(archive, tmp_path / "out", "7z", max_bytes=1000)
+    assert not (tmp_path / "out" / "big.bin").exists()
+
+
+def test_7z_member_names_that_escape_the_target_are_refused_before_extracting(fm, tmp_path, monkeypatch):
+    monkeypatch.setattr(fm, "_list_7z", lambda archive: ["ok/file.txt", "../../escape.txt"])
+    ran = []
+    monkeypatch.setattr(fm.subprocess, "run", lambda *a, **k: ran.append(a))
+    with pytest.raises(RuntimeError, match="unsafe path"):
+        fm.safe_extract(tmp_path / "x.7z", tmp_path / "out", "7z")
+    assert ran == []  # nothing was extracted

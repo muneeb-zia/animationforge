@@ -65,6 +65,23 @@ through OpenGL (`gpu.platform` reports `OPENGL / NVIDIA GeForce RTX 3050 Laptop 
 | Rigify | in Blender | — | GPL (in-Blender) | — | — | — | Not needed: our characters are generated with a rig (rigid skinning on a 21-bone canonical skeleton). Revisit for kit characters if their rig needs controls. | **not used** |
 | `6xvl/blender-mcp`, StraySpark | — | — | — | — | — | — | Not evaluated: nothing in Phase 2 needs them (see architecture §6.2: "adopt only if they beat the above on a concrete feature"). | **not evaluated** |
 
+## Verified (Phase 3)
+
+Date 2026-10-25. Machine: RTX 3050 Laptop 4 GB, **NVIDIA driver 566.07** (CUDA 12.6-capable, not 12.8+), Windows 11.
+Sources: GitHub/HF/NVIDIA APIs and the project's own source files, fetched on the date above. Every pinned size and
+sha256 was re-checked programmatically against the publishers' APIs (a hand-transcribed hash is not evidence).
+
+| name | url | version | code licence | weights licence | class | tier | verified | status |
+|---|---|---|---|---|---|---|---|---|
+| **ComfyUI** | https://github.com/Comfy-Org/ComfyUI | **v0.39.0** (2026-10-05, 20 days old when pinned; v0.40–0.42 were 4–12 days old: weekly release cadence). Portable builds, sha256 = GitHub's asset digest: `…nvidia.7z` 2,003,629,308 B (PyTorch **CUDA 13**, Python 3.13 per the README) and `…nvidia_cu126.7z` 1,895,335,518 B | GPL-3.0 | n/a | copyleft, **external process only** | T1 | HTTP routes read from `server.py`: `/prompt` (POST; optional `prompt_id`, `client_id`), `/history/{id}`, `/view`, `/ws`, `/queue`, `/interrupt`, `/free`, `/upload/image`, `/object_info`, `/system_stats`. Flags read from `comfy/cli_args.py`: `--listen --port --disable-auto-launch --disable-all-custom-nodes --offline --disable-partner-nodes --disable-metadata --extra-model-paths-config --input/output/temp/user-directory --database-url --lowvram --reserve-vram`. **Verified against `master`, not the v0.39.0 tag; re-check with `--help` after install.** | **adopted**; **not installed on the dev machine yet** |
+| NVIDIA driver vs CUDA | https://docs.nvidia.com/cuda/cuda-toolkit-release-notes/ | CUDA 13.x needs driver **≥ 580**; 12.9 ≥ 576.02; 12.8 ≥ 570.65; **12.6 ≥ 560.76** | — | — | — | T1 | The dev driver (566.07) cannot run the default (CUDA 13) portable build. `fetch_models.py` therefore chooses the build by detected driver: here it picks `cu126`. The README labels the cu126 build "10 series and older" — **UNVERIFIED that it runs well on an RTX 3050 (Ampere)** until it is started here | **handled in the installer** |
+| **Stable Diffusion 1.5** | https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5 | `v1-5-pruned-emaonly.safetensors`, 4,265,146,304 B, sha256 `6ce01616…a2fa` (HF LFS oid; equals the long-published hash of this checkpoint). Community-maintained repo: the publisher (runwayml) removed the original in 2024 | n/a | **CreativeML OpenRAIL-M** (HF tag `creativeml-openrail-m`), not gated | open-rail | T1 | Licence read from the HF API. Allowed commercially; its use-based restrictions (Attachment A) must be passed on to users — see `LICENSING.md`. Not yet run here | **adopted**; not yet run |
+| ControlNet 1.1 Canny (SD 1.5) | https://huggingface.co/lllyasviel/control_v11p_sd15_canny | `diffusion_pytorch_model.fp16.safetensors`, 722,598,642 B, sha256 `9ed3a7f8…c0bc` | n/a | openrail (HF tag), not gated | open-rail | T2 | Used only by the `restyle_controlnet_sd15` workflow (optional; off by default: frame-to-frame flicker). Node names `Canny`, `ControlNetApplyAdvanced` **UNVERIFIED** until checked against `/object_info` | **optional**, unverified |
+| FLUX.1-dev | https://huggingface.co/black-forest-labs/FLUX.1-dev | `flux1-dev.safetensors`, 23,802,932,552 B; the publisher masks the sha256 | n/a | **`flux-1-dev-non-commercial-license`**, gated (`auto`) | non-commercial | T3 | Catalogued **only so the licence gate refuses it** (architecture §3, Phase 3 acceptance). Never downloaded by the script (gated), never runnable while `COMMERCIAL_MODE=true`. The workflow graph is **UNVERIFIED** (no FLUX weights here) | **refused by policy** |
+| `joenorton/comfyui-mcp-server` | https://github.com/joenorton/comfyui-mcp-server | no releases, 41 commits, 410 stars (README read; no code run) | Apache-2.0 | n/a | permissive | T1 | Tools: `generate_image`, `run_workflow`, `list_workflows`, `get_job`, `cancel_job`, `publish_asset` … Workflows are auto-discovered files, **no explicit versioning, seed handling or step-level progress**, no per-workflow licence gate, no GPU budget | **not adopted** (design reference); we need those four properties |
+| `lalanikarim/comfy-mcp-server` | https://github.com/lalanikarim/comfy-mcp-server | no releases, 18 commits, 46 stars | MIT | n/a | permissive | T1 | Two tools (`generate_image`, `generate_prompt`); one workflow file chosen by environment variable; polls for completion | **not adopted** |
+| IP-Adapter, Depth-Anything preprocessors | — | — | — | not read | — | — | Both need **third-party custom nodes**, which we run ComfyUI without (`--disable-all-custom-nodes`: arbitrary code); depth-model licences differ per size (some non-commercial). Cross-view consistency stays with the Blender turnaround | **not adopted** in Phase 3 |
+
 ## Findings that changed the plan
 
 1. **`mcp` 2.x is a different API from 1.x.** `mcp.server.fastmcp` now raises `ModuleNotFoundError`;
@@ -147,12 +164,32 @@ through OpenGL (`gpu.platform` reports `OPENGL / NVIDIA GeForce RTX 3050 Laptop 
     prevents *Modern Standby* (documented for classic sleep); until verified, users should keep the screen on / set sleep to
     "never" for long renders (RUNBOOK).
 
+### Phase 3 findings
+
+20. **The default ComfyUI download would not have started on this machine.** Its portable build bundles PyTorch for
+    CUDA 13, which needs an NVIDIA driver ≥ 580; this laptop has 566.07. A product that is sold cannot assume customer
+    drivers, so the installer reads the driver (`nvidia-smi`) and picks among alternatives (`group: comfyui`): the CUDA 13 build,
+    the CUDA 12.6 build (driver ≥ 560.76), or — if the driver is older than both — prints which driver to install.
+21. **Pin releases that have aged.** ComfyUI publishes weekly; the 3 newest releases were 4–12 days old. v0.39.0 (20 days)
+    is pinned; bump deliberately after re-running the tests.
+22. **PATH order can hide the right tool.** On a machine with Git, `tar` resolves to Git's GNU tar, which cannot read `.7z`;
+    Windows' own `bsdtar` (libarchive) can. The extractor looks in `System32` first. (Caught only because the 7z tests
+    run real archives instead of mocks.)
+23. **Tests found two silent input changes in my own code**: an explicit empty `seeds: []` was replaced by the default
+    three, and an over-long prompt was truncated without telling the caller. Both are now `INVALID_INPUT`.
+24. **A single 2-D cross-fade does not make a texture truly seamless.** It looked fine after one pass (edge mismatch 90 → 13
+    on a gradient test image), but the rolled copy's own seam showed through where the two ramps overlap: a 29-level step
+    down the middle of the picture, and a second application made the edges *worse* (13 → 39). Blending one axis at a time
+    fixes both: 90 → 12, still 12 after a second pass, centre step 0.2 (12 is the test image's own noise floor).
+25. **Refusals must outrank "wrong machine".** Asking a T1 worker for the FLUX workflow used to answer "needs tier T3";
+    the licence check now runs first so the answer is the real one ("non-commercial licence, blocked while COMMERCIAL_MODE=true").
+
 ## Pending (will be verified in the phase that introduces them — nothing below is wired in yet)
 
 | project | phase | notes |
 |---|---|---|
 | `ahujasid/blender-mcp` (studio mode) | 6 | Verified on paper in Phase 2 (see above); run it only with telemetry disabled |
-| ComfyUI + community ComfyUI MCP servers, SD 1.5, IP-Adapter, ControlNet | 3 | Needs ComfyUI installed (user step) |
+| Real-engine verification of ComfyUI v0.39.0 + SD 1.5 on the RTX 3050 (speed, VRAM, image quality, `/object_info` node check, `--help` flags) | 3 | Needs the user to run the install command; see `RUNBOOK.md` |
 | MediaPipe, MoMask/MDM; retargeting the Quaternius clips once ingested | 4 | |
 | Godot 4, `Coding-Solo/godot-mcp` | 5 | Needs Godot installed (user step) |
 | Keycloak, Valkey/Redis, SeaweedFS/MinIO, OpenTelemetry stack | 6 | |

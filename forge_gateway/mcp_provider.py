@@ -20,6 +20,7 @@ from forge_gateway import context
 from forge_gateway.artifacts import describe_artifact
 from forge_gateway.cache import CacheSpec
 from forge_gateway.client import MCPProvider
+from forge_gateway.gpu import get_gpu_budget
 from forge_gateway.manifest import REPO_ROOT, ServerManifest
 from forge_gateway.sessions import ServerSession, parse_tool_error
 
@@ -30,7 +31,9 @@ logger = get_logger(__name__)
 _FORWARD_SETTINGS = {"DATA_DIR": "data_dir", "MODELS_DIR": "models_dir", "CONFIG_DIR": "config_dir",
                      "KOKORO_MODEL": "kokoro_model", "RHUBARB_BINARY": "rhubarb_binary",
                      "WORKER_TIER": "worker_tier", "BLENDER_BINARY": "blender_binary",
-                     "ASSET_LIBRARY": "asset_library", "BLENDER_MAX_PARALLEL": "blender_max_parallel"}
+                     "ASSET_LIBRARY": "asset_library", "BLENDER_MAX_PARALLEL": "blender_max_parallel",
+                     "COMFYUI_DIR": "comfyui_dir", "COMFYUI_URL": "comfyui_url", "COMFY_EXTRA_ARGS": "comfy_extra_args",
+                     "COMFY_FREE_AFTER_JOB": "comfy_free_after_job"}
 
 
 def server_environment(manifest: ServerManifest, sandbox: PathSandbox) -> dict[str, str]:
@@ -124,7 +127,11 @@ class ManifestProvider(MCPProvider):
                     "project_id": job["project_id"], "capability": capability, "provider": self.name,
                     "progress": progress, "total": total, "message": message}))
 
-        res = await self.session.call_tool(spec.tool, args, timeout=spec.timeout_s, on_progress=on_progress)
+        try:
+            async with get_gpu_budget().lease(self.manifest.gpu_mb):
+                res = await self.session.call_tool(spec.tool, args, timeout=spec.timeout_s, on_progress=on_progress)
+        except TimeoutError as exc:  # waiting for GPU memory timed out (the call's own timeout is a different error)
+            raise ProviderInvocationError(str(exc), details={"code": ErrorCode.TIMEOUT.value, "provider": self.name}) from exc
         if res.is_error:
             text = " ".join(getattr(c, "text", "") for c in res.content)
             code, message = parse_tool_error(text)

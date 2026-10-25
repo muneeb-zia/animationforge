@@ -1,0 +1,50 @@
+"""Prompt composition for Stable Diffusion 1.5.
+
+SD 1.5 responds to tag-like prompts and ignores long sentences, and it draws better full-body characters when the
+framing is spelled out. The pipeline passes a plain *subject* ("a friendly robot barista wearing an apron"); this
+module adds framing, the style words for the chosen look, and the negative prompt, so every caller gets the same
+quality floor and the wording lives in one tested place.
+"""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from forge_servers.common.errors import invalid
+
+Kind = Literal["character", "texture", "background", "turnaround"]
+
+STYLES = {
+    "pixar_like": "3D animated movie character, Pixar style, soft studio lighting, smooth shading, expressive face",
+    "toon": "cel-shaded cartoon character, bold clean outlines, flat colors, anime style",
+    "clay": "claymation character, plasticine, handmade, soft studio lighting",
+    "storybook2d": "flat 2D storybook illustration, soft watercolor, simple shapes, gentle colors",
+}
+DEFAULT_STYLE = "pixar_like"
+MAX_SUBJECT = 600
+
+_FRAMING = {
+    "character": "character concept art, full body, standing, front view, centered, plain light grey background",
+    "turnaround": "character sheet, turnaround, front view, side view, back view, full body, white background",
+    "texture": "seamless tileable texture, flat top-down view, even lighting, highly detailed, no perspective",
+    "background": "wide establishing shot, matte painting, detailed environment, no people",
+}
+_NEGATIVE_BASE = "blurry, low quality, deformed, bad anatomy, extra limbs, text, watermark, signature"
+_NEGATIVE = {
+    "character": "multiple characters, crowd, cropped, cut off, background scenery, frame",
+    "turnaround": "cropped, cut off, scenery",
+    "texture": "border, frame, vignette, object, character, perspective, shadow",
+    "background": "people, characters, person, face, text, frame",
+}
+
+
+def compose(kind: Kind, subject: str, style: str = DEFAULT_STYLE) -> tuple[str, str]:
+    """(positive prompt, negative prompt) for *subject* in *style*."""
+    subject = " ".join(subject.split())
+    if not subject:
+        raise invalid("prompt must not be empty")
+    if len(subject) > MAX_SUBJECT:
+        raise invalid(f"prompt is {len(subject)} characters; the limit is {MAX_SUBJECT} (SD 1.5 ignores the rest anyway)")
+    look = STYLES.get(style, STYLES[DEFAULT_STYLE]) if kind != "texture" else ""
+    positive = ", ".join(p for p in (subject, _FRAMING[kind], look) if p)
+    return positive, f"{_NEGATIVE_BASE}, {_NEGATIVE[kind]}"

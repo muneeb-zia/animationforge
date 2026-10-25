@@ -28,6 +28,16 @@ COLUMNS = [("name", "PROVIDER"), ("enabled", "ENABLED"), ("status", "HEALTH"), (
            ("license_class", "LICENSE"), ("spdx", "SPDX"), ("version", "VERSION"), ("note", "NOTE")]
 
 
+def _governing_class(lic: dict[str, Any]) -> str:
+    """The licence class that governs the provider: the stricter of its code and its weights (e.g. open-rail)."""
+    from forge_gateway.licensing import LicenseInfo
+
+    try:
+        return LicenseInfo.model_validate(lic).effective_class.value
+    except ValueError:
+        return str(lic.get("class", "unknown"))
+
+
 async def collect() -> list[dict[str, Any]]:
     """Build the registry exactly as the API does and gather one dict per provider."""
     from apps.api.main import build_registry
@@ -48,7 +58,7 @@ async def collect() -> list[dict[str, Any]]:
             "name": info["name"], "enabled": info["enabled"], "status": status,
             "reachable": status in ("healthy", "degraded"),
             "min_tier": info["min_tier"], "tier_ok": info["tier_ok"],
-            "license_class": lic.get("class", "unknown"), "spdx": lic.get("spdx", ""),
+            "license_class": _governing_class(lic), "spdx": lic.get("spdx", ""),
             "engine": lic.get("engine", ""), "version": info["version"], "capabilities": len(info["capabilities"]),
             "note": str(note),
         })

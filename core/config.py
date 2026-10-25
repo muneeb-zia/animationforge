@@ -83,6 +83,13 @@ class Settings(BaseSettings):
     blender_binary: str = ""  # optional explicit path; else the pinned portable build under models_dir/blender
     asset_library: str = str(_REPO_ROOT / "assets_library")  # CC0 packs installed by scripts/fetch_assets.py
     blender_max_parallel: int = 2  # concurrent Blender renders per worker (each needs ~0.6-1 GB VRAM)
+    # ── Images (Phase 3) ──
+    comfyui_dir: str = ""  # ComfyUI install dir; else the pinned portable build under models_dir/comfyui
+    comfyui_url: str = ""  # use an already-running ComfyUI instead of managing one (e.g. a GPU box on the LAN)
+    comfy_extra_args: str = ""  # extra ComfyUI command-line flags (e.g. "--lowvram"), for tuning on unusual hardware
+    comfy_free_after_job: str = "auto"  # unload SD weights after a call: auto = on 4-6 GB GPUs (tier T1), true/false
+    # VRAM the gateway lets servers lease concurrently: 0 = 90 % of the detected card, -1 = unlimited.
+    gpu_budget_mb: int = 0
     # Spawn the forge-* MCP servers (forge-audio, forge-assembly). When false, or when a server is
     # unavailable, the in-process MVP providers serve every capability.
     forge_servers_enabled: bool = True

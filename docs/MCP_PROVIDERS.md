@@ -30,6 +30,11 @@ server is missing, crashed, or timing out (`FORGE_SERVERS_ENABLED=false` turns t
 not offered and the 2D renderer serves everything. `render.shot` / `render.playblast` have no 2D twin (the 2D
 renderer renders the whole timeline in one call), so the orchestrator handles that fallback itself.
 
+| `forge-comfy` (T1+) | `concept.character` (3 AI options + palettes), `image.texture` (seamless), `image.background`, `image.turnaround` (experimental), `image.restyle` (T2), `workflow.run`, `workflow.list` | `health`, `concept_art`, `texture`, `background`, `turnaround`, `restyle_frames`, `run_workflow`, `list_workflows` | none needed: the character gate shows the generated options and a warning |
+
+`forge-comfy` (Phase 3) runs ComfyUI (GPL-3.0) as a locked-down child process with versioned workflow templates; the
+licence gate refuses a workflow whose weights forbid commercial use (FLUX.1-dev). It leases 3000 MB of the shared GPU budget.
+
 Tool schemas are snapshotted in `docs/provider_snapshots/` and checked by the contract tests
 (`python scripts/snapshot_tools.py --check`). Operational detail: `docs/RUNBOOK.md`.
 

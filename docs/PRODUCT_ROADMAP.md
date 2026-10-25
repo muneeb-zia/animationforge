@@ -38,6 +38,18 @@ resume, versioned checksummed artifacts, provider audit log, API-key auth, web U
 | Redis/Valkey pub/sub behind the event hub; `streamable_http` server transport | In-process hub and stdio transport are correct for one machine; remote workers need both (Phase 6/7) | Phase 1 |
 | Per-organisation cache namespace | `ResultCache.key(namespace=…)` exists; the API must pass the tenant id (Phase 6) | Phase 1 |
 
+### From Phase 3 (AI images)
+
+| Item | Why |
+|---|---|
+| **Image-safety filter** on generated images (NSFW/violence classifier, or SD's safety checker) | SD 1.5's OpenRAIL-M Attachment A makes the operator responsible for misuse; a product that accepts free-text briefs needs this before launch. The single-file checkpoint does not include the safety checker |
+| Apply `image.texture` output to 3D materials (content hash into the shot spec, image texture in `characters.py`) | "Chosen concept drives colours **and texture**": colours are done, texture is generated but not yet applied |
+| Cross-view consistency (IP-Adapter / ControlNet) | Needs vetted custom nodes or a non-custom-node route; today the turnaround is experimental |
+| AI backdrops for the 2D storybook look; depth-aware backgrounds | `image.background` exists and is cached; nothing in the pipeline calls it yet |
+| SDXL / FLUX.1-schnell workflows for T2/T3 | Same catalogue, new models.yaml rows (check each licence) |
+| Keep ComfyUI warm between projects + idle shutdown | First call of a session pays the engine start and weight load |
+| Linux/macOS ComfyUI install story | No portable build: container image in Phase 7 |
+
 ## Known limitations
 - 2D "storybook" looks are stylised cut-outs; 3D looks (default for "pixar/3D cartoon/toon/clay") are rendered in Blender
   with generated characters. They are clean and consistent, not film-studio quality: faces are simple, there is no cloth

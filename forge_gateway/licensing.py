@@ -94,6 +94,9 @@ def evaluate_license(info: LicenseInfo, *, commercial_mode: bool) -> GateDecisio
     if cls is LicenseClass.COMMUNITY:
         return GateDecision(True, notice=f"the {source} licence is a community licence ({spdx}): "
                                          "keep the notice and check the usage thresholds")
+    if cls is LicenseClass.OPEN_RAIL:
+        return GateDecision(True, notice=f"the {source} licence is OpenRAIL ({spdx}): commercial use is allowed, "
+                                         "but its use-based restrictions must be passed on to users (Attachment A)")
     return GateDecision(True)
 
 

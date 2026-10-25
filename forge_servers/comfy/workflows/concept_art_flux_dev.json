@@ -1,0 +1,193 @@
+{
+  "schema": "animationforge.workflow/1",
+  "id": "concept_art_flux_dev",
+  "version": "1.0.0",
+  "min_tier": "T3",
+  "experimental": true,
+  "description": "FLUX.1-dev concept art. FLUX.1-dev weights are NON-COMMERCIAL: this workflow is refused while COMMERCIAL_MODE=true (architecture \u00a73). Graph UNVERIFIED (no FLUX weights on the dev machine).",
+  "models": [
+    {
+      "id": "flux1-dev",
+      "file": "unet/flux1-dev.safetensors"
+    }
+  ],
+  "params": {
+    "prompt": {
+      "type": "str",
+      "required": true,
+      "max_len": 1200,
+      "bind": [
+        [
+          "4",
+          "text"
+        ]
+      ]
+    },
+    "seed": {
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 4294967295,
+      "bind": [
+        [
+          "7",
+          "seed"
+        ]
+      ]
+    },
+    "steps": {
+      "type": "int",
+      "default": 20,
+      "min": 4,
+      "max": 50,
+      "bind": [
+        [
+          "7",
+          "steps"
+        ]
+      ]
+    },
+    "guidance": {
+      "type": "float",
+      "default": 3.5,
+      "min": 0.0,
+      "max": 10.0,
+      "bind": [
+        [
+          "5",
+          "guidance"
+        ]
+      ]
+    },
+    "width": {
+      "type": "int",
+      "default": 1024,
+      "min": 512,
+      "max": 1536,
+      "multiple_of": 16,
+      "bind": [
+        [
+          "6",
+          "width"
+        ]
+      ]
+    },
+    "height": {
+      "type": "int",
+      "default": 1024,
+      "min": 512,
+      "max": 1536,
+      "multiple_of": 16,
+      "bind": [
+        [
+          "6",
+          "height"
+        ]
+      ]
+    }
+  },
+  "outputs": [
+    "9"
+  ],
+  "post": [],
+  "graph": {
+    "1": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "flux1-dev.safetensors",
+        "weight_dtype": "fp8_e4m3fn"
+      }
+    },
+    "2": {
+      "class_type": "DualCLIPLoader",
+      "inputs": {
+        "clip_name1": "clip_l.safetensors",
+        "clip_name2": "t5xxl_fp8_e4m3fn.safetensors",
+        "type": "flux"
+      }
+    },
+    "3": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "ae.safetensors"
+      }
+    },
+    "4": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "text": "",
+        "clip": [
+          "2",
+          0
+        ]
+      }
+    },
+    "5": {
+      "class_type": "FluxGuidance",
+      "inputs": {
+        "conditioning": [
+          "4",
+          0
+        ],
+        "guidance": 3.5
+      }
+    },
+    "6": {
+      "class_type": "EmptySD3LatentImage",
+      "inputs": {
+        "width": 1024,
+        "height": 1024,
+        "batch_size": 1
+      }
+    },
+    "7": {
+      "class_type": "KSampler",
+      "inputs": {
+        "seed": 0,
+        "steps": 20,
+        "cfg": 1.0,
+        "sampler_name": "euler",
+        "scheduler": "simple",
+        "denoise": 1.0,
+        "model": [
+          "1",
+          0
+        ],
+        "positive": [
+          "5",
+          0
+        ],
+        "negative": [
+          "4",
+          0
+        ],
+        "latent_image": [
+          "6",
+          0
+        ]
+      }
+    },
+    "8": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "7",
+          0
+        ],
+        "vae": [
+          "3",
+          0
+        ]
+      }
+    },
+    "9": {
+      "class_type": "PreviewImage",
+      "inputs": {
+        "images": [
+          "8",
+          0
+        ]
+      }
+    }
+  }
+}

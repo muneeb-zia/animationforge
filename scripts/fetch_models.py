@@ -1,9 +1,10 @@
 """Download weights/binaries listed in config/models.yaml into MODELS_DIR, verified.
 
 Usage:
-    python scripts/fetch_models.py --list            # what exists, what is installed
-    python scripts/fetch_models.py                   # fetch everything for this platform
-    python scripts/fetch_models.py --only kokoro-v1.0-int8 kokoro-voices-v1.0
+    python scripts/fetch_models.py --list            # what exists, what is installed, what this machine would get
+    python scripts/fetch_models.py                   # fetch what THIS machine needs (platform, GPU tier, NVIDIA driver)
+    python scripts/fetch_models.py --only comfyui sd15-emaonly   # by id, or by group (comfyui = right build for the driver)
+    python scripts/fetch_models.py --all             # also the optional, big or T2+ entries
     python scripts/fetch_models.py --check           # re-verify installed files against their hashes
 
 Guarantees
@@ -13,7 +14,11 @@ Guarantees
   where a server would load it.
 * Resumable: a dropped connection is retried with backoff and continues from the bytes already on disk
   (HTTP Range), including across separate runs — a 400 MB engine on a flaky line still arrives.
-* Archives are extracted with zip-slip and zip-bomb checks.
+* Archives (zip, tar.xz, 7z) are extracted with zip-slip and zip-bomb checks.
+* Alternatives of one product (``group``) are resolved against this machine: ComfyUI ships PyTorch inside, so the
+  build must match the NVIDIA *driver* (CUDA 13 needs >= 580, the CUDA 12.6 build >= 560.76).
+* Entries below this machine's GPU tier, ``optional`` entries and ``gated`` ones (account required) are never fetched
+  unless you ask for them by name; gated files are never fetched by the script at all.
 * Entries with sha256 PENDING-FIRST-FETCH (upstream publishes no checksum) are trust-on-first-use: the
   computed hash is stored in config/models.lock.json and enforced from then on.
 """
@@ -23,7 +28,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import shutil
+import subprocess
 import sys
 import tarfile
 import time
@@ -36,6 +43,7 @@ if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
 from core.config import get_settings  # noqa: E402
+from core.hardware import Tier, worker_tier  # noqa: E402
 from core.modelstore import PENDING, ModelSpec, current_platform, load_specs, lock_path, models_root  # noqa: E402
 from forge_gateway.licensing import evaluate_license  # noqa: E402
 
@@ -98,6 +106,54 @@ def _check_member(root: Path, into: Path, name: str) -> None:
         raise RuntimeError(f"unsafe path in archive: {name}")
 
 
+def _bsdtar() -> str:
+    """Windows 10+ ships bsdtar (libarchive), which reads 7z; GNU tar does not.
+
+    The system copy is looked for first: a shell with Git installed puts Git's GNU tar ahead of it on PATH.
+    """
+    candidates = []
+    if sys.platform == "win32":
+        candidates.append(str(Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "tar.exe"))
+    candidates += [c for c in (shutil.which("bsdtar"), shutil.which("tar")) if c]
+    for exe in candidates:
+        if not Path(exe).is_file():
+            continue
+        try:
+            out = subprocess.run([exe, "--version"], capture_output=True, text=True, timeout=15).stdout  # noqa: S603
+        except (OSError, subprocess.SubprocessError):
+            continue
+        if "bsdtar" in out or "libarchive" in out:
+            return exe
+    raise RuntimeError("extracting .7z needs bsdtar (built into Windows 10+/macOS) or 7-Zip: install 7-Zip from "
+                       "https://www.7-zip.org and extract the archive into the destination folder by hand")
+
+
+def _list_7z(archive: Path) -> list[str]:
+    out = subprocess.run([_bsdtar(), "-tf", str(archive)], capture_output=True, text=True, timeout=300,  # noqa: S603
+                         encoding="utf-8", errors="replace")
+    if out.returncode != 0:
+        raise RuntimeError(f"cannot read archive: {out.stderr.strip()[:200]}")
+    return [line for line in out.stdout.splitlines() if line.strip()]
+
+
+def _announced_size_7z(archive: Path) -> int | None:
+    """Total uncompressed size from the verbose listing (``-rw-r--r-- 0 0 0 <size> <date> <name>``), if parseable."""
+    out = subprocess.run([_bsdtar(), "-tvf", str(archive)], capture_output=True, text=True, timeout=300,  # noqa: S603
+                         encoding="utf-8", errors="replace")
+    total = 0
+    for line in out.stdout.splitlines():
+        parts = line.split(None, 8)
+        if len(parts) >= 6 and parts[0][:1] in "-d" and parts[4].isdigit():
+            total += int(parts[4])
+        elif line.strip():
+            return None  # unexpected format: rely on the check after extraction
+    return total
+
+
+def _tree_size(root: Path) -> int:
+    return sum(f.stat().st_size for f in root.rglob("*") if f.is_file())
+
+
 def safe_extract(archive: Path, into: Path, kind: str = "zip", max_bytes: int | None = None) -> None:
     """Extract refusing absolute/parent-escaping members, links out of the tree and absurd expansion."""
     max_bytes = max_bytes or MAX_EXTRACTED_BYTES
@@ -110,6 +166,20 @@ def safe_extract(archive: Path, into: Path, kind: str = "zip", max_bytes: int | 
             for info in z.infolist():
                 _check_member(root, into, info.filename)
             z.extractall(into)  # noqa: S202 - members validated above
+        return
+    if kind == "7z":
+        for name in _list_7z(archive):  # names first: nothing is written if one of them escapes
+            _check_member(root, into, name)
+        announced = _announced_size_7z(archive)
+        if announced is not None and announced > max_bytes:
+            raise RuntimeError("archive expands beyond the safety limit")
+        done = subprocess.run([_bsdtar(), "-xf", str(archive), "-C", str(into)], capture_output=True,  # noqa: S603
+                              timeout=3600)
+        if done.returncode != 0:
+            raise RuntimeError(f"extraction failed: {done.stderr.decode('utf-8', 'replace').strip()[:200]}")
+        if _tree_size(into) > max_bytes:  # the listing can lie; the disk cannot
+            shutil.rmtree(into, ignore_errors=True)
+            raise RuntimeError("archive expands beyond the safety limit")
         return
     with tarfile.open(archive, "r:xz") as t:
         members = t.getmembers()
@@ -134,6 +204,11 @@ def fetch(spec: ModelSpec, commercial_mode: bool) -> bool:
     if installed(spec):
         print(f"  ok      {spec.id} (already installed)")
         return True
+    if spec.gated:
+        print(f"  GATED   {spec.id}: the publisher requires an account and acceptance of its terms, so this script "
+              f"never downloads it.\n          Get it yourself from {spec.url} and place it at "
+              f"{models_root() / spec.dest}")
+        return False
     models_root().mkdir(parents=True, exist_ok=True)
     print(f"  fetch   {spec.id}  ({spec.size_bytes / 1e6:.0f} MB)  {spec.license.spdx}")
     staging = models_root() / ".downloads"
@@ -184,31 +259,104 @@ def check(spec: ModelSpec) -> bool:
     return ok
 
 
+def nvidia_driver() -> float | None:
+    """The NVIDIA driver version (e.g. 566.07), or None when there is no NVIDIA GPU / nvidia-smi."""
+    exe = shutil.which("nvidia-smi")
+    if not exe:
+        return None
+    try:
+        out = subprocess.run([exe, "--query-gpu=driver_version", "--format=csv,noheader"],  # noqa: S603
+                             capture_output=True, text=True, timeout=10).stdout.strip().splitlines()
+        return float(out[0].strip()) if out else None
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return None
+
+
+def select_for_install(specs: list[ModelSpec], *, tier: Tier, driver: float | None,
+                       include_optional: bool = False) -> tuple[list[ModelSpec], list[str]]:
+    """What this machine should install, plus human-readable notes about anything it cannot.
+
+    Entries of one ``group`` are alternatives: the one with the highest driver requirement that ``driver`` meets
+    wins. With an unknown driver the most compatible (lowest requirement) is taken and the note says so.
+    """
+    notes: list[str] = []
+    chosen: list[ModelSpec] = []
+    groups: dict[str, list[ModelSpec]] = {}
+    for s in specs:
+        if s.min_tier > tier or (s.optional and not include_optional):
+            continue
+        if s.group:
+            groups.setdefault(s.group, []).append(s)
+        else:
+            chosen.append(s)
+    for name, members in groups.items():
+        members.sort(key=lambda m: m.min_nvidia_driver or 0.0)
+        if driver is None:
+            chosen.append(members[0])
+            notes.append(f"no NVIDIA driver detected: took the most compatible '{name}' build ({members[0].id}); "
+                         "if it does not start, update the NVIDIA driver")
+            continue
+        fitting = [m for m in members if (m.min_nvidia_driver or 0.0) <= driver]
+        if fitting:
+            chosen.append(fitting[-1])
+        else:
+            notes.append(f"NVIDIA driver {driver:g} is too old for any '{name}' build (the oldest needs "
+                         f"{members[0].min_nvidia_driver:g}): update the driver from https://www.nvidia.com/drivers")
+    order = {s.id: i for i, s in enumerate(specs)}
+    return sorted(chosen, key=lambda s: order[s.id]), notes
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--check", action="store_true")
-    ap.add_argument("--only", nargs="+", metavar="ID")
+    ap.add_argument("--all", action="store_true", help="also install optional / big / higher-tier entries")
+    ap.add_argument("--only", nargs="+", metavar="ID", help="model ids, or a group name such as 'comfyui'")
     args = ap.parse_args(argv)
 
-    specs = [s for s in load_specs() if s.platform in (None, current_platform())]
+    everything = [s for s in load_specs() if s.platform in (None, current_platform())]
+    tier, driver = worker_tier(), nvidia_driver()
     if args.only:
-        unknown = set(args.only) - {s.id for s in specs}
+        known = {s.id for s in everything} | {s.group for s in everything if s.group}
+        unknown = set(args.only) - known
         if unknown:
             print(f"unknown or other-platform ids: {sorted(unknown)}")
             return 2
-        specs = [s for s in specs if s.id in args.only]
+        wanted: list[ModelSpec] = []
+        for name in args.only:
+            members = [s for s in everything if s.id == name or s.group == name]
+            if members and all(s.group == name for s in members):  # a group: let the driver decide
+                picked, notes = select_for_install(members, tier=Tier.T3, driver=driver, include_optional=True)
+                for n in notes:
+                    print(f"  note    {n}")
+                wanted += picked
+            else:
+                wanted += members
+        specs = list(dict.fromkeys(wanted))
+        if not specs:
+            return 1
+    else:
+        specs, notes = select_for_install(everything, tier=tier, driver=driver, include_optional=args.all)
+        for n in notes:
+            print(f"  note    {n}")
 
     if args.list:
-        for s in specs:
-            print(f"{'installed' if installed(s) else 'missing  '}  {s.id:26} {s.size_bytes / 1e6:7.0f} MB  "
-                  f"{s.license.spdx:12} {s.purpose}")
+        picked_ids = {s.id for s in select_for_install(everything, tier=tier, driver=driver,
+                                                       include_optional=args.all)[0]}
+        print(f"This machine: tier {tier.name}, NVIDIA driver {driver if driver else 'none'}")
+        for s in everything:
+            mark = "installed" if installed(s) else ("will fetch" if s.id in picked_ids else "skipped  ")
+            why = "" if s.id in picked_ids or installed(s) else (
+                " (optional)" if s.optional else f" (needs tier {s.min_tier.name})" if s.min_tier > tier else
+                " (other build chosen for this driver)" if s.group else "")
+            print(f"{mark}  {s.id:34} {s.size_bytes / 1e6:8.0f} MB  {s.license.spdx:16}{why}")
         return 0
     if args.check:
         return 0 if all(check(s) for s in specs) else 1
 
     commercial = get_settings().commercial_mode
-    print(f"Model store: {models_root()}  (COMMERCIAL_MODE={commercial})")
+    print(f"Model store: {models_root()}  (COMMERCIAL_MODE={commercial}, tier {tier.name}, "
+          f"NVIDIA driver {driver if driver else 'none'})")
     return 0 if all(fetch(s, commercial) for s in specs) else 1
 
 

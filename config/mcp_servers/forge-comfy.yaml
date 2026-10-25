@@ -1,0 +1,72 @@
+# forge-comfy — AI images through ComfyUI (architecture §6.3): character concept options, textures, backgrounds.
+# ComfyUI is started lazily as a locked-down child process (loopback only, no custom nodes, partner/paid API nodes
+# disabled, offline) and its VRAM is handed back after each call on small GPUs, so Blender can use the card.
+name: forge-comfy
+version: 0.1.0
+transport: stdio
+command: ["${PYTHON}", "-m", "forge_servers.comfy"]
+
+license:
+  class: permissive
+  spdx: MIT
+  engine: "ComfyUI (GPL-3.0) run as an external child process; Stable Diffusion 1.5 weights (CreativeML OpenRAIL-M)"
+  weights_class: open-rail
+  weights_spdx: CreativeML-OpenRAIL-M
+
+cost_tier: free_local
+min_tier: T1             # SD 1.5 at 512px needs a GPU (architecture §4); T0 workers keep the 2D concept sheets
+max_concurrency: 1       # one image job at a time: the card cannot hold two
+gpu_mb: 3000             # leased from the shared GPU budget (forge_gateway.gpu); Blender is 900 per render
+scores: {quality: 0.8, speed: 0.4, reliability: 0.8, consistency: 0.9}
+
+capabilities:
+  concept.character:
+    tool: concept_art
+    timeout_s: 1200      # up to 4 images; the first call also starts ComfyUI and loads the weights
+    progress: true
+    cacheable: true
+    path_args: [out_path]
+    output_args: [out_path]
+  image.turnaround:
+    tool: turnaround
+    timeout_s: 600
+    progress: true
+    cacheable: true
+    path_args: [out_path]
+    output_args: [out_path]
+  image.texture:
+    tool: texture
+    timeout_s: 600
+    progress: true
+    cacheable: true
+    path_args: [out_path]
+    output_args: [out_path]
+  image.background:
+    tool: background
+    timeout_s: 600
+    progress: true
+    cacheable: true
+    path_args: [out_path]
+    output_args: [out_path]
+  image.restyle:
+    tool: restyle_frames
+    timeout_s: 600
+    progress: true
+    cacheable: true
+    path_args: [image_path, out_path]
+    output_args: [out_path]
+    content_args: [image_path]
+  workflow.run:
+    tool: run_workflow
+    timeout_s: 900
+    progress: true
+    path_args: [out_path]
+    output_args: [out_path]
+  workflow.list:
+    tool: list_workflows
+    timeout_s: 60
+
+healthcheck: {tool: health, interval_s: 30}
+sandbox:
+  allowed_paths: ["${DATA_DIR}/projects"]
+  network: false
