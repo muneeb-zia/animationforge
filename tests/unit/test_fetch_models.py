@@ -145,6 +145,72 @@ def _flaky_http_server(payload: bytes, drop_after: int):
     return srv, state
 
 
+class _Clock:
+    """Fake time: sleeping advances it, so patience can be tested without waiting."""
+
+    def __init__(self) -> None:
+        self.now = 0.0
+
+    def sleep(self, s: float) -> None:
+        self.now += s
+
+    def monotonic(self) -> float:
+        return self.now
+
+
+def _unstable_network(fm, monkeypatch, payload: bytes, failures_between_chunks: int, chunk: int):
+    """urlopen that serves *chunk* bytes per connection, with *failures_between_chunks* DNS failures before each."""
+    import io
+    import urllib.error
+
+    clock = _Clock()
+    monkeypatch.setattr(fm.time, "sleep", clock.sleep)
+    monkeypatch.setattr(fm.time, "monotonic", clock.monotonic)
+    state = {"fails_left": failures_between_chunks, "calls": 0}
+
+    class Resp(io.BytesIO):
+        status = 206
+
+        def __init__(self, data: bytes, total: int):
+            super().__init__(data)
+            self.headers = {"Content-Length": str(total)}
+
+    def fake_urlopen(req, timeout=0):
+        state["calls"] += 1
+        if state["fails_left"] > 0:
+            state["fails_left"] -= 1
+            raise urllib.error.URLError(OSError(11001, "getaddrinfo failed"))
+        state["fails_left"] = failures_between_chunks
+        rng = req.headers.get("Range")
+        start = int(rng.split("=")[1].split("-")[0]) if rng else 0
+        body = payload[start:]
+        resp = Resp(body[:chunk], len(body))  # Content-Length promises more than we send: a dropped line
+        resp.status = 206 if rng else 200
+        return resp
+
+    monkeypatch.setattr(fm.urllib.request, "urlopen", fake_urlopen)
+    return clock, state
+
+
+def test_a_long_outage_is_survived_as_long_as_the_download_keeps_making_progress(fm, tmp_path, monkeypatch):
+    payload = bytes(range(256)) * 400
+    clock, state = _unstable_network(fm, monkeypatch, payload, failures_between_chunks=12, chunk=30_000)
+    dest = tmp_path / "part"
+    fm.download("https://example.invalid/x", dest, len(payload))  # 12 failures per chunk: far more than 8 in a row
+    assert dest.read_bytes() == payload
+    assert state["calls"] > 8
+
+
+def test_a_download_that_makes_no_progress_for_a_long_time_gives_up_with_a_plain_message(fm, tmp_path, monkeypatch, capsys):
+    clock, state = _unstable_network(fm, monkeypatch, b"x" * 1000, failures_between_chunks=10**9, chunk=0)
+    spec = ModelSpec(id="m1", purpose="t", url="https://example.invalid/x", sha256="0" * 64, sha256_source="release-digest",
+                     size_bytes=1000, dest="m/file.bin", license=LicenseInfo(license_class=LicenseClass.PERMISSIVE, spdx="X"))
+    assert fm.fetch(spec, commercial_mode=True) is False  # no traceback
+    out = capsys.readouterr().out
+    assert "internet" in out and "run the same command again" in out
+    assert clock.now >= fm.NO_PROGRESS_LIMIT_S  # it really was patient first
+
+
 def test_a_dropped_download_resumes_from_where_it_stopped(fm, tmp_path, monkeypatch):
     payload = bytes(range(256)) * 4000  # ~1 MB
     srv, state = _flaky_http_server(payload, drop_after=300_000)

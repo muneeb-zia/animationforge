@@ -65,9 +65,19 @@ def installed(spec: ModelSpec) -> bool:
     return target.exists()
 
 
-def download(url: str, dest: Path, expected_size: int, attempts: int = 8) -> None:
-    """Fetch *url* into *dest*, resuming from whatever part of it is already there."""
-    for attempt in range(1, attempts + 1):
+NO_PROGRESS_LIMIT_S = 20 * 60  # give up only after this long without a single new byte
+
+
+def download(url: str, dest: Path, expected_size: int, no_progress_limit_s: float = NO_PROGRESS_LIMIT_S) -> None:
+    """Fetch *url* into *dest*, resuming from whatever part of it is already there.
+
+    Flaky connections (DNS dropouts, resets, stalls) are retried with a growing pause for as long as the file keeps
+    growing; the clock for giving up restarts every time new bytes arrive."""
+    last_progress = time.monotonic()
+    best = dest.stat().st_size if dest.exists() else 0
+    attempt = 0
+    while True:
+        attempt += 1
         have = dest.stat().st_size if dest.exists() else 0
         if have > expected_size:  # not the file we are looking for: start over
             dest.unlink()
@@ -93,10 +103,15 @@ def download(url: str, dest: Path, expected_size: int, attempts: int = 8) -> Non
             print()
             return
         except OSError as exc:  # URLError, timeouts and resets are all OSError
-            if attempt == attempts:
+            size = dest.stat().st_size if dest.exists() else 0
+            if size > best:  # new bytes arrived before the line dropped: the patience clock starts again
+                best, last_progress, attempt = size, time.monotonic(), 0
+            stalled = time.monotonic() - last_progress
+            if stalled >= no_progress_limit_s:
                 raise
-            wait = min(30, 2 ** attempt)
-            print(f"\n  retry   {type(exc).__name__}: {exc} — resuming in {wait}s ({attempt}/{attempts - 1})")
+            wait = min(60, 2 ** min(attempt, 6))
+            print(f"\n  retry   {type(exc).__name__}: {exc} — trying again in {wait}s "
+                  f"(no new data for {stalled / 60:.0f} of {no_progress_limit_s / 60:.0f} min allowed)")
             time.sleep(wait)
 
 
@@ -214,7 +229,14 @@ def fetch(spec: ModelSpec, commercial_mode: bool) -> bool:
     staging = models_root() / ".downloads"
     staging.mkdir(exist_ok=True)
     part = staging / f"{spec.id}.part"
-    download(spec.url, part, spec.size_bytes)
+    try:
+        download(spec.url, part, spec.size_bytes)
+    except OSError as exc:
+        have = part.stat().st_size if part.exists() else 0
+        print(f"  STOPPED {spec.id}: the internet connection is not working ({type(exc).__name__}: {exc}).\n"
+              f"          {have / 1e6:.0f} MB are saved. Check your internet, then run the same command again: "
+              f"it continues from there.")
+        return False
     if part.stat().st_size != spec.size_bytes:
         print(f"  FAILED  {spec.id}: size {part.stat().st_size} != expected {spec.size_bytes}")
         part.unlink()
