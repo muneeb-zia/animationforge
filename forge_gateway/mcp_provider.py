@@ -14,6 +14,7 @@ from typing import Any
 from core.config import get_settings
 from core.errors import ErrorCode, ProviderInvocationError
 from core.events import DomainEvent, publish
+from core.hardware import worker_tier
 from core.logging import get_logger
 from core.sandbox import PathSandbox, validate_payload
 from forge_gateway import context
@@ -30,7 +31,7 @@ logger = get_logger(__name__)
 # a compromised or buggy engine must not be able to read what it has no business with.
 _FORWARD_SETTINGS = {"DATA_DIR": "data_dir", "MODELS_DIR": "models_dir", "CONFIG_DIR": "config_dir",
                      "KOKORO_MODEL": "kokoro_model", "RHUBARB_BINARY": "rhubarb_binary",
-                     "WORKER_TIER": "worker_tier", "BLENDER_BINARY": "blender_binary",
+                     "BLENDER_BINARY": "blender_binary",
                      "ASSET_LIBRARY": "asset_library", "BLENDER_MAX_PARALLEL": "blender_max_parallel",
                      "COMFYUI_DIR": "comfyui_dir", "COMFYUI_URL": "comfyui_url", "COMFY_EXTRA_ARGS": "comfy_extra_args",
                      "COMFY_FREE_AFTER_JOB": "comfy_free_after_job"}
@@ -44,6 +45,9 @@ def server_environment(manifest: ServerManifest, sandbox: PathSandbox) -> dict[s
         "FORGE_NO_DOTENV": "1",  # the server must not read the repo's .env (which holds secrets)
         "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1",
         "COMMERCIAL_MODE": str(s.commercial_mode).lower(),
+        # The RESOLVED tier, never "auto": a server in this scrubbed environment cannot probe the GPU itself and would
+        # fall back to T0 (seen on real hardware), refusing every GPU workflow on a machine that can run them.
+        "WORKER_TIER": worker_tier().name,
     })
     for name in manifest.env:  # explicit, per-manifest pass-through only
         if name in os.environ:

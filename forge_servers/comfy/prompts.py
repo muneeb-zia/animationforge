@@ -24,14 +24,16 @@ DEFAULT_STYLE = "pixar_like"
 MAX_SUBJECT = 600
 
 _FRAMING = {
-    "character": "character concept art, full body, standing, front view, centered, plain light grey background",
+    "character": ("(solo:1.3), (single character:1.2), character concept art, full body, standing, front view, centered, "
+                  "plain light grey background"),
     "turnaround": "character sheet, turnaround, front view, side view, back view, full body, white background",
     "texture": "seamless tileable texture, flat top-down view, even lighting, highly detailed, no perspective",
     "background": "wide establishing shot, matte painting, detailed environment, no people",
 }
 _NEGATIVE_BASE = "blurry, low quality, deformed, bad anatomy, extra limbs, text, watermark, signature"
 _NEGATIVE = {
-    "character": "multiple characters, crowd, cropped, cut off, background scenery, frame",
+    "character": ("(two people:1.4), (multiple characters:1.4), group, duo, crowd, cropped, cut off, background scenery, "
+                  "colorful background, gradient background, frame"),
     "turnaround": "cropped, cut off, scenery",
     "texture": "border, frame, vignette, object, character, perspective, shadow",
     "background": "people, characters, person, face, text, frame",

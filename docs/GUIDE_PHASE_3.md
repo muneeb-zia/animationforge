@@ -91,7 +91,7 @@ All from `animationforge/` (Windows: `.\.venv\Scripts\python.exe`).
 | `python -m pytest tests/e2e/test_comfy_pipeline.py -v` | The character gate flow end to end |
 | `COMMERCIAL_MODE=false` in `.env`, then ask `workflow.list` | FLUX's reason changes from "blocked" to "needs tier T3" |
 
-**Experiments worth doing (after the real install)**
+**Experiments worth doing (the real engine is installed on the dev machine)**
 
 1. Generate the same character twice and diff `data/projects/<id>/characters/<cid>/ai_concepts_v1.png`: identical, because the
    seeds are derived, not random. Then press *Request changes* and compare.
@@ -108,8 +108,11 @@ All from `animationforge/` (Windows: `.\.venv\Scripts\python.exe`).
 * **Consistent turnarounds.** SD 1.5 alone cannot draw the same character from the side; that needs IP-Adapter, which needs
   custom nodes (third-party code inside the engine). The Blender turnaround is the authoritative multi-view.
 * **An image-safety filter.** Because the model accepts free text, a product needs one (see `PRODUCT_ROADMAP.md`).
-* **Real-engine numbers** — speed, VRAM, image quality on the RTX 3050 — are filled in after the install (see
-  `PROVIDER_VERIFICATION.md`; anything not run is marked UNVERIFIED).
+* **Real-engine numbers** are in `PROVIDER_VERIFICATION.md` (*Real-engine results*): about 7 s per 512×512 picture once warm,
+  GPU memory handed back after each call, ComfyUI and Blender taking turns. What the real pictures taught us: SD 1.5 is
+  good at one character on a plain background and weak at hands, text and following colour words; it draws a second figure
+  if the description mentions one. The *colours* are therefore read from the picture, not trusted from the prompt.
+* **Never run:** the ControlNet restyle and FLUX workflows (their nodes exist, but the weights are optional/refused).
 
 ## 6. Where to read the code (in this order)
 

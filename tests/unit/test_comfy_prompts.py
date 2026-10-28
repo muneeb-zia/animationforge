@@ -17,6 +17,14 @@ def test_a_character_prompt_keeps_the_subject_first_and_adds_framing_and_style()
     assert "extra limbs" in neg and "multiple characters" in neg
 
 
+def test_a_description_that_mentions_a_second_person_still_asks_for_one_character_on_a_plain_backdrop():
+    """Found on the real engine: the hero's description was the whole brief ("... and a rushed customer ...") and the
+    picture showed two figures in front of a magenta wall, whose colours then became the character's colours."""
+    pos, neg = prompts.compose("character", "a robot, a cheerful barista robot and a rushed customer", "pixar_like")
+    assert "(solo:1.3)" in pos and "(single character:1.2)" in pos
+    assert "(two people:1.4)" in neg and "(multiple characters:1.4)" in neg and "colorful background" in neg
+
+
 @pytest.mark.parametrize("style", sorted(prompts.STYLES))
 def test_every_style_changes_the_look_words(style):
     pos, _ = prompts.compose("character", "a fox", style)

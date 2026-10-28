@@ -288,7 +288,7 @@ and accent must be distinguishable from what is already chosen, and are derived 
 | IP-Adapter for character consistency (§6.3) | **Not adopted** | Requires custom nodes (third-party code in the engine) — contrary to `--disable-all-custom-nodes`. Cross-view consistency comes from Blender; `turnaround_sd15` is flagged experimental. |
 | "chosen concept drives material colours/texture" (§15 Phase 3) | **Colours: done. Texture: generated (`image.texture`, seamless) but not yet applied to the 3D materials** | Applying an image to a material changes the shot spec's cache key (content, not path) and the Blender runtime; scheduled as a follow-up rather than half-done. |
 | Community ComfyUI MCP server wrapped (§6.3) | Own `forge-comfy` | The two community servers lack versioned workflows, bounded parameters, step progress and a licence gate (see `PROVIDER_VERIFICATION.md`). |
-| `restyle_frames(frames_uri, control=depth\|lineart)` | `restyle_frames(image_path)` with a **Canny** ControlNet, one frame per call, T2+ | Canny works from any frame; depth/lineart need Blender passes the runtime does not render yet. UNVERIFIED on hardware. |
+| `restyle_frames(frames_uri, control=depth\|lineart)` | `restyle_frames(image_path)` with a **Canny** ControlNet, one frame per call, T2+ | Canny works from any frame; depth/lineart need Blender passes the runtime does not render yet. Node names verified against the real `/object_info`; the ControlNet weights are optional and **the workflow has not been run**. |
 | SD 1.5 single-file fp16 weights | The official 4.27 GB checkpoint (ComfyUI casts to fp16 on the GPU) | No ungated single-file fp16 build from a publisher whose licence we have read. |
 | `forge-llm` MCP server (§10) | Still not built | Phase 3 is images; the story model still runs through the in-process Ollama provider. |
 | Servers in `forge_servers/` standalone | They import `core.*` / `services.audio` / `services.render.ffmpeg` | Shared Tier-0 libraries, same distribution; "standalone" means independently runnable, not dependency-free. |
@@ -300,10 +300,14 @@ cancellation both interrupt the engine, corrupt outputs; installer selection by 
 contract tests (the real forge-comfy server subprocess through the gateway: cache, VRAM release, every error code, bad
 arguments never reach the engine) and e2e through the API (3 AI options per character with palettes, the chosen option becomes the
 locked colours, "request changes" gives new pictures, graceful fallback with one warning, silent on CPU-only workers).
-**Not verified until ComfyUI is installed on the dev machine:** that ComfyUI v0.39.0 (cu126 build) starts on driver 566.07
-and an RTX 3050, the flags above against the v0.39.0 tag, SD 1.5 image quality and speed on 4 GB, the node names used by the
-ControlNet and FLUX workflows, the VRAM hand-over between ComfyUI and Blender on one card, Linux/macOS (no portable build
-exists; `COMFYUI_DIR` / `COMFYUI_URL`).
+**Verified on the dev machine (2026-10-28, RTX 3050 4 GB, driver 566.07):** ComfyUI v0.39.0 (cu126 build) starts; all 12 launch
+flags are accepted by that tag; every node and input of the 6 workflows exists in the real `/object_info`; SD 1.5 makes concept
+images in ≈ 7 s each warm (12–15 s cold), GPU memory returns to ≈ 145 MiB after a call; a tileable texture measures seam 7.9;
+ComfyUI and Blender requested together never held more than 3000 MB of the budget at once (they took turns, no out-of-memory);
+and `tests/e2e/test_comfy_real_pipeline.py` runs the whole feature through the API with both real engines (AI options →
+chosen colours on the 3D characters → finished film, 157 s). Numbers: `PROVIDER_VERIFICATION.md` → *Real-engine results*.
+**Still not verified:** the ControlNet (`restyle_controlnet_sd15`) and FLUX workflows have never been *run*; Linux/macOS (no
+portable build exists; `COMFYUI_DIR` / `COMFYUI_URL`); behaviour with an LLM-written story (Ollama was off in the real run).
 
 **Phase 2 additions** (Windows, RTX 3050, Blender 5.2.2): contract tests of forge-blender against a real server
 process, integration tests against real Blender (sheets, rigged GLB with 21 joints, shot MP4 of the right length,

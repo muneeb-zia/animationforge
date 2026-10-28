@@ -16,7 +16,7 @@ import pytest
 
 from core.errors import ErrorCode, ProviderInvocationError, SandboxViolationError
 from forge_gateway.manifest import ServerManifest
-from forge_gateway.mcp_provider import ManifestProvider
+from forge_gateway.mcp_provider import ManifestProvider, server_environment
 from forge_gateway.sessions import pid_alive
 
 pytestmark = pytest.mark.contract
@@ -204,6 +204,23 @@ async def test_server_environment_is_scrubbed_of_secrets_but_gets_its_sandbox(tm
         assert "PATH" in out["keys"] or "Path" in out["keys"]  # the basics still work
     finally:
         await p.aclose()
+
+
+def test_servers_are_told_the_tier_the_gateway_resolved_not_auto(tmp_path, monkeypatch):
+    """A server in a scrubbed environment cannot probe the GPU itself (found on real hardware: it fell back to T0 and
+    refused every GPU workflow on a T1 laptop), so the gateway passes down the tier it resolved."""
+    from core import config, hardware
+
+    monkeypatch.setenv("WORKER_TIER", "auto")
+    monkeypatch.setattr(hardware, "detect_vram_mb", lambda: 4096)
+    config.get_settings.cache_clear()
+    hardware.worker_tier.cache_clear()
+    try:
+        p = ManifestProvider(manifest(tmp_path), cwd=ROOT)
+        assert server_environment(p.manifest, p.sandbox)["WORKER_TIER"] == "T1"
+    finally:
+        config.get_settings.cache_clear()
+        hardware.worker_tier.cache_clear()
 
 
 async def test_server_cannot_read_the_dotenv_secrets_through_its_own_settings(tmp_path, monkeypatch):
