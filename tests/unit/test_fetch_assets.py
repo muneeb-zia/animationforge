@@ -104,4 +104,38 @@ def test_the_shipped_asset_manifest_is_valid_and_all_cc0():
 
     specs = [AssetSpec.model_validate(a) for a in raw["assets"]]
     assert specs and all(s.license.spdx == "CC0-1.0" for s in specs)
-    assert all(s.md5 and s.size_bytes for s in specs if s.source == "url")
+    assert all((s.md5 or s.sha256) and s.size_bytes for s in specs if s.source == "url")
+    motion = [s for s in specs if s.kind == "motion_library"]
+    assert len(motion) == 2 and all(s.source == "url" and s.sha256 and s.archive == "zip" for s in motion)
+
+
+def zip_asset(tmp_path, **kw):
+    src = tmp_path / "pack.zip"
+    with zipfile.ZipFile(src, "w") as z:
+        z.writestr("Pack/Anim.glb", b"glTF" * 100)
+        z.writestr("Pack/License.txt", b"CC0")
+    data = src.read_bytes()
+    return src, {"id": "pack", "kind": "motion_library", "source": "url", "url": src.as_uri(), "archive": "zip",
+                 "size_bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "dest": "packs/pack/",
+                 "license": {"class": "permissive", "spdx": "CC0-1.0"}, **kw}
+
+
+def test_a_url_archive_is_verified_against_its_pinned_sha256_and_unpacked(fa, tmp_path, monkeypatch):
+    built = []
+    monkeypatch.setattr(fa, "build_motion_library", lambda: built.append(True) or 0)
+    _, spec = zip_asset(tmp_path)
+    write_config(tmp_path, [spec])
+    assert fa.main([]) == 0
+    assert (tmp_path / "lib" / "packs" / "pack" / "Pack" / "Anim.glb").exists()
+    entry = json.loads((tmp_path / "lib" / "manifest.json").read_text())["assets"][0]
+    assert entry["files"] == 2 and entry["sha256"] == spec["sha256"]
+    assert built == [True]  # a newly installed motion pack (re)builds the retargeted library
+
+
+def test_a_url_archive_whose_sha256_differs_from_the_config_is_refused(fa, tmp_path, monkeypatch):
+    monkeypatch.setattr(fa, "build_motion_library", lambda: 0)
+    _, spec = zip_asset(tmp_path, sha256="0" * 64)
+    write_config(tmp_path, [spec])
+    assert fa.main([]) == 1
+    assert not (tmp_path / "lib" / "packs").exists()
+    assert not (tmp_path / "config" / "assets.lock.json").exists()  # a refused file is never pinned

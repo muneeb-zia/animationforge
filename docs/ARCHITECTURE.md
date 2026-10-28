@@ -253,10 +253,50 @@ subject's colours are median-cut clusters, merged when close, weighted by area �
 (outlines) and **skin-like hues down-weighted** so a human character's shirt does not become skin-coloured; secondary
 and accent must be distinguishable from what is already chosen, and are derived when the picture has fewer colours.
 
+## Motion path (Phase 4)
+
+```
+ config/assets.yaml ── fetch_assets.py ──► Quaternius UAL 1 + 2 (CC0, sha256-pinned zips)
+                                              │  build_motion_library.py: one headless Blender per pack
+                                              ▼  (forge_blender_runtime.ingest samples every action at its exact length)
+                      forge_blender_runtime.retarget (pure Python): rot/dir mapping + ground lock + stride speed
+                                              ▼
+                ASSET_LIBRARY/motion/{library.json, clips/<id>.json}   (36 clips, each sha256-checked on load)
+
+ IR shot ─► compile3d: action word + procedural stand-in ─► motion.plan (forge-motion, MCP) ─► shot spec + motion blocks
+              (services.motion.vocabulary: 22 words)          services.motion.planner           │  + foot QC per actor
+                                                                                                 ▼
+                                   forge-blender: clips.evaluate + procedural layers (gaze, blink, speech, light idle)
+                                                  -> footlock.track (floor clamp + two-bone IK) -> baked F-curves
+```
+
+* **Vocabulary** (`services/motion/vocabulary.py`) is the single source of truth for what the Director may say: the story
+  schema, its prompt, the IR, the render schema, the 2D renderer and the planner all read it. Each word names a library
+  clip (or `None` when our procedural performance is better: wave, jump, celebrate, think), a timing (`loop`, `once`,
+  `travel`), a procedural fallback (so the film renders without the library and in 2D) and synonyms ("sips her coffee" →
+  `drink`). Phase-2 IR clip URIs are unchanged, so stored projects keep their cache keys.
+* **Clips** are `animationforge.clip/1`: per frame, Euler angles of 16 joints in armature axes + a hips offset; loops play
+  from a per-character phase so two characters never move in lockstep.
+* **Motion blocks** (inlined in the shot spec, so the render cache key covers the exact animation): segments that
+  cross-fade (idle → pick up → idle; run → walk → stand), each travelling segment with its speed. The body moves at the
+  blended speed of the clips along its own forward axis, turns to its final facing during the last steps, and enters from
+  a side with nobody in the way.
+* **Foot lock + foot QC** (`footlock.py`, `footqc.py`) run on the *same* motion track the baker uses. The QC is reported
+  per actor in `PipelineState.motion` and the film manifest, and failures become warnings (QC informs the gate; it does
+  not discard a render).
+* **forge-motion** (MCP, T0, CPU): `plan_shot`, `analyze_shot`, `search_clips`, `get_clip`, `text_to_motion` (library
+  search — no licensed generative model exists), `video_to_motion` (MediaPipe, optional extra). Its version includes the
+  library fingerprint, so rebuilding the library invalidates cached plans.
+* **Degradation:** no forge-motion or no library → every actor keeps its procedural stand-in, one warning, the film renders.
+
 ## Deviations (v2)
 
 | Architecture document | Implemented | Why |
 |---|---|---|
+| forge-motion tools `search_clips`, `text_to_motion`, `video_to_motion`, `blend_clips` (§10) | `plan_shot` / `analyze_shot` added; no `blend_clips` tool; `text_to_motion` answers from the library | Blending is done by the planner inside a motion block (the renderer needs the whole shot's plan, not a blended BVH). No text-to-motion model is commercially licensed (MoMask/MDM: AMASS licence; HY-Motion: territorial community licence). |
+| `forge-blender.retarget_motion(bvh)` per call (§10) | Retargeting happens once, when the library is built (`ingest` job + pure-Python `retarget`) | Clips are reused across every project; retargeting per render would redo identical work. Video clips are retargeted by forge-motion with the same code. |
+| Motion clips as BVH (§6.6) | Our own `animationforge.clip/1` JSON (Euler per joint + hips offset) | The renderer needs our 16-joint skeleton, not the source's; JSON is diffable, hashable and small enough to inline in a shot spec. |
+| Video-to-motion produces full root motion | In place, lowest foot planted every frame | MediaPipe world landmarks are hip-relative: absolute height and travel are not observable from them. |
 | Servers built "FastMCP style" (§10) | `mcp.server.mcpserver.MCPServer` on `mcp==2.3.0` | The current SDK is 2.x, where `FastMCP` was removed/renamed. A stdio server↔client round trip was run on this machine to confirm it works (`PROVIDER_VERIFICATION.md`). |
 | Six licence classes (§3) | Added `proprietary` (and `unknown`) | Unity fits none of the six; undeclared licences must be blocked, not guessed. `proprietary` is gated like `non-commercial`. |
 | IR `accessories` / env `props` are asset URIs (§7) | Also allow an unresolved semantic `tag` (`accessory_tags`, `Prop.tag`) | The storyboard only has words ("apron", "lamp"); `forge-assets` resolves them to assets in Phase 2. A prop must have an `asset` or a `tag`. |
@@ -294,6 +334,18 @@ and accent must be distinguishable from what is already chosen, and are derived 
 | Servers in `forge_servers/` standalone | They import `core.*` / `services.audio` / `services.render.ffmpeg` | Shared Tier-0 libraries, same distribution; "standalone" means independently runnable, not dependency-free. |
 
 ## Verification status
+**Phase 4 additions:** unit tests (rotation maths and FK; retargeting round trip, T-pose sources, ground lock, exact-period
+sampling; clip playback, wraps, cross-fades, null fades; vocabulary agreement across story schema / IR / render schema /
+2D renderer, synonyms; planning of loops, one-shots, walk- and run-ins, entry sides, determinism, schema rejection of
+malformed motion; two-bone IK, floor clamp, foot lock; foot QC on idle, the procedural walk and a too-fast body), contract
+tests (the real forge-motion server through the gateway, on a synthetic library: plan + QC, text-to-motion labelled as
+library search, every bad input = INVALID_INPUT, degraded without a library, tools/list snapshot) and integration tests on
+the real thing (library intact and covering the vocabulary; our FK = Blender's armature to 0.1 mm; QC calibration on
+real clips; video-to-motion of a filmed mannequin against ground truth). **Looked at:** two rendered 5 s shots.
+**Not verified:** a full film end to end with an LLM-written story using the new words (the e2e 3D test uses the template
+story); video-to-motion on real camera footage of a person (only a filmed mannequin); the 2D renderer's look for the new
+words beyond "renders and differs from idle".
+
 **Phase 3 additions:** unit tests (GPU budget; workflow catalogue incl. the licence gate; palette extraction and tiling;
 prompt composition; client against a protocol-faithful fake ComfyUI: progress, validation errors, execution errors, timeout and
 cancellation both interrupt the engine, corrupt outputs; installer selection by driver/tier/gating; real `.7z` extraction),

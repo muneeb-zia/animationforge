@@ -92,6 +92,14 @@ procedural motion; Quaternius kits and a motion library are the next upgrade, se
 **2D storybook:** the original procedural cut-out renderer — fast, offline, perfectly consistent, and the
 always-available fallback.
 
+### Motion (Phase 4)
+
+Characters move with **motion-captured clips** (CC0 Quaternius libraries, retargeted onto our characters) instead of only
+procedural animation: walking and running in at the clip's real stride speed, talking, nodding, dancing, phone calls,
+picking things up, drinking, throwing … 22 action words the story writer can use, each with a fallback so a film always
+renders. `fetch_assets.py` installs and builds the library. Every shot gets a **foot-sliding check** in its QC report.
+Optional: turn a video of a person into a motion clip (`pip install -e ".[motion]"`; see `docs/RUNBOOK.md`).
+
 ## Configuration
 
 Everything is optional; edit `.env` (created from `.env.example` on first run).

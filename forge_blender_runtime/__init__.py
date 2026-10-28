@@ -8,8 +8,14 @@ Layout
 * ``rig``, ``motion``, ``face``, ``colors`` — pure Python (no ``bpy``): skeleton layout, the animation
   model (walk/wave/jump/talk/think/celebrate, breathing, blinks, gaze), visemes and emotions. Unit-tested
   in the normal test suite without Blender.
+* ``kinematics``, ``retarget``, ``clips``, ``footlock``, ``footqc`` (Phase 4) — pure Python too: rotation maths and
+  forward kinematics, retargeting other rigs' motion onto ours, clip playback and blending, foot locking and the
+  foot-sliding QC. ``forge-motion`` imports the same modules, so the QC measures exactly what is rendered.
+* ``ingest`` (Phase 4, ``bpy``) — imports an animation pack and samples its actions for ``retarget``.
 * ``build``, ``characters``, ``environments``, ``styles``, ``animate``, ``camera``, ``jobs`` — ``bpy`` code,
   exercised by the integration tests against the pinned Blender.
 """
 
-RUNTIME_VERSION = "0.1.0"
+# Part of every render's cache key: bump whenever baked motion or pixels may change.
+# 0.2.0 (Phase 4): library clips, foot lock, procedural stand-ins for the extended vocabulary.
+RUNTIME_VERSION = "0.2.0"

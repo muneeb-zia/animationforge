@@ -14,6 +14,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 from core.errors import ValidationError
+from services.motion.vocabulary import ACTION_WORDS, match_action
 
 Kind = Literal["robot", "human", "creature"]
 Voice = Literal["male", "female", "neutral"]
@@ -21,7 +22,7 @@ Environment = Literal[
     "cafe", "office", "street", "home", "park", "space", "lab", "city", "generic"
 ]
 TimeOfDay = Literal["morning", "day", "evening", "night"]
-Action = Literal["idle", "walk_in", "wave", "jump", "talk", "celebrate", "think"]
+Action = Literal[*ACTION_WORDS]  # type: ignore[valid-type]  # the Director vocabulary (services.motion)
 Emotion = Literal["happy", "neutral", "surprised", "sad", "excited"]
 CameraMove = Literal["static", "push_in", "pull_out", "pan_left", "pan_right"]
 Position = Literal["left", "center", "right"]
@@ -29,7 +30,7 @@ Position = Literal["left", "center", "right"]
 KINDS = ("robot", "human", "creature")
 ENVIRONMENTS = ("cafe", "office", "street", "home", "park", "space", "lab", "city", "generic")
 TIMES = ("morning", "day", "evening", "night")
-ACTIONS = ("idle", "walk_in", "wave", "jump", "talk", "celebrate", "think")
+ACTIONS = ACTION_WORDS
 EMOTIONS = ("happy", "neutral", "surprised", "sad", "excited")
 CAMERAS = ("static", "push_in", "pull_out", "pan_left", "pan_right")
 POSITIONS = ("left", "center", "right")
@@ -135,6 +136,13 @@ def _enum(value: Any, allowed: tuple[str, ...], default: str) -> str:
         if a in v or (v and v in a and len(v) > 3):
             return a
     return default
+
+
+def _action(value: Any) -> str:
+    """An action word from the Director's vocabulary: exact, then by synonym ("sips coffee" -> drink), then a
+    substring match (the old rule, "walking_in" -> walk_in), else idle."""
+    text = str(value or "").strip()
+    return match_action(text) or _enum(text, ACTIONS, "idle")
 
 
 def _hex(value: Any, default: str) -> str:
@@ -254,7 +262,7 @@ def coerce_storyboard(
                 Placement(
                     character_id=cid,
                     position=_enum(p.get("position"), POSITIONS, "center"),  # type: ignore[arg-type]
-                    action=_enum(p.get("action"), ACTIONS, "idle"),  # type: ignore[arg-type]
+                    action=_action(p.get("action")),  # type: ignore[arg-type]
                     emotion=_enum(p.get("emotion"), EMOTIONS, "neutral"),  # type: ignore[arg-type]
                 )
             )

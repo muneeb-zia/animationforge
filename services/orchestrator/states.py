@@ -73,3 +73,4 @@ class PipelineState(BaseModel):
     final_output: dict[str, Any] = Field(default_factory=dict)
     # Which renderer produced the film and why ({"engine": "3d" | "2d" | "2d-fallback", "reason", ...})
     render: dict[str, Any] = Field(default_factory=dict)
+    motion: dict[str, Any] = Field(default_factory=dict)  # Phase 4: per-shot motion plan + foot QC

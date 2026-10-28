@@ -12,7 +12,7 @@ import math
 import bpy
 from mathutils import Euler, Matrix, Quaternion, Vector
 
-from forge_blender_runtime import face, motion
+from forge_blender_runtime import face, footlock, motion
 from forge_blender_runtime.characters import CharacterRig, rest_matrices
 
 
@@ -71,10 +71,11 @@ def bake_character(baker: Baker, rig: CharacterRig, actor: motion.Actor, *, fram
     previous: dict[str, Quaternion] = {}
     if rig.kind == "robot":
         brow_raise *= 0.6
+    poses = footlock.track(actor, fps=fps, frames=frames)  # the same track the foot-slide QC measures
     for i in range(frames):
         t = i / fps
         f = frame_start + i
-        pose = motion.pose_at(actor, t)
+        pose = poses[i]
         baker.vector(arm, "location", f, pose.location)
         baker.vector(arm, "rotation_euler", f, (0.0, 0.0, math.radians(pose.yaw)))
         baker.vector(arm, 'pose.bones["hips"].location', f, _local_vector(rests["hips"], pose.hips_offset))

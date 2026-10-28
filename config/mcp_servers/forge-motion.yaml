@@ -1,0 +1,48 @@
+# forge-motion — the motion library (architecture §6.6, Phase 4): CC0 Quaternius clips retargeted onto our
+# skeleton, per-shot motion planning (clips, blends, walk-ins at the measured stride speed), foot-sliding QC,
+# text-to-motion answered from the library, and video-to-motion (MediaPipe, optional).
+# Pure CPU: runs on every tier. Without it, or without a built library, shots use the procedural animator.
+name: forge-motion
+version: 0.1.0
+transport: stdio
+command: ["${PYTHON}", "-m", "forge_servers.motion"]
+
+license:
+  class: permissive
+  spdx: MIT
+  engine: "Quaternius Universal Animation Library 1 + 2 (CC0-1.0); MediaPipe (Apache-2.0, optional)"
+
+cost_tier: free_local
+min_tier: T0
+max_concurrency: 2
+gpu_mb: 0
+scores: {quality: 0.9, speed: 0.9, reliability: 0.95, consistency: 1.0}
+
+capabilities:
+  motion.plan:
+    tool: plan_shot
+    timeout_s: 120
+    cacheable: true
+  motion.qc:
+    tool: analyze_shot
+    timeout_s: 120
+    cacheable: true
+  motion.search:
+    tool: search_clips
+    timeout_s: 30
+  motion.clip:
+    tool: get_clip
+    timeout_s: 30
+  motion.text:
+    tool: text_to_motion
+    timeout_s: 60
+  motion.video:
+    tool: video_to_motion
+    timeout_s: 600
+    path_args: [video_path, out_path]
+    output_args: [out_path]
+
+healthcheck: {tool: health, interval_s: 30}
+sandbox:
+  allowed_paths: ["${DATA_DIR}/projects"]
+  network: false

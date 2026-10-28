@@ -95,14 +95,27 @@ assets:
     tags: [humanoid, rigged]
     license: {class: permissive, spdx: CC0-1.0, engine: "Quaternius 'Universal Base Characters' Standard (quaternius.com)"}
 
+  # Motion packs: Quaternius' own OpenGameArt account publishes the free Standard tiers as direct downloads
+  # (CC0; License.txt inside each zip). sha256 below = the files downloaded and inspected 2026-10-28
+  # (PROVIDER_VERIFICATION.md, Phase 4); OpenGameArt publishes no checksum, so ours is the pin.
   - id: quaternius-universal-animation-library-standard
     kind: motion_library
-    source: manual
-    inbox_glob: ["*Universal*Animation*Library*Standard*.zip", "*Universal*Animation*Library*.zip"]
-    page: https://quaternius.itch.io/universal-animation-library
-    instructions: >-
-      Same steps on this page: download the Standard (free) zip into animationforge/assets/inbox/.
+    source: url
+    url: https://opengameart.org/sites/default/files/universal_animation_librarystandard.zip
+    size_bytes: 14541205
+    sha256: 18ff1a7215f4852b320203e8aaf02a1578b5c8eef9027fbaedfcedc7b85a3ac2
     archive: zip
     dest: quaternius/universal-animation-library/
     tags: [humanoid, clips]
     license: {class: permissive, spdx: CC0-1.0, engine: "Quaternius 'Universal Animation Library' Standard (quaternius.com)"}
+
+  - id: quaternius-universal-animation-library-2-standard
+    kind: motion_library
+    source: url
+    url: https://opengameart.org/sites/default/files/universal_animation_library_2standard.zip
+    size_bytes: 10257419
+    sha256: ec0e40d6d78fe9aaad59e322f40865a8675c22f0745e291622e54520391a9217
+    archive: zip
+    dest: quaternius/universal-animation-library-2/
+    tags: [humanoid, clips]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Quaternius 'Universal Animation Library 2' Standard (quaternius.com)"}

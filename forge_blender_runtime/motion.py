@@ -16,6 +16,11 @@ Physical plausibility the eye notices: walking speed and leg phase are derived f
 the floor; jumps have anticipation, a ballistic arc and a landing squash.
 
 Angles are degrees in armature axes (see ``rig``); the root carries location and body yaw.
+
+**Library clips (Phase 4).** When the shot spec gives an actor a *motion block* (``clips``), layer 1 comes from
+retargeted motion-capture clips instead of the procedural actions; layers 2-4 still apply on top (a lighter
+idle, speech gestures when the clip leaves the arms free, gaze, blinks). A walk-in then moves the body along its
+own forward axis at the clip's measured stride speed, so the planted foot stays planted.
 """
 
 from __future__ import annotations
@@ -23,7 +28,10 @@ from __future__ import annotations
 import math
 import random
 from dataclasses import dataclass, field
+from functools import lru_cache
+from typing import Any
 
+from forge_blender_runtime import clips
 from forge_blender_runtime.rig import EYE_HEIGHT, LEG_LENGTH, SCALE
 
 Euler = tuple[float, float, float]
@@ -33,6 +41,8 @@ STRIDE = 0.9          # metres per full gait cycle (two steps)
 WALK_SPEED = 1.15     # m/s, a relaxed cartoon walk
 ENTRY_DISTANCE = 3.4  # how far off-mark a walk-in starts
 CHEAT_YAW = 32.0      # two characters "facing" each other still open up towards the camera
+TRAVEL_YAW = 68.0     # a walk-in is mostly in profile but opened up so we still see the face
+PATH_DT = 1 / 120     # integration step of a library walk-in's path (s)
 
 
 @dataclass
@@ -47,6 +57,7 @@ class Actor:
     gaze: tuple[float, float, float] | None = None  # world point to look at
     kind: str = "human"                 # robot moves stiffer, creature bouncier
     seed: int = 0
+    motion: dict[str, Any] | None = None  # library motion block (``clips``); None = procedural action
 
 
 @dataclass
@@ -276,7 +287,85 @@ def gaze_angles(actor: Actor, body_loc: tuple[float, float, float], body_yaw: fl
 # ── main entry ──────────────────────────────────────────
 
 
+def forward(yaw: float) -> tuple[float, float]:
+    """The floor direction a body turned *yaw* degrees faces (0 = towards -Y, the camera)."""
+    return math.sin(math.radians(yaw)), -math.cos(math.radians(yaw))
+
+
+def _heading(t: float, travel: dict[str, Any], yaw0: float, yaw1: float) -> float:
+    """Body yaw on a walk-in: the travel direction, turning to the final facing during the last steps."""
+    turn = float(travel.get("turn", 0.0))
+    end = float(travel["end"])
+    if turn <= 0:
+        return yaw0 if t < end else yaw1
+    return yaw0 + (yaw1 - yaw0) * smoothstep((t - (end - turn)) / turn)
+
+
+@lru_cache(maxsize=128)
+def _path(segments: tuple, fade: float, end: float, turn: float, yaw0: float,
+          yaw1: float) -> tuple[tuple[float, float], ...]:
+    """Displacement every PATH_DT from the start: along the body's own forward axis at the speed the blended
+    clips step (``clips.speed_at``), turning during the last steps, so a planted foot stays planted through the
+    run, the run-to-walk, the walk-to-stand and the turn."""
+    block = {"fade": fade, "segments": [dict(s) for s in segments]}
+    travel = {"end": end, "turn": turn}
+    pts = [(0.0, 0.0)]
+    x = y = 0.0
+    for i in range(int(math.ceil(end / PATH_DT))):
+        tm = (i + 0.5) * PATH_DT  # midpoint rule
+        v = clips.speed_at(block, tm)
+        fx, fy = forward(_heading(tm, travel, yaw0, yaw1))
+        x, y = x + fx * v * PATH_DT, y + fy * v * PATH_DT
+        pts.append((x, y))
+    return tuple(pts)
+
+
+def _key(segments: list[dict[str, Any]]) -> tuple:
+    """Hashable timing of the segments (all the path depends on)."""
+    return tuple(tuple(sorted((k, v) for k, v in s.items() if k != "clip")) for s in segments)
+
+
+def travel_path(actor: Actor, t: float) -> tuple[tuple[float, float, float], float]:
+    """(location, yaw) of a library walk-in: a path that ends exactly on the mark, facing the final direction."""
+    travel = actor.motion["travel"] if actor.motion else None
+    x, y, z = actor.mark
+    if not travel:
+        return (x, y, z), actor.facing_yaw
+    side = float(travel.get("side") or entry_side(actor))  # the planner picks a side with nobody in the way
+    yaw0, yaw1 = -side * TRAVEL_YAW, actor.facing_yaw
+    block = actor.motion or {}
+    pts = _path(_key(block["segments"]), float(block.get("fade", 0.3)), float(travel["end"]),
+                float(travel.get("turn", 0.0)), yaw0, yaw1)
+    f = min(max(t, 0.0) / PATH_DT, len(pts) - 1)
+    i = min(int(f), len(pts) - 2) if len(pts) > 1 else 0
+    u = f - i
+    px = pts[i][0] + (pts[min(i + 1, len(pts) - 1)][0] - pts[i][0]) * u
+    py = pts[i][1] + (pts[min(i + 1, len(pts) - 1)][1] - pts[i][1]) * u
+    total = pts[-1]
+    return (x - total[0] + px, y - total[1] + py, z), _heading(t, travel, yaw0, yaw1)
+
+
+def _library_pose(actor: Actor, t: float) -> Pose:
+    block = actor.motion or {}
+    joints, hips = clips.evaluate(block, t)
+    j: dict[str, Euler] = dict(joints)
+    loc, yaw = travel_path(actor, t)
+    stiff = 0.4 if actor.kind == "robot" else 1.0
+    # the clip breathes and shifts its weight itself; add only a little head drift so two characters playing the
+    # same loop never look like copies
+    _add(j, "head", 1.2 * _noise(t, actor.seed + 1, 0.11), 1.0 * _noise(t, actor.seed + 2, 0.09),
+         1.5 * _noise(t, actor.seed + 4, 0.07), w=stiff)
+    _talk_gestures(j, t, actor, 1.0, float(block.get("arms_busy", 1.0)))
+    head, eyes = gaze_angles(actor, loc, yaw)
+    _add(j, "head", *head)
+    _add(j, "eye.L", *eyes)
+    _add(j, "eye.R", *eyes)
+    return Pose(location=loc, yaw=yaw, joints=j, hips_offset=hips)
+
+
 def pose_at(actor: Actor, t: float) -> Pose:
+    if actor.motion:
+        return _library_pose(actor, t)
     j: dict[str, Euler] = {}
     x, y, z = actor.mark
     yaw = actor.facing_yaw

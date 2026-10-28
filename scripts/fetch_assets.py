@@ -6,11 +6,13 @@ Usage:
 
 Guarantees (same as scripts/fetch_models.py)
 * Licence gate: entries whose licence COMMERCIAL_MODE forbids are refused.
-* Integrity: size + the publisher's md5 (when published) are checked; the sha256 is pinned on first install
-  in config/assets.lock.json and enforced from then on, so a file swapped upstream is refused, not used.
+* Integrity: size + the publisher's md5 (when published) are checked; a sha256 written in assets.yaml (verified
+  when the entry was added) is enforced; otherwise the sha256 is pinned on first install in
+  config/assets.lock.json and enforced from then on. A file swapped upstream is refused, not used.
 * Archives are unpacked with zip-slip / zip-bomb checks, into a staging dir first.
 * ``ASSET_LIBRARY/manifest.json`` lists exactly what is installed (id, kind, path, sha256, tags, licence);
   forge-blender reads only that file.
+* Installing a motion pack (re)builds the retargeted motion library (scripts/build_motion_library.py).
 """
 
 from __future__ import annotations
@@ -50,6 +52,7 @@ class AssetSpec(BaseModel):
     tags: list[str] = []
     url: str | None = None
     md5: str | None = None
+    sha256: str | None = None  # verified when the entry was written; enforced on every install
     size_bytes: int | None = None
     inbox_glob: list[str] = []
     page: str | None = None
@@ -134,16 +137,39 @@ def fetch_url(spec: AssetSpec) -> bool:
         part.unlink()
         return False
     digest = sha256_of(part)
+    if spec.sha256 and digest != spec.sha256:
+        print(f"  FAILED  {spec.id}: sha256 {digest} differs from the one in assets.yaml. NOT installed.")
+        part.unlink()
+        return False
     if not _pin(spec, digest):
         print(f"  FAILED  {spec.id}: sha256 {digest} differs from the pinned one. NOT installed.")
         part.unlink()
         return False
+    if spec.archive:
+        files = _unpack(spec, part)
+        part.unlink()
+        _record(spec, digest, spec.dest, {"archive": Path(spec.url or "").name, "files": len(files),
+                                          "formats": sorted({Path(f).suffix.lower() for f in files})})
+        print(f"  done    {spec.id}  ({len(files)} files)")
+        return True
     dest = library() / spec.dest
     dest.parent.mkdir(parents=True, exist_ok=True)
     shutil.move(str(part), dest)
     _record(spec, digest, spec.dest)
     print(f"  done    {spec.id}")
     return True
+
+
+def _unpack(spec: AssetSpec, archive: Path) -> list[str]:
+    """Extract (zip-slip / zip-bomb checked) into staging, then swap into place. Returns the file list."""
+    dest = library() / spec.dest
+    staging = library() / ".downloads" / f"{spec.id}.unpack"
+    shutil.rmtree(staging, ignore_errors=True)
+    safe_extract(archive, staging, "zip")
+    shutil.rmtree(dest, ignore_errors=True)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(staging), dest)
+    return sorted(p.relative_to(dest).as_posix() for p in dest.rglob("*") if p.is_file())
 
 
 def find_inbox(spec: AssetSpec, inbox: Path = INBOX) -> Path | None:
@@ -162,21 +188,21 @@ def ingest_manual(spec: AssetSpec, inbox: Path = INBOX) -> bool | None:
     if src is None:
         return None
     digest = sha256_of(src)
-    if not _pin(spec, digest):
+    if (spec.sha256 and digest != spec.sha256) or not _pin(spec, digest):
         print(f"  FAILED  {spec.id}: {src.name} differs from the pinned sha256. NOT installed.")
         return False
-    dest = library() / spec.dest
-    staging = library() / ".downloads" / f"{spec.id}.unpack"
-    shutil.rmtree(staging, ignore_errors=True)
-    safe_extract(src, staging, "zip")
-    shutil.rmtree(dest, ignore_errors=True)
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    shutil.move(str(staging), dest)
-    files = sorted(str(p.relative_to(dest)).replace("\\", "/") for p in dest.rglob("*") if p.is_file())
+    files = _unpack(spec, src)
     _record(spec, digest, spec.dest, {"archive": src.name, "files": len(files),
                                       "formats": sorted({Path(f).suffix.lower() for f in files})})
     print(f"  done    {spec.id}  ({len(files)} files from {src.name})")
     return True
+
+
+def build_motion_library() -> int:
+    """Retarget the installed motion packs into the clip library (needs Blender; skipped with a note if absent)."""
+    from scripts.build_motion_library import main as build
+
+    return build([])
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -213,6 +239,8 @@ def main(argv: list[str] | None = None) -> int:
                 ok = res and ok
     for s in waiting:
         print(f"  manual  {s.id}: not in {INBOX} yet (optional).\n          {s.instructions}")
+    if any(s.kind == "motion_library" and installed(s) for s in specs):
+        build_motion_library()  # checks its own fingerprint: a no-op when nothing changed
     return 0 if ok else 1
 
 

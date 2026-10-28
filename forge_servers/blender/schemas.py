@@ -7,16 +7,22 @@ more fields than the 3D builder reads); everything else is strict.
 
 from __future__ import annotations
 
+import math
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+
+from forge_blender_runtime.retarget import CLIP_FORMAT, CLIP_JOINTS
+from services.motion.vocabulary import ACTION_WORDS, PROCEDURAL
 
 HexColor = Annotated[str, StringConstraints(pattern=r"^#[0-9A-Fa-f]{6}$")]
 Slug = Annotated[str, StringConstraints(pattern=r"^[a-z0-9][a-z0-9_\-]*$", max_length=64)]
 Target = Annotated[str, StringConstraints(pattern=r"^([a-z0-9][a-z0-9_\-]*\.(head|body|feet)|set\.center|camera)$")]
 Vec3 = tuple[float, float, float]
 Style = Literal["pixar_like", "toon", "clay"]
-Action = Literal["idle", "walk_in", "wave", "jump", "talk", "celebrate", "think"]
+Action = Literal[*ACTION_WORDS]  # type: ignore[valid-type]  # the Director's vocabulary (services.motion)
+ProceduralAction = Literal[*PROCEDURAL]  # type: ignore[valid-type]
+MAX_CLIP_FRAMES = 3000
 Emotion = Literal["neutral", "happy", "sad", "surprised", "excited", "angry", "afraid", "thinking"]
 Shape = Literal["A", "B", "C", "D", "E", "F", "G", "H", "X"]
 
@@ -70,6 +76,78 @@ class CameraSpec(BaseModel):
     dof: dict | None = None
 
 
+class ClipData(BaseModel):
+    """A retargeted clip (``animationforge.clip/1``) inlined in a shot: bounded and shape-checked."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    format: Literal[CLIP_FORMAT]  # type: ignore[valid-type]
+    fps: float = Field(gt=0, le=240)
+    loop: bool = False
+    frames: int = Field(ge=1, le=MAX_CLIP_FRAMES)
+    joints: list[str] = Field(min_length=1, max_length=len(CLIP_JOINTS))
+    rot: list[list[float]]
+    hips: list[Vec3]
+    travel_speed: float = Field(0.0, ge=0, le=20)
+
+    @model_validator(mode="after")
+    def _shape(self) -> ClipData:
+        unknown = sorted(set(self.joints) - set(CLIP_JOINTS))
+        if unknown:
+            raise ValueError(f"clip animates unknown joints {unknown}")
+        if len(self.rot) != self.frames or len(self.hips) != self.frames:
+            raise ValueError("clip rot/hips must have one row per frame")
+        width = 3 * len(self.joints)
+        for row in self.rot:
+            if len(row) != width or not all(math.isfinite(v) for v in row):
+                raise ValueError(f"every clip row must hold {width} finite angles")
+        return self
+
+
+class Segment(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    clip: str = Field(max_length=64)
+    start: float = Field(ge=0, le=600)
+    end: float = Field(ge=0, le=600)
+    offset: float = Field(0.0, ge=-600, le=600)
+    open_end: bool = False
+    speed: float = Field(0.0, ge=0, le=20)
+    fade_in: float | None = Field(None, ge=0, le=5)
+    fade_out: float | None = Field(None, ge=0, le=5)
+
+
+class Travel(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    end: float = Field(gt=0, le=600)
+    turn: float = Field(0.0, ge=0, le=10)
+    side: Literal[-1, 1] | None = None  # enter from the left (-1) or right (+1) of the mark
+
+
+class MotionBlock(BaseModel):
+    """Library motion for one actor (``services.motion.planner``); played by ``forge_blender_runtime.clips``."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    action: str = Field(max_length=64)
+    source: Literal["library", "video", "generated"] = "library"
+    clips: dict[Annotated[str, StringConstraints(max_length=64)], ClipData] = Field(min_length=1, max_length=4)
+    segments: list[Segment] = Field(min_length=1, max_length=8)
+    fade: float = Field(0.3, ge=0, le=5)
+    travel: Travel | None = None
+    arms_busy: float = Field(1.0, ge=0, le=1)
+
+    @model_validator(mode="after")
+    def _segments(self) -> MotionBlock:
+        for s in self.segments:
+            if s.clip not in self.clips:
+                raise ValueError(f"segment plays clip '{s.clip}', which the block does not contain")
+            if s.end < s.start:
+                raise ValueError("segment end must be >= start")
+        return self
+
+
 class ActorSpec(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -77,6 +155,8 @@ class ActorSpec(BaseModel):
     mark: Vec3 = (0.0, 0.0, 0.0)
     facing: str = "camera"
     action: Action = "idle"
+    procedural: ProceduralAction | None = None  # stand-in when no library clip is attached (and for 2D)
+    motion: MotionBlock | None = None
     emotion: Emotion = "neutral"
     gaze: Target | None = "camera"
 
@@ -122,4 +202,12 @@ class ShotSpec(BaseModel):
     def runtime(self) -> dict:
         doc = self.model_dump(mode="json")
         doc["environment"] = self.environment.runtime()
+        for actor in doc["actors"]:  # absent, not null: the runtime then uses the procedural animator
+            for key in ("motion", "procedural"):
+                if actor.get(key) is None:
+                    actor.pop(key, None)
+            for seg in (actor.get("motion") or {}).get("segments", []):  # unset fades mean "the block's fade"
+                for key in ("fade_in", "fade_out"):
+                    if seg.get(key) is None:
+                        seg.pop(key, None)
         return doc

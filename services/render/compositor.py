@@ -17,6 +17,7 @@ from typing import Any
 
 from PIL import Image, ImageDraw
 
+from services.motion.vocabulary import PROCEDURAL, procedural_for
 from services.render.backgrounds import build_background
 from services.render.characters import Identity, Pose, draw_character, draw_shadow, hex_rgb
 from services.render.ffmpeg import ffmpeg_exe
@@ -103,7 +104,7 @@ class Renderer:
         if n_chars > 1:
             po.look = 0.7 if tx < self.rw / 2 else -0.7
 
-        act = pl["action"]
+        act = pl["action"] if pl["action"] in PROCEDURAL else procedural_for(pl["action"])  # 2D repertoire
         if act == "walk_in":
             wd = max(0.8, min(1.6, dur * 0.45))
             p = t / wd

@@ -39,6 +39,10 @@ dependencies = [
 # time. NOTE: phonemizer (GPL-3.0) and espeakng-loader (bundles espeak-ng, GPL-3.0) load inside the
 # forge-audio server process only — see docs/LICENSING.md.
 audio = ["kokoro-onnx==0.6.1", "onnxruntime==1.30.0"]
+# Video-to-motion for forge-motion (MediaPipe Pose, Apache-2.0; BlazePose GHUM 3D model card: Apache-2.0).
+# Audited with scripts/audit_deps.py: every dependency is permissive (Apache/BSD/MIT/PSF/MPL-2.0); the four
+# pinned below replace releases younger than 30 days that the resolver would otherwise pick.
+motion = ["mediapipe==1.1.0", "absl-py==2.5.0", "fonttools==4.66.0", "python-dateutil==2.9.0.post0"]
 # Scale-out stack (docker-compose): Postgres, Celery workers, MinIO
 postgres = ["asyncpg>=0.29,<1", "alembic>=1.13,<2"]
 celery = ["celery[redis]>=5.4,<6", "redis>=5,<7"]

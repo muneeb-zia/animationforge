@@ -18,12 +18,12 @@ from typing import Any
 
 from services.ir.from_storyboard import storyboard_to_ir
 from services.ir.models import AnimationIR
+from services.motion.vocabulary import ACTION_OF_CLIP, procedural_for
 from services.story.schemas import Storyboard
 
 STYLES_3D = ("pixar_like", "toon", "clay")
 IDENTITY_KEYS = ("kind", "primary", "secondary", "accent", "skin", "hair", "hair_style", "accessories", "seed",
                  "name")
-_ACTION_OF_CLIP = {"talk_gesture": "talk"}
 
 
 def build_ir(story: Mapping[str, Any], timeline: Mapping[str, Any], *, project_id: str,
@@ -67,9 +67,11 @@ def shot_spec(ir: AnimationIR, shot_index: int, timeline: Mapping[str, Any],
         emotion = next((t for t in a.tracks if t.type == "emotion"), None)
         gaze = next((t for t in a.tracks if t.type == "gaze"), None)
         name = clip.clip.rsplit("/", 1)[-1] if clip else "idle"
+        action = ACTION_OF_CLIP.get(name, "idle")
         actors.append({
             "character": a.character, "mark": list(a.mark), "facing": a.facing,
-            "action": _ACTION_OF_CLIP.get(name, name), "emotion": emotion.value if emotion else "neutral",
+            "action": action, "procedural": procedural_for(action),
+            "emotion": emotion.value if emotion else "neutral",
             "gaze": gaze.target if gaze else "camera",
         })
 

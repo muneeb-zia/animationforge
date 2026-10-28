@@ -175,3 +175,18 @@ models:
     optional: true
     gated: true
     license: {class: permissive, spdx: MIT, engine: "ComfyUI loads the weights (external process)", weights_class: non-commercial, weights_spdx: LicenseRef-FLUX.1-dev-Non-Commercial}
+
+  # ── Phase 4: video-to-motion (forge-motion, optional `.[motion]` extra) ──
+  # Versioned path "/float16/1/" (2023-04-28), not "/latest/": the two currently differ in content. The download
+  # matched the md5 Google Cloud Storage publishes for the object (x-goog-hash). Model card (BlazePose GHUM 3D):
+  # Apache-2.0. Out of scope per the card: several people in one frame, people farther than ~4 m away.
+  - id: mediapipe-pose-landmarker-full
+    title: MediaPipe Pose Landmarker (full, fp16)
+    purpose: forge-motion video_to_motion — 33 3D body landmarks per frame from an ordinary video
+    url: https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task
+    sha256: 5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1
+    sha256_source: release-digest
+    size_bytes: 9398198
+    dest: mediapipe/pose_landmarker_full.task
+    optional: true
+    license: {class: permissive, spdx: Apache-2.0, engine: "MediaPipe Tasks (Apache-2.0)"}

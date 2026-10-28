@@ -111,6 +111,19 @@ Events: `stage.started` / `stage.completed`, `job.progress` (per-provider, with 
 
 Tests that need Ollama, Kokoro, Rhubarb or an OS voice skip themselves when those are absent.
 
+## 8b. Motion (Phase 4)
+
+| Command | What it does |
+|---|---|
+| `python scripts/fetch_assets.py` | Downloads the CC0 Quaternius packs (sha256-pinned) and builds the motion library (needs Blender) |
+| `python scripts/build_motion_library.py [--force] [--list]` | Rebuild / list the retargeted clips (`ASSET_LIBRARY/motion/`); a no-op when nothing changed |
+| `pip install -e ".[motion]"` then `python scripts/fetch_models.py --only mediapipe-pose-landmarker-full` | Optional: video-to-motion (MediaPipe, CPU) |
+
+Symptoms: **"Motion library unavailable"** warning → forge-motion is disabled or the library is not built (`fetch_assets.py`).
+**"Foot-sliding QC failed for shot_3 pip (walk_in)"** → open the manifest's `motion` report: `source: procedural` means the
+library lacked the clip (or is missing) and the Phase-2 walk was used; a library clip failing is a bug worth a report.
+No new settings: forge-motion reads `ASSET_LIBRARY` and `MODELS_DIR`.
+
 ## 8a. Settings added in Phase 3
 
 | Variable | Default | Meaning |

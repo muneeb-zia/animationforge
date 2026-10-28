@@ -13,22 +13,14 @@ from collections.abc import Mapping
 from typing import Any
 
 from services.ir.models import AnimationIR
+from services.motion.vocabulary import ACTION_CLIPS
 from services.shot import LINE_GAP, LINE_LEAD_IN, resolution_for
 from services.story.schemas import Shot, Storyboard, estimate_speech_seconds
 
 FPS = 24
 RENDER_HEIGHT = 720
 
-# Every Director action word must resolve to a clip (Phase 4 replaces these with real library clips).
-ACTION_CLIPS: dict[str, str] = {
-    "idle": "motion://lib/idle",
-    "walk_in": "motion://lib/walk_in",
-    "wave": "motion://lib/wave",
-    "jump": "motion://lib/jump",
-    "talk": "motion://lib/talk_gesture",
-    "celebrate": "motion://lib/celebrate",
-    "think": "motion://lib/think",
-}
+# Every Director action word resolves to a clip URI (services.motion.vocabulary; Phase 4 acceptance).
 
 MARK_X = {"left": -1.5, "center": 0.0, "right": 1.5}
 LIGHTING = {"morning": "soft_morning", "day": "neutral_day", "evening": "warm_key_cool_rim", "night": "moonlit_rim"}

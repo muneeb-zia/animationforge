@@ -1,0 +1,61 @@
+# Motion library (architecture §6.6, Phase 4): which clips are taken from which CC0 pack, retargeted onto our
+# canonical skeleton by `python scripts/build_motion_library.py` (run automatically by fetch_assets.py).
+#
+# packs:  an installed asset (config/assets.yaml) + the file inside it + the skeleton mapping
+#         (forge_blender_runtime/retarget.py RIGS) — verified by importing both packs into Blender 5.2.
+# clips:  id (what the vocabulary and the IR use), the pack's action name, loop or one-shot, whether it is a
+#         locomotion cycle whose stride speed must be measured (travel), and search tags.
+#
+# The Director's words -> these clip ids live in services/motion/vocabulary.py; tests check every id exists here.
+
+schema: animationforge.motion_library/1
+
+packs:
+  ual1:
+    asset: quaternius-universal-animation-library-standard
+    file: "Animation Library[Standard]/Godot/AnimationLibrary_Godot_Standard.glb"
+    rig: quaternius-ual1
+  ual2:
+    asset: quaternius-universal-animation-library-2-standard
+    file: "Universal Animation Library 2 [Standard]/Unreal-Godot/UAL2_Standard.glb"
+    rig: quaternius-ual2
+
+clips:
+  # ── used by the Director's vocabulary ──
+  - {id: idle,        pack: ual1, action: Idle_Loop,              loop: true,  tags: [idle, stand, wait, breathe]}
+  - {id: talk,        pack: ual1, action: Idle_Talking_Loop,      loop: true,  tags: [talk, speak, conversation, gesture]}
+  - {id: walk,        pack: ual1, action: Walk_Loop,              loop: true,  travel: true, tags: [walk, enter, arrive, stroll]}
+  - {id: jog,         pack: ual1, action: Jog_Fwd_Loop,           loop: true,  travel: true, tags: [run, jog, hurry, rush]}
+  - {id: dance,       pack: ual1, action: Dance_Loop,             loop: true,  tags: [dance, party, groove, celebrate]}
+  - {id: crouch,      pack: ual1, action: Crouch_Idle_Loop,       loop: true,  tags: [crouch, hide, squat, sneak]}
+  - {id: interact,    pack: ual1, action: Interact,               loop: false, tags: [interact, press, button, use, operate]}
+  - {id: pick_up,     pack: ual1, action: PickUp_Table,           loop: false, tags: [pick up, grab, take, collect]}
+  - {id: push,        pack: ual1, action: Push_Loop,              loop: true,  tags: [push, shove, heave]}
+  - {id: flinch,      pack: ual1, action: Hit_Chest,              loop: false, tags: [flinch, startled, recoil, hit]}
+  - {id: repair,      pack: ual1, action: Fixing_Kneeling,        loop: false, tags: [repair, fix, kneel, tinker]}
+  - {id: nod,         pack: ual2, action: "Yes",                  loop: true,  tags: [nod, "yes", agree]}
+  - {id: shake_head,  pack: ual2, action: Idle_No_Loop,           loop: true,  tags: ["no", shake head, disagree, refuse]}
+  - {id: fold_arms,   pack: ual2, action: Idle_FoldArms_Loop,     loop: true,  tags: [fold arms, impatient, skeptical, wait]}
+  - {id: phone_call,  pack: ual2, action: Idle_TalkingPhone_Loop, loop: true,  tags: [phone, call, telephone, talk]}
+  - {id: eat,         pack: ual2, action: Consume,                loop: false, tags: [eat, drink, sip, taste]}
+  - {id: throw,       pack: ual2, action: OverhandThrow,          loop: false, tags: [throw, toss, pitch]}
+  # ── searchable extras (text-to-motion falls back to searching these) ──
+  - {id: walk_formal, pack: ual1, action: Walk_Formal_Loop,       loop: true,  travel: true, tags: [walk, formal, proud, march]}
+  - {id: sprint,      pack: ual1, action: Sprint_Loop,            loop: true,  travel: true, tags: [sprint, flee, race, run fast]}
+  - {id: crouch_walk, pack: ual1, action: Crouch_Fwd_Loop,        loop: true,  travel: true, tags: [sneak, tiptoe, crouch walk]}
+  - {id: sit_idle,    pack: ual1, action: Sitting_Idle_Loop,      loop: true,  tags: [sit, seated, rest]}
+  - {id: sit_talk,    pack: ual1, action: Sitting_Talking_Loop,   loop: true,  tags: [sit, talk, seated conversation]}
+  - {id: hit_head,    pack: ual1, action: Hit_Head,               loop: false, tags: [ouch, bump head, dizzy]}
+  - {id: roll,        pack: ual1, action: Roll,                   loop: false, tags: [roll, dodge, tumble]}
+  - {id: punch,       pack: ual1, action: Punch_Jab,              loop: false, tags: [punch, jab, box]}
+  - {id: spell,       pack: ual1, action: Spell_Simple_Shoot,     loop: false, tags: [magic, cast spell, zap]}
+  - {id: open_chest,  pack: ual2, action: Chest_Open,             loop: false, tags: [open box, open chest, look inside]}
+  - {id: plant_seed,  pack: ual2, action: Farm_PlantSeed,         loop: false, tags: [plant, garden, seed]}
+  - {id: water_plants, pack: ual2, action: Farm_Watering,         loop: false, tags: [water plants, watering can, garden]}
+  - {id: harvest,     pack: ual2, action: Farm_Harvest,           loop: false, tags: [harvest, gather, pick crops]}
+  - {id: carry_walk,  pack: ual2, action: Walk_Carry_Loop,        loop: true,  travel: true, tags: [carry, deliver, walk with box]}
+  - {id: chop_wood,   pack: ual2, action: TreeChopping_Loop,      loop: true,  tags: [chop, axe, wood]}
+  - {id: get_up,      pack: ual2, action: LayToIdle,              loop: false, tags: [get up, wake up, stand up]}
+  - {id: knockback,   pack: ual2, action: Hit_Knockback,          loop: false, tags: [knocked back, stumble, pushed]}
+  - {id: shamble,     pack: ual2, action: Zombie_Walk_Fwd_Loop,   loop: true,  travel: true, tags: [zombie, shamble, tired walk]}
+  - {id: lantern,     pack: ual2, action: Idle_Lantern_Loop,      loop: true,  tags: [lantern, explore, dark]}

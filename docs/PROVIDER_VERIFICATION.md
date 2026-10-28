@@ -82,6 +82,24 @@ sha256 was re-checked programmatically against the publishers' APIs (a hand-tran
 | `lalanikarim/comfy-mcp-server` | https://github.com/lalanikarim/comfy-mcp-server | no releases, 18 commits, 46 stars | MIT | n/a | permissive | T1 | Two tools (`generate_image`, `generate_prompt`); one workflow file chosen by environment variable; polls for completion | **not adopted** |
 | IP-Adapter, Depth-Anything preprocessors | — | — | — | not read | — | — | Both need **third-party custom nodes**, which we run ComfyUI without (`--disable-all-custom-nodes`: arbitrary code); depth-model licences differ per size (some non-commercial). Cross-view consistency stays with the Blender turnaround | **not adopted** in Phase 3 |
 
+## Verified (Phase 4)
+
+Date 2026-10-28. Machine: RTX 3050 Laptop 4 GB, Windows 11, Blender 5.2.2. Every pack below was downloaded, its licence
+file read from inside the archive, and imported into Blender to list its real actions and bones.
+
+| name | url | version/commit | code licence | weights / data licence | class | tier | verified | status | date |
+|---|---|---|---|---|---|---|---|---|---|
+| **Quaternius Universal Animation Library** (Standard) | https://opengameart.org/content/universal-animation-library (posted by Quaternius' own account; same pack as quaternius.com / itch.io) | `universal_animation_librarystandard.zip`, 14,541,205 B, sha256 `18ff1a72…3ac2` (OpenGameArt publishes no checksum: ours is the pin) | n/a | **CC0-1.0** (`License.txt` inside the zip) | permissive | T0 | 46 actions on a 53-bone Rigify rig (`DEF-*`), 24 fps; in-place loops; Walk_Loop's planted foot moves 1.08 m/s backwards (in place), Jog_Fwd_Loop is 22.4 frames long (not a whole number) | **adopted** (script download) | 2026-10-28 |
+| **Quaternius Universal Animation Library 2** (Standard) | https://opengameart.org/content/universal-animation-library-2 | `universal_animation_library_2standard.zip`, 10,257,419 B, sha256 `ec0e40d6…9217` | n/a | **CC0-1.0** (`License.txt`) | permissive | T0 | 43 actions on a 65-bone UE-mannequin-named rig (`pelvis`, `thigh_l` …) with the *same rest geometry* as UAL 1 | **adopted** | 2026-10-28 |
+| **MediaPipe** (Python) | https://pypi.org/project/mediapipe/ | **1.1.0** (2026-10-06, 21 days; 1.2.0 was 1 day old), `py3-none-win_amd64` wheel (Python 3.13 OK) | Apache-2.0 | — | permissive | T0 (CPU) | `mediapipe.tasks.python.vision.PoseLandmarker` in VIDEO mode, 33 world landmarks; audited deps all permissive (opencv-contrib-python 5.0.0.93 Apache-2.0, matplotlib PSF, sounddevice MIT, certifi MPL-2.0 …); four transitive releases younger than 30 days were pinned to aged ones (`.[motion]` extra) | **adopted** (optional extra) | 2026-10-28 |
+| **Pose Landmarker (full, fp16)** = BlazePose GHUM 3D | https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/**1**/pose_landmarker_full.task | 9,398,198 B, sha256 `5134a3aa…11b1`; md5 equals the `x-goog-hash` Google Cloud Storage publishes | — | **Apache-2.0** (official model card PDF on storage.googleapis.com, read 2026-10-28) | permissive | T0 | single person, < ~4 m from the camera (out-of-scope per the card); `/latest/` currently serves a *different* file of the same size, so we pin `/1/` | **adopted** (optional) | 2026-10-28 |
+| MoMask / MDM (text-to-motion) | github.com/EricGuo5513/momask-codes, MDM | code MIT | trained on HumanML3D, derived from **AMASS**: "prohibits the use of the Dataset to train methods/algorithms/neural networks/etc. for commercial use of any kind" (amass.is.tue.mpg.de/license.html) | — | non-commercial | T2 | licence text read; nothing installed | **rejected** | 2026-10-28 |
+| HY-Motion 1.0 (Tencent, text-to-motion) | huggingface.co/tencent/HY-Motion-1.0 | 1.0 / Lite, ~6 GB | Tencent HY-Motion 1.0 **Community** License | same | community + territorial | T3 | LICENSE.txt read: Territory "excluding the European Union, United Kingdom and South Korea", licence needed above 1 M monthly active users, outputs may not train other models | **rejected** (a product sold globally cannot exclude the EU/UK) | 2026-10-28 |
+
+Text-to-motion therefore has **no adoptable generative model**; `forge-motion` answers `text_to_motion` from the library
+(vocabulary, then tags) and says so in every response (`generator: "library-search"`). Revisit when a model trained on
+commercially licensed motion appears.
+
 ## Findings that changed the plan
 
 1. **`mcp` 2.x is a different API from 1.x.** `mcp.server.fastmcp` now raises `ModuleNotFoundError`;
@@ -218,13 +236,66 @@ sha256 was re-checked programmatically against the publishers' APIs (a hand-tran
 | ComfyUI and Blender requested at the same moment | the budget never leased more than 3000 MB at once (they would add up to 3900 > 3686 allowed): they took turns; no out-of-memory; peak 2.9 GB of 4 GB |
 | Picture quality (looked at) | three clearly different options per character; the extracted palette matches the picture. Known SD 1.5 weaknesses: some options are close-ups or cropped, hands are poor, and colour words in the prompt (a "blue raincoat") are not always obeyed — the palette step makes the *picture* decide the colours, not the prompt |
 
+### Phase 4 findings (motion)
+
+29. **Retargeting needs two rules, not one.** Quaternius rests in a T-pose, our toy skeleton hangs its arms; copying bone
+    rotations would put our arms horizontal at rest. Torso and head copy rotations *relative to rest* (`rot`), limbs
+    *point where the source segment points* (`dir`), applied on top of the parent so a limb never flips its roll.
+    Proved by round trip: random poses retargeted onto the same skeleton land every joint within 1e-6.
+30. **Loops are not a whole number of frames.** Quaternius' jog is 22.4 frames; sampling whole frames gave it the wrong
+    period and a pop at the wrap. Clips are sampled at their exact length with Blender sub-frames.
+31. **"Drop the duplicated end frame" dropped a real one.** The slow idle loop's last two frames differ by < 0.5°. With
+    exact-period sampling there is no duplicate; the rule is gone (regression test).
+32. **A rigid foot must follow the source's toe *tip*.** Aimed at the ball, our one-piece shoe poked through the floor
+    whenever the source rolled onto its toes and dragged its tip at the start of every swing (1 m/s, 4 frames a step).
+33. **The source floor estimate can read below zero.** Ankle/toe heights relative to rest dip a few cm while a foot rolls;
+    unclamped, the retargeted walk sank 5.7 cm into the floor every step. A real foot is never under the floor: clamped.
+34. **The Phase-2 procedural walk skates — the Phase-2 report said it did not.** Nothing measured it then. The new foot QC
+    does: planted-foot slide p95 ≈ 0.66 m/s, pivot slip 7 m/s, soles 7.5 cm below the floor. With the motion library
+    installed (now the default install) walk-ins use mocap clips that pass; the procedural walk remains the T0 / no-library
+    fallback and the QC reports it on every shot that uses it (roadmap item).
+35. **A blend of ground-locked poses is not ground-locked.** Walk-to-stand and run-to-walk cross-fades dipped toes 5 cm and
+    slid them at 3 m/s. Fixes, in order of how much they helped: the body moves at the *blended speed of the clips* (a game
+    locomotion "blend space"); hand-overs happen at the cycle phase whose feet best match the next clip *with both feet
+    down*; a run brakes through walking steps; and a **foot lock** (floor clamp + two-bone IK) pins planted feet. Three
+    lock designs failed first and each is now a test: pinning the sole midpoint cancelled the heel-to-toe roll (15 cm of
+    false correction); treating every near-floor toe as a step pinned swinging toes; and a straight leg's IK bent its knee
+    *backwards* (the bend plane must come from the current leg, and a straight leg bends the way the body faces).
+36. **The foot QC had to be calibrated against controls, not tuned until things passed.** Each candidate rule was checked
+    on correct motion *and* on the same motion with the body 25 % / 100 % too fast. A flat-foot slide limit alone cannot
+    see a runner (runners land on the ball of the foot); "how much the lock corrected" cannot tell a turn (legitimate) from
+    skating; "frames whose leg could not reach the locked foot" can. Final rule: planted slide p95 < 0.15 m/s, pivot slip
+    p95 < 3.0 m/s, unreachable frames ≤ max(3, 3 %), sinking < 3 cm. Result: 24/24 correct walk/run-ins and 16/16 library
+    actions pass; 4/4 broken controls fail; our FK matches Blender's bone positions to 0.1 mm, so the QC measures what renders.
+37. **Looking at the render found what no test did: a walk-in through a co-star.** "Enter from the nearer frame edge" sent a
+    centre-marked character in from the right, through the character standing there. The planner now picks a side with
+    nobody in the way (else walks towards the character faced). It also turned a 100° end-turn into a 36° one.
+38. **YAML's "Norway problem" broke search.** Unquoted `no` and `yes` tags became booleans and crashed clip search; the
+    library config is now validated (every tag must be text), which immediately found the second one.
+39. **Contract tests caught a crash real renders would have hit:** re-serialising a shot through the render schema turned
+    an unset segment fade into `null`, and playback called `float(None)`.
+40. **`fetch_models.py --only <id>` crashed** (a Phase-3 latent bug: model specs are not hashable); found by the first real
+    `--only` use, now a regression test.
+41. **A model URL that says `latest` is not a pin.** MediaPipe's `/latest/` and `/1/` pose models are the same size and
+    different files. We pin `/1/` and verified it against the publisher's md5.
+42. **Fresh transitive dependencies.** MediaPipe's resolver picked fonttools (1 day old) and tzdata (0 days) among eight
+    releases younger than our 30-day window; aged versions are pinned in the `.[motion]` extra.
+
+### Real results (Phase 4, 2026-10-28, RTX 3050 Laptop 4 GB)
+
+| Check | Result |
+|---|---|
+| Library build (download 2 packs + Blender ingest + retarget) | 36 clips; ingest ≈ 2 s per pack once downloaded; `fetch_assets.py` rebuilds automatically when a pack, the config or the retargeting code changes |
+| Our FK vs Blender's armature (random poses, 2 seeds) | every bone head and sole point within 1e-4 m |
+| Foot QC calibration on real clips | walk-in / run-in: 24/24 pass (2 marks × 3 lengths × 2 seeds); 16 library actions pass; body 25 % / 100 % too fast: 4/4 fail; Phase-2 procedural walk: fails |
+| Two real 3D shots rendered (854×480, Eevee preview, 5 s, 2 characters) | 28–47 s each; looked at: walk-in enters from free space, turns towards its partner, settles; run brakes into a walk; phone call, dance read clearly; feet planted |
+| Video-to-motion vs ground truth (mannequin filmed in Blender, tracked by MediaPipe through forge-motion) | person found in 100 % of frames; mean limb-direction error 14.7° (walk), 15.4° (dance); output trails by 1–2 frames |
+
 ## Pending (will be verified in the phase that introduces them — nothing below is wired in yet)
 
 | project | phase | notes |
 |---|---|---|
 | `ahujasid/blender-mcp` (studio mode) | 6 | Verified on paper in Phase 2 (see above); run it only with telemetry disabled |
-| Real-engine verification of ComfyUI v0.39.0 + SD 1.5 on the RTX 3050 (speed, VRAM, image quality, `/object_info` node check, `--help` flags) | 3 | Needs the user to run the install command; see `RUNBOOK.md` |
-| MediaPipe, MoMask/MDM; retargeting the Quaternius clips once ingested | 4 | |
 | Godot 4, `Coding-Solo/godot-mcp` | 5 | Needs Godot installed (user step) |
 | Keycloak, Valkey/Redis, SeaweedFS/MinIO, OpenTelemetry stack | 6 | |
 | k3s, Helm, KEDA, Locust | 7 | |

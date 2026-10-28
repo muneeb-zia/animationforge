@@ -2,7 +2,7 @@
 
 Kinds: ``shot`` (render frames / a still / a playblast of one IR shot), ``concept_sheet`` (three character
 options side by side), ``expressions`` (one head per emotion), ``environment`` (an empty set), ``character``
-(turnaround views + .blend + .glb).
+(turnaround views + .blend + .glb), ``ingest_motion`` (retarget an animation pack into library clips).
 
 Protocol on stdout (everything else Blender prints is ignored by the server):
     FORGE_PROGRESS <done> <total>
@@ -23,6 +23,7 @@ from forge_blender_runtime.build import new_collection, reset_scene
 from forge_blender_runtime.camera import build_camera
 from forge_blender_runtime.characters import build_character, yaw_matrix
 from forge_blender_runtime.environments import build_environment
+from forge_blender_runtime.ingest import job_ingest_motion
 
 
 def emit(tag: str, payload) -> None:
@@ -38,6 +39,15 @@ def _render_still(scene: bpy.types.Scene, path: str) -> None:
     os.makedirs(os.path.dirname(path), exist_ok=True)
     scene.render.filepath = path
     bpy.ops.render.render(write_still=True)
+
+
+def procedural_action(actor: dict) -> str:
+    """The procedural action for an actor: the Director's word if the procedural animator knows it, else the
+    stand-in the compiler chose (``procedural``), else idle. Used whenever no library clip is attached."""
+    for name in (actor.get("action"), actor.get("procedural")):
+        if name in motion.ACTIONS:
+            return name
+    return "idle"
 
 
 def _cast(spec: dict, scene: bpy.types.Scene, style: str, frames: int, fps: float, baker: Baker) -> dict:
@@ -62,7 +72,7 @@ def _cast(spec: dict, scene: bpy.types.Scene, style: str, frames: int, fps: floa
             gaze_pt = rig.target_point(gaze, marks)
         own = [ln for ln in lines if ln["character"] == cid]
         actor = motion.Actor(
-            id=cid, action=a.get("action", "idle") if a.get("action") in motion.ACTIONS else "idle",
+            id=cid, action=procedural_action(a), motion=a.get("motion"),
             mark=marks[cid], facing_yaw=motion.facing_yaw(marks[cid], other), duration=frames / fps,
             speaking=[(ln["start"], ln["end"]) for ln in own],
             listening=[(ln["start"], ln["end"]) for ln in lines if ln["character"] != cid],
@@ -224,7 +234,7 @@ def job_character(job: dict) -> dict:
 
 
 HANDLERS = {"shot": job_shot, "concept_sheet": job_concept_sheet, "expressions": job_expressions,
-            "environment": job_environment, "character": job_character}
+            "environment": job_environment, "character": job_character, "ingest_motion": job_ingest_motion}
 
 
 def run(job: dict) -> dict:

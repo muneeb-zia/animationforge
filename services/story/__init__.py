@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from services.motion.vocabulary import ACTION_WORDS
 from services.story.schemas import Storyboard, coerce_storyboard, template_storyboard
 
 SYSTEM_PROMPT = """You are a senior animation story artist. Turn the client's brief into a short
@@ -34,7 +35,7 @@ Schema (use exactly these keys and allowed values):
     {"scene_id": "main", "duration": 4, "camera": "static|push_in|pull_out|pan_left|pan_right",
      "beat": "what happens",
      "characters": [{"character_id": "hero", "position": "left",
-                     "action": "idle|walk_in|wave|jump|talk|celebrate|think",
+                     "action": "ACTIONS",
                      "emotion": "happy|neutral|surprised|sad|excited"},
                     {"character_id": "customer", "position": "right", "action": "talk",
                      "emotion": "surprised"}],
@@ -47,14 +48,16 @@ Rules: exactly 2 or 3 characters (a hero plus at least one other character so th
 other), 1-3 scenes, {shots} shots, total duration about {duration} seconds. Every character who speaks
 in a shot must also appear in that shot's "characters" list. Choose the scene environment that matches
 the brief (coffee shop = cafe, laptop work = office, outdoors = park, etc.) and vary camera moves and
-character actions between shots. The film must have a clear beginning, problem, and happy ending.
+character actions between shots (an action is one word from the list; use the one closest to what the
+character does: "drink" for sipping coffee, "pick_up" for grabbing something, "run_in" for rushing in). The film must have a clear beginning, problem, and happy ending.
 Every shot needs a beginning-middle-end feel across the film. Keep dialogue short (max 14 words
 per line, 1-2 lines per shot). Use ids exactly as defined. Use the brand colours for the hero."""
 
 
 def build_messages(brief: dict[str, Any], duration: float, feedback: str = "") -> list[dict[str, str]]:
     shots = max(3, min(10, round(duration / 4)))
-    system = SYSTEM_PROMPT.replace("{shots}", str(shots)).replace("{duration}", str(int(duration)))
+    system = (SYSTEM_PROMPT.replace("{shots}", str(shots)).replace("{duration}", str(int(duration)))
+              .replace('"ACTIONS"', '"' + "|".join(ACTION_WORDS) + '"'))
     brand = brief.get("brand") or {}
     user = {
         "project_name": brief.get("project_name"),

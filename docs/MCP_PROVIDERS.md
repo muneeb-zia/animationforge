@@ -35,6 +35,10 @@ renderer renders the whole timeline in one call), so the orchestrator handles th
 `forge-comfy` (Phase 3) runs ComfyUI (GPL-3.0) as a locked-down child process with versioned workflow templates; the
 licence gate refuses a workflow whose weights forbid commercial use (FLUX.1-dev). It leases 3000 MB of the shared GPU budget.
 
+| `forge-motion` (T0) | `motion.plan` (attach library motion + foot QC to a shot), `motion.qc`, `motion.search`, `motion.clip`, `motion.text` (library search), `motion.video` (MediaPipe, optional) | `health`, `plan_shot`, `analyze_shot`, `search_clips`, `get_clip`, `text_to_motion`, `video_to_motion` | none needed: actors keep their procedural stand-in and the run warns once |
+
+`forge-motion` (Phase 4) serves the CC0 motion library retargeted onto our skeleton; it is pure CPU and runs on every tier.
+
 Tool schemas are snapshotted in `docs/provider_snapshots/` and checked by the contract tests
 (`python scripts/snapshot_tools.py --check`). Operational detail: `docs/RUNBOOK.md`.
 

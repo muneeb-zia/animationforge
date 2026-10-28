@@ -98,6 +98,18 @@ whether SD 1.5's training-data provenance is acceptable to enterprise customers 
 path with no AI weights at all is a legitimate product configuration: it is what a CPU-only or `FORGE_SERVERS_ENABLED`
 install does).
 
+### Motion (Phase 4)
+
+| Component | Licence | How it is used | What it means for a product |
+|---|---|---|---|
+| Quaternius Universal Animation Library 1 + 2 (Standard) | CC0-1.0 | Retargeted into our clip library; the clips are inlined in shot specs | No obligations; `LICENSES.json` lists the pack(s) a film's motion came from anyway (provenance). Only the free *Standard* tiers are used; the paid Pro/Source tiers are not needed. |
+| MediaPipe 1.1.0 + its dependencies | Apache-2.0 (deps: Apache/BSD/MIT/PSF, certifi MPL-2.0) | Optional `.[motion]` extra, imported inside the forge-motion server only | Apache-2.0: keep the notices when redistributing. opencv-contrib-python bundles FFmpeg/Qt builds — same review as FFmpeg before packaging. |
+| BlazePose GHUM 3D pose model | Apache-2.0 (model card) | Loaded by MediaPipe for video-to-motion | No use restrictions beyond Apache-2.0; the card's out-of-scope uses (multi-person, far subjects) are product limitations, enforced as clear errors. |
+| MoMask, MDM, HY-Motion (text-to-motion) | non-commercial / territorial community | **Never** | Not installed, not callable. |
+
+Customer videos uploaded for video-to-motion are personal data (a person's body and movement): retention, consent and
+deletion belong in the Phase 6 data-handling policy.
+
 ## Known limitations (read before selling anything)
 
 * **Text classification trusts the licence text the model ships with.** Derivative models can carry

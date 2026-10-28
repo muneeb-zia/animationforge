@@ -493,6 +493,7 @@ async def _render_3d(ctx: StageContext, tl: dict[str, Any], *, final: bool, out:
     cap = "render.shot" if final else "render.playblast"
     shot_dir = ctx.dir / "shots3d" / f"{'final' if final else 'preview'}_v{ver}"
 
+    await _plan_motion(ctx, tl)
     tracker = _Render3DProgress(ctx, tl["shots"], cap)
 
     async def one(sh: dict[str, Any]) -> dict[str, Any]:
@@ -533,6 +534,38 @@ async def _render_3d(ctx: StageContext, tl: dict[str, Any], *, final: bool, out:
     ctx.state.render = {"engine": "3d", "style": _style(ctx), "shots": len(rendered), "cache_hits": hits,
                         "rendered": len(rendered) - hits, "stage": "final" if final else "preview"}
     return str(res["_provider"])
+
+
+async def _plan_motion(ctx: StageContext, tl: dict[str, Any]) -> None:
+    """Attach library motion to every actor of every 3D shot (forge-motion) and record the foot-sliding QC.
+
+    Best-effort by design: without forge-motion (or its library) every shot keeps its procedural stand-in, and
+    the film still renders — with one warning. A shot whose motion fails the foot QC still renders too; the QC
+    *informs* the human at the gate (architecture §15 Phase 4: "foot-sliding check in QC")."""
+    plans = await asyncio.gather(*(ctx.invoke("motion.plan", {"shot3d": sh["shot3d"]}) for sh in tl["shots"]),
+                                 return_exceptions=True)
+    shots, failed, library = [], [], 0
+    for sh, res in zip(tl["shots"], plans, strict=True):
+        if isinstance(res, BaseException):
+            if "No provider registered" not in str(res) and not any(
+                    w.startswith("Motion library unavailable") for w in ctx.state.warnings):
+                ctx.state.warnings.append(f"Motion library unavailable ({str(res)[:120]}): characters use the "
+                                          "procedural animator.")
+            continue
+        sh["shot3d"] = res["shot3d"]
+        library += sum(a["source"] == "library" for a in res["actors"])
+        qc = [{k: q[k] for k in ("character", "action", "source", "pass", "slide_p95", "pivot_slip_p95",
+                                 "penetration", "lock_unreached_frames")} for q in res["qc"]]
+        shots.append({"shot": sh["id"], "actors": res["actors"], "foot_qc": qc})
+        failed += [f"{sh['id']} {q['character']} ({q['action']})" for q in qc if not q["pass"]]
+        for a in res.get("assets_used") or []:
+            ctx.state.models_used[f"asset:{a['id']}"] = {"model": a["id"], "license": a["license"]}
+    if shots:
+        ctx.state.motion = {"shots": shots, "library_actors": library, "foot_qc_failed": failed,
+                            "provider": next((r["_provider"] for r in plans if isinstance(r, dict)), None)}
+    if failed:
+        ctx.state.warnings.append("Foot-sliding QC failed for " + ", ".join(failed[:4])
+                                  + (" …" if len(failed) > 4 else "") + " (see the manifest's motion report).")
 
 
 _SHOT_PROGRESS = re.compile(r"rendering (\S+) ")
@@ -678,7 +711,7 @@ async def export_video(ctx: StageContext) -> None:
         "checksum": sha256_file(out), "quality": ctx.state.quality, "versions": ctx.state.versions,
         "providers": ctx.state.providers_used, "voice_engine": ctx.state.audio.get("engine"),
         "captions": {k: v for k, v in extras.items() if k.startswith("captions")}, "qc": extras.get("qc"),
-        "render": ctx.state.render, "warnings": ctx.state.warnings,
+        "render": ctx.state.render, "motion": ctx.state.motion, "warnings": ctx.state.warnings,
     }
     man = ctx.dir / "final" / f"manifest_v{ver}.json"
     man.write_text(json.dumps(manifest, indent=2), encoding="utf-8")

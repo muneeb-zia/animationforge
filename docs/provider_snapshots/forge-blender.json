@@ -499,12 +499,27 @@
                 "default": "idle",
                 "enum": [
                   "idle",
+                  "talk",
                   "walk_in",
+                  "run_in",
                   "wave",
                   "jump",
-                  "talk",
                   "celebrate",
-                  "think"
+                  "think",
+                  "dance",
+                  "nod",
+                  "shake_head",
+                  "fold_arms",
+                  "phone_call",
+                  "pick_up",
+                  "interact",
+                  "push",
+                  "eat",
+                  "drink",
+                  "throw",
+                  "flinch",
+                  "crouch",
+                  "repair"
                 ],
                 "title": "Action",
                 "type": "string"
@@ -569,6 +584,38 @@
                 ],
                 "title": "Mark",
                 "type": "array"
+              },
+              "motion": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/MotionBlock"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "procedural": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "idle",
+                      "walk_in",
+                      "wave",
+                      "jump",
+                      "talk",
+                      "celebrate",
+                      "think"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Procedural"
               }
             },
             "required": [
@@ -665,6 +712,89 @@
               "keys"
             ],
             "title": "CameraSpec",
+            "type": "object"
+          },
+          "ClipData": {
+            "description": "A retargeted clip (``animationforge.clip/1``) inlined in a shot: bounded and shape-checked.",
+            "properties": {
+              "format": {
+                "const": "animationforge.clip/1",
+                "title": "Format",
+                "type": "string"
+              },
+              "fps": {
+                "exclusiveMinimum": 0,
+                "maximum": 240,
+                "title": "Fps",
+                "type": "number"
+              },
+              "frames": {
+                "maximum": 3000,
+                "minimum": 1,
+                "title": "Frames",
+                "type": "integer"
+              },
+              "hips": {
+                "items": {
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                "title": "Hips",
+                "type": "array"
+              },
+              "joints": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 16,
+                "minItems": 1,
+                "title": "Joints",
+                "type": "array"
+              },
+              "loop": {
+                "default": false,
+                "title": "Loop",
+                "type": "boolean"
+              },
+              "rot": {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "title": "Rot",
+                "type": "array"
+              },
+              "travel_speed": {
+                "default": 0.0,
+                "maximum": 20,
+                "minimum": 0,
+                "title": "Travel Speed",
+                "type": "number"
+              }
+            },
+            "required": [
+              "format",
+              "fps",
+              "frames",
+              "joints",
+              "rot",
+              "hips"
+            ],
+            "title": "ClipData",
             "type": "object"
           },
           "EnvironmentSpec": {
@@ -876,6 +1006,156 @@
             "title": "LineSpec",
             "type": "object"
           },
+          "MotionBlock": {
+            "additionalProperties": false,
+            "description": "Library motion for one actor (``services.motion.planner``); played by ``forge_blender_runtime.clips``.",
+            "properties": {
+              "action": {
+                "maxLength": 64,
+                "title": "Action",
+                "type": "string"
+              },
+              "arms_busy": {
+                "default": 1.0,
+                "maximum": 1,
+                "minimum": 0,
+                "title": "Arms Busy",
+                "type": "number"
+              },
+              "clips": {
+                "additionalProperties": {
+                  "$ref": "#/$defs/ClipData"
+                },
+                "maxProperties": 4,
+                "minProperties": 1,
+                "propertyNames": {
+                  "maxLength": 64
+                },
+                "title": "Clips",
+                "type": "object"
+              },
+              "fade": {
+                "default": 0.3,
+                "maximum": 5,
+                "minimum": 0,
+                "title": "Fade",
+                "type": "number"
+              },
+              "segments": {
+                "items": {
+                  "$ref": "#/$defs/Segment"
+                },
+                "maxItems": 8,
+                "minItems": 1,
+                "title": "Segments",
+                "type": "array"
+              },
+              "source": {
+                "default": "library",
+                "enum": [
+                  "library",
+                  "video",
+                  "generated"
+                ],
+                "title": "Source",
+                "type": "string"
+              },
+              "travel": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Travel"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              }
+            },
+            "required": [
+              "action",
+              "clips",
+              "segments"
+            ],
+            "title": "MotionBlock",
+            "type": "object"
+          },
+          "Segment": {
+            "additionalProperties": false,
+            "properties": {
+              "clip": {
+                "maxLength": 64,
+                "title": "Clip",
+                "type": "string"
+              },
+              "end": {
+                "maximum": 600,
+                "minimum": 0,
+                "title": "End",
+                "type": "number"
+              },
+              "fade_in": {
+                "anyOf": [
+                  {
+                    "maximum": 5,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Fade In"
+              },
+              "fade_out": {
+                "anyOf": [
+                  {
+                    "maximum": 5,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Fade Out"
+              },
+              "offset": {
+                "default": 0.0,
+                "maximum": 600,
+                "minimum": -600,
+                "title": "Offset",
+                "type": "number"
+              },
+              "open_end": {
+                "default": false,
+                "title": "Open End",
+                "type": "boolean"
+              },
+              "speed": {
+                "default": 0.0,
+                "maximum": 20,
+                "minimum": 0,
+                "title": "Speed",
+                "type": "number"
+              },
+              "start": {
+                "maximum": 600,
+                "minimum": 0,
+                "title": "Start",
+                "type": "number"
+              }
+            },
+            "required": [
+              "clip",
+              "start",
+              "end"
+            ],
+            "title": "Segment",
+            "type": "object"
+          },
           "ShotSpec": {
             "additionalProperties": false,
             "properties": {
@@ -945,6 +1225,45 @@
               "camera"
             ],
             "title": "ShotSpec",
+            "type": "object"
+          },
+          "Travel": {
+            "additionalProperties": false,
+            "properties": {
+              "end": {
+                "exclusiveMinimum": 0,
+                "maximum": 600,
+                "title": "End",
+                "type": "number"
+              },
+              "side": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      -1,
+                      1
+                    ],
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Side"
+              },
+              "turn": {
+                "default": 0.0,
+                "maximum": 10,
+                "minimum": 0,
+                "title": "Turn",
+                "type": "number"
+              }
+            },
+            "required": [
+              "end"
+            ],
+            "title": "Travel",
             "type": "object"
           }
         },
@@ -997,12 +1316,27 @@
                 "default": "idle",
                 "enum": [
                   "idle",
+                  "talk",
                   "walk_in",
+                  "run_in",
                   "wave",
                   "jump",
-                  "talk",
                   "celebrate",
-                  "think"
+                  "think",
+                  "dance",
+                  "nod",
+                  "shake_head",
+                  "fold_arms",
+                  "phone_call",
+                  "pick_up",
+                  "interact",
+                  "push",
+                  "eat",
+                  "drink",
+                  "throw",
+                  "flinch",
+                  "crouch",
+                  "repair"
                 ],
                 "title": "Action",
                 "type": "string"
@@ -1067,6 +1401,38 @@
                 ],
                 "title": "Mark",
                 "type": "array"
+              },
+              "motion": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/MotionBlock"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "procedural": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "idle",
+                      "walk_in",
+                      "wave",
+                      "jump",
+                      "talk",
+                      "celebrate",
+                      "think"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Procedural"
               }
             },
             "required": [
@@ -1163,6 +1529,89 @@
               "keys"
             ],
             "title": "CameraSpec",
+            "type": "object"
+          },
+          "ClipData": {
+            "description": "A retargeted clip (``animationforge.clip/1``) inlined in a shot: bounded and shape-checked.",
+            "properties": {
+              "format": {
+                "const": "animationforge.clip/1",
+                "title": "Format",
+                "type": "string"
+              },
+              "fps": {
+                "exclusiveMinimum": 0,
+                "maximum": 240,
+                "title": "Fps",
+                "type": "number"
+              },
+              "frames": {
+                "maximum": 3000,
+                "minimum": 1,
+                "title": "Frames",
+                "type": "integer"
+              },
+              "hips": {
+                "items": {
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                "title": "Hips",
+                "type": "array"
+              },
+              "joints": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 16,
+                "minItems": 1,
+                "title": "Joints",
+                "type": "array"
+              },
+              "loop": {
+                "default": false,
+                "title": "Loop",
+                "type": "boolean"
+              },
+              "rot": {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "title": "Rot",
+                "type": "array"
+              },
+              "travel_speed": {
+                "default": 0.0,
+                "maximum": 20,
+                "minimum": 0,
+                "title": "Travel Speed",
+                "type": "number"
+              }
+            },
+            "required": [
+              "format",
+              "fps",
+              "frames",
+              "joints",
+              "rot",
+              "hips"
+            ],
+            "title": "ClipData",
             "type": "object"
           },
           "EnvironmentSpec": {
@@ -1374,6 +1823,156 @@
             "title": "LineSpec",
             "type": "object"
           },
+          "MotionBlock": {
+            "additionalProperties": false,
+            "description": "Library motion for one actor (``services.motion.planner``); played by ``forge_blender_runtime.clips``.",
+            "properties": {
+              "action": {
+                "maxLength": 64,
+                "title": "Action",
+                "type": "string"
+              },
+              "arms_busy": {
+                "default": 1.0,
+                "maximum": 1,
+                "minimum": 0,
+                "title": "Arms Busy",
+                "type": "number"
+              },
+              "clips": {
+                "additionalProperties": {
+                  "$ref": "#/$defs/ClipData"
+                },
+                "maxProperties": 4,
+                "minProperties": 1,
+                "propertyNames": {
+                  "maxLength": 64
+                },
+                "title": "Clips",
+                "type": "object"
+              },
+              "fade": {
+                "default": 0.3,
+                "maximum": 5,
+                "minimum": 0,
+                "title": "Fade",
+                "type": "number"
+              },
+              "segments": {
+                "items": {
+                  "$ref": "#/$defs/Segment"
+                },
+                "maxItems": 8,
+                "minItems": 1,
+                "title": "Segments",
+                "type": "array"
+              },
+              "source": {
+                "default": "library",
+                "enum": [
+                  "library",
+                  "video",
+                  "generated"
+                ],
+                "title": "Source",
+                "type": "string"
+              },
+              "travel": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Travel"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              }
+            },
+            "required": [
+              "action",
+              "clips",
+              "segments"
+            ],
+            "title": "MotionBlock",
+            "type": "object"
+          },
+          "Segment": {
+            "additionalProperties": false,
+            "properties": {
+              "clip": {
+                "maxLength": 64,
+                "title": "Clip",
+                "type": "string"
+              },
+              "end": {
+                "maximum": 600,
+                "minimum": 0,
+                "title": "End",
+                "type": "number"
+              },
+              "fade_in": {
+                "anyOf": [
+                  {
+                    "maximum": 5,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Fade In"
+              },
+              "fade_out": {
+                "anyOf": [
+                  {
+                    "maximum": 5,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Fade Out"
+              },
+              "offset": {
+                "default": 0.0,
+                "maximum": 600,
+                "minimum": -600,
+                "title": "Offset",
+                "type": "number"
+              },
+              "open_end": {
+                "default": false,
+                "title": "Open End",
+                "type": "boolean"
+              },
+              "speed": {
+                "default": 0.0,
+                "maximum": 20,
+                "minimum": 0,
+                "title": "Speed",
+                "type": "number"
+              },
+              "start": {
+                "maximum": 600,
+                "minimum": 0,
+                "title": "Start",
+                "type": "number"
+              }
+            },
+            "required": [
+              "clip",
+              "start",
+              "end"
+            ],
+            "title": "Segment",
+            "type": "object"
+          },
           "ShotSpec": {
             "additionalProperties": false,
             "properties": {
@@ -1443,6 +2042,45 @@
               "camera"
             ],
             "title": "ShotSpec",
+            "type": "object"
+          },
+          "Travel": {
+            "additionalProperties": false,
+            "properties": {
+              "end": {
+                "exclusiveMinimum": 0,
+                "maximum": 600,
+                "title": "End",
+                "type": "number"
+              },
+              "side": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      -1,
+                      1
+                    ],
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Side"
+              },
+              "turn": {
+                "default": 0.0,
+                "maximum": 10,
+                "minimum": 0,
+                "title": "Turn",
+                "type": "number"
+              }
+            },
+            "required": [
+              "end"
+            ],
+            "title": "Travel",
             "type": "object"
           }
         },
@@ -1521,12 +2159,27 @@
                 "default": "idle",
                 "enum": [
                   "idle",
+                  "talk",
                   "walk_in",
+                  "run_in",
                   "wave",
                   "jump",
-                  "talk",
                   "celebrate",
-                  "think"
+                  "think",
+                  "dance",
+                  "nod",
+                  "shake_head",
+                  "fold_arms",
+                  "phone_call",
+                  "pick_up",
+                  "interact",
+                  "push",
+                  "eat",
+                  "drink",
+                  "throw",
+                  "flinch",
+                  "crouch",
+                  "repair"
                 ],
                 "title": "Action",
                 "type": "string"
@@ -1591,6 +2244,38 @@
                 ],
                 "title": "Mark",
                 "type": "array"
+              },
+              "motion": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/MotionBlock"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "procedural": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "idle",
+                      "walk_in",
+                      "wave",
+                      "jump",
+                      "talk",
+                      "celebrate",
+                      "think"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Procedural"
               }
             },
             "required": [
@@ -1687,6 +2372,89 @@
               "keys"
             ],
             "title": "CameraSpec",
+            "type": "object"
+          },
+          "ClipData": {
+            "description": "A retargeted clip (``animationforge.clip/1``) inlined in a shot: bounded and shape-checked.",
+            "properties": {
+              "format": {
+                "const": "animationforge.clip/1",
+                "title": "Format",
+                "type": "string"
+              },
+              "fps": {
+                "exclusiveMinimum": 0,
+                "maximum": 240,
+                "title": "Fps",
+                "type": "number"
+              },
+              "frames": {
+                "maximum": 3000,
+                "minimum": 1,
+                "title": "Frames",
+                "type": "integer"
+              },
+              "hips": {
+                "items": {
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                "title": "Hips",
+                "type": "array"
+              },
+              "joints": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 16,
+                "minItems": 1,
+                "title": "Joints",
+                "type": "array"
+              },
+              "loop": {
+                "default": false,
+                "title": "Loop",
+                "type": "boolean"
+              },
+              "rot": {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "title": "Rot",
+                "type": "array"
+              },
+              "travel_speed": {
+                "default": 0.0,
+                "maximum": 20,
+                "minimum": 0,
+                "title": "Travel Speed",
+                "type": "number"
+              }
+            },
+            "required": [
+              "format",
+              "fps",
+              "frames",
+              "joints",
+              "rot",
+              "hips"
+            ],
+            "title": "ClipData",
             "type": "object"
           },
           "EnvironmentSpec": {
@@ -1898,6 +2666,156 @@
             "title": "LineSpec",
             "type": "object"
           },
+          "MotionBlock": {
+            "additionalProperties": false,
+            "description": "Library motion for one actor (``services.motion.planner``); played by ``forge_blender_runtime.clips``.",
+            "properties": {
+              "action": {
+                "maxLength": 64,
+                "title": "Action",
+                "type": "string"
+              },
+              "arms_busy": {
+                "default": 1.0,
+                "maximum": 1,
+                "minimum": 0,
+                "title": "Arms Busy",
+                "type": "number"
+              },
+              "clips": {
+                "additionalProperties": {
+                  "$ref": "#/$defs/ClipData"
+                },
+                "maxProperties": 4,
+                "minProperties": 1,
+                "propertyNames": {
+                  "maxLength": 64
+                },
+                "title": "Clips",
+                "type": "object"
+              },
+              "fade": {
+                "default": 0.3,
+                "maximum": 5,
+                "minimum": 0,
+                "title": "Fade",
+                "type": "number"
+              },
+              "segments": {
+                "items": {
+                  "$ref": "#/$defs/Segment"
+                },
+                "maxItems": 8,
+                "minItems": 1,
+                "title": "Segments",
+                "type": "array"
+              },
+              "source": {
+                "default": "library",
+                "enum": [
+                  "library",
+                  "video",
+                  "generated"
+                ],
+                "title": "Source",
+                "type": "string"
+              },
+              "travel": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Travel"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              }
+            },
+            "required": [
+              "action",
+              "clips",
+              "segments"
+            ],
+            "title": "MotionBlock",
+            "type": "object"
+          },
+          "Segment": {
+            "additionalProperties": false,
+            "properties": {
+              "clip": {
+                "maxLength": 64,
+                "title": "Clip",
+                "type": "string"
+              },
+              "end": {
+                "maximum": 600,
+                "minimum": 0,
+                "title": "End",
+                "type": "number"
+              },
+              "fade_in": {
+                "anyOf": [
+                  {
+                    "maximum": 5,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Fade In"
+              },
+              "fade_out": {
+                "anyOf": [
+                  {
+                    "maximum": 5,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Fade Out"
+              },
+              "offset": {
+                "default": 0.0,
+                "maximum": 600,
+                "minimum": -600,
+                "title": "Offset",
+                "type": "number"
+              },
+              "open_end": {
+                "default": false,
+                "title": "Open End",
+                "type": "boolean"
+              },
+              "speed": {
+                "default": 0.0,
+                "maximum": 20,
+                "minimum": 0,
+                "title": "Speed",
+                "type": "number"
+              },
+              "start": {
+                "maximum": 600,
+                "minimum": 0,
+                "title": "Start",
+                "type": "number"
+              }
+            },
+            "required": [
+              "clip",
+              "start",
+              "end"
+            ],
+            "title": "Segment",
+            "type": "object"
+          },
           "ShotSpec": {
             "additionalProperties": false,
             "properties": {
@@ -1967,6 +2885,45 @@
               "camera"
             ],
             "title": "ShotSpec",
+            "type": "object"
+          },
+          "Travel": {
+            "additionalProperties": false,
+            "properties": {
+              "end": {
+                "exclusiveMinimum": 0,
+                "maximum": 600,
+                "title": "End",
+                "type": "number"
+              },
+              "side": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      -1,
+                      1
+                    ],
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Side"
+              },
+              "turn": {
+                "default": 0.0,
+                "maximum": 10,
+                "minimum": 0,
+                "title": "Turn",
+                "type": "number"
+              }
+            },
+            "required": [
+              "end"
+            ],
+            "title": "Travel",
             "type": "object"
           }
         },

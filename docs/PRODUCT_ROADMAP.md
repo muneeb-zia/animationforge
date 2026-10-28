@@ -50,10 +50,23 @@ resume, versioned checksummed artifacts, provider audit log, API-key auth, web U
 | Keep ComfyUI warm between projects + idle shutdown | First call of a session pays the engine start and weight load |
 | Linux/macOS ComfyUI install story | No portable build: container image in Phase 7 |
 
+### From Phase 4 (motion)
+
+| Item | Why |
+|---|---|
+| Fix (or foot-lock) the **procedural walk-in** | It skates (QC: ~0.66 m/s planted slide, 7.5 cm sinking); it is only used without the motion library (T0 / fresh installs), and the QC flags it |
+| A **toe bone** in the character rig | Our one-piece shoe cannot bend at the ball: heel strike and toe-off "brush" the floor (pivot slip ≤ 2.5 m/s, tolerated by the QC) |
+| **Sitting, props in hands** (chairs, cups, phones) | The library has sit/carry clips, but there are no seats or hand-held props to match yet; `sit` is deliberately not in the vocabulary |
+| Video upload in the studio UI (Phase 6) + consent/retention policy | `motion.video` exists as an API capability; customers' videos are personal data |
+| Root motion and jumps from video (2-D hip trajectory from image landmarks) | World landmarks are hip-relative: today's video clips are in place |
+| Text-to-motion model | When a model trained on commercially licensed motion appears; the adapter seam is `text_to_motion` |
+| Facial mocap / lip-sync from video | Out of Phase 4 scope (lip-sync stays Rhubarb) |
+
 ## Known limitations
 - 2D "storybook" looks are stylised cut-outs; 3D looks (default for "pixar/3D cartoon/toon/clay") are rendered in Blender
   with generated characters. They are clean and consistent, not film-studio quality: faces are simple, there is no cloth
-  or hair simulation, and motion is procedural (no mocap library yet).
+  or hair simulation. Body motion comes from a CC0 mocap library (36 clips) layered with procedural gaze, blinks and speech
+  gestures; without the library it is procedural.
 - Duration is a target: shots stretch to fit speech (a 5 s brief may run ~7 s).
 - Small LLMs (3B) can write generic stories; the template fallback is intentionally plain.
 - Celery/Postgres/MinIO mode and Docker images are provided but unverified.

@@ -381,3 +381,16 @@ def test_7z_member_names_that_escape_the_target_are_refused_before_extracting(fm
     with pytest.raises(RuntimeError, match="unsafe path"):
         fm.safe_extract(tmp_path / "x.7z", tmp_path / "out", "7z")
     assert ran == []  # nothing was extracted
+
+
+def test_only_accepts_ids_groups_and_repeats(fm, capsys):
+    """Regression: ``--only <id>`` crashed (model specs are not hashable) and never reached the download."""
+    import shutil
+
+    from core import config
+
+    shutil.copy(ROOT / "config" / "models.yaml", Path(config.get_settings().config_dir) / "models.yaml")
+    assert fm.main(["--only", "sd15-emaonly", "sd15-emaonly", "--list"]) == 0
+    assert capsys.readouterr().out.count("sd15-emaonly") == 1
+    assert fm.main(["--only", "comfyui", "--list"]) == 0
+    assert fm.main(["--only", "no-such-model"]) == 2

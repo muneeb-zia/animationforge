@@ -354,7 +354,7 @@ def main(argv: list[str] | None = None) -> int:
                 wanted += picked
             else:
                 wanted += members
-        specs = list(dict.fromkeys(wanted))
+        specs = list({s.id: s for s in wanted}.values())  # named twice, or by id and by group: once
         if not specs:
             return 1
     else:
