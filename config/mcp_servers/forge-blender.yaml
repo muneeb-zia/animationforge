@@ -63,6 +63,13 @@ capabilities:
     cacheable: true
     path_args: [out_path]
     output_args: [out_path]
+  vehicle.shot:
+    tool: render_vehicle_shot
+    timeout_s: 3600
+    progress: true
+    cacheable: true
+    path_args: [out_path, blend_path]
+    output_args: [out_path]
   render.shot:
     tool: render_shot
     timeout_s: 3600

@@ -322,6 +322,45 @@ and accent must be distinguishable from what is already chosen, and are derived 
 * **Cache**: `forge-previs`'s version includes the player script's hash; the compiled document is content-addressed
   by the gateway cache like every other render.
 
+## Story fidelity (demo-quality sprint, between Phases 5 and 6)
+
+A real run ("a shy robot chef … burns the soup … startled by the boss") showed the film did not match its story. The
+causes and fixes, each pinned by a test on that run's own storyboard (`tests/fixtures/stories/chef_soup_llm.json`):
+
+| Found | Fix |
+|---|---|
+| Scene "Kitchen Chaos" rendered as a living room: no kitchen set existed | New `kitchen` template (cabinets, cooker with a pot on a lit burner, sink, fridge, hood; worktops 2 m behind the marks) in 3D, 2D and previs; a place the scene names itself ("kitchen", "café", "lab") beats the model's pick (`scene_environment`) |
+| "soup pot", "burnt spoon" silently dropped | `forge_blender_runtime/propwords.py`: whole-word prop vocabulary (27 kinds incl. food and kitchenware); small props stand on worktops; floor props skip spots the dressing occupies; anything not shown becomes a user-visible warning |
+| Two characters at "center" overlapped | `spread_positions` at the story stage and a fan-out in the IR (marks never coincide) |
+| 5 of 7 shots "talk" while the beats said stir, panic, fix, serve | `acts_from_beat`: a generic talk/idle takes the action the shot's beat describes for that character; vocabulary gained cooking/serving/panic words and verb forms ("waves") |
+| Robot and customer spoke in arbitrary accents | `accent` (american/british) per character → Kokoro's British voices (`male:british`) |
+| The brief's "boss" never appeared | The prompt now requires every person the brief mentions; no automatic check yet (roadmap) |
+
+## Vehicle shots (demo sprint)
+
+A brief that is about a car and has no characters ("a white 80s hatchback drifting through a mountain road at dusk") is
+routed to a second pipeline in the same state machine (`services/orchestrator/vehicle_steps.py`; `brief.kind ==
+"vehicle"`, chosen automatically by `services/vehicle/brief.looks_like_vehicle_brief` or forced with `kind`):
+
+    validate -> plan the shot (spec + soundtrack) -> preview -> [approve] -> final render -> mix -> export
+
+Everything after planning reuses the story pipeline's mixing, export, captions, QC and licence report, so a vehicle project
+has the same status, download, resume and approval behaviour as a story project.
+
+| Part | Where | Notes |
+|---|---|---|
+| Brief -> spec | `services/vehicle/brief.py` | Deterministic keyword rules (body, colour, time of day, drive mode, camera, length, corners, style); `found` records what the words chose, so a revision note ("make it night") changes only that. Brand and franchise names are recognised as a *body shape* and never reproduced; the response carries a note. |
+| Motion plan | `forge_blender_runtime/vehicle_motion.py` | Pure Python, unit-tested: road from integrated curvature (corners sized to the car's run), drift model (flick, held slip angle, counter-steer, roll, pitch, line change, spinning rear wheels), tyre smoke, skid marks, 6 camera rigs and the cinematic cut sequence. Deterministic per seed. |
+| Scene | `forge_blender_runtime/vehicles.py` | Procedural car from side-profile prisms and primitives (4 body types, wheel arches, lights, spoiler, stripe), road with markings, guard rails, height-field hillside, pines, distant mountains, smoke puffs, per-cut cameras switched by timeline markers (so motion blur never smears across a cut), headlights. No downloaded model, so no licence. |
+| Tool | `forge_servers/blender/server.py` `render_vehicle_shot`, capability `vehicle.shot` | `VehicleSpec` validates everything before Blender starts. Frames are encoded like `render_shot`. |
+| Sound | `services/audio/vehicle_sfx.py` | Engine, tyre screech and wind synthesised from the same plan (pitch follows speed and slip, screech follows the slide), mixed with the procedural music. |
+| API / UI | `ProjectCreate.kind`, `ProjectCreate.vehicle`; `apps/web/index.html` | `kind`: auto / story / vehicle; optional overrides for time of day, camera, driving mode, body, colour, corners. |
+
+Measured on the RTX 3050 laptop: 0.9 s per final-quality 720p frame (a 6 s film renders in about 2.5 minutes), 0.25 s per
+preview frame.
+
+Limits (deliberate for now): one car, one generated road type (mountain pass), no people; lengths 3-20 s.
+
 ## Deviations (v2)
 
 | Architecture document | Implemented | Why |

@@ -32,7 +32,7 @@ pytestmark = pytest.mark.integration
 needs_both = pytest.mark.skipif(not find_blender().supported or not find_godot().supported,
                                 reason="needs Blender 5.2 and Godot 4.7 (python scripts/fetch_models.py)")
 needs_blender = pytest.mark.skipif(not find_blender().supported, reason="Blender 5.2 not installed")
-TEMPLATES = ["cafe", "office", "home", "street", "city", "park", "space", "lab", "generic"]
+TEMPLATES = ["cafe", "office", "home", "kitchen", "street", "city", "park", "space", "lab", "generic"]
 ACTING_AREA = (-2.3, 2.3, -1.5, 1.0)  # x0, x1, y0, y1 (environments.py)
 
 

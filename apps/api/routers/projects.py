@@ -44,8 +44,9 @@ from core.models import Asset, Job, Project
 from core.security import require_api_key
 from core.storage import delete_project_files, project_dir, resolve_project_file
 from services.orchestrator import runner
-from services.orchestrator.graph import STEP_INDEX, STEPS
 from services.orchestrator.states import PipelineStage, PipelineState
+from services.orchestrator.vehicle_steps import steps_for
+from services.vehicle.brief import looks_like_vehicle_brief
 
 logger = get_logger(__name__)
 
@@ -75,7 +76,11 @@ async def create_project(body: ProjectCreate, db: AsyncSession = Depends(get_db)
         "project_name": body.name, "brief": body.brief, "format": body.format,
         "duration_seconds": body.duration_seconds, "style": body.style, "audience": body.audience,
         "brand": body.brand.model_dump(), "voice": body.voice, "music": body.music,
+        "kind": body.kind if body.kind != "auto" else (
+            "vehicle" if looks_like_vehicle_brief(body.brief) else "story"),
     }
+    if brief["kind"] == "vehicle":
+        brief["vehicle"] = body.vehicle.model_dump(exclude_none=True) if body.vehicle else {}
     project = Project(name=body.name, brief=brief, status="CREATED", run_state="idle", state={})
     db.add(project)
     await db.flush()
@@ -185,11 +190,12 @@ async def select_character_variant(project_id: uuid.UUID, character_id: str, bod
 
 
 def _progress(project: Project, state: PipelineState) -> tuple[float, str]:
-    n = len(STEPS)
+    steps, index = steps_for(project.brief)
+    n = len(steps)
     if project.run_state == "completed" or state.stage == PipelineStage.COMPLETED:
         return 1.0, "Done"
-    idx = -1 if state.stage == PipelineStage.CREATED else STEP_INDEX.get(state.stage, -1)
-    nxt = STEPS[min(idx + 1, n - 1)]
+    idx = -1 if state.stage == PipelineStage.CREATED else index.get(state.stage, -1)
+    nxt = steps[min(idx + 1, n - 1)]
     frac = 0.0
     if project.run_state == "running" and nxt.stage in RENDER_STAGES:
         try:

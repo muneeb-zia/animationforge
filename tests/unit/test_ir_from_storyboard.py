@@ -130,3 +130,14 @@ def test_editing_one_storyboard_line_dirties_exactly_one_shot():
 def test_template_storyboard_also_converts():
     ir = storyboard_to_ir(template_storyboard("a barista robot saves the morning", duration=8), project_id="t")
     assert len(ir.shots) == 3 and ir.characters[0].archetype == "robot"
+
+
+def test_marks_never_coincide_even_when_the_storyboard_says_so():
+    """A storyboard edited in the UI skips coerce_storyboard; the IR must still keep actors apart."""
+    sb = template_storyboard("a barista robot saves the morning", duration=8)
+    shot = next(s for s in sb.shots if len(s.characters) == 2)
+    for p in shot.characters:
+        p.position = "center"
+    ir = storyboard_to_ir(sb, project_id="t")
+    marks = [a.mark[0] for s in ir.shots for a in s.actors if s.beat == shot.beat]
+    assert len(marks) == 2 and abs(marks[0] - marks[1]) >= 1.5

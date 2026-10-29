@@ -37,7 +37,7 @@ MAX_FRAMES = 60 * 60 * PREVIS_FPS  # an hour: a guard against a runaway document
 
 SKY = {"morning": "#F2C98F", "day": "#9CC8F0", "evening": "#E8946A", "night": "#1A2340"}
 LIGHT = {"morning": 0.85, "day": 1.0, "evening": 0.75, "night": 0.45}
-FLOOR = {"cafe": "#8B5A3C", "office": "#6E7F99", "home": "#A58463", "street": "#555B66", "city": "#555B66",
+FLOOR = {"cafe": "#8B5A3C", "office": "#6E7F99", "home": "#A58463", "kitchen": "#E2D6C2", "street": "#555B66", "city": "#555B66",
          "park": "#5E9B52", "space": "#2B2F45", "lab": "#9AA4B2", "generic": "#9A9A9A"}
 PROP = "#B7A58C"
 

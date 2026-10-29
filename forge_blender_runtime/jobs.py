@@ -82,8 +82,8 @@ def build_shot(job: dict) -> tuple[bpy.types.Scene, int, dict]:
     return scene, frames, info
 
 
-def job_shot(job: dict) -> dict:
-    scene, frames, info = build_shot(job)
+def _render_scene(job: dict, scene: bpy.types.Scene, frames: int, info: dict) -> dict:
+    """Write the .blend if asked, then render one still (``still_path``) or the frame sequence (``frames_dir``)."""
     if job.get("blend_path"):
         os.makedirs(os.path.dirname(job["blend_path"]), exist_ok=True)
         bpy.ops.wm.save_as_mainfile(filepath=job["blend_path"], copy=True)
@@ -111,6 +111,32 @@ def job_shot(job: dict) -> dict:
         info.update(frames_dir=out_dir, frame_start=scene.frame_start, frame_end=scene.frame_end)
     info["render_seconds"] = round(time.perf_counter() - t0, 3)
     return info
+
+
+def job_shot(job: dict) -> dict:
+    scene, frames, info = build_shot(job)
+    return _render_scene(job, scene, frames, info)
+
+
+def job_vehicle(job: dict) -> dict:
+    """A vehicle shot: procedural car on a generated mountain road, driven by ``vehicle_motion``'s plan."""
+    from forge_blender_runtime.vehicles import build_vehicle_scene, render_settings
+
+    spec = job["vehicle"]
+    style = spec.get("style", "pixar_like")
+    fps = float(job.get("fps", 24))
+    width, height = job["resolution"]
+    scene = _fresh(style)
+    t0 = time.perf_counter()
+    plan, vinfo = build_vehicle_scene(scene, spec, style, job.get("hdri"), int(fps), job.get("quality", "final"))
+    styles.configure_render(scene, style=style, quality=job.get("quality", "final"), width=width, height=height,
+                            fps=fps)
+    render_settings(scene, job.get("quality", "final"), spec.get("time_of_day", "evening"))  # after configure_render
+    frames = vinfo["frames"]
+    info = {"frames": frames, "fps": fps, "width": width, "height": height, "style": style, "vehicle": vinfo,
+            "road_m": round(plan.road.length, 1), "corners": len(plan.road.corners),
+            "build_seconds": round(time.perf_counter() - t0, 3)}
+    return _render_scene(job, scene, frames, info)
 
 
 def _studio(scene, accent: str, style: str, camera: dict, width: int, height: int) -> None:
@@ -217,7 +243,7 @@ def job_character(job: dict) -> dict:
 
 
 HANDLERS = {"shot": job_shot, "concept_sheet": job_concept_sheet, "expressions": job_expressions,
-            "environment": job_environment, "environment_layout": job_environment_layout,
+            "environment": job_environment, "environment_layout": job_environment_layout, "vehicle": job_vehicle,
             "character": job_character, "ingest_motion": job_ingest_motion}
 
 

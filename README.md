@@ -55,6 +55,15 @@ The status chips at the top-left of the UI show what is active:
 | **Voice: sapi / say / espeak** | Local text-to-speech engine in use. |
 | **Renderer / FFmpeg** | Must be green. (FFmpeg is bundled automatically.) |
 
+## Vehicle shots
+
+Describe a car instead of a story and you get a cinematic car shot: *"a white 80s hatchback drifting through a mountain
+road at dusk"*, *"a red coupe racing down a coastal pass, 8 seconds"*, *"a black SUV cruising at night, aerial view"*.
+The type is detected automatically (or pick **Vehicle shot** in the form). You get a preview with engine, tyre and music
+sound, approve it (or ask for a change such as "make it night" or "red car"), and the final MP4 renders in about 2.5
+minutes for 6 seconds on a 4 GB laptop GPU. Everything is generated locally and free; the car is a generic design with
+no brand marks (brand and franchise names in your brief are understood as a body shape only).
+
 ## Using it
 
 1. **New animation** → describe your idea. Set length (5–120 s), format (16:9 / 9:16 / 1:1), style,

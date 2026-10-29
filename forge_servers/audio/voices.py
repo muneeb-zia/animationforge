@@ -19,6 +19,12 @@ POOLS: dict[str, list[str]] = {
     "female": ["af_heart", "af_bella", "af_nicole", "af_sarah", "bf_emma"],
     "neutral": ["af_alloy", "am_echo", "af_river", "am_puck"],
 }
+# British English voices (Kokoro "b" voices), used for "male:british" etc.
+BRITISH: dict[str, list[str]] = {
+    "male": ["bm_george", "bm_lewis", "bm_daniel", "bm_fable"],
+    "female": ["bf_emma", "bf_isabella", "bf_alice", "bf_lily"],
+    "neutral": ["bm_fable", "bf_lily"],
+}
 # First letter of a Kokoro voice id = language/accent.
 LANG = {"a": "en-us", "b": "en-gb", "e": "es", "f": "fr-fr", "h": "hi", "i": "it", "j": "ja", "p": "pt-br",
         "z": "cmn"}
@@ -39,10 +45,17 @@ def lang_of(voice_id: str) -> str:
 
 
 def resolve(voice: str, available: set[str], *, speaker: str = "", slot: int | None = None) -> Voice:
-    """Pick the concrete voice for a class (``male``) or an explicit id (``af_heart`` / ``kokoro:af_heart``)."""
+    """Pick the concrete voice for a class (``male``), a class with an accent (``female:british``) or an explicit
+    id (``af_heart`` / ``kokoro:af_heart``)."""
     name = (voice or "neutral").strip().lower().removeprefix("kokoro:")
+    name, _, accent = name.partition(":")
+    if accent and accent not in ("american", "british"):
+        raise invalid(f"unknown accent '{accent}'. Use american or british")
     if name in POOLS:
-        pool = [v for v in POOLS[name] if v in available]
+        pools = BRITISH if accent == "british" else POOLS
+        pool = [v for v in pools[name] if v in available]
+        if not pool and accent == "british":  # keep the accent if any British voice is installed
+            pool = sorted(v for v in available if v[:1] == "b")
         if not pool:  # the installed voice pack lacks every preferred voice: any English one will do
             pool = sorted(v for v in available if v[:1] in ("a", "b"))
         if not pool:

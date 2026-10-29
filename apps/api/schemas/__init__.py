@@ -17,6 +17,22 @@ class Brand(BaseModel):
     logo_url: str | None = None
 
 
+class VehicleOptions(BaseModel):
+    """Optional overrides for a vehicle shot; anything left out is read from the brief's words."""
+
+    model_config = {"extra": "forbid"}
+
+    body: Literal["hatchback", "coupe", "sedan", "suv"] | None = None
+    color: str | None = Field(default=None, pattern=r"^#[0-9A-Fa-f]{6}$")
+    time_of_day: Literal["morning", "day", "evening", "night"] | None = None
+    mode: Literal["cruise", "drift", "race"] | None = None
+    camera: Literal["cinematic", "roadside", "chase", "side_track", "rear_low", "front_low", "aerial"] | None = None
+    corners: int | None = Field(default=None, ge=0, le=4)
+    hairpin: bool | None = None
+    drift_angle_deg: float | None = Field(default=None, ge=10, le=55)
+    spoiler: bool | None = None
+
+
 class ProjectCreate(BaseModel):
     """POST /api/v1/projects request body (section 6, stage 1)."""
 
@@ -29,6 +45,9 @@ class ProjectCreate(BaseModel):
     brand: Brand = Field(default_factory=Brand)
     voice: bool = True
     music: bool = True
+    # "auto" picks a vehicle shot when the brief is about a car (and has no characters), else a story film
+    kind: Literal["auto", "story", "vehicle"] = "auto"
+    vehicle: VehicleOptions | None = None
 
 
 class ProjectResponse(BaseModel):

@@ -14,7 +14,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-INTERIOR = {"cafe", "office", "home", "lab", "generic"}
+INTERIOR = {"cafe", "office", "home", "kitchen", "lab", "generic"}
 
 
 def library_root() -> Path:

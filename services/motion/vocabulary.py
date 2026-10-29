@@ -59,15 +59,21 @@ _TABLE = [
     ActionSpec("phone_call", "phone_call", "loop", "talk", 1.0, ("phone", "call", "calls", "on the phone",
                                                                  "telephone", "rings")),
     ActionSpec("pick_up", "pick_up", "once", "idle", 1.0, ("pick", "picks up", "grab", "grabs", "take", "takes",
-                                                           "lift", "collect")),
+                                                           "lift", "collect", "serve", "serves", "serving", "offer",
+                                                           "offers", "give", "gives", "deliver", "delivers")),
     ActionSpec("interact", "interact", "once", "idle", 1.0, ("press", "presses", "button", "use", "uses",
-                                                             "operate", "switch", "open the door", "type")),
+                                                             "operate", "switch", "open the door", "type",
+                                                             "stir", "stirs", "stirring", "cook", "cooks", "cooking",
+                                                             "chop", "chops", "chopping", "mix", "mixes", "prepare",
+                                                             "prepares", "preparing", "season", "seasons", "pour",
+                                                             "pours", "wash", "washes", "work", "working")),
     ActionSpec("push", "push", "loop", "idle", 1.0, ("pushes", "shove", "heave")),
     ActionSpec("eat", "eat", "once", "idle", 1.0, ("eats", "bite", "taste", "snack", "munch")),
     ActionSpec("drink", "eat", "once", "idle", 1.0, ("drinks", "sip", "sips", "gulp", "coffee", "tea")),
     ActionSpec("throw", "throw", "once", "idle", 1.0, ("throws", "toss", "tosses", "pitch", "hurl", "fling")),
     ActionSpec("flinch", "flinch", "once", "idle", 1.0, ("startled", "recoil", "gasp", "shocked", "scared",
-                                                         "flinches", "jumps back")),
+                                                         "flinches", "jumps back", "panic", "panics", "drop",
+                                                         "drops", "burn", "burns", "spill", "spills", "trip")),
     ActionSpec("crouch", "crouch", "loop", "idle", 1.0, ("hide", "hides", "squat", "duck", "ducks", "sneak")),
     ActionSpec("repair", "repair", "once", "think", 1.0, ("fix", "fixes", "mend", "tinker", "kneel", "build")),
 ]
@@ -102,7 +108,8 @@ def match_action(text: str) -> str | None:
     best: tuple[int, int, str] | None = None
     for i, spec in enumerate(_TABLE):
         for phrase in (spec.word.replace("_", " "), *spec.synonyms):
-            if _norm(phrase) in t:
+            # a verb as stories write it: "waves", "gasps", "reaches" ("s"/"es" on the phrase's last word)
+            if any(v in t for v in (_norm(phrase), _norm(phrase + "s"), _norm(phrase + "es"))):
                 key = (len(phrase), -i, spec.word)
                 if best is None or key > best:
                     best = key

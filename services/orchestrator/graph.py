@@ -310,6 +310,12 @@ def retarget(tl: dict[str, Any], *, short_side: int, fmt: str, fps: int) -> dict
     return {**tl, "width": w, "height": h, "fps": fps}
 
 
+def voice_class(character: dict[str, Any]) -> str:
+    """What forge-audio is asked for: ``male`` / ``female`` / ``neutral``, with ``:british`` for a British accent."""
+    cls = character.get("voice", "neutral")
+    return f"{cls}:british" if character.get("accent") == "british" else cls
+
+
 def _voice_slots(characters: list[dict[str, Any]]) -> dict[str, int]:
     """Each character's index among those sharing its voice class (male #0, male #1, female #0 …).
 
@@ -319,7 +325,7 @@ def _voice_slots(characters: list[dict[str, Any]]) -> dict[str, int]:
     seen: dict[str, int] = {}
     slots: dict[str, int] = {}
     for c in characters:
-        cls = c.get("voice", "neutral")
+        cls = voice_class(c)
         slots[c["id"]] = seen.get(cls, 0)
         seen[cls] = seen.get(cls, 0) + 1
     return slots
@@ -393,7 +399,7 @@ async def plan_shots(ctx: StageContext) -> None:
     b = ctx.state.brief
     audio_dir = ctx.dir / "audio" / f"v{ver}"
     audio_dir.mkdir(parents=True, exist_ok=True)
-    voices = {c["id"]: c.get("voice", "neutral") for c in ctx.state.story["characters"]}
+    voices = {c["id"]: voice_class(c) for c in ctx.state.story["characters"]}
     slots = _voice_slots(ctx.state.story["characters"])
 
     durations: dict[str, float] = {}
@@ -560,6 +566,9 @@ async def _set_layouts(ctx: StageContext, tl: dict[str, Any]) -> list[list[dict[
     results = await asyncio.gather(*(ctx.invoke("scene.layout", {"scene": envs[k]}, only=[BLENDER]) for k in keys),
                                    return_exceptions=True)
     by_key = {k: (r["objects"] if isinstance(r, dict) else None) for k, r in zip(keys, results, strict=True)}
+    missing = sorted({p for r in results if isinstance(r, dict) for p in r.get("props_unmapped") or []})
+    if missing:  # say so rather than silently showing a set without the story's objects
+        _warn_once(ctx, "Not shown in the 3D set (no model yet, or no free spot): " + ", ".join(missing))
     return [by_key[json.dumps(sh["shot3d"]["environment"], sort_keys=True)] for sh in tl["shots"]]
 
 

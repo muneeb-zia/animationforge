@@ -281,7 +281,7 @@ class LocalAudioProvider(MCPProvider):
 
     def _run(self, cap: str, p: dict[str, Any]) -> dict[str, Any]:
         if cap == "voice.synthesize":
-            engine = tts.synthesize(p["text"], Path(p["out_path"]), p.get("voice", "neutral"),
+            engine = tts.synthesize(p["text"], Path(p["out_path"]), str(p.get("voice", "neutral")).split(":")[0],
                                     int(p.get("rate", 0)))
             return {"path": p["out_path"], "duration": ff.probe_duration(p["out_path"]), "engine": engine}
         if cap == "music.generate":

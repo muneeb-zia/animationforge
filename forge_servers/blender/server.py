@@ -1,7 +1,7 @@
 """forge-blender MCP server (architecture §6.2, §8, §10): the 3D production renderer.
 
 Tools: health, render_shot, render_playblast, shot_still, concept_sheet, expression_sheet, build_environment,
-environment_layout, build_character.
+environment_layout, build_character, render_vehicle_shot.
 
 Each tool validates its input, writes one job document and runs one headless Blender process with the
 ``forge_blender_runtime`` compiler (``runner.run_job``). Frame sequences are encoded here with FFmpeg, so a
@@ -30,7 +30,7 @@ from core.hardware import worker_tier
 from forge_blender_runtime import RUNTIME_VERSION
 from forge_servers.blender import assets, sheets
 from forge_servers.blender.runner import run_job
-from forge_servers.blender.schemas import EnvironmentSpec, Identity, ShotSpec, Style
+from forge_servers.blender.schemas import EnvironmentSpec, Identity, ShotSpec, Style, VehicleSpec
 from forge_servers.common.errors import guard, invalid
 from forge_servers.common.ffmpeg import run_ffmpeg
 from forge_servers.common.runtime import envelope, make_server, safe_path
@@ -146,6 +146,52 @@ async def render_shot(ctx: Context, shot3d: ShotSpec, out_path: str, quality: Li
     out = safe_path(out_path, argument="out_path")
     return await _render(ctx, shot3d, out, quality=quality, fps=fps, size=_resolution(resolution or [1280, 720]),
                          crf=crf, preset="medium", blend_path=blend_path)
+
+
+@app.tool()
+@guard
+async def render_vehicle_shot(ctx: Context, vehicle: VehicleSpec, out_path: str,
+                              quality: Literal["final", "preview"] = "final", fps: int = 24,
+                              resolution: list[int] | None = None, crf: int = 18,
+                              blend_path: str | None = None) -> dict[str, Any]:
+    """Render a vehicle shot (a procedural car drifting, racing or cruising on a mountain road) to an MP4 (Eevee).
+
+    Frames are rendered by one headless Blender process and encoded here, like ``render_shot``."""
+    if not 1 <= fps <= 60 or not 0 <= crf <= 40:
+        raise invalid("fps must be 1-60 and crf 0-40")
+    out = safe_path(out_path, argument="out_path")
+    size = _resolution(resolution or [1280, 720])
+    spec = vehicle.runtime()
+    tmp = Path(tempfile.mkdtemp(prefix="forge-vehicle-"))
+    try:
+        hdri = assets.pick_hdri("street", spec["time_of_day"])
+        job: dict[str, Any] = {"kind": "vehicle", "vehicle": spec, "fps": fps, "resolution": list(size),
+                               "quality": quality, "frames_dir": str(tmp), "hdri": hdri["abs_path"] if hdri else None}
+        if blend_path:
+            job["blend_path"] = str(safe_path(blend_path, argument="blend_path"))
+        t0 = time.perf_counter()
+        result = await run_job(job, progress=await _progress(ctx, (0.0, 0.92), "rendering vehicle shot"))
+        out.parent.mkdir(parents=True, exist_ok=True)
+
+        def encode() -> float:
+            run_ffmpeg(["-framerate", str(fps), "-start_number", str(result["frame_start"]),
+                        "-i", str(tmp / "f_%04d.png"), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", str(crf),
+                        "-preset", "medium" if quality == "final" else "veryfast", "-movflags", "+faststart", str(out)])
+            return probe_duration(str(out))
+
+        await ctx.report_progress(0.94, 1.0, "encoding")
+        duration = await anyio.to_thread.run_sync(encode)
+        vinfo = result.get("vehicle", {})
+        metrics = {"seconds": round(time.perf_counter() - t0, 3), "frames": result["frames"],
+                   "render_seconds": result.get("render_seconds"), "build_seconds": result.get("build_seconds"),
+                   "seconds_per_frame": round(result.get("render_seconds", 0) / max(1, result["frames"]), 3),
+                   "road_m": result.get("road_m"), "corners": result.get("corners"), "puffs": vinfo.get("puffs"),
+                   "skid_marks": vinfo.get("skid_marks"), "cameras": vinfo.get("cameras"), "quality": quality}
+        return envelope({"path": str(out)}, VERSION, metrics, path=str(out), duration=duration,
+                        frames=result["frames"], engine="blender-eevee",
+                        assets_used=[{"id": hdri["id"], "license": hdri["license"]}] if hdri else [])
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 @app.tool()

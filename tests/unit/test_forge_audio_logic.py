@@ -131,3 +131,14 @@ def test_progress_line_parser():
     assert rhubarb.parse_progress('{ "type": "progress", "value": 0.87, "log": {"level": "Trace"} }') == 0.87
     assert rhubarb.parse_progress("garbage") is None
     assert rhubarb.parse_progress('{ "type": "success" }') is None
+
+
+def test_an_accent_picks_from_that_accents_voices():
+    full = AVAILABLE | {"bm_lewis", "bm_daniel", "bm_fable", "bf_isabella", "bf_alice", "bf_lily"}
+    picks = {voices.resolve("male:british", full, slot=i).voice_id for i in range(4)}
+    assert picks == {"bm_george", "bm_lewis", "bm_daniel", "bm_fable"}
+    assert voices.resolve("female:british", full).lang == "en-gb"
+    assert voices.resolve("female:american", full).voice_id == voices.resolve("female", full).voice_id
+    assert voices.resolve("male:british", {"am_adam", "bf_emma"}).voice_id == "bf_emma"  # accent over gender
+    with pytest.raises(ForgeToolError, match="accent"):
+        voices.resolve("male:martian", full)

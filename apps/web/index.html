@@ -69,6 +69,8 @@ dialog::backdrop{background:#000a}
 "use strict";
 const $ = (s) => document.querySelector(s);
 const GATES = [["story","Storyboard"],["characters","Characters"],["scenes","Scenes"],["preview","Preview"],["done","Final MP4"]];
+const GATES_V = [["plan","Shot plan"],["preview","Preview"],["done","Final MP4"]];
+const isVehicle = s => !!(s.brief && s.brief.kind === "vehicle");
 let apiKey = localStorage.getItem("af_key") || "";
 let current = null, poll = null, formDraft = null;
 
@@ -131,11 +133,17 @@ function showForm() {
     quality: h("select", {}, h("option", {value: "final"}, "Final quality (24 fps, best)"), h("option", {value: "preview"}, "Draft (faster)")),
     res: h("select", {}, h("option", {value: "1280x720"}, "720p"), h("option", {value: "1920x1080"}, "1080p"), h("option", {value: "854x480"}, "480p")),
     auto: h("input", {type: "checkbox"}),
+    kind: h("select", {}, h("option", {value: "auto"}, "Auto-detect"), h("option", {value: "story"}, "Story film (characters, dialogue)"), h("option", {value: "vehicle"}, "Vehicle shot (a car on a mountain road)")),
+    vtime: h("select", {}, ...[["", "from the brief"], ["morning", "Dawn"], ["day", "Day"], ["evening", "Dusk"], ["night", "Night"]].map(([v, t]) => h("option", {value: v}, t))),
+    vcam: h("select", {}, ...[["", "from the brief"], ["cinematic", "Cinematic cuts"], ["chase", "Chase"], ["roadside", "Roadside fly-by"], ["side_track", "Side tracking"], ["front_low", "Low front"], ["aerial", "Aerial"]].map(([v, t]) => h("option", {value: v}, t))),
+    vmode: h("select", {}, ...[["", "from the brief"], ["drift", "Drift"], ["race", "Race"], ["cruise", "Cruise"]].map(([v, t]) => h("option", {value: v}, t))),
   };
   $("#view").replaceChildren(
-    h("h1", {}, "New animation"), h("div", {class: "sub"}, "Describe your idea. You review and approve the storyboard, characters, scenes and preview before the final render."),
+    h("h1", {}, "New animation"), h("div", {class: "sub"}, "Describe your idea: a story with characters, or a vehicle shot (\"a white hatchback drifting through a mountain road at dusk\"). You review a preview before the final render."),
     h("div", {class: "card"},
       h("label", {}, "Project name"), f.name, h("label", {}, "Your brief"), f.brief,
+      h("div", {class: "row"}, h("div", {}, h("label", {}, "Type"), f.kind), h("div", {}, h("label", {}, "Vehicle: time of day"), f.vtime)),
+      h("div", {class: "row"}, h("div", {}, h("label", {}, "Vehicle: camera"), f.vcam), h("div", {}, h("label", {}, "Vehicle: driving"), f.vmode)),
       h("div", {class: "row"}, h("div", {}, h("label", {}, "Length (seconds)"), f.dur), h("div", {}, h("label", {}, "Format"), f.fmt)),
       h("div", {class: "row"}, h("div", {}, h("label", {}, "Visual style"), f.style), h("div", {}, h("label", {}, "Audience (optional)"), f.audience)),
       h("label", {}, h("span", {}, f.useBrand, " Use brand colours"), " "),
@@ -149,7 +157,8 @@ function showForm() {
           const brand = f.useBrand.checked ? {colors: [f.c1.value.toUpperCase(), f.c2.value.toUpperCase()]} : {};
           const p = await api("/api/v1/projects", {method: "POST", body: JSON.stringify({
             name: f.name.value.trim() || "Untitled", brief: f.brief.value.trim(), format: f.fmt.value, duration_seconds: +f.dur.value || 15,
-            style: f.style.value.trim() || null, audience: f.audience.value.trim() || null, brand, voice: f.voice.checked, music: f.music.checked})});
+            style: f.style.value.trim() || null, audience: f.audience.value.trim() || null, brand, voice: f.voice.checked, music: f.music.checked,
+            kind: f.kind.value, vehicle: Object.fromEntries([["time_of_day", f.vtime.value], ["camera", f.vcam.value], ["mode", f.vmode.value]].filter(([, v]) => v))})});
           await api(`/api/v1/projects/${p.id}/generate`, {method: "POST", body: JSON.stringify({quality: f.quality.value, resolution: f.res.value, auto_approve: f.auto.checked})});
           formDraft = null; openProject(p.id);
         } catch (err) { toast(err.message); e.target.disabled = false; }
@@ -160,6 +169,11 @@ function showForm() {
 async function openProject(id) { current = id; history.replaceState(null, "", "#p=" + id); clearInterval(poll); await render(); poll = setInterval(render, 1500); refreshList(); }
 
 function gateIndex(s) {
+  if (isVehicle(s)) {
+    if (s.run_state === "completed") return 2;
+    if (s.awaiting === "preview" || ["PREVIEWS_RENDERED", "FINAL_RENDERING", "AUDIO_MIXED", "EXPORTED"].includes(s.project_status)) return 1;
+    return 0;
+  }
   if (s.run_state === "completed") return 4;
   const i = GATES.findIndex(g => g[0] === s.awaiting); if (i >= 0) return i;
   const st = s.project_status;
@@ -178,7 +192,7 @@ async function render() {
   if (sig === lastSig || editing) return; lastSig = sig;
   const gi = gateIndex(s), id = s.project_id, v = h("div", {});
   v.append(h("h1", {}, s.project_name), h("div", {class: "sub"}, (s.brief.brief || "")));
-  v.append(h("div", {class: "steps"}, GATES.map((g, i) => h("div", {class: "step" + (i < gi ? " done" : i === gi ? " now" : "")}, (i < gi ? "✓ " : "") + g[1]))));
+  v.append(h("div", {class: "steps"}, (isVehicle(s) ? GATES_V : GATES).map((g, i) => h("div", {class: "step" + (i < gi ? " done" : i === gi ? " now" : "")}, (i < gi ? "✓ " : "") + g[1]))));
   const running = s.run_state === "running";
   v.append(h("div", {class: "card"}, h("div", {style: "display:flex;justify-content:space-between;margin-bottom:8px"},
     h("b", {}, running ? "⏳ " + s.step_label : s.step_label || STATE_TXT[s.run_state]), h("span", {class: "muted"}, Math.round(s.progress * 100) + "%")),
@@ -189,7 +203,8 @@ async function render() {
       h("button", {class: "btn", onclick: () => act(`/api/v1/projects/${id}/resume`)}, "Resume")));
   }
   if (s.run_state === "idle") v.append(h("div", {class: "actions"}, h("button", {class: "btn", onclick: () => act(`/api/v1/projects/${id}/generate`, {quality: "final", resolution: "1280x720", auto_approve: false})}, "Start generation")));
-  if (s.story.shots) v.append(storyCard(s, id));
+  if (isVehicle(s)) { if (s.story.vehicle) v.append(vehicleCard(s)); }
+  else if (s.story.shots) v.append(storyCard(s, id));
   if (s.characters.length) v.append(charactersCard(s, id));
   if (s.scenes.length) v.append(scenesCard(s, id));
   if (s.artifacts.preview && s.run_state !== "completed") v.append(previewCard(s, id));
@@ -253,9 +268,19 @@ function scenesCard(s, id) {
   if (s.awaiting === "scenes") card.append(reviewBar(s, id, "scenes", "Approve scenes →"));
   return card;
 }
+function vehicleCard(s) {
+  const v = s.story.vehicle, names = {hatchback: "Hatchback", coupe: "Coupe", sedan: "Sedan", suv: "SUV"},
+    times = {morning: "Dawn", day: "Day", evening: "Dusk", night: "Night"}, cams = {cinematic: "Cinematic cuts"},
+    chip = (t, extra) => h("span", {class: "pill", style: "margin:0 6px 6px 0;display:inline-block"}, extra || null, t);
+  return h("div", {class: "card"}, h("h2", {style: "margin-top:0"}, "Shot plan: " + (s.story.title || "Vehicle shot")),
+    h("div", {}, chip(names[v.body] || v.body), chip("", h("span", {style: `display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:middle;margin-right:6px;background:${v.color};border:1px solid #888`}, "")),
+      chip(times[v.time_of_day] || v.time_of_day), chip(v.mode), chip(cams[v.camera] || v.camera.replace("_", " ") + " camera"),
+      chip(`${v.duration_s}s`), chip(`${v.corners} corner${v.corners === 1 ? "" : "s"}`)),
+    h("div", {class: "muted"}, "A procedural car (no brand, no logos) is driven along a generated mountain road: tyre smoke, skid marks, motion blur and camera cuts, with engine, tyre and music sound. Request changes on the preview, e.g. \"make it night\" or \"red car\"."));
+}
 function previewCard(s, id) {
   const card = h("div", {class: "card"}, h("h2", {style: "margin-top:0"}, "Preview cut"), h("video", {src: fileUrl(id, s.artifacts.preview), controls: true, style: "max-height:480px"}),
-    h("div", {class: "muted", style: "margin-top:6px"}, "Low-resolution preview with voice and music. Approve to render the final high-quality video."));
+    h("div", {class: "muted", style: "margin-top:6px"}, isVehicle(s) ? "Low-resolution preview with sound. Approve to render the final high-quality video, or request a change." : "Low-resolution preview with voice and music. Approve to render the final high-quality video."));
   if (s.awaiting === "preview") card.append(reviewBar(s, id, "preview", "Approve → render final MP4"));
   return card;
 }
@@ -265,7 +290,7 @@ function finalCard(s, id) {
     h("video", {src: fileUrl(id, f.video), controls: true, poster: fileUrl(id, f.thumbnail), style: "max-height:520px"}),
     h("div", {class: "actions"}, h("a", {href: dl, class: "btn", style: "text-decoration:none", download: ""}, "⬇ Download MP4"),
       h("button", {class: "btn sec", onclick: showForm}, "Make another")),
-    h("div", {class: "muted", style: "margin-top:8px"}, `${f.duration.toFixed(1)} s · voice: ${s.audio.voice ? "yes" : "no"} · music: ${s.audio.music ? "yes" : "no"}`));
+    h("div", {class: "muted", style: "margin-top:8px"}, isVehicle(s) ? `${f.duration.toFixed(1)} s · engine and tyre sound: yes · music: ${s.audio.music ? "yes" : "no"}` : `${f.duration.toFixed(1)} s · voice: ${s.audio.voice ? "yes" : "no"} · music: ${s.audio.music ? "yes" : "no"}`));
 }
 
 $("#newBtn").onclick = showForm;

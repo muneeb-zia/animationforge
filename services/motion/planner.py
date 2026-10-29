@@ -105,9 +105,11 @@ def plan_actor(action: str, *, duration: float, library: MotionLibrary, seed: in
             segments = [
                 {"clip": "idle", "start": 0.0, "end": t0 + FADE, "offset": off},
                 {"clip": spec.clip, "start": t0, "end": round(t0 + length, 4)},
-                {"clip": "idle", "start": round(t0 + length - FADE, 4), "end": duration + 1.0,
-                 "offset": round(off + t0 + length - FADE, 4), "open_end": True},
             ]
+            back = round(t0 + length - FADE, 4)
+            if back < duration + 1.0 - 0.05:  # a clip longer than the shot never hands back to idle: the shot ends first
+                segments.append({"clip": "idle", "start": back, "end": duration + 1.0,
+                                 "offset": round(off + back, 4), "open_end": True})
     else:  # travel: walk/run onto the mark at the clips' own stride speeds
         planned = _plan_travel(spec.clip, clip, idle, library, duration=duration, seed=seed)
         if planned is None:

@@ -1,6 +1,6 @@
 """AnimationForge Orchestrator — durable pipeline runner.
 
-Walks ``graph.STEPS`` from the persisted stage.  After every step the full
+Walks the project's steps (``graph.STEPS``, or ``vehicle_steps.VEHICLE_STEPS`` for a vehicle brief) from the persisted stage.  After every step the full
 ``PipelineState`` is written to the project row, so a run can pause at a human
 approval gate, survive a server restart, and resume exactly where it stopped.
 
@@ -27,9 +27,10 @@ from core.events import DomainEvent, publish
 from core.logging import get_logger
 from core.models import Asset, Job, Project
 from forge_gateway.router import MCPRouter
-from services.orchestrator.graph import STEP_INDEX, STEPS, StageContext
+from services.orchestrator.graph import StageContext
 from services.orchestrator.policies import GATES, REWIND_TO
 from services.orchestrator.states import PipelineStage, PipelineState
+from services.orchestrator.vehicle_steps import steps_for
 
 logger = get_logger(__name__)
 
@@ -193,11 +194,12 @@ async def _advance(project_id: str) -> None:
     while True:
         _, state = await load_state(project_id)
         cur = state.stage
-        idx = -1 if cur == PipelineStage.CREATED else STEP_INDEX.get(cur, -1)
+        steps, index = steps_for(state.brief)
+        idx = -1 if cur == PipelineStage.CREATED else index.get(cur, -1)
         if cur == PipelineStage.COMPLETED:
             await save_state(project_id, state, run_state="completed", awaiting=None)
             return
-        step = STEPS[idx + 1]
+        step = steps[idx + 1]
 
         if step.gate and not (state.approvals.get(step.gate) or state.auto_approve):
             await save_state(project_id, state, run_state="awaiting_approval", awaiting=step.gate)

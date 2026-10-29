@@ -234,3 +234,29 @@ class ShotSpec(BaseModel):
                     if seg.get(key) is None:
                         seg.pop(key, None)
         return doc
+
+
+class VehicleSpec(BaseModel):
+    """A vehicle shot: one procedurally modelled car on a generated road (``forge_blender_runtime.vehicles``).
+
+    No brand, logo or licensed model is ever used: ``body`` picks a generic silhouette and ``color`` its paint."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    duration_s: float = Field(default=6.0, ge=2.0, le=30.0)
+    style: Style = "pixar_like"
+    body: Literal["hatchback", "coupe", "sedan", "suv"] = "hatchback"
+    color: HexColor = "#F2F2F0"
+    stripe: HexColor | None = None
+    spoiler: bool = False
+    time_of_day: Literal["morning", "day", "evening", "night"] = "evening"
+    mode: Literal["cruise", "drift", "race"] = "drift"
+    camera: Literal["cinematic", "roadside", "chase", "side_track", "rear_low", "front_low", "aerial"] = "cinematic"
+    speed: float | None = Field(default=None, ge=5.0, le=45.0)           # m/s; default per mode
+    drift_angle_deg: float = Field(default=34.0, ge=10.0, le=55.0)
+    corners: int = Field(default=2, ge=0, le=4)
+    hairpin: bool = False
+    seed: int = Field(default=0, ge=0, le=999_999)
+
+    def runtime(self) -> dict:
+        return self.model_dump(mode="json", exclude_none=True)

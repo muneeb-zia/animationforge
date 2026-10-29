@@ -6,7 +6,7 @@ import json
 from typing import Any
 
 from services.motion.vocabulary import ACTION_WORDS
-from services.story.schemas import Storyboard, coerce_storyboard, template_storyboard
+from services.story.schemas import ENVIRONMENTS, Storyboard, coerce_storyboard, template_storyboard
 
 SYSTEM_PROMPT = """You are a senior animation story artist. Turn the client's brief into a short
 animated film storyboard. Reply with ONE JSON object and nothing else.
@@ -21,15 +21,16 @@ Schema (use exactly these keys and allowed values):
     {"id": "hero", "name": "Name", "role": "protagonist", "kind": "robot|human|creature",
      "description": "look and personality", "personality": "traits",
      "colors": {"primary": "#RRGGBB", "secondary": "#RRGGBB", "accent": "#RRGGBB"},
-     "voice": "male|female|neutral", "accessories": ["apron"]},
+     "voice": "male|female|neutral", "accent": "american|british", "accessories": ["apron"]},
     {"id": "customer", "name": "Name", "role": "supporting", "kind": "human",
      "description": "look", "personality": "traits", "colors": {"primary": "#RRGGBB",
-     "secondary": "#RRGGBB", "accent": "#RRGGBB"}, "voice": "female", "accessories": []}
+     "secondary": "#RRGGBB", "accent": "#RRGGBB"}, "voice": "female", "accent": "american",
+     "accessories": []}
   ],
   "scenes": [
     {"id": "main", "name": "Scene name", "description": "what we see",
-     "environment": "cafe|office|street|home|park|space|lab|city|generic",
-     "time_of_day": "morning|day|evening|night", "props": ["coffee cup", "plant"]}
+     "environment": "ENVIRONMENTS",
+     "time_of_day": "morning|day|evening|night", "props": ["soup pot", "bowl"]}
   ],
   "shots": [
     {"scene_id": "main", "duration": 4, "camera": "static|push_in|pull_out|pan_left|pan_right",
@@ -44,20 +45,31 @@ Schema (use exactly these keys and allowed values):
   ]
 }
 
-Rules: exactly 2 or 3 characters (a hero plus at least one other character so they can talk to each
-other), 1-3 scenes, {shots} shots, total duration about {duration} seconds. Every character who speaks
-in a shot must also appear in that shot's "characters" list. Choose the scene environment that matches
-the brief (coffee shop = cafe, laptop work = office, outdoors = park, etc.) and vary camera moves and
-character actions between shots (an action is one word from the list; use the one closest to what the
-character does: "drink" for sipping coffee, "pick_up" for grabbing something, "run_in" for rushing in). The film must have a clear beginning, problem, and happy ending.
-Every shot needs a beginning-middle-end feel across the film. Keep dialogue short (max 14 words
-per line, 1-2 lines per shot). Use ids exactly as defined. Use the brand colours for the hero."""
+Rules:
+- Characters: exactly 2 or 3. EVERY person or creature the brief mentions (a boss, a customer, a dog) must be
+  one of them; never drop one and never invent a replacement for one. Give each a distinct personality.
+- 1-3 scenes, {shots} shots, total duration about {duration} seconds. A clear beginning, problem and ending.
+- Environment: the place where the brief happens (cooking = kitchen, coffee shop = cafe, laptop work =
+  office, living room = home, outdoors = park, science = lab). Name the scene after that place.
+- Props: 2-4 concrete objects the story actually uses, named simply (e.g. "soup pot", "bowl", "spoon",
+  "cake", "box", "laptop"); they appear on screen.
+- Action: one word from the list per character per shot, showing what the beat says the character DOES
+  ("stirs the soup" = interact, "drops the spoon" = flinch, "fixes it" = repair, "serves" = pick_up,
+  "rushes in" = run_in). Use "talk" only when the character just talks. Vary actions between shots.
+- Staging: two characters in one shot never share a position (use left and right).
+- Every character who speaks in a shot must appear in that shot's "characters" list.
+- Dialogue: 1-2 short lines per shot (max 14 words each). Each character speaks in their own voice that
+  fits their personality (a shy chef stammers, a boss is curt); show feelings and humour, never describe
+  what we can already see. "accent" is american unless the brief suggests British.
+- Use ids exactly as defined. Use the brand colours for the hero.
+- Vary camera moves between shots."""
 
 
 def build_messages(brief: dict[str, Any], duration: float, feedback: str = "") -> list[dict[str, str]]:
     shots = max(3, min(10, round(duration / 4)))
     system = (SYSTEM_PROMPT.replace("{shots}", str(shots)).replace("{duration}", str(int(duration)))
-              .replace('"ACTIONS"', '"' + "|".join(ACTION_WORDS) + '"'))
+              .replace('"ACTIONS"', '"' + "|".join(ACTION_WORDS) + '"')
+              .replace('"ENVIRONMENTS"', '"' + "|".join(ENVIRONMENTS) + '"'))
     brand = brief.get("brand") or {}
     user = {
         "project_name": brief.get("project_name"),

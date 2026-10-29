@@ -1,0 +1,245 @@
+{
+  "title": "Soup Surprise",
+  "logline": "A shy robot chef races to finish a customer's soup order, burns it, then fixes it with a joyful celebration.",
+  "style_guide": {
+    "style": "Friendly 3D-cartoon",
+    "mood": "warm",
+    "palette": [
+      "#0066CC",
+      "#55AA55"
+    ]
+  },
+  "music": {
+    "mood": "playful",
+    "tempo": 110
+  },
+  "characters": [
+    {
+      "id": "hero",
+      "name": "Bolt",
+      "role": "protagonist",
+      "kind": "robot",
+      "description": "Small, round robot with expressive blue eyes and a red kitchen apron",
+      "personality": "shy, quick, clumsy",
+      "colors": {
+        "primary": "#0066CC",
+        "secondary": "#FF9900",
+        "accent": "#FF3333"
+      },
+      "voice": "male",
+      "accessories": [
+        "apron"
+      ]
+    },
+    {
+      "id": "customer",
+      "name": "Mia",
+      "role": "supporting",
+      "kind": "human",
+      "description": "Young woman with curly brown hair wearing a green sweater",
+      "personality": "patient, kind",
+      "colors": {
+        "primary": "#55AA55",
+        "secondary": "#88CC88",
+        "accent": "#008800"
+      },
+      "voice": "female",
+      "accessories": []
+    }
+  ],
+  "scenes": [
+    {
+      "id": "main",
+      "name": "Kitchen Chaos",
+      "description": "Bolt rushes through a busy kitchen to prepare a soup order",
+      "environment": "home",
+      "time_of_day": "morning",
+      "props": [
+        "soup pot",
+        "burnt spoon"
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "id": "shot_1",
+      "scene_id": "main",
+      "duration": 4.29,
+      "camera": "static",
+      "beat": "Bolt starts preparing soup with nervous energy",
+      "characters": [
+        {
+          "character_id": "hero",
+          "position": "left",
+          "action": "talk",
+          "emotion": "neutral"
+        },
+        {
+          "character_id": "customer",
+          "position": "right",
+          "action": "talk",
+          "emotion": "surprised"
+        }
+      ],
+      "dialogue": [
+        {
+          "character_id": "customer",
+          "text": "Bolt, the soup's ready!"
+        },
+        {
+          "character_id": "hero",
+          "text": "Almost there..."
+        }
+      ],
+      "caption": ""
+    },
+    {
+      "id": "shot_2",
+      "scene_id": "main",
+      "duration": 4.29,
+      "camera": "push_in",
+      "beat": "Bolt stirs soup but it starts to burn",
+      "characters": [
+        {
+          "character_id": "hero",
+          "position": "center",
+          "action": "talk",
+          "emotion": "neutral"
+        }
+      ],
+      "dialogue": [
+        {
+          "character_id": "hero",
+          "text": "Uh-oh, it's burning!"
+        }
+      ],
+      "caption": ""
+    },
+    {
+      "id": "shot_3",
+      "scene_id": "main",
+      "duration": 4.29,
+      "camera": "pan_right",
+      "beat": "Bolt panics, drops the spoon",
+      "characters": [
+        {
+          "character_id": "hero",
+          "position": "center",
+          "action": "talk",
+          "emotion": "neutral"
+        }
+      ],
+      "dialogue": [
+        {
+          "character_id": "hero",
+          "text": "No! The soup!"
+        }
+      ],
+      "caption": ""
+    },
+    {
+      "id": "shot_4",
+      "scene_id": "main",
+      "duration": 4.29,
+      "camera": "pull_out",
+      "beat": "Mia laughs, and Bolt fixes the soup",
+      "characters": [
+        {
+          "character_id": "hero",
+          "position": "left",
+          "action": "repair",
+          "emotion": "excited"
+        },
+        {
+          "character_id": "customer",
+          "position": "right",
+          "action": "talk",
+          "emotion": "happy"
+        }
+      ],
+      "dialogue": [
+        {
+          "character_id": "customer",
+          "text": "Don't worry, Bolt!"
+        },
+        {
+          "character_id": "hero",
+          "text": "It's fixed!"
+        }
+      ],
+      "caption": ""
+    },
+    {
+      "id": "shot_5",
+      "scene_id": "main",
+      "duration": 4.29,
+      "camera": "pan_left",
+      "beat": "Bolt serves the soup with a big smile",
+      "characters": [
+        {
+          "character_id": "hero",
+          "position": "center",
+          "action": "talk",
+          "emotion": "happy"
+        }
+      ],
+      "dialogue": [
+        {
+          "character_id": "hero",
+          "text": "Here you go, Mia!"
+        }
+      ],
+      "caption": ""
+    },
+    {
+      "id": "shot_6",
+      "scene_id": "main",
+      "duration": 4.29,
+      "camera": "static",
+      "beat": "Bolt and Mia celebrate with a happy dance",
+      "characters": [
+        {
+          "character_id": "hero",
+          "position": "center",
+          "action": "dance",
+          "emotion": "excited"
+        },
+        {
+          "character_id": "customer",
+          "position": "center",
+          "action": "dance",
+          "emotion": "happy"
+        }
+      ],
+      "dialogue": [
+        {
+          "character_id": "customer",
+          "text": "Great job, Bolt!"
+        }
+      ],
+      "caption": ""
+    },
+    {
+      "id": "shot_7",
+      "scene_id": "main",
+      "duration": 4.29,
+      "camera": "pull_out",
+      "beat": "Bolt beams with confidence",
+      "characters": [
+        {
+          "character_id": "hero",
+          "position": "center",
+          "action": "talk",
+          "emotion": "neutral"
+        }
+      ],
+      "dialogue": [
+        {
+          "character_id": "hero",
+          "text": "I'm ready for the next order!"
+        }
+      ],
+      "caption": ""
+    }
+  ]
+}

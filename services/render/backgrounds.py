@@ -46,7 +46,7 @@ def build_background(
     sky_t, sky_b = SKY[tod]
     wall = WALL[tod]
     night = tod == "night"
-    interior = env in ("cafe", "office", "home", "lab")
+    interior = env in ("cafe", "office", "home", "kitchen", "lab")
 
     if interior:
         img = gradient(w, h, shade(wall, 1.06), shade(wall, 0.94))
@@ -102,6 +102,26 @@ def build_background(
         R(w * 0.08, h * 0.21, w * 0.16, h * 0.35, acc + (255,))
         R(w * 0.14, h * 0.50, w * 0.52, gy - 4 * u, shade(acc, 0.8) + (255,), 28 * u)  # sofa
         R(w * 0.14, h * 0.42, w * 0.52, h * 0.52, shade(acc, 0.7) + (255,), 24 * u)
+    elif env == "kitchen":
+        cab, top, steel = (127, 168, 160, 255), (200, 155, 109, 255), (214, 218, 223, 255)
+        for ty in np.arange(h * 0.30, h * 0.54, 16 * u):  # tiled backsplash
+            d.line([0, ty, w, ty], fill=(205, 214, 212, 255), width=1)
+        for i in range(4):  # wall cabinets, leaving room for the window and the hood
+            cx = w * (0.02 + i * 0.13) if i < 2 else w * (0.55 + (i - 2) * 0.13)
+            R(cx, h * 0.08, cx + w * 0.12, h * 0.28, cab, 6 * u)
+            R(cx + w * 0.095, h * 0.20, cx + w * 0.10, h * 0.25, (201, 162, 90, 255))
+        window(w * 0.30, h * 0.10, w * 0.44, h * 0.32)
+        R(w * 0.455, h * 0.14, w * 0.545, h * 0.22, steel, 4 * u)  # range hood
+        R(w * 0.485, 0, w * 0.515, h * 0.14, steel)
+        R(0, h * 0.54, w * 0.82, gy - 4 * u, cab, 6 * u)  # base cabinets
+        R(0, h * 0.53, w * 0.82, h * 0.56, top, 4 * u)
+        R(w * 0.45, h * 0.53, w * 0.55, gy - 4 * u, steel, 4 * u)  # cooker
+        R(w * 0.47, h * 0.60, w * 0.53, h * 0.74, (35, 41, 49, 255), 4 * u)
+        d.ellipse([w * 0.462, h * 0.523, w * 0.498, h * 0.535], fill=(255, 90, 31, 255))  # lit burner
+        R(w * 0.463, h * 0.46, w * 0.497, h * 0.53, (184, 190, 198, 255), 4 * u)  # pot
+        d.ellipse([w * 0.463, h * 0.45, w * 0.497, h * 0.47], fill=(224, 122, 46, 255))
+        R(w * 0.84, h * 0.20, w * 0.96, gy - 4 * u, (233, 237, 240, 255), 10 * u)  # fridge
+        R(w * 0.85, h * 0.44, w * 0.95, h * 0.445, (154, 161, 168, 255))
     elif env == "lab":
         for i in range(3):
             cx = w * (0.08 + i * 0.3)
@@ -182,7 +202,7 @@ def build_background(
     if floor:
         R(0, gy, w, h, floor + (255,))
         d.rectangle([0, gy, w, gy + 5 * u], fill=shade(floor, 0.8) + (255,))
-        if env in ("space", "lab", "office", "cafe", "home"):
+        if env in ("space", "lab", "office", "cafe", "home", "kitchen"):
             for x in np.arange(-w, w * 2, 140 * u):
                 d.line([w / 2 + (x - w / 2) * 1.0, gy, w / 2 + (x - w / 2) * 1.9, h],
                        fill=shade(floor, 0.88) + (255,), width=max(1, int(2 * u)))

@@ -18,4 +18,6 @@ Layout
 
 # Part of every render's cache key: bump whenever baked motion or pixels may change.
 # 0.2.0 (Phase 4): library clips, foot lock, procedural stand-ins for the extended vocabulary.
-RUNTIME_VERSION = "0.2.0"
+# 0.3.0 (demo sprint): kitchen set, story-prop library (food, kitchenware, boxes), feature props avoid the dressing.
+# 0.4.0 (demo sprint): vehicle shots (procedural car, mountain road, drift, smoke, cameras).
+RUNTIME_VERSION = "0.4.0"

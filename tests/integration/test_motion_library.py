@@ -99,3 +99,21 @@ def test_a_body_moving_faster_than_its_legs_step_fails(action, factor):
         if "speed" in s:
             s["speed"] *= factor
     assert not footqc.analyze(motion.Actor(id="a", mark=(1.5, 0.0, 0.0), duration=6.0, seed=3, motion=block))["pass"]
+
+
+@pytest.mark.skipif(not LIB.rows, reason="motion library not built")
+@pytest.mark.parametrize("action", [w for w, a in ACTIONS.items() if a.timing == "once" and a.clip])
+@pytest.mark.parametrize("duration", [1.5, 2.0, 3.0, 4.29, 8.0])
+def test_every_one_shot_action_plans_a_valid_actor_at_every_shot_length(action, duration):
+    """The chef film's 'repair' clip is longer than a 4 s shot: its closing idle segment ended before it began and the
+    whole shot lost its library motion."""
+    from forge_servers.blender.schemas import ShotSpec
+    from services.motion.planner import plan_shot
+    from tests.fixtures.story3d import demo_storyboard, specs
+
+    shot = specs(demo_storyboard())[0]
+    shot["duration_s"] = duration
+    shot["actors"][0]["action"] = action
+    planned, rows = plan_shot(shot, LIB)
+    assert rows[0]["source"] == "library"
+    ShotSpec.model_validate(planned)  # the planner's output must obey the renderer's schema

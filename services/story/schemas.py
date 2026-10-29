@@ -18,8 +18,9 @@ from services.motion.vocabulary import ACTION_WORDS, match_action
 
 Kind = Literal["robot", "human", "creature"]
 Voice = Literal["male", "female", "neutral"]
+Accent = Literal["american", "british"]
 Environment = Literal[
-    "cafe", "office", "street", "home", "park", "space", "lab", "city", "generic"
+    "cafe", "office", "street", "home", "kitchen", "park", "space", "lab", "city", "generic"
 ]
 TimeOfDay = Literal["morning", "day", "evening", "night"]
 Action = Literal[*ACTION_WORDS]  # type: ignore[valid-type]  # the Director vocabulary (services.motion)
@@ -28,13 +29,14 @@ CameraMove = Literal["static", "push_in", "pull_out", "pan_left", "pan_right"]
 Position = Literal["left", "center", "right"]
 
 KINDS = ("robot", "human", "creature")
-ENVIRONMENTS = ("cafe", "office", "street", "home", "park", "space", "lab", "city", "generic")
+ENVIRONMENTS = ("cafe", "office", "street", "home", "kitchen", "park", "space", "lab", "city", "generic")
 TIMES = ("morning", "day", "evening", "night")
 ACTIONS = ACTION_WORDS
 EMOTIONS = ("happy", "neutral", "surprised", "sad", "excited")
 CAMERAS = ("static", "push_in", "pull_out", "pan_left", "pan_right")
 POSITIONS = ("left", "center", "right")
 VOICES = ("male", "female", "neutral")
+ACCENTS = ("american", "british")
 
 _HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 DEFAULT_PALETTES = [
@@ -60,6 +62,7 @@ class Character(BaseModel):
     personality: str = ""
     colors: Colors = Field(default_factory=Colors)
     voice: Voice = "neutral"
+    accent: Accent = "american"
     accessories: list[str] = Field(default_factory=list)
 
 
@@ -145,6 +148,14 @@ def _action(value: Any) -> str:
     return match_action(text) or _enum(text, ACTIONS, "idle")
 
 
+def _accent(value: Any) -> str:
+    """British English, UK, English -> british; anything else (or nothing) -> american."""
+    v = str(value or "").lower()
+    if re.search(r"americ|\bus\b|\busa\b", v):  # "American English" is American
+        return "american"
+    return "british" if re.search(r"brit|\buk\b|england|english|london|scottish|cockney", v) else "american"
+
+
 def _hex(value: Any, default: str) -> str:
     v = str(value or "").strip()
     if re.fullmatch(r"[0-9a-fA-F]{6}", v):
@@ -206,6 +217,7 @@ def coerce_storyboard(
                     accent=_hex(colors.get("accent"), pal["accent"]),
                 ),
                 voice=_enum(c.get("voice") or c.get("gender"), VOICES, "neutral"),  # type: ignore[arg-type]
+                accent=_accent(c.get("accent")),  # type: ignore[arg-type]
                 accessories=_str_list(c.get("accessories"))[:4],
             )
         )
@@ -227,11 +239,8 @@ def coerce_storyboard(
                 id=sid,
                 name=name[:60],
                 description=str(s.get("description") or "")[:400],
-                environment=_enum(
-                    s.get("environment"),
-                    ENVIRONMENTS,
-                    guess_environment(f"{name} {s.get('description', '')} {brief_text}"),
-                ),  # type: ignore[arg-type]
+                environment=scene_environment(
+                    s.get("environment"), name, str(s.get("description") or ""), brief_text),  # type: ignore[arg-type]
                 time_of_day=_enum(s.get("time_of_day"), TIMES, "day"),  # type: ignore[arg-type]
                 props=_str_list(s.get("props"))[:6],
             )
@@ -279,6 +288,9 @@ def coerce_storyboard(
                     placements.append(Placement(character_id=cid))
         if not placements:
             placements.append(Placement(character_id=char_ids[i % len(char_ids)]))
+        spread_positions(placements)
+        beat = str(sh.get("beat") or sh.get("description") or "")[:200]
+        acts_from_beat(beat, placements, {c.id: c.name for c in chars})
         # a speaking character should look like they are talking
         speakers = {d.character_id for d in lines}
         for p in placements:
@@ -294,7 +306,7 @@ def coerce_storyboard(
                 scene_id=scene_id,
                 duration=min(max(dur, 1.0), 20.0),
                 camera=_enum(sh.get("camera") or sh.get("camera_move"), CAMERAS, "static"),  # type: ignore[arg-type]
-                beat=str(sh.get("beat") or sh.get("description") or "")[:200],
+                beat=beat,
                 characters=placements,
                 dialogue=lines,
                 caption=str(sh.get("caption") or "")[:120],
@@ -335,6 +347,56 @@ def coerce_storyboard(
         scenes=scenes,
         shots=shots,
     )
+
+
+def spread_positions(placements: list[Placement]) -> None:
+    """Give every character in a shot its own stage position.
+
+    Models often put two characters at "center"; both renderers would then stand them on one spot. The
+    stated left-to-right order is kept (ties in the order given) and only the slots change. More than three
+    characters cannot each have a named slot; the IR spreads those marks itself.
+    """
+    n = len(placements)
+    if n < 2 or n > len(POSITIONS) or len({p.position for p in placements}) == n:
+        return
+    slots = ("left", "right") if n == 2 else POSITIONS
+    ranked = sorted(range(n), key=lambda i: (POSITIONS.index(placements[i].position), i))
+    for slot, i in zip(slots, ranked, strict=True):
+        placements[i].position = slot  # type: ignore[assignment]
+
+
+_CLAUSE = re.compile(r"[,;.:!?]|\b(?:and|but|then|while|as|before|after|so)\b", re.I)
+GENERIC_ACTIONS = ("talk", "idle")
+
+
+def acts_from_beat(beat: str, placements: list[Placement], names: dict[str, str]) -> None:
+    """Let the shot's beat set what a character does when the model left it at a generic "talk"/"idle".
+
+    Small models write "Bolt stirs soup but it starts to burn" and then give Bolt the action "talk" in the same
+    shot. The beat is split into clauses; a clause naming a character (by name or id) is about that character, and
+    so are the clauses after it until another character is named ("Bolt panics, drops the spoon"). In a one-person
+    shot every clause is about that person. The first clause that describes an action wins. A specific action the
+    model did choose is never replaced.
+    """
+    if not beat.strip() or not any(p.action in GENERIC_ACTIONS for p in placements):
+        return
+    pattern = {p.character_id: re.compile(
+        r"\b(?:" + "|".join(re.escape(w) for w in {p.character_id.replace("_", " "), names.get(p.character_id, "")}
+                            if w.strip()) + r")\b", re.I) for p in placements}
+    subject = placements[0].character_id if len(placements) == 1 else None
+    found: dict[str, str] = {}
+    for clause in _CLAUSE.split(beat):
+        hits = sorted((m.start(), cid) for cid, rx in pattern.items() if (m := rx.search(clause)))
+        if hits:
+            subject = hits[0][1]  # the first character named is the clause's subject: "Mia waves at Bolt"
+        if subject is None or subject in found:
+            continue
+        action = match_action(clause)
+        if action and action not in GENERIC_ACTIONS:
+            found[subject] = action
+    for p in placements:
+        if p.action in GENERIC_ACTIONS and p.character_id in found:
+            p.action = found[p.character_id]  # type: ignore[assignment]
 
 
 def estimate_speech_seconds(text: str) -> float:
@@ -405,15 +467,47 @@ def rescale_durations(shots: list[Shot], total: float) -> list[Shot]:
 # ── deterministic fallback (no LLM available) ────────────
 
 _ENV_KEYWORDS = {
+    "kitchen": ("kitchen", "chef", "cook", "cooking", "soup", "stove", "recipe", "bake", "baking", "oven"),
     "cafe": ("coffee", "cafe", "café", "barista", "espresso", "latte"),
     "office": ("office", "meeting", "work", "desk", "startup", "software", "business"),
     "street": ("street", "road", "delivery", "bike", "car", "traffic"),
-    "home": ("home", "house", "kitchen", "family", "living room", "bedroom"),
+    "home": ("home", "house", "family", "living room", "bedroom"),
     "park": ("park", "garden", "forest", "nature", "picnic", "dog", "tree"),
     "space": ("space", "rocket", "planet", "alien", "galaxy", "astronaut", "star"),
     "lab": ("lab", "science", "experiment", "robot factory", "invent", "research"),
     "city": ("city", "skyline", "urban", "town"),
 }
+
+
+# Place nouns that settle the question when a scene's own name or description uses them ("Kitchen Chaos").
+_PLACE_NOUNS = {
+    "kitchen": ("kitchen",),
+    "cafe": ("cafe", "café", "coffee shop", "coffeehouse"),
+    "office": ("office", "meeting room"),
+    "home": ("living room", "bedroom", "lounge"),
+    "lab": ("lab", "laboratory", "workshop"),
+    "park": ("park", "garden", "forest", "meadow"),
+    "space": ("space station", "spaceship", "outer space", "planet"),
+    "street": ("street", "road", "sidewalk", "alley"),
+    "city": ("city", "skyline", "downtown"),
+}
+
+
+def _place_named(text: str) -> str | None:
+    t = text.lower()
+    for env, nouns in _PLACE_NOUNS.items():
+        if any(re.search(r"\b" + re.escape(n) + r"s?\b", t) for n in nouns):
+            return env
+    return None
+
+
+def scene_environment(value: Any, name: str, description: str, brief_text: str = "") -> str:
+    """The set for a scene. A place the scene itself names wins over the model's pick: small models choose
+    "home" for a scene they call "Kitchen Chaos" when the list they were shown had no kitchen."""
+    named = _place_named(f"{name} {description}")
+    if named:
+        return named
+    return _enum(value, ENVIRONMENTS, guess_environment(f"{name} {description} {brief_text}"))
 
 
 def guess_environment(text: str) -> str:

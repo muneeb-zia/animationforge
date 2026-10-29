@@ -66,12 +66,24 @@ resume, versioned checksummed artifacts, provider audit log, API-key auth, web U
 
 | Item | Why |
 |---|---|
-| Skip occupied slots when placing feature props | Feature props can intersect template props (two tables, two cars, two lamps in the cafe/street sets); outside the acting area, but a close shot can show it (finding 48) |
+| ~~Skip occupied slots when placing feature props~~ | Done in the demo-quality sprint: a slot whose footprint touches the template's dressing is skipped |
 | Interactive previs in the studio: scrub the timeline, per-shot notes, drag marks | Phase 6; the previs document (`previs.json` + `tracks.bin`) is already what a web viewer needs |
 | Previs on Linux workers | Godot needs a display for `--write-movie`: run under xvfb in the worker image (Phase 7) |
 | A first-class way to place props in the storyboard (UI / story text → positions) | Today only IR edits (`Prop.transform`) create obstacles |
 | Move the render's own camera easing to the shared `framing` module | Blender keys use Bezier easing, the previs a smoothstep: close, not identical |
 | Check that the Godot window never flashes on the user's screen (taskbar) | Rendered off-screen; not observed on a real desktop |
+
+### From the demo-quality sprint (story fidelity)
+
+| Item | Why |
+|---|---|
+| More sets: restaurant kitchen, classroom, shop, hospital, garage, beach, mountain road | Today 10 templates; a story set elsewhere gets the nearest one (or "generic") |
+| ~~Vehicle shots~~ | First version done (see ARCHITECTURE, "Vehicle shots"). Next: more roads (coastal, city streets, desert, snow), a second car for tandem drifts, a driver, better car models (a CC0 pack through the asset gate), rain and night lights, speed lines, crash/jump, audio doppler on fly-bys |
+| Characters hold and use props (spoon in hand, pot carried) | Props stand on worktops; hands do not grip anything yet |
+| Robot voice effect (light vocoder/ring-mod on Kokoro output) | Robots speak with a human voice |
+| A story critic pass (LLM checks the draft against the brief: every character and event present) | Small models still drop brief details; the prompt asks, nothing checks |
+| 2D renderer: draw the new food/kitchen props | The 2D fallback has the kitchen set but draws only the old prop list |
+| Toon look at night: wall lighting blooms into white patches | Existing in every interior set (seen in cafe and kitchen) |
 
 ## Known limitations
 - 2D "storybook" looks are stylised cut-outs; 3D looks (default for "pixar/3D cartoon/toon/clay") are rendered in Blender

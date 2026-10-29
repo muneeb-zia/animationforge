@@ -2474,6 +2474,210 @@
       "name": "render_shot"
     },
     {
+      "description": "Render a vehicle shot (a procedural car drifting, racing or cruising on a mountain road) to an MP4 (Eevee).\n\nFrames are rendered by one headless Blender process and encoded here, like ``render_shot``.",
+      "input_schema": {
+        "$defs": {
+          "VehicleSpec": {
+            "additionalProperties": false,
+            "description": "A vehicle shot: one procedurally modelled car on a generated road (``forge_blender_runtime.vehicles``).\n\nNo brand, logo or licensed model is ever used: ``body`` picks a generic silhouette and ``color`` its paint.",
+            "properties": {
+              "body": {
+                "default": "hatchback",
+                "enum": [
+                  "hatchback",
+                  "coupe",
+                  "sedan",
+                  "suv"
+                ],
+                "title": "Body",
+                "type": "string"
+              },
+              "camera": {
+                "default": "cinematic",
+                "enum": [
+                  "cinematic",
+                  "roadside",
+                  "chase",
+                  "side_track",
+                  "rear_low",
+                  "front_low",
+                  "aerial"
+                ],
+                "title": "Camera",
+                "type": "string"
+              },
+              "color": {
+                "default": "#F2F2F0",
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "title": "Color",
+                "type": "string"
+              },
+              "corners": {
+                "default": 2,
+                "maximum": 4,
+                "minimum": 0,
+                "title": "Corners",
+                "type": "integer"
+              },
+              "drift_angle_deg": {
+                "default": 34.0,
+                "maximum": 55.0,
+                "minimum": 10.0,
+                "title": "Drift Angle Deg",
+                "type": "number"
+              },
+              "duration_s": {
+                "default": 6.0,
+                "maximum": 30.0,
+                "minimum": 2.0,
+                "title": "Duration S",
+                "type": "number"
+              },
+              "hairpin": {
+                "default": false,
+                "title": "Hairpin",
+                "type": "boolean"
+              },
+              "mode": {
+                "default": "drift",
+                "enum": [
+                  "cruise",
+                  "drift",
+                  "race"
+                ],
+                "title": "Mode",
+                "type": "string"
+              },
+              "seed": {
+                "default": 0,
+                "maximum": 999999,
+                "minimum": 0,
+                "title": "Seed",
+                "type": "integer"
+              },
+              "speed": {
+                "anyOf": [
+                  {
+                    "maximum": 45.0,
+                    "minimum": 5.0,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Speed"
+              },
+              "spoiler": {
+                "default": false,
+                "title": "Spoiler",
+                "type": "boolean"
+              },
+              "stripe": {
+                "anyOf": [
+                  {
+                    "pattern": "^#[0-9A-Fa-f]{6}$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Stripe"
+              },
+              "style": {
+                "default": "pixar_like",
+                "enum": [
+                  "pixar_like",
+                  "toon",
+                  "clay"
+                ],
+                "title": "Style",
+                "type": "string"
+              },
+              "time_of_day": {
+                "default": "evening",
+                "enum": [
+                  "morning",
+                  "day",
+                  "evening",
+                  "night"
+                ],
+                "title": "Time Of Day",
+                "type": "string"
+              }
+            },
+            "title": "VehicleSpec",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "blend_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Blend Path"
+          },
+          "crf": {
+            "default": 18,
+            "title": "Crf",
+            "type": "integer"
+          },
+          "fps": {
+            "default": 24,
+            "title": "Fps",
+            "type": "integer"
+          },
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "quality": {
+            "default": "final",
+            "enum": [
+              "final",
+              "preview"
+            ],
+            "title": "Quality",
+            "type": "string"
+          },
+          "resolution": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Resolution"
+          },
+          "vehicle": {
+            "$ref": "#/$defs/VehicleSpec"
+          }
+        },
+        "required": [
+          "vehicle",
+          "out_path"
+        ],
+        "title": "render_vehicle_shotArguments",
+        "type": "object"
+      },
+      "name": "render_vehicle_shot"
+    },
+    {
       "description": "One frame of a shot at *t_local* seconds into it (storyboard stills).",
       "input_schema": {
         "$defs": {

@@ -22,8 +22,9 @@ from mathutils import Vector
 from forge_blender_runtime import styles
 from forge_blender_runtime.build import PartMesh, trs
 from forge_blender_runtime.colors import adjust, hex_to_linear
+from forge_blender_runtime.propwords import TABLETOP, classify
 
-INTERIOR = {"cafe", "office", "home", "lab", "generic"}
+INTERIOR = {"cafe", "office", "home", "kitchen", "lab", "generic"}
 
 SKY = {  # (horizon, zenith)
     "morning": ("#FBD9B5", "#8FB8E8"),
@@ -45,6 +46,10 @@ class Kit:
         self.style = style
         self.col = collection
         self.objects: list[bpy.types.Object] = []
+        # Set by templates: free worktop spots (x, y, z) for small story props, and the prop kinds the set
+        # already shows (a kitchen has a stove and a pot: a story's "soup pot" is that pot, not a second one).
+        self.surfaces: list[tuple[float, float, float]] = []
+        self.provides: set[str] = set()
 
     def m(self, kind: str, color: str):
         return styles.material(self.style, kind, color)
@@ -188,6 +193,149 @@ class Kit:
         self.obj("sofa", lambda pm: (pm.box((2.2, 0.9, 0.42), trs((x, y, 0.3)), fabric, bevel=0.08),
                                      pm.box((2.2, 0.25, 0.6), trs((x, y + 0.36, 0.72)), fabric, bevel=0.1),
                                      [pm.box((0.25, 0.9, 0.62), trs((x + sx * 1.05, y, 0.42)), fabric, bevel=0.1) for sx in (1, -1)]))
+
+    # kitchen and food (Demo-quality sprint) --------------------------------
+    def cabinet(self, x0: float, x1: float, y: float, color: str, top: str, handle: str = "#C9A25A",
+                depth: float = 0.62, h: float = 0.9) -> None:
+        """A run of base cabinets from x0 to x1 (front face at y - depth/2) with a worktop and door handles."""
+        body = self.m("wood", color)
+        slab = self.m("wood", top)
+        brass = self.m("metal", handle)
+        w = x1 - x0
+        n = max(1, round(w / 0.6))
+        dw = w / n
+
+        def build(pm):
+            pm.box((w, depth, h - 0.04), trs(((x0 + x1) / 2, y, (h - 0.04) / 2)), body, bevel=0.01, segments=2)
+            pm.box((w + 0.04, depth + 0.05, 0.04), trs(((x0 + x1) / 2, y - 0.02, h - 0.02)), slab, bevel=0.008,
+                   segments=2)
+            for i in range(n):
+                cx = x0 + dw * (i + 0.5)
+                pm.box((dw - 0.03, 0.02, h - 0.16), trs((cx, y - depth / 2 - 0.005, (h - 0.04) / 2)), body,
+                       bevel=0.008, segments=2)
+                pm.box((0.12, 0.025, 0.018), trs((cx, y - depth / 2 - 0.025, h - 0.18)), brass, bevel=0.005)
+        self.obj("counter", build)
+        self.surfaces.extend((cx, y - 0.08, h) for cx in (x0 + dw * (i + 0.5) for i in range(n)) if w >= 0.5)
+
+    def wall_cabinets(self, x0: float, x1: float, y: float, z: float, color: str, handle: str = "#C9A25A") -> None:
+        body = self.m("wood", color)
+        brass = self.m("metal", handle)
+        w = x1 - x0
+        n = max(1, round(w / 0.55))
+        dw = w / n
+
+        def build(pm):
+            pm.box((w, 0.34, 0.72), trs(((x0 + x1) / 2, y, z)), body, bevel=0.01, segments=2)
+            for i in range(n):
+                cx = x0 + dw * (i + 0.5)
+                pm.box((dw - 0.03, 0.02, 0.62), trs((cx, y - 0.175, z)), body, bevel=0.008, segments=2)
+                pm.box((0.018, 0.025, 0.12), trs((cx + (dw / 2 - 0.08) * (1 if i % 2 else -1), y - 0.195, z - 0.22)),
+                       brass, bevel=0.005)
+        self.obj("wall_cabinets", build)
+
+    def stove(self, x: float, y: float, lit: bool = True) -> tuple[float, float, float]:
+        """A freestanding cooker; returns the (x, y, z) of the front-left burner, where a pot goes."""
+        steel = self.m("metal", "#D6DADF")
+        top = self.m("glossy", "#15171A")
+        door = self.m("glossy", "#232931")
+        ring = self.m("metal", "#3A3D42")
+        glow = self.m("emit", "#FF5A1F")
+
+        def build(pm):
+            pm.box((0.86, 0.62, 0.88), trs((x, y, 0.44)), steel, bevel=0.015, segments=2)
+            pm.box((0.86, 0.62, 0.03), trs((x, y, 0.905)), top, bevel=0.005)
+            pm.box((0.64, 0.02, 0.44), trs((x, y - 0.32, 0.42)), door, bevel=0.01, segments=2)
+            pm.cylinder(0.012, 0.012, 0.56, trs((x, y - 0.355, 0.7), rot=(0, 90, 0)), ring, seg=10)
+            for i in range(4):
+                pm.cylinder(0.025, 0.025, 0.03, trs((x - 0.27 + i * 0.18, y - 0.325, 0.82), rot=(90, 0, 0)), ring, seg=12)
+            for bx in (-0.2, 0.2):
+                for by in (-0.14, 0.14):
+                    pm.cylinder(0.1, 0.1, 0.01, trs((x + bx, y + by, 0.925)), ring, seg=24)
+            if lit:
+                pm.cylinder(0.075, 0.075, 0.012, trs((x - 0.2, y - 0.14, 0.927)), glow, seg=24)
+        self.obj("stove", build)
+        return x - 0.2, y - 0.14, 0.93
+
+    def pot(self, x: float, y: float, z: float, soup: str = "#E07A2E") -> None:
+        steel = self.m("metal", "#B8BEC6")
+        food = self.m("cloth", soup)
+        self.obj("pot", lambda pm: (pm.cylinder(0.17, 0.16, 0.2, trs((x, y, z + 0.1)), steel, seg=28),
+                                    pm.cylinder(0.155, 0.155, 0.01, trs((x, y, z + 0.175)), food, seg=28),
+                                    [pm.box((0.06, 0.03, 0.025), trs((x + sx * 0.2, y, z + 0.17)), steel, bevel=0.008)
+                                     for sx in (1, -1)]))
+
+    def pan(self, x: float, y: float, z: float) -> None:
+        iron = self.m("metal", "#2C2E33")
+        grip = self.m("plastic", "#1C1C1E")
+        self.obj("pan", lambda pm: (pm.cylinder(0.15, 0.13, 0.045, trs((x, y, z + 0.022)), iron, seg=28),
+                                    pm.box((0.24, 0.03, 0.02), trs((x + 0.27, y, z + 0.04)), grip, bevel=0.008)))
+
+    def bowl(self, x: float, y: float, z: float, color: str = "#F6F1E7", food: str = "#E07A2E") -> None:
+        ceramic = self.m("glossy", color)
+        fill = self.m("cloth", food)
+        self.obj("bowl", lambda pm: (pm.cylinder(0.065, 0.11, 0.075, trs((x, y, z + 0.037)), ceramic, seg=24),
+                                     pm.cylinder(0.098, 0.098, 0.008, trs((x, y, z + 0.068)), fill, seg=24)))
+
+    def plate(self, x: float, y: float, z: float, color: str = "#F6F1E7") -> None:
+        self.obj("plate", lambda pm: pm.cylinder(0.13, 0.1, 0.018, trs((x, y, z + 0.009)), self.m("glossy", color), seg=28))
+
+    def utensil(self, x: float, y: float, z: float) -> None:
+        steel = self.m("metal", "#C4C9CF")
+        self.obj("utensil", lambda pm: (pm.box((0.2, 0.018, 0.008), trs((x - 0.04, y, z + 0.006), rot=(0, 0, 20)), steel),
+                                        pm.sphere(0.035, trs((x + 0.08, y + 0.03, z + 0.01), scale=(1.3, 1, 0.3)), steel,
+                                                  seg=14, rings=7)))
+
+    def cake(self, x: float, y: float, z: float, accent: str) -> None:
+        sponge = self.m("cloth", "#F3D9A4")
+        icing = self.m("glossy", "#FFF4F4")
+        cherry = self.m("glossy", "#D7263D")
+        self.obj("cake", lambda pm: (pm.cylinder(0.14, 0.14, 0.012, trs((x, y, z + 0.006)), self.m("glossy", "#FFFFFF"), seg=28),
+                                     pm.cylinder(0.11, 0.11, 0.1, trs((x, y, z + 0.062)), sponge, seg=28),
+                                     pm.cylinder(0.113, 0.113, 0.025, trs((x, y, z + 0.11)), icing, seg=28),
+                                     pm.box((0.22, 0.004, 0.012), trs((x, y - 0.111, z + 0.07)), self.m("plastic", accent)),
+                                     pm.sphere(0.022, trs((x, y, z + 0.14)), cherry, seg=12, rings=6)))
+
+    def bread(self, x: float, y: float, z: float) -> None:
+        crust = self.m("cloth", "#C98B4A")
+        self.obj("bread", lambda pm: (pm.box((0.36, 0.24, 0.02), trs((x, y, z + 0.01)), self.m("wood", "#B88A5A"), bevel=0.006),
+                                      pm.sphere(0.12, trs((x, y, z + 0.06), scale=(1.4, 0.75, 0.55)), crust, seg=20, rings=10)))
+
+    def fruit(self, x: float, y: float, z: float) -> None:
+        colors = ("#D7263D", "#F4A300", "#7DB43B", "#E4572E")
+        self.obj("fruit", lambda pm: (pm.cylinder(0.07, 0.14, 0.06, trs((x, y, z + 0.03)), self.m("glossy", "#F6F1E7"), seg=24),
+                                      [pm.sphere(0.045, trs((x + dx, y + dy, z + 0.09)), self.m("glossy", colors[i]), seg=14, rings=7)
+                                       for i, (dx, dy) in enumerate(((-0.05, 0.0), (0.05, 0.01), (0.0, 0.05), (0.01, -0.05)))]))
+
+    def bottle(self, x: float, y: float, z: float, color: str) -> None:
+        glass = self.m("glossy", color)
+        self.obj("bottle", lambda pm: (pm.cylinder(0.04, 0.04, 0.2, trs((x, y, z + 0.1)), glass, seg=16),
+                                       pm.cylinder(0.04, 0.015, 0.06, trs((x, y, z + 0.23)), glass, seg=16),
+                                       pm.cylinder(0.017, 0.017, 0.03, trs((x, y, z + 0.275)), self.m("plastic", "#222222"), seg=10)))
+
+    def box_prop(self, x: float, y: float, accent: str, s: float = 0.5) -> None:
+        card = self.m("cloth", "#C49A6C")
+        tape = self.m("plastic", accent)
+        self.obj("box", lambda pm: (pm.box((s, s * 0.8, s * 0.7), trs((x, y, s * 0.35)), card, bevel=0.01, segments=2),
+                                    pm.box((0.07, s * 0.8 + 0.004, 0.004), trs((x, y, s * 0.7 + 0.001)), tape)))
+
+    def ball(self, x: float, y: float, accent: str) -> None:
+        self.obj("ball", lambda pm: pm.sphere(0.16, trs((x, y, 0.16)), self.m("glossy", accent), seg=24, rings=12))
+
+    def fridge(self, x: float, y: float) -> None:
+        body = self.m("glossy", "#E9EDF0")
+        line = self.m("plastic", "#9AA1A8")
+        steel = self.m("metal", "#B9BEC4")
+        self.obj("fridge", lambda pm: (pm.box((0.8, 0.7, 1.86), trs((x, y, 0.93)), body, bevel=0.04, segments=3),
+                                       pm.box((0.8, 0.01, 0.015), trs((x, y - 0.355, 1.25)), line),
+                                       [pm.box((0.025, 0.035, h), trs((x - 0.3, y - 0.37, z)), steel, bevel=0.008)
+                                        for z, h in ((1.55, 0.36), (0.85, 0.5))]))
+
+    def sink(self, x: float, y: float, z: float) -> None:
+        steel = self.m("metal", "#A7AFB7")
+        self.obj("sink", lambda pm: (pm.box((0.62, 0.42, 0.012), trs((x, y, z + 0.006)), steel, bevel=0.004),
+                                     pm.box((0.5, 0.32, 0.01), trs((x, y, z + 0.013)), self.m("metal", "#6F767D")),
+                                     pm.cylinder(0.018, 0.018, 0.32, trs((x, y + 0.24, z + 0.16)), steel, seg=10),
+                                     pm.cylinder(0.016, 0.016, 0.18, trs((x, y + 0.16, z + 0.31), rot=(90, 0, 0)), steel, seg=10)))
 
 
 def _brick_windows(style: str, wall: str, lit: bool) -> bpy.types.Material:
@@ -453,6 +601,88 @@ def _home(kit: Kit, tod: str, accent: str, rng: random.Random) -> None:
     kit.plant(4.6, 2.8, 1.0)
 
 
+def _tiles(kit: Kit, name: str, color: str, size: float, grout: str) -> bpy.types.Material:
+    """Square tiles (Blender's Brick texture with no row offset). The toon look keeps flat colour."""
+    if kit.style == "toon":
+        return kit.m("stone", color)
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    bsdf = nt.nodes["Principled BSDF"]
+    coord = nt.nodes.new("ShaderNodeTexCoord")
+    mapping = nt.nodes.new("ShaderNodeMapping")
+    mapping.inputs["Rotation"].default_value = (math.radians(90), 0.0, 0.0) if name.startswith("wall") else (0, 0, 0)
+    brick = nt.nodes.new("ShaderNodeTexBrick")
+    brick.offset = 0.0
+    brick.inputs["Scale"].default_value = 1.0
+    brick.inputs["Brick Width"].default_value = size
+    brick.inputs["Row Height"].default_value = size
+    brick.inputs["Mortar Size"].default_value = 0.006
+    brick.inputs["Color1"].default_value = hex_to_linear(color)
+    brick.inputs["Color2"].default_value = hex_to_linear(adjust(color, light=0.93))
+    brick.inputs["Mortar"].default_value = hex_to_linear(grout)
+    nt.links.new(coord.outputs["Object"], mapping.inputs["Vector"])
+    nt.links.new(mapping.outputs["Vector"], brick.inputs["Vector"])
+    nt.links.new(brick.outputs["Color"], bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = 0.3
+    return mat
+
+
+KITCHEN_WALL = 2.6  # kitchen back wall: worktops end 2 m behind the marks, close enough to cook at
+
+
+def _kitchen(kit: Kit, tod: str, accent: str, rng: random.Random) -> None:
+    """A home kitchen: cabinets along the back wall, a cooker with a pot on a lit burner (centre, so it shows
+    between two actors), sink under a window, fridge at the right edge, wall cabinets, utensils, pendants."""
+    floor = _tiles(kit, "floor_tiles", "#CDB89A", 0.5, "#A89478")
+    kit.obj("floor", lambda pm: pm.box((60, 60, 0.1), trs((0, 0, -0.05)), floor))
+    _walls(kit, "#FBF1E1", y=KITCHEN_WALL)
+    splash = _tiles(kit, "wall_tiles", "#F3F7F6", 0.15, "#C9D2D0")
+    kit.obj("backsplash", lambda pm: pm.box((8.1, 0.03, 0.72), trs((-0.9, KITCHEN_WALL - 0.015, 1.28)), splash))
+    cab, top = "#7FA8A0", "#C89B6D"
+    y = KITCHEN_WALL - 0.31  # cabinets stand against the back wall
+    kit.cabinet(-4.9, -0.45, y, cab, top)
+    kit.cabinet(0.45, 3.1, y, cab, top)
+    kit.stove(0.0, y, lit=True)
+    kit.pot(-0.2, y - 0.14, 0.93)
+    kit.pan(0.2, y + 0.14, 0.93)
+    steel = kit.m("metal", "#C7CCD2")
+    kit.obj("range_hood", lambda pm: (pm.box((0.95, 0.5, 0.14), trs((0.0, KITCHEN_WALL - 0.25, 2.02)), steel, bevel=0.02, segments=2),
+                                      pm.box((0.36, 0.3, 1.2), trs((0.0, KITCHEN_WALL - 0.15, 2.69)), steel, bevel=0.01, segments=2)))
+    sky = "#CFE8FF" if tod in ("day", "morning") else "#F6B784" if tod == "evening" else "#1A2440"
+    kit.window(-2.45, KITCHEN_WALL - 0.08, 1.95, 1.3, 0.95, sky)
+    kit.sink(-2.45, y - 0.02, 0.9)
+    kit.wall_cabinets(-4.9, -3.3, KITCHEN_WALL - 0.18, 2.05, cab)
+    kit.wall_cabinets(-1.6, -0.6, KITCHEN_WALL - 0.18, 2.05, cab)
+    kit.wall_cabinets(0.6, 3.1, KITCHEN_WALL - 0.18, 2.05, cab)
+    kit.fridge(3.55, KITCHEN_WALL - 0.38)
+    # utensil rail between worktop and wall cabinets, with a ladle and a spatula
+    kit.obj("utensil_rail", lambda pm: (pm.cylinder(0.01, 0.01, 0.9, trs((1.8, KITCHEN_WALL - 0.06, 1.52), rot=(0, 90, 0)), steel, seg=8),
+                                        pm.cylinder(0.008, 0.008, 0.3, trs((1.55, KITCHEN_WALL - 0.07, 1.36)), steel, seg=8),
+                                        pm.sphere(0.04, trs((1.55, KITCHEN_WALL - 0.09, 1.2), scale=(1, 1, 0.5)), steel, seg=12, rings=6),
+                                        pm.cylinder(0.008, 0.008, 0.26, trs((1.85, KITCHEN_WALL - 0.07, 1.38)), kit.m("wood", "#8A5A3A"), seg=8),
+                                        pm.box((0.08, 0.01, 0.1), trs((1.85, KITCHEN_WALL - 0.07, 1.22)), kit.m("plastic", "#2C2E33"))))
+    board = kit.m("wood", "#B98A55")
+    kit.obj("cutting_board", lambda pm: (pm.box((0.44, 0.28, 0.025), trs((2.35, y - 0.11, 0.913)), board, bevel=0.008),
+                                         pm.sphere(0.04, trs((2.25, y - 0.11, 0.96)), kit.m("glossy", "#D7263D"), seg=12, rings=6),
+                                         pm.cylinder(0.018, 0.008, 0.16, trs((2.45, y - 0.13, 0.94), rot=(90, 0, 70)),
+                                                     kit.m("glossy", "#F08A24"), seg=10)))
+    for i, c in enumerate(("#B5462F", "#E8B53C", "#5E8C3A")):
+        kit.bottle(-4.45 + i * 0.13, y + 0.09, 0.9, c)
+    warm = "#FFD08A"
+    for x in (-1.6, 1.6):
+        kit.lamp_pendant(x, 1.2, 2.7, warm)
+        _point(f"pendant_{x}", (x, 1.2, 2.5), warm, 70 if tod != "night" else 130, kit.col)
+    _point("burner_glow", (-0.2, y - 0.3, 1.05), "#FF7A3D", 12, kit.col)
+    kit.plant(-5.4, KITCHEN_WALL - 0.6, 1.0)
+    # worktop spots for story props: not in the sink, on the cutting board or among the bottles; centre first,
+    # where the camera always sees them
+    taken = ((-2.45, 0.5), (2.35, 0.35), (-4.3, 0.35))
+    kit.surfaces[:] = sorted((s for s in kit.surfaces if all(abs(s[0] - ox) > r for ox, r in taken)),
+                             key=lambda s: abs(s[0]))
+    kit.provides |= {"stove", "pot", "pan", "sink", "fridge"}
+
+
 def _street(kit: Kit, tod: str, accent: str, rng: random.Random, tall: bool = False) -> None:
     lit = tod in ("evening", "night")
     dim = {"night": 0.38, "evening": 0.8}.get(tod, 1.0)  # paving darkens with the light, not just the sky
@@ -587,66 +817,140 @@ def _generic(kit: Kit, tod: str, accent: str, rng: random.Random) -> None:
     kit.obj("cyclorama", build)
 
 
-TEMPLATES = {"cafe": _cafe, "office": _office, "home": _home, "street": _street,
+TEMPLATES = {"cafe": _cafe, "office": _office, "home": _home, "kitchen": _kitchen, "street": _street,
              "city": lambda k, t, a, r: _street(k, t, a, r, tall=True), "park": _park, "space": _space,
              "lab": _lab, "generic": _generic}
 
-PROP_WORDS: list[tuple[tuple[str, ...], str]] = [
-    (("plant", "flower", "fern"), "plant"), (("table",), "table"), (("chair", "stool", "seat"), "chair"),
-    (("lamp", "light"), "lamp"), (("computer", "laptop", "monitor", "screen", "desk"), "desk"),
-    (("cup", "mug", "coffee", "tea"), "cup"), (("sofa", "couch"), "sofa"), (("book", "shelf"), "shelf"),
-    (("tree",), "tree"), (("bench",), "bench"), (("sign", "board", "menu", "poster"), "sign"),
-    (("car", "taxi"), "car"), (("flask", "beaker", "potion"), "flask"),
-]
-SLOTS = [(-3.3, 1.2), (3.3, 1.2), (-4.6, 0.2), (4.6, 0.2), (0.0, 2.6), (-1.6, 2.9)]
+# Floor spots for story props, tried in order; a spot already covered by the template's dressing is skipped.
+SLOTS = [(-3.3, 1.2), (3.3, 1.2), (-4.6, 0.2), (4.6, 0.2), (0.0, 2.6), (-1.6, 2.9),
+         (-3.6, 2.3), (3.6, 2.3), (-5.3, 1.3), (5.3, 1.3)]
+# Footprint radius of each floor kind (m) and where it really stands relative to its slot.
+FOOTPRINT = {"car": 1.15, "sofa": 1.15, "bench": 0.85, "desk": 0.75, "tree": 0.4, "fridge": 0.55, "stove": 0.55}
+OFFSET = {"car": lambda x, y: (x * 1.4, y + 2.4), "desk": lambda x, y: (x, y + 0.3), "sofa": lambda x, y: (x, y + 0.4),
+          "shelf": lambda x, y: (x, y + 0.4), "tree": lambda x, y: (x, y + 1.0), "sign": lambda x, y: (x, y + 0.3)}
+
+
+def _footprints(kit: Kit) -> list[tuple[float, float, float, float]]:
+    """Floor rectangles (x0, y0, x1, y1) of everything standing on the floor (rugs, pendants and wall art excluded)."""
+    rects = []
+    for o in kit.objects:
+        if o.name.split(".")[0] in STRUCTURAL:
+            continue
+        pts = [o.matrix_world @ Vector(c) for c in o.bound_box]
+        z0, z1 = min(p.z for p in pts), max(p.z for p in pts)
+        if z1 < 0.05 or z0 > 1.2:
+            continue
+        rects.append((min(p.x for p in pts), min(p.y for p in pts), max(p.x for p in pts), max(p.y for p in pts)))
+    return rects
+
+
+def _clear(x: float, y: float, r: float, rects) -> bool:
+    for x0, y0, x1, y1 in rects:
+        dx = max(x0 - x, 0.0, x - x1)
+        dy = max(y0 - y, 0.0, y - y1)
+        if dx * dx + dy * dy < r * r:
+            return False
+    return True
+
+
+def _tabletop(kit: Kit, kind: str, x: float, y: float, z: float, accent: str) -> None:
+    if kind == "cup":
+        kit.cup(x, y, z)
+    elif kind == "bowl":
+        kit.bowl(x, y, z)
+    elif kind == "plate":
+        kit.plate(x, y, z)
+    elif kind == "utensil":
+        kit.utensil(x, y, z)
+    elif kind == "pan":
+        kit.pan(x - 0.1, y, z)
+    elif kind == "pot":
+        kit.pot(x, y, z)
+    elif kind == "cake":
+        kit.cake(x, y, z, accent)
+    elif kind == "bread":
+        kit.bread(x, y, z)
+    elif kind == "fruit":
+        kit.fruit(x, y, z)
+    elif kind == "bottle":
+        kit.bottle(x, y, z, accent)
+    elif kind == "flask":
+        kit.flask(x, y, z, accent)
+
+
+def _floor_prop(kit: Kit, kind: str, x: float, y: float, accent: str, rng: random.Random) -> None:
+    if kind == "plant":
+        kit.plant(x, y)
+    elif kind == "table":
+        kit.table(x, y, r=0.38)
+    elif kind == "chair":
+        kit.chair(x, y, 180 if x > 0 else 0, accent)
+    elif kind == "lamp":
+        kit.street_lamp(x, y, True)
+    elif kind == "desk":
+        kit.screen_desk(x, y, "#9FD3FF")
+    elif kind == "sofa":
+        kit.sofa(x, y, accent)
+    elif kind == "shelf":
+        kit.shelf(x, y, 1.0, rng)
+    elif kind == "tree":
+        kit.tree(x, y, 0.8)
+    elif kind == "bench":
+        kit.bench(x, y)
+    elif kind == "sign":
+        kit.sign(x, y, 1.2, accent)
+    elif kind == "car":
+        kit.car(x, y, accent)
+    elif kind == "box":
+        kit.box_prop(x, y, accent)
+    elif kind == "ball":
+        kit.ball(x, y, accent)
+    elif kind == "fridge":
+        kit.fridge(x, y)
+    elif kind == "stove":
+        kit.stove(x, y, lit=False)
+    elif kind == "sink":
+        kit.cabinet(x - 0.4, x + 0.4, y, "#D8D2C4", "#E8E1D5")
+        kit.surfaces.pop()
+        kit.sink(x, y - 0.02, 0.9)
 
 
 def _feature_props(kit: Kit, props: list[str], accent: str, rng: random.Random) -> tuple[list[str], list[str]]:
+    """Place the storyboard's props. Returns (placed, unmapped): ``unmapped`` lists every prop that is NOT on
+    screen — no builder for it, or no free spot left — so the pipeline can tell the user."""
     placed, unmapped = [], []
-    slot = 0
     for raw in props[:8]:
-        word = raw.lower()
-        kind = next((k for words, k in PROP_WORDS if any(w in word for w in words)), None)
+        kind = classify(raw)
         if kind is None:
             unmapped.append(raw)
             continue
-        if slot >= len(SLOTS):
-            break
-        x, y = SLOTS[slot]
-        slot += 1
-        if kind == "plant":
-            kit.plant(x, y)
-        elif kind in ("table", "cup"):
+        if kind in kit.provides:  # the set already shows one (the kitchen's pot is the story's "soup pot")
+            placed.append(raw)
+            continue
+        if kind in TABLETOP and kit.surfaces:
+            x, y, z = kit.surfaces.pop(0)
+            _tabletop(kit, kind, x, y, z, accent)
+            placed.append(raw)
+            continue
+        rects = _footprints(kit)
+        r = FOOTPRINT.get(kind, 0.5)
+        spot = next(((x, y) for x, y in SLOTS
+                     if _clear(*OFFSET.get(kind, lambda a, b: (a, b))(x, y), r, rects)), None)
+        if spot is None:
+            unmapped.append(raw)
+            continue
+        x, y = OFFSET.get(kind, lambda a, b: (a, b))(*spot)
+        if kind in TABLETOP:
             kit.table(x, y, r=0.38)
-            if kind == "cup":
-                kit.cup(x, y, 0.775)
-        elif kind == "chair":
-            kit.chair(x, y, 180 if x > 0 else 0, accent)
-        elif kind == "lamp":
-            kit.street_lamp(x, y, True)
-        elif kind == "desk":
-            kit.screen_desk(x, y + 0.3, "#9FD3FF")
-        elif kind == "sofa":
-            kit.sofa(x, y + 0.4, accent)
-        elif kind == "shelf":
-            kit.shelf(x, y + 0.4, 1.0, rng)
-        elif kind == "tree":
-            kit.tree(x, y + 1.0, 0.8)
-        elif kind == "bench":
-            kit.bench(x, y)
-        elif kind == "sign":
-            kit.sign(x, y + 0.3, 1.2, accent)
-        elif kind == "car":
-            kit.car(x * 1.4, y + 2.4, accent)
-        elif kind == "flask":
-            kit.table(x, y, r=0.35)
-            kit.flask(x, y, 0.78, accent)
+            _tabletop(kit, kind, x, y, 0.775, accent)
+        else:
+            _floor_prop(kit, kind, x, y, accent, rng)
         placed.append(raw)
     return placed, unmapped
 
 
 # The shell of a set — never an obstacle a character can walk into (and never outlined as a prop).
-STRUCTURAL = ("floor", "ground", "back_wall", "side_walls", "road", "sidewalk", "far_walk", "hills", "cyclorama", "path")
+STRUCTURAL = ("floor", "ground", "back_wall", "side_walls", "backsplash", "road", "sidewalk", "far_walk", "hills", "cyclorama", "path")
 
 
 def _obstacles(kit: Kit, obstacles: list[dict]) -> None:
