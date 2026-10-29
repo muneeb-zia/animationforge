@@ -119,7 +119,8 @@ def build_car(col: bpy.types.Collection, style: str, spec: dict, lit: float) -> 
     rx0, rx1, rz = kind["roof"]
     pm.box((rx1 - rx0, kind["width"] - 0.22, 0.08), trs(((rx0 + rx1) / 2, 0, rz - 0.005)), paint, bevel=0.03)
     for side in (1, -1):    # B pillars
-        pm.box((0.09, 0.05, 0.50), trs((kind["pillar_x"], side * (half_w - 0.10), 1.13)), paint, bevel=0.01)
+        top = rz - 0.03   # never taller than the roof: a coupe's low roof once showed the pillar sticking out
+        pm.box((0.09, 0.05, top - 0.92), trs((kind["pillar_x"], side * (half_w - 0.10), (top + 0.92) / 2)), paint, bevel=0.01)
     lo = kind["lower"]
     front_x, rear_x = max(p[0] for p in lo), min(p[0] for p in lo)
     for side in (1, -1):
