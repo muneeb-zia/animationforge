@@ -53,6 +53,7 @@
   "story": {
     "characters": [
       {
+        "accent": "american",
         "accessories": [],
         "colors": {
           "accent": "#FFD166",
@@ -68,6 +69,7 @@
         "voice": "neutral"
       },
       {
+        "accent": "american",
         "accessories": [],
         "colors": {
           "accent": "#FFBE0B",
