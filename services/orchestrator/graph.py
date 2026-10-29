@@ -33,6 +33,7 @@ from forge_gateway.router import MCPRouter
 from services.ir.compile3d import STYLES_3D, build_ir, shot_specs
 from services.ir.from_storyboard import style_preset_for
 from services.orchestrator.states import PipelineStage, PipelineState
+from services.previs.compile import ShotInput, compile_previs
 from services.render.characters import make_identity
 from services.shot import build_timeline, resolution_for
 from services.story.schemas import Storyboard
@@ -42,6 +43,8 @@ logger = get_logger(__name__)
 PREVIEW_SHORT_SIDE = 360
 FORMATS = ("16:9", "9:16", "1:1")
 BLENDER = "forge-blender"
+PREVIS = "forge-previs"
+PREVIS_SHORT_SIDE = 480
 
 
 @dataclass
@@ -118,6 +121,10 @@ def _engine(ctx: StageContext) -> dict[str, Any]:
 def _visual_payload(ctx: StageContext, payload: dict[str, Any]) -> dict[str, Any]:
     style = _style(ctx)
     return {**payload, "style": style} if style in STYLES_3D else payload
+
+
+class PrevisUnavailable(Exception):
+    """The Godot animatic could not be made; the caller falls back to the Blender playblast."""
 
 
 class Render3DUnavailable(Exception):
@@ -536,6 +543,60 @@ async def _render_3d(ctx: StageContext, tl: dict[str, Any], *, final: bool, out:
     return str(res["_provider"])
 
 
+def _overlap_warning(overlaps: list[dict[str, Any]]) -> str:
+    def when(o: dict[str, Any]) -> str:
+        return f"{o['text']} (shot {o['shot']}, {int(o['t0']) // 60}:{int(o['t0']) % 60:02d})"
+
+    shown = "; ".join(when(o) for o in overlaps[:3])
+    return f"Previs found {len(overlaps)} overlap{'s' if len(overlaps) != 1 else ''}: {shown}" + (
+        " …" if len(overlaps) > 3 else "") + ". Fix the blocking before the final render, or approve to keep it."
+
+
+async def _set_layouts(ctx: StageContext, tl: dict[str, Any]) -> list[list[dict[str, Any]] | None]:
+    """The world-space boxes of every shot's set (Blender builds it exactly as a render would); None if Blender is
+    not available, in which case the previs still checks character-character overlaps."""
+    envs = {json.dumps(sh["shot3d"]["environment"], sort_keys=True): sh["shot3d"]["environment"] for sh in tl["shots"]}
+    keys = list(envs)
+    results = await asyncio.gather(*(ctx.invoke("scene.layout", {"scene": envs[k]}, only=[BLENDER]) for k in keys),
+                                   return_exceptions=True)
+    by_key = {k: (r["objects"] if isinstance(r, dict) else None) for k, r in zip(keys, results, strict=True)}
+    return [by_key[json.dumps(sh["shot3d"]["environment"], sort_keys=True)] for sh in tl["shots"]]
+
+
+async def _render_previs(ctx: StageContext, tl: dict[str, Any], *, out: Path, audio: Path | None, ver: int) -> str:
+    """The Previs gate's video: a fast Godot animatic of the film's blocking, camera and timing, with the overlap
+    report. Raises ``PrevisUnavailable`` when it cannot be made; the caller falls back to the Blender playblast."""
+    fmt = ctx.state.brief["format"]
+    w, h = resolution_for(fmt, PREVIS_SHORT_SIDE)
+    await _plan_motion(ctx, tl)
+    layouts = await _set_layouts(ctx, tl)
+    compiled = await asyncio.to_thread(
+        compile_previs, [ShotInput(sh["shot3d"], float(sh["start"]), lay) for sh, lay in zip(tl["shots"], layouts, strict=True)],
+        fps=12, size=(w, h), title=str(ctx.state.story.get("title", "")))
+    pdir = ctx.dir / "previs"
+    pdir.mkdir(parents=True, exist_ok=True)
+    doc_path, bin_path, silent = pdir / f"previs_v{ver}.json", pdir / f"tracks_v{ver}.bin", pdir / f"previs_silent_v{ver}.mp4"
+    doc_path.write_text(json.dumps(compiled.document), encoding="utf-8")
+    bin_path.write_bytes(compiled.tracks)
+    try:
+        with _PrevisProgress(ctx):
+            res = await ctx.invoke("previs.render", {"previs_path": str(doc_path), "tracks_path": str(bin_path),
+                                                     "out_path": str(silent)}, only=[PREVIS])
+        film = await ctx.invoke("assemble.film", {
+            "shots": [str(silent)], "out_path": str(out), "transitions": [],
+            "audio_path": str(audio) if audio else None, "crf": 26, "preset": "veryfast"})
+    except Exception as exc:
+        raise PrevisUnavailable(str(exc)) from exc
+    overlaps = [o.as_dict() for o in compiled.overlaps]
+    ctx.state.previs = {"engine": "godot", "frames": compiled.document["frames"], "fps": compiled.document["fps"],
+                        "seconds": res["metrics"]["seconds"], "provider": res["_provider"], "overlaps": overlaps,
+                        "warnings": compiled.warnings, "document": ctx.rel(doc_path)}
+    ctx.state.render = {"engine": "previs", "style": _style(ctx), "stage": "preview"}
+    if overlaps:
+        ctx.state.warnings.append(_overlap_warning(overlaps))
+    return str(film["_provider"])
+
+
 async def _plan_motion(ctx: StageContext, tl: dict[str, Any]) -> None:
     """Attach library motion to every actor of every 3D shot (forge-motion) and record the foot-sliding QC.
 
@@ -570,6 +631,39 @@ async def _plan_motion(ctx: StageContext, tl: dict[str, Any]) -> None:
 
 _SHOT_PROGRESS = re.compile(r"rendering (\S+) ")
 _RENDER_SHARE = 0.96  # the last few percent belong to joining the shots
+
+
+class _PrevisProgress:
+    """Feeds forge-previs' per-frame ``job.progress`` events into the progress file the status bar reads (the
+    animatic is quick, but a bar that sits still for half a minute reads as a hang — Phase 2's lesson)."""
+
+    def __init__(self, ctx: StageContext) -> None:
+        self._path = Path(ctx.progress_file())
+        self._sub = hub.subscribe(ctx.project_id)
+        self._task: asyncio.Task[None] | None = None
+        self._write(0.0)
+
+    def _write(self, value: float) -> None:
+        try:
+            self._path.write_text(json.dumps({"progress": round(min(value, 0.98), 4)}))
+        except OSError:
+            pass
+
+    async def _pump(self) -> None:
+        while True:
+            ev = await self._sub.get()
+            p = ev.payload
+            if ev.event_type == "job.progress" and p.get("capability") == "previs.render" and p.get("progress") is not None:
+                self._write(0.05 + 0.9 * float(p["progress"]))
+
+    def __enter__(self) -> _PrevisProgress:
+        self._task = asyncio.ensure_future(self._pump())
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        if self._task:
+            self._task.cancel()
+        self._sub.close()
 
 
 class _Render3DProgress:
@@ -648,6 +742,16 @@ async def render_previews(ctx: StageContext) -> None:
     await _mix(ctx, tl, mix)
     out = ctx.dir / "preview" / f"preview_v{ver}.mp4"
     if _uses_3d(ctx, tl):
+        try:
+            provider = await _render_previs(ctx, tl, out=out, audio=mix, ver=ver)
+            ctx.state.artifacts["preview"] = ctx.asset("preview_video", out, provider, ver, duration=tl["duration"],
+                                                       engine="previs")
+            return
+        except PrevisUnavailable as exc:
+            ctx.state.previs = {"engine": "none", "reason": str(exc)[:300]}
+            if "No provider" not in str(exc):
+                ctx.state.warnings.append(f"Previs animatic unavailable ({str(exc)[:150]}); showing the Blender "
+                                          "playblast instead.")
         try:
             provider = await _render_3d(ctx, tl, final=False, out=out, audio=mix, ver=ver)
             ctx.state.artifacts["preview"] = ctx.asset("preview_video", out, provider, ver, duration=tl["duration"],

@@ -645,6 +645,44 @@ def _feature_props(kit: Kit, props: list[str], accent: str, rng: random.Random) 
     return placed, unmapped
 
 
+# The shell of a set — never an obstacle a character can walk into (and never outlined as a prop).
+STRUCTURAL = ("floor", "ground", "back_wall", "side_walls", "road", "sidewalk", "far_walk", "hills", "cyclorama", "path")
+
+
+def _obstacles(kit: Kit, obstacles: list[dict]) -> None:
+    """Director-placed blockers: plain boxes at exact spots (IR props with a transform)."""
+    wood = kit.m("wood", "#8A6D4B")
+    for o in obstacles:
+        x, y, z = o["loc"]
+        w, d, h = o["size"]
+        kit.obj(o["name"], lambda pm, x=x, y=y, z=z, w=w, d=d, h=h: pm.box((w, d, h), trs((x, y, z + h / 2)), wood,
+                                                                             bevel=min(0.03, w / 6, d / 6, h / 6)))
+
+
+def set_layout(env: dict, collection: bpy.types.Collection) -> dict:
+    """The dressing of a set as world-space boxes, for the previs collision report (no lights, no world, no render).
+
+    Built by the very same template and feature-prop code a render uses, so the footprints cannot drift from
+    what is actually on screen. Returns ``{"objects": [{"name", "min", "max"}], "props_unmapped": [...]}``."""
+    template = env.get("template") if env.get("template") in TEMPLATES else "generic"
+    tod = env.get("time_of_day") if env.get("time_of_day") in SKY else "day"
+    accent = env.get("accent") or "#FFD166"
+    rng = random.Random(f"{template}:{env.get('id', '')}")
+    kit = Kit("pixar_like", collection)
+    TEMPLATES[template](kit, tod, accent, rng)
+    _placed, unmapped = _feature_props(kit, list(env.get("props") or []), accent, rng)
+    _obstacles(kit, list(env.get("obstacles") or []))
+    boxes = []
+    for o in kit.objects:
+        if o.name.split(".")[0] in STRUCTURAL:
+            continue
+        pts = [o.matrix_world @ Vector(c) for c in o.bound_box]
+        boxes.append({"name": o.name.split(".")[0],
+                      "min": [round(min(p[i] for p in pts), 4) for i in range(3)],
+                      "max": [round(max(p[i] for p in pts), 4) for i in range(3)]})
+    return {"template": template, "objects": boxes, "props_unmapped": unmapped}
+
+
 def build_environment(scene: bpy.types.Scene, env: dict, style: str, collection: bpy.types.Collection,
                       hdri: str | None = None) -> dict:
     template = env.get("template") if env.get("template") in TEMPLATES else "generic"
@@ -654,13 +692,13 @@ def build_environment(scene: bpy.types.Scene, env: dict, style: str, collection:
     kit = Kit(style, collection)
     TEMPLATES[template](kit, tod, accent, rng)
     placed, unmapped = _feature_props(kit, list(env.get("props") or []), accent, rng)
+    _obstacles(kit, list(env.get("obstacles") or []))
     interior = template in INTERIOR
     _world(scene, tod, hdri, interior, style)
     _lights(tod, interior, style, collection)
     if style == "toon":
         for o in kit.objects:
-            if o.name.split(".")[0] not in ("floor", "ground", "back_wall", "side_walls", "road", "sidewalk",
-                                             "far_walk", "hills", "cyclorama", "path"):
+            if o.name.split(".")[0] not in STRUCTURAL:
                 styles.add_outline(o, 0.018)
     return {"template": template, "time_of_day": tod, "props_placed": placed, "props_unmapped": unmapped,
             "objects": len(kit.objects)}

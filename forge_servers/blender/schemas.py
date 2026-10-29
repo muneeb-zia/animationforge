@@ -43,6 +43,25 @@ class Identity(BaseModel):
     seed: int = 0
 
 
+class Obstacle(BaseModel):
+    """A prop the director placed at an exact spot (IR ``Prop`` with a transform): drawn as a plain box, and the
+    thing the previs overlap report is for. ``loc`` is the floor point under its centre, ``size`` is w x d x h."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: Slug
+    loc: Annotated[tuple[float, float, float], Field(description="metres")]
+    size: tuple[float, float, float]
+
+    @model_validator(mode="after")
+    def _bounded(self) -> Obstacle:
+        if not all(-30 <= v <= 30 for v in self.loc):
+            raise ValueError("obstacle location must be within 30 m of the set's centre")
+        if not all(0.05 <= v <= 8 for v in self.size):
+            raise ValueError("obstacle size must be between 0.05 and 8 m")
+        return self
+
+
 class EnvironmentSpec(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
@@ -53,10 +72,14 @@ class EnvironmentSpec(BaseModel):
     time_of_day: Literal["morning", "day", "evening", "night"] = "day"
     props: list[Annotated[str, StringConstraints(max_length=60)]] = Field(default_factory=list, max_length=12)
     accent: HexColor = "#FFD166"
+    obstacles: list[Obstacle] = Field(default_factory=list, max_length=8)
 
     def runtime(self) -> dict:
-        return {"id": self.id, "template": self.environment or self.template, "time_of_day": self.time_of_day,
-                "props": self.props, "accent": self.accent}
+        doc = {"id": self.id, "template": self.environment or self.template, "time_of_day": self.time_of_day,
+               "props": self.props, "accent": self.accent}
+        if self.obstacles:  # absent when empty: shots without obstacles keep their render cache keys
+            doc["obstacles"] = [o.model_dump(mode="json") for o in self.obstacles]
+        return doc
 
 
 class CameraKey(BaseModel):

@@ -1,7 +1,7 @@
 """forge-blender MCP server (architecture §6.2, §8, §10): the 3D production renderer.
 
 Tools: health, render_shot, render_playblast, shot_still, concept_sheet, expression_sheet, build_environment,
-build_character.
+environment_layout, build_character.
 
 Each tool validates its input, writes one job document and runs one headless Blender process with the
 ``forge_blender_runtime`` compiler (``runner.run_job``). Frame sequences are encoded here with FFmpeg, so a
@@ -201,6 +201,16 @@ async def expression_sheet(identity: Identity, out_path: str, style: Style = "pi
                                 "emotions": EMOTIONS, "out_paths": [str(t) for t in tiles], "resolution": [260, 300]})
         sheets.grid(tiles, [e.capitalize() for e in EMOTIONS], out, columns=len(EMOTIONS))
     return envelope({"path": str(out)}, VERSION, {"seconds": result["seconds"]}, path=str(out))
+
+
+@app.tool()
+@guard
+async def environment_layout(scene: EnvironmentSpec) -> dict[str, Any]:
+    """Where everything in a set stands, as world-space boxes (for previs collision checks); renders nothing."""
+    env = scene.runtime()
+    result = await run_job({"kind": "environment_layout", "environment": env})
+    return envelope({}, VERSION, {"objects": len(result["objects"]), "seconds": result["seconds"]},
+                    template=result["template"], objects=result["objects"], props_unmapped=result["props_unmapped"])
 
 
 @app.tool()

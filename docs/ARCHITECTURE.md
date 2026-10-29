@@ -289,6 +289,39 @@ and accent must be distinguishable from what is already chosen, and are derived 
   library fingerprint, so rebuilding the library invalidates cached plans.
 * **Degradation:** no forge-motion or no library → every actor keeps its procedural stand-in, one warning, the film renders.
 
+## Previs path (Phase 5)
+
+```
+ timeline of 3D shot specs ─► motion.plan (forge-motion)        mocap clips + foot QC per shot
+        │                    scene.layout (forge-blender)       the set's real world-space boxes (+ director obstacles)
+        ▼
+ services/previs/compile.py ── actors: cast.make_actor ─► footlock.track   (the SAME motion the render bakes)
+        │                     ── camera: framing.fit_marks / camera_at / life (the SAME framing)
+        │                     ── overlaps: collisions.analyze_shot @ 24 fps  (character×prop, character×character)
+        ├─► previs.json   (animationforge.previs/1: mannequin parts, per-shot set, captions, overlap flags; Godot axes)
+        └─► tracks.bin    (float32: per frame camera + 7 floats per mannequin part per character)
+        ▼
+ forge-previs (MCP, T1) ─► validates the document, copies it into a throw-away Godot project ─► godot --write-movie
+        │                  (Compatibility renderer, fixed fps, off-screen window)  forge_godot_runtime/main.gd only DRAWS
+        ▼
+ PNG sequence ─► ffmpeg ─► assemble.film (+ the preview audio mix) ─► the Previs gate's video
+```
+
+* **Why Godot draws and Python decides.** Everything that moves is computed by code that also drives the final render
+  (one implementation of actor construction, motion baking and framing), so what the director approves is what will
+  render. Godot's job is only to play a float array fast — 41 frames/s on a 4 GB laptop GPU, 118 MiB of VRAM — and to
+  draw captions, shot labels and the overlap warning. The collision analysis is plain Python, testable without an engine.
+* **The mannequin** (`services/previs/rigparts.py`): 16 boxes/capsules/spheres on the canonical skeleton in the
+  character's own colours, with a nose to show which way it faces; its shoe is exactly the box the foot lock and QC measure.
+* **Collisions**: bodies are upright cylinders (r 0.30 m, h 1.75 m); props are the set's boxes (Blender's own layout, so
+  they cannot drift from the render). Character-prop overlaps over 5 cm and character-character overlaps over 15 cm are
+  reported with film time, shot and depth; the animatic shows the prop glowing red and an `OVERLAP …` line while it happens.
+* **Obstacles**: an IR `Prop` with a tag and a transform becomes `environment.obstacles` — a plain box Blender draws and
+  the layout reports.
+* **Fallbacks**: no Godot (or a T0 worker) → the Blender playblast, then the 2D renderer; one warning says why.
+* **Cache**: `forge-previs`'s version includes the player script's hash; the compiled document is content-addressed
+  by the gateway cache like every other render.
+
 ## Deviations (v2)
 
 | Architecture document | Implemented | Why |
@@ -297,6 +330,10 @@ and accent must be distinguishable from what is already chosen, and are derived 
 | `forge-blender.retarget_motion(bvh)` per call (§10) | Retargeting happens once, when the library is built (`ingest` job + pure-Python `retarget`) | Clips are reused across every project; retargeting per render would redo identical work. Video clips are retargeted by forge-motion with the same code. |
 | Motion clips as BVH (§6.6) | Our own `animationforge.clip/1` JSON (Euler per joint + hips offset) | The renderer needs our 16-joint skeleton, not the source's; JSON is diffable, hashable and small enough to inline in a shot spec. |
 | Video-to-motion produces full root motion | In place, lowest foot planted every frame | MediaPipe world landmarks are hip-relative: absolute height and travel are not observable from them. |
+| Previs via the `godot-mcp` integration (§6.4, §15 Phase 5) | Own `forge-previs` MCP server driving Godot's CLI (`--write-movie`); godot-mcp verified but not used | godot-mcp starts one Godot process per scene operation and has no movie-render or position/overlap tool (`PROVIDER_VERIFICATION.md`, finding 43) |
+| IR → Godot scene compiler producing `.tscn` (§15 Phase 5) | IR → `previs.json` + `tracks.bin`, played by one generic script | Godot only has to draw; baking the motion in Python guarantees it is the render's motion, and a 12-shot film is a 3 MB float file instead of thousands of scene nodes |
+| Overlap report from the Godot scene (§15 Phase 5) | Computed in Python from the foot-locked tracks and Blender's real set layout | Testable without an engine, on a finer clock (24 fps) than the animatic's (12 fps) |
+| "Later: interactive web export of scenes" (§6.4) | Not built | Phase 6 (web studio) |
 | Servers built "FastMCP style" (§10) | `mcp.server.mcpserver.MCPServer` on `mcp==2.3.0` | The current SDK is 2.x, where `FastMCP` was removed/renamed. A stdio server↔client round trip was run on this machine to confirm it works (`PROVIDER_VERIFICATION.md`). |
 | Six licence classes (§3) | Added `proprietary` (and `unknown`) | Unity fits none of the six; undeclared licences must be blocked, not guessed. `proprietary` is gated like `non-commercial`. |
 | IR `accessories` / env `props` are asset URIs (§7) | Also allow an unresolved semantic `tag` (`accessory_tags`, `Prop.tag`) | The storyboard only has words ("apron", "lamp"); `forge-assets` resolves them to assets in Phase 2. A prop must have an `asset` or a `tag`. |
@@ -334,6 +371,21 @@ and accent must be distinguishable from what is already chosen, and are derived 
 | Servers in `forge_servers/` standalone | They import `core.*` / `services.audio` / `services.render.ffmpeg` | Shared Tier-0 libraries, same distribution; "standalone" means independently runnable, not dependency-free. |
 
 ## Verification status
+**Phase 5 additions:** unit tests (rotation → quaternion maths and the Godot axis change; mannequin parts on the real
+skeleton; collision analysis incl. the Phase-4 walk-through-a-co-star regression; the previs compiler: float-count
+integrity, timeline alignment, camera = the render's camera, nose direction for every facing, captions, flagged props;
+the shared actor construction; obstacles; the runner's protocol and generated project; document validation rejecting
+malformed input before the engine starts), contract tests (the real forge-previs subprocess driving the real Godot: right
+size/length/frame count, non-blank and cut where compiled, **a flagged overlap visibly red in the pixels**, cache hit with
+the file restored, every bad input = INVALID_INPUT without starting the engine, `ENGINE_UNAVAILABLE` with the install
+command when Godot is missing), integration tests on the real engines (layout = the real set and exact obstacles; the
+acting area is clear in all 9 templates; a deliberately overlapping prop caught and flagged in the rendered animatic; the
+66.9 s demo film's animatic in 27 s), and e2e through the API (the Previs gate shows the Godot animatic with motion and
+overlap reports; no Godot → playblast fallback with a warning). **Looked at:** the first render (found the
+overexposure) and the overlap frame. **Not verified:** the window never being visible on screen (frames are correct with
+`--position -30000,-30000`, but I did not watch for a taskbar flash); Linux (needs a display: xvfb, Phase 7); macOS;
+interactive/web export of scenes.
+
 **Phase 4 additions:** unit tests (rotation maths and FK; retargeting round trip, T-pose sources, ground lock, exact-period
 sampling; clip playback, wraps, cross-fades, null fades; vocabulary agreement across story schema / IR / render schema /
 2D renderer, synonyms; planning of loops, one-shots, walk- and run-ins, entry sides, determinism, schema rejection of

@@ -17,12 +17,13 @@ import time
 
 import bpy
 
-from forge_blender_runtime import RUNTIME_VERSION, motion, rig, styles
+from forge_blender_runtime import RUNTIME_VERSION, motion, styles
 from forge_blender_runtime.animate import Baker, bake_character, pose_static
 from forge_blender_runtime.build import new_collection, reset_scene
 from forge_blender_runtime.camera import build_camera
+from forge_blender_runtime.cast import make_actor, marks_of
 from forge_blender_runtime.characters import build_character, yaw_matrix
-from forge_blender_runtime.environments import build_environment
+from forge_blender_runtime.environments import build_environment, set_layout
 from forge_blender_runtime.ingest import job_ingest_motion
 
 
@@ -41,18 +42,9 @@ def _render_still(scene: bpy.types.Scene, path: str) -> None:
     bpy.ops.render.render(write_still=True)
 
 
-def procedural_action(actor: dict) -> str:
-    """The procedural action for an actor: the Director's word if the procedural animator knows it, else the
-    stand-in the compiler chose (``procedural``), else idle. Used whenever no library clip is attached."""
-    for name in (actor.get("action"), actor.get("procedural")):
-        if name in motion.ACTIONS:
-            return name
-    return "idle"
-
-
 def _cast(spec: dict, scene: bpy.types.Scene, style: str, frames: int, fps: float, baker: Baker) -> dict:
     col = new_collection("cast")
-    marks = {a["character"]: tuple(a.get("mark", (0, 0, 0))) for a in spec.get("actors", [])}
+    marks = marks_of(spec)
     lines = spec.get("dialogue", [])
     info = {"accessories_unmapped": {}}
     for a in spec.get("actors", []):
@@ -61,22 +53,8 @@ def _cast(spec: dict, scene: bpy.types.Scene, style: str, frames: int, fps: floa
         r = build_character({**ident, "id": cid}, style, col)
         if r.accessories_unmapped:
             info["accessories_unmapped"][cid] = r.accessories_unmapped
-        facing = a.get("facing", "camera")
-        other = marks.get(facing) if facing != "camera" else None
-        gaze = a.get("gaze")
-        gaze_pt = None
-        if gaze == "camera":
-            k0 = spec["camera"]["keys"][0]
-            gaze_pt = tuple(k0["pos"])
-        elif gaze:
-            gaze_pt = rig.target_point(gaze, marks)
         own = [ln for ln in lines if ln["character"] == cid]
-        actor = motion.Actor(
-            id=cid, action=procedural_action(a), motion=a.get("motion"),
-            mark=marks[cid], facing_yaw=motion.facing_yaw(marks[cid], other), duration=frames / fps,
-            speaking=[(ln["start"], ln["end"]) for ln in own],
-            listening=[(ln["start"], ln["end"]) for ln in lines if ln["character"] != cid],
-            gaze=gaze_pt, kind=r.kind, seed=int(ident.get("seed", 0)))
+        actor = make_actor(spec, a, duration=frames / fps, kind=r.kind)
         bake_character(baker, r, actor, frames=frames, fps=fps, lines=own, emotion=a.get("emotion", "neutral"))
     return {"marks": marks, **info}
 
@@ -185,6 +163,11 @@ def job_expressions(job: dict) -> dict:
     return {"paths": out}
 
 
+def job_environment_layout(job: dict) -> dict:
+    _fresh("pixar_like")
+    return set_layout(job["environment"], new_collection("set"))
+
+
 def job_environment(job: dict) -> dict:
     style = job.get("style", "pixar_like")
     scene = _fresh(style)
@@ -234,7 +217,8 @@ def job_character(job: dict) -> dict:
 
 
 HANDLERS = {"shot": job_shot, "concept_sheet": job_concept_sheet, "expressions": job_expressions,
-            "environment": job_environment, "character": job_character, "ingest_motion": job_ingest_motion}
+            "environment": job_environment, "environment_layout": job_environment_layout,
+            "character": job_character, "ingest_motion": job_ingest_motion}
 
 
 def run(job: dict) -> dict:

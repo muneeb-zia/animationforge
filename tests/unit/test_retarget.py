@@ -218,3 +218,51 @@ def test_planted_grounding_puts_the_lowest_foot_on_the_floor_every_frame():
     rest = as_source(k.Posed({}))
     clip = rt.retarget_clip(rest, [as_source(jump)], SELF_RIG, fps=24.0, loop=False, ground="plant")
     assert abs(k.Posed(*rt.clip_pose(clip, 0)).lowest_contact()) < 1e-6
+
+
+# ── quaternions and the Godot coordinate system (Phase 5 previs) ──
+
+
+def quat_apply(q, v):
+    """Rotate *v* by the unit quaternion (x, y, z, w) — independent of the code under test."""
+    x, y, z, w = q
+    t = k.scale(k.cross((x, y, z), v), 2.0)
+    return k.add(k.add(v, k.scale(t, w)), k.cross((x, y, z), t))
+
+
+def test_matrix_to_quaternion_rotates_vectors_like_the_matrix():
+    rnd = random.Random(5)
+    for _ in range(200):
+        m = k.euler_to_matrix((rnd.uniform(-179, 179), rnd.uniform(-89, 89), rnd.uniform(-179, 179)))
+        q = k.matrix_to_quaternion(m)
+        assert abs(sum(c * c for c in q) - 1) < 1e-9
+        v = (rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-1, 1))
+        assert close(quat_apply(q, v), k.apply(m, v), 1e-9)
+
+
+def test_matrix_to_quaternion_handles_the_half_turn_branches():
+    for axis in ((1, 0, 0), (0, 1, 0), (0, 0, 1)):
+        q = k.matrix_to_quaternion(k.axis_angle(axis, math.pi))
+        assert close(quat_apply(q, (1.0, 2.0, 3.0)), k.apply(k.axis_angle(axis, math.pi), (1.0, 2.0, 3.0)), 1e-9)
+    assert k.matrix_to_quaternion(k.IDENTITY) == (0.0, 0.0, 0.0, 1.0)
+
+
+def test_godot_axes_are_a_proper_rotation_and_put_the_camera_side_where_godot_looks():
+    det = (k.GODOT_FROM_OURS[0][0] * (k.GODOT_FROM_OURS[1][1] * k.GODOT_FROM_OURS[2][2]
+                                      - k.GODOT_FROM_OURS[1][2] * k.GODOT_FROM_OURS[2][1])
+           - k.GODOT_FROM_OURS[0][1] * (k.GODOT_FROM_OURS[1][0] * k.GODOT_FROM_OURS[2][2]
+                                        - k.GODOT_FROM_OURS[1][2] * k.GODOT_FROM_OURS[2][0])
+           + k.GODOT_FROM_OURS[0][2] * (k.GODOT_FROM_OURS[1][0] * k.GODOT_FROM_OURS[2][1]
+                                        - k.GODOT_FROM_OURS[1][1] * k.GODOT_FROM_OURS[2][0]))
+    assert det == 1  # not a mirror: characters keep their handedness (a mirrored previs would swap L and R)
+    assert k.to_godot((0.0, 0.0, 1.0)) == (0.0, 1.0, 0.0)    # up stays up
+    assert k.to_godot((0.0, -1.0, 0.0)) == (0.0, 0.0, 1.0)   # our character faces -Y: towards Godot's +Z
+    assert k.to_godot((1.0, 0.0, 0.0)) == (1.0, 0.0, 0.0)    # a character's left (+X) stays +X
+
+
+def test_a_rotation_converted_to_godot_rotates_converted_vectors_the_same_way():
+    rnd = random.Random(9)
+    for _ in range(100):
+        m = k.euler_to_matrix((rnd.uniform(-179, 179), rnd.uniform(-89, 89), rnd.uniform(-179, 179)))
+        v = (rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-1, 1))
+        assert close(quat_apply(k.to_godot_quaternion(m), k.to_godot(v)), k.to_godot(k.apply(m, v)), 1e-9)

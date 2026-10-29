@@ -1,0 +1,46 @@
+{
+  "server": "forge-previs",
+  "tools": [
+    {
+      "description": "",
+      "input_schema": {
+        "properties": {},
+        "title": "healthArguments",
+        "type": "object"
+      },
+      "name": "health"
+    },
+    {
+      "description": "Render a compiled previs (scene JSON + float32 tracks) to an MP4 animatic.",
+      "input_schema": {
+        "properties": {
+          "crf": {
+            "default": 24,
+            "title": "Crf",
+            "type": "integer"
+          },
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "previs_path": {
+            "title": "Previs Path",
+            "type": "string"
+          },
+          "tracks_path": {
+            "title": "Tracks Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "previs_path",
+          "tracks_path",
+          "out_path"
+        ],
+        "title": "render_previsArguments",
+        "type": "object"
+      },
+      "name": "render_previs"
+    }
+  ]
+}

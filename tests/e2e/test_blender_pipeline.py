@@ -59,8 +59,15 @@ async def test_the_pipeline_renders_a_3d_film_with_3d_review_images_and_a_full_b
     assert manifest["render"]["engine"] == "3d", manifest["render"]
     prov = manifest["providers"]
     for cap in ("character.concept_sheet", "character.expression_sheet", "scene.concept", "shot.still",
-                "render.playblast", "render.shot"):
+                "render.shot"):
         assert prov[cap] == "forge-blender", (cap, prov.get(cap))
+    # the Previs gate's video: a Godot animatic when Godot is installed (Phase 5), else Blender's playblast
+    from core.godot import find_godot
+
+    if find_godot().supported:
+        assert prov["previs.render"] == "forge-previs" and prov["scene.layout"] == "forge-blender"
+    else:
+        assert prov["render.playblast"] == "forge-blender"
     assert prov["assemble.film"] == "forge-assembly"
     assert not any("3D render unavailable" in w for w in manifest["warnings"])
     assert abs(manifest["duration"] - sum(sh["duration"] for sh in s["shots"])) < 0.4

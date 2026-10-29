@@ -12,12 +12,13 @@ spec, so this property is exactly what makes "edit one line of dialogue -> re-re
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
 from services.ir.from_storyboard import storyboard_to_ir
-from services.ir.models import AnimationIR
+from services.ir.models import AnimationIR, Transform
 from services.motion.vocabulary import ACTION_OF_CLIP, procedural_for
 from services.story.schemas import Storyboard
 
@@ -39,6 +40,21 @@ def build_ir(story: Mapping[str, Any], timeline: Mapping[str, Any], *, project_i
         for line, tl_line in zip(ir_shot["dialogue"], tl_shot["lines"], strict=True):
             line["t"] = tl_line["start"]
     return AnimationIR.model_validate(doc)
+
+
+DEFAULT_OBSTACLE = (0.8, 0.8, 1.0)  # metres, times the transform's scale
+
+
+def _is_placed(prop: Any) -> bool:
+    """A prop the director put at an exact spot: it has a tag and a transform other than the default."""
+    return bool(prop.tag) and prop.transform != Transform()
+
+
+def _obstacle(prop: Any) -> dict[str, Any]:
+    s = prop.transform.scale
+    slug = re.sub(r"[^a-z0-9]+", "_", prop.tag.lower()).strip("_")[:40] or "prop"
+    return {"name": slug, "loc": [round(v, 4) for v in prop.transform.loc],
+            "size": [round(v * s, 4) for v in DEFAULT_OBSTACLE]}
 
 
 def uses_3d(ir: AnimationIR) -> bool:
@@ -83,12 +99,17 @@ def shot_spec(ir: AnimationIR, shot_index: int, timeline: Mapping[str, Any],
         dialogue.append({"character": line.character, "start": round(tl_line["start"], 3),
                          "end": round(tl_line["end"], 3), "text": line.text, "mouth": cues})
 
+    obstacles = [_obstacle(p) for p in env.props if _is_placed(p)]
+    env_spec = {"id": env.id, "template": env.template, "time_of_day": env.time_of_day,
+                "props": [p.tag for p in env.props if p.tag and not _is_placed(p)],
+                "accent": scene.get("accent", "#FFD166")}
+    if obstacles:
+        env_spec["obstacles"] = obstacles
     return {
         "id": shot.id,
         "duration_s": shot.duration_s,
         "style": ir.project.style_preset if uses_3d(ir) else "pixar_like",
-        "environment": {"id": env.id, "template": env.template, "time_of_day": env.time_of_day,
-                        "props": [p.tag for p in env.props if p.tag], "accent": scene.get("accent", "#FFD166")},
+        "environment": env_spec,
         "characters": {cid: {k: identities[cid][k] for k in IDENTITY_KEYS if k in identities[cid]}
                        for cid in cast if cid in identities},
         "camera": shot.camera.model_dump(mode="json"),

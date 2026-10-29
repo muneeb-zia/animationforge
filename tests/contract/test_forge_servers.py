@@ -62,7 +62,7 @@ async def assembly(tmp_path, work):
     await p.aclose()
 
 
-SERVERS = ["forge-audio", "forge-assembly", "forge-blender", "forge-comfy", "forge-motion"]
+SERVERS = ["forge-audio", "forge-assembly", "forge-blender", "forge-comfy", "forge-motion", "forge-previs"]
 
 
 def ok_statuses(server) -> tuple[str, ...]:
@@ -70,6 +70,10 @@ def ok_statuses(server) -> tuple[str, ...]:
     from core.blender import find_blender
 
     if server.name == "forge-blender" and not find_blender().supported:
+        return ("unhealthy",)
+    from core.godot import find_godot
+
+    if server.name == "forge-previs" and not find_godot().supported:
         return ("unhealthy",)
     if server.name == "forge-comfy":  # healthy / degraded (engine but no weights) / unhealthy (no engine): all honest
         return ("healthy", "degraded", "unhealthy")

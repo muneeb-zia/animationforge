@@ -46,6 +46,10 @@ capabilities:
     timeout_s: 300
     path_args: [out_path, blend_path]
     output_args: [out_path]
+  scene.layout:
+    tool: environment_layout
+    timeout_s: 120
+    cacheable: true
   shot.still:
     tool: shot_still
     timeout_s: 240

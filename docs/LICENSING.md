@@ -110,6 +110,15 @@ install does).
 Customer videos uploaded for video-to-motion are personal data (a person's body and movement): retention, consent and
 deletion belong in the Phase 6 data-handling policy.
 
+### Previs (Phase 5)
+
+| Component | Licence | How it is used | What it means for a product |
+|---|---|---|---|
+| Godot Engine 4.7.2 | MIT | Separate process (movie render), pinned portable build; our player script is loaded by it | MIT: when redistributing the binary, include the licence text and the third-party notices — the zip holds only the executables, so take `LICENSE.txt` and `COPYRIGHT.txt` from the repository at the pinned tag (4.7.2-stable). No source-offer obligation (unlike Blender/ComfyUI). |
+| godot-mcp 0.1.1 | MIT (npm: sdk 0.6.0, axios, fs-extra) | **Not used** by the pipeline | If added later as a studio-mode adapter, ship its Node.js dependencies' notices. |
+
+The animatic shows mannequins and plain boxes: it contains no third-party art. Its captions are the film's own dialogue.
+
 ## Known limitations (read before selling anything)
 
 * **Text classification trusts the licence text the model ships with.** Derivative models can carry

@@ -340,6 +340,14 @@
                 "title": "Name",
                 "type": "string"
               },
+              "obstacles": {
+                "items": {
+                  "$ref": "#/$defs/Obstacle"
+                },
+                "maxItems": 8,
+                "title": "Obstacles",
+                "type": "array"
+              },
               "props": {
                 "items": {
                   "maxLength": 60,
@@ -591,6 +599,60 @@
               "segments"
             ],
             "title": "MotionBlock",
+            "type": "object"
+          },
+          "Obstacle": {
+            "additionalProperties": false,
+            "description": "A prop the director placed at an exact spot (IR ``Prop`` with a transform): drawn as a plain box, and the\nthing the previs overlap report is for. ``loc`` is the floor point under its centre, ``size`` is w x d x h.",
+            "properties": {
+              "loc": {
+                "description": "metres",
+                "maxItems": 3,
+                "minItems": 3,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "title": "Loc",
+                "type": "array"
+              },
+              "name": {
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9_\\-]*$",
+                "title": "Name",
+                "type": "string"
+              },
+              "size": {
+                "maxItems": 3,
+                "minItems": 3,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "title": "Size",
+                "type": "array"
+              }
+            },
+            "required": [
+              "name",
+              "loc",
+              "size"
+            ],
+            "title": "Obstacle",
             "type": "object"
           },
           "Segment": {
@@ -1158,6 +1220,14 @@
                 "title": "Name",
                 "type": "string"
               },
+              "obstacles": {
+                "items": {
+                  "$ref": "#/$defs/Obstacle"
+                },
+                "maxItems": 8,
+                "title": "Obstacles",
+                "type": "array"
+              },
               "props": {
                 "items": {
                   "maxLength": 60,
@@ -1409,6 +1479,60 @@
               "segments"
             ],
             "title": "MotionBlock",
+            "type": "object"
+          },
+          "Obstacle": {
+            "additionalProperties": false,
+            "description": "A prop the director placed at an exact spot (IR ``Prop`` with a transform): drawn as a plain box, and the\nthing the previs overlap report is for. ``loc`` is the floor point under its centre, ``size`` is w x d x h.",
+            "properties": {
+              "loc": {
+                "description": "metres",
+                "maxItems": 3,
+                "minItems": 3,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "title": "Loc",
+                "type": "array"
+              },
+              "name": {
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9_\\-]*$",
+                "title": "Name",
+                "type": "string"
+              },
+              "size": {
+                "maxItems": 3,
+                "minItems": 3,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "title": "Size",
+                "type": "array"
+              }
+            },
+            "required": [
+              "name",
+              "loc",
+              "size"
+            ],
+            "title": "Obstacle",
             "type": "object"
           },
           "Segment": {

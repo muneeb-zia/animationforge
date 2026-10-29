@@ -92,6 +92,13 @@ procedural motion; Quaternius kits and a motion library are the next upgrade, se
 **2D storybook:** the original procedural cut-out renderer — fast, offline, perfectly consistent, and the
 always-available fallback.
 
+### Previs (Phase 5)
+
+The **Previs gate** now shows a quick animatic made with Godot (free, MIT): simple coloured figures acting out the real
+motion, with the real camera, the dialogue as captions, and a warning where a character walks through a prop or another
+character. A 66-second, 12-shot film takes about 30 seconds on a laptop GPU. `fetch_models.py` installs Godot.
+Without it the gate falls back to the slower Blender preview, with a note.
+
 ### Motion (Phase 4)
 
 Characters move with **motion-captured clips** (CC0 Quaternius libraries, retargeted onto our characters) instead of only

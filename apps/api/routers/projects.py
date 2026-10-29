@@ -221,7 +221,7 @@ async def get_project_status(project_id: uuid.UUID, db: AsyncSession = Depends(g
         characters=state.characters, scenes=state.scenes, shots=state.shots,
         artifacts=state.artifacts, final_output=state.final_output, audio={
             k: v for k, v in state.audio.items() if k in ("engine", "voice", "music")},
-        jobs=[JobSummary.model_validate(j) for j in jobs],
+        motion=state.motion, previs=state.previs, jobs=[JobSummary.model_validate(j) for j in jobs],
     )
 
 

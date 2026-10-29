@@ -62,6 +62,17 @@ resume, versioned checksummed artifacts, provider audit log, API-key auth, web U
 | Text-to-motion model | When a model trained on commercially licensed motion appears; the adapter seam is `text_to_motion` |
 | Facial mocap / lip-sync from video | Out of Phase 4 scope (lip-sync stays Rhubarb) |
 
+### From Phase 5 (previs)
+
+| Item | Why |
+|---|---|
+| Skip occupied slots when placing feature props | Feature props can intersect template props (two tables, two cars, two lamps in the cafe/street sets); outside the acting area, but a close shot can show it (finding 48) |
+| Interactive previs in the studio: scrub the timeline, per-shot notes, drag marks | Phase 6; the previs document (`previs.json` + `tracks.bin`) is already what a web viewer needs |
+| Previs on Linux workers | Godot needs a display for `--write-movie`: run under xvfb in the worker image (Phase 7) |
+| A first-class way to place props in the storyboard (UI / story text → positions) | Today only IR edits (`Prop.transform`) create obstacles |
+| Move the render's own camera easing to the shared `framing` module | Blender keys use Bezier easing, the previs a smoothstep: close, not identical |
+| Check that the Godot window never flashes on the user's screen (taskbar) | Rendered off-screen; not observed on a real desktop |
+
 ## Known limitations
 - 2D "storybook" looks are stylised cut-outs; 3D looks (default for "pixar/3D cartoon/toon/clay") are rendered in Blender
   with generated characters. They are clean and consistent, not film-studio quality: faces are simple, there is no cloth

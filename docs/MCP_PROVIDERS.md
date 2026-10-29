@@ -39,6 +39,13 @@ licence gate refuses a workflow whose weights forbid commercial use (FLUX.1-dev)
 
 `forge-motion` (Phase 4) serves the CC0 motion library retargeted onto our skeleton; it is pure CPU and runs on every tier.
 
+| `forge-previs` (T1) | `previs.render` (compiled previs → MP4 animatic) | `health`, `render_previs` | the Blender playblast, then the 2D renderer |
+
+`forge-previs` (Phase 5) runs Godot 4.7.2 (MIT) with the Compatibility renderer; the compiler (`services/previs`) decides
+everything that moves, Godot draws. `forge-blender` also serves `scene.layout` (the world-space boxes of a set, used by
+the overlap report). `godot-mcp` (Coding-Solo, MIT) was verified — 14 editor-automation tools, one Godot process per
+operation, no render tool — and is **not** used; its snapshot is `docs/provider_snapshots/godot-mcp.json`.
+
 Tool schemas are snapshotted in `docs/provider_snapshots/` and checked by the contract tests
 (`python scripts/snapshot_tools.py --check`). Operational detail: `docs/RUNBOOK.md`.
 

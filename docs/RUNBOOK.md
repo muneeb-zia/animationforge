@@ -111,6 +111,19 @@ Events: `stage.started` / `stage.completed`, `job.progress` (per-provider, with 
 
 Tests that need Ollama, Kokoro, Rhubarb or an OS voice skip themselves when those are absent.
 
+## 8c. Previs (Phase 5)
+
+`python scripts/fetch_models.py` installs Godot 4.7.2 (86 MB, checksum-verified) on T1+ machines, like Blender. Set
+`GODOT_BINARY` to use another Godot 4.7.x. The Previs gate's video is now a Godot animatic of the film's blocking,
+camera and timing, rendered in seconds; the status API gains `previs` (engine, speed, overlaps) and `motion`.
+
+| Symptom | Cause / fix |
+|---|---|
+| Warning "Previs animatic unavailable (… Godot not found …); showing the Blender playblast instead" | Godot is not installed: `python scripts/fetch_models.py --only godot-4.7.2-windows` |
+| Warning "Previs found N overlaps: pip walks through crate (shot s3, 0:12)…" | Real blocking problem: a character's path crosses a prop or another character. Fix the blocking (positions, a set's props) or approve to keep it. The animatic shows it red. |
+| `verify_providers.py` shows `forge-previs  unhealthy` | Godot missing or not 4.7.x (`reason` is in the health output) |
+| A black or empty animatic | Run the engine by hand: `godot --path <throw-away project> --rendering-method gl_compatibility`; usually a GPU driver without OpenGL 3.3 |
+
 ## 8b. Motion (Phase 4)
 
 | Command | What it does |

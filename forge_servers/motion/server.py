@@ -20,11 +20,12 @@ from typing import Any
 import anyio
 
 from core.hardware import worker_tier
-from forge_blender_runtime import footqc, motion
+from forge_blender_runtime import footqc
 from forge_servers.blender.schemas import ShotSpec
 from forge_servers.common.errors import guard, invalid, unavailable
 from forge_servers.common.runtime import envelope, make_server, safe_path
 from services.motion import planner
+from services.motion.actors import shot_actors
 from services.motion.library import get_library, library_dir
 from services.motion.vocabulary import ACTIONS, match_action, procedural_for
 
@@ -41,25 +42,9 @@ VERSION = version()
 app = make_server("forge-motion", VERSION, "Motion library (CC0 clips retargeted to our skeleton), planning, foot QC.")
 
 
-def _actors(spec: dict[str, Any]) -> list[motion.Actor]:
-    """The animator's view of a shot's actors (the same construction the Blender job uses, minus speech)."""
-    marks = {a["character"]: tuple(a.get("mark", (0.0, 0.0, 0.0))) for a in spec.get("actors", [])}
-    out = []
-    for a in spec.get("actors", []):
-        facing = a.get("facing", "camera")
-        other = marks.get(facing) if facing != "camera" else None
-        ident = spec["characters"][a["character"]]
-        proc = a.get("procedural") or procedural_for(a.get("action", "idle"))
-        out.append(motion.Actor(
-            id=a["character"], action=proc if proc in motion.ACTIONS else "idle", mark=marks[a["character"]],
-            facing_yaw=motion.facing_yaw(marks[a["character"]], other), duration=float(spec["duration_s"]),
-            kind=ident.get("kind", "human"), seed=int(ident.get("seed", 0)), motion=a.get("motion")))
-    return out
-
-
 def _qc(spec: dict[str, Any]) -> list[dict[str, Any]]:
     rows = []
-    for actor, src in zip(_actors(spec), spec.get("actors", []), strict=True):
+    for actor, src in zip(shot_actors(spec), spec.get("actors", []), strict=True):
         report = footqc.analyze(actor)
         rows.append({"character": actor.id, "action": src.get("action", "idle"),
                      "source": "library" if actor.motion else "procedural", **report})

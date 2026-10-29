@@ -9,44 +9,11 @@
 
 from __future__ import annotations
 
-import math
-
 import bpy
-from mathutils import Vector
 
 from forge_blender_runtime import rig
 from forge_blender_runtime.animate import Baker
-from forge_blender_runtime.motion import _noise
-
-SENSOR_MM = 36.0
-MARGIN_M = 0.55  # horizontal breathing room around the outermost actor
-
-
-def horizontal_fov(lens_mm: float, width: int, height: int) -> float:
-    """Blender's AUTO sensor fit applies the sensor to the larger image dimension."""
-    if width >= height:
-        return 2 * math.atan(SENSOR_MM / 2 / lens_mm)
-    return 2 * math.atan(SENSOR_MM * width / height / 2 / lens_mm)
-
-
-def fit_marks(keys: list[dict], marks: dict[str, tuple], lens_mm: float, width: int, height: int) -> list[dict]:
-    if not marks:
-        return keys
-    xs = [m[0] for m in marks.values()]
-    half = (max(xs) - min(xs)) / 2 + MARGIN_M
-    cx = (max(xs) + min(xs)) / 2
-    tan = math.tan(horizontal_fov(lens_mm, width, height) / 2)
-    out = []
-    for k in keys:
-        pos = Vector(k["pos"])
-        target = Vector(rig.target_point(k["look_at"], marks))
-        view = pos - target
-        dist = view.length or 1.0
-        need = (half + abs(target.x - cx)) / tan
-        if need > dist:
-            pos = target + view * (need / dist)
-        out.append({**k, "pos": tuple(pos)})
-    return out
+from forge_blender_runtime.framing import SENSOR_MM, fit_marks, horizontal_fov, life  # noqa: F401 (re-exported)
 
 
 def build_camera(scene: bpy.types.Scene, cam_ir: dict, marks: dict[str, tuple], *, fps: float, frames: int,
@@ -76,10 +43,7 @@ def build_camera(scene: bpy.types.Scene, cam_ir: dict, marks: dict[str, tuple], 
         baker.vector(cam, "location", f, k["pos"])
         baker.vector(target, "location", f, rig.target_point(k["look_at"], marks))
     rig_kind = cam_ir.get("rig", "static")
-    amp = {"handheld": 0.025, "static": 0.008}.get(rig_kind, 0.004)
     for i in range(frames):  # life layer on the target, so framing drifts without the camera sliding
-        t = i / fps
-        baker.vector(target, "delta_location", 1 + i,
-                     (amp * _noise(t, seed + 1, 0.23), 0.0, amp * 0.7 * _noise(t, seed + 5, 0.19)))
+        baker.vector(target, "delta_location", 1 + i, life(rig_kind, i / fps, seed))
     scene.camera = cam
     return cam

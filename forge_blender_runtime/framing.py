@@ -1,0 +1,74 @@
+"""Camera framing (pure Python): field of view, fitting the actors into frame, and keyed camera paths.
+
+Shared by the Blender camera (``camera.py``) and the Godot previs (``services.previs``), so the animatic frames a
+shot exactly as the final render will — a previs whose framing differed would approve the wrong thing.
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Mapping, Sequence
+from typing import Any
+
+from forge_blender_runtime import kinematics as k
+from forge_blender_runtime import rig
+from forge_blender_runtime.motion import _noise, smoothstep
+
+SENSOR_MM = 36.0
+MARGIN_M = 0.55  # horizontal breathing room around the outermost actor
+
+
+def horizontal_fov(lens_mm: float, width: int, height: int) -> float:
+    """Radians. Blender's AUTO sensor fit applies the sensor to the larger image dimension."""
+    if width >= height:
+        return 2 * math.atan(SENSOR_MM / 2 / lens_mm)
+    return 2 * math.atan(SENSOR_MM * width / height / 2 / lens_mm)
+
+
+def fit_marks(keys: Sequence[Mapping[str, Any]], marks: Mapping[str, k.Vec], lens_mm: float, width: int,
+              height: int) -> list[dict[str, Any]]:
+    """Pull each key's camera back along its view axis when the actors would not fit the frame, so the same
+    storyboard works in 16:9, 1:1 and 9:16 (vertical shrinks the horizontal field of view by 3x)."""
+    if not marks:
+        return [dict(key) for key in keys]
+    xs = [m[0] for m in marks.values()]
+    half = (max(xs) - min(xs)) / 2 + MARGIN_M
+    cx = (max(xs) + min(xs)) / 2
+    tan = math.tan(horizontal_fov(lens_mm, width, height) / 2)
+    out = []
+    for key in keys:
+        pos = tuple(key["pos"])
+        target = rig.target_point(key["look_at"], dict(marks))
+        view = k.sub(pos, target)
+        dist = k.norm(view) or 1.0
+        need = (half + abs(target[0] - cx)) / tan
+        if need > dist:
+            pos = k.add(target, k.scale(view, need / dist))
+        out.append({**key, "pos": pos})
+    return out
+
+
+def camera_at(keys: Sequence[Mapping[str, Any]], marks: Mapping[str, k.Vec], t: float) -> tuple[k.Vec, k.Vec]:
+    """(camera position, look-at point) at *t*: ease-in/ease-out between keys, like a real dolly."""
+    ordered = sorted(keys, key=lambda key: key["t"])
+    if t <= ordered[0]["t"] or len(ordered) == 1:
+        a = b = ordered[0]
+        u = 0.0
+    elif t >= ordered[-1]["t"]:
+        a = b = ordered[-1]
+        u = 0.0
+    else:
+        i = next(i for i in range(len(ordered) - 1) if ordered[i]["t"] <= t < ordered[i + 1]["t"])
+        a, b = ordered[i], ordered[i + 1]
+        u = smoothstep((t - a["t"]) / (b["t"] - a["t"]))
+    pa, pb = tuple(a["pos"]), tuple(b["pos"])
+    ta, tb = rig.target_point(a["look_at"], dict(marks)), rig.target_point(b["look_at"], dict(marks))
+    mix = lambda x, y: k.add(k.scale(x, 1 - u), k.scale(y, u))  # noqa: E731
+    return mix(pa, pb), mix(ta, tb)
+
+
+def life(rig_kind: str, t: float, seed: int) -> k.Vec:
+    """The offset the camera's look-at point drifts by (static shots breathe, handheld ones shake), so framing
+    moves without the camera sliding: a locked-off CG camera reads as a screenshot, not a film."""
+    amp = {"handheld": 0.025, "static": 0.008}.get(rig_kind, 0.004)
+    return (amp * _noise(t, seed + 1, 0.23), 0.0, amp * 0.7 * _noise(t, seed + 5, 0.19))

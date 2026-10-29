@@ -100,6 +100,8 @@ class JobStatusResponse(BaseModel):
     artifacts: dict[str, Any] = Field(default_factory=dict)
     final_output: dict[str, Any] = Field(default_factory=dict)
     audio: dict[str, Any] = Field(default_factory=dict)
+    motion: dict[str, Any] = Field(default_factory=dict)  # per-shot motion plan + foot-sliding QC
+    previs: dict[str, Any] = Field(default_factory=dict)  # the preview animatic: engine, speed, overlap report
     jobs: list[JobSummary] = Field(default_factory=list)
 
 

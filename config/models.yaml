@@ -190,3 +190,40 @@ models:
     dest: mediapipe/pose_landmarker_full.task
     optional: true
     license: {class: permissive, spdx: Apache-2.0, engine: "MediaPipe Tasks (Apache-2.0)"}
+
+  # ── Phase 5: Godot previs (forge-previs) ──
+  # Godot 4.7.2-stable (2026-08-18, 72 days old at pin time; 4.7.1 is the previous patch). sha256 = GitHub's asset
+  # digest, re-checked programmatically. The zip holds the editor binary and a *_console variant (stdout/stderr
+  # attached, which a server that reads the engine's output needs). macOS ships a .app bundle: install it
+  # normally and set GODOT_BINARY. No runtime dependencies; MIT licence. The zip holds only the two
+  # executables: the licence text and third-party notices are the repository's LICENSE.txt and COPYRIGHT.txt at
+  # the 4.7.2-stable tag (both fetched OK on 2026-10-29), and Help > About in the editor.
+  - id: godot-4.7.2-windows
+    title: Godot 4.7.2
+    purpose: forge-previs engine for fast 3D animatics (Godot 4.7.2 stable, portable, run as a separate process)
+    url: https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_win64.exe.zip
+    sha256: 731980f9608d61333e5baf54a2ef17210acc7a538446c0cb9969f002aca1e953
+    sha256_source: release-digest
+    size_bytes: 86013866
+    platform: windows
+    archive: zip
+    max_extracted_bytes: 600000000
+    dest: godot/
+    executable: Godot_v4.7.2-stable_win64_console.exe
+    min_tier: T1
+    license: {class: permissive, spdx: MIT, engine: "Godot Engine 4.7.2 (MIT), run as a separate process"}
+
+  - id: godot-4.7.2-linux
+    title: Godot 4.7.2
+    purpose: forge-previs engine for fast 3D animatics (Linux x86_64 build)
+    url: https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+    sha256: cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4
+    sha256_source: release-digest
+    size_bytes: 77860424
+    platform: linux
+    archive: zip
+    max_extracted_bytes: 600000000
+    dest: godot/
+    executable: Godot_v4.7.2-stable_linux.x86_64
+    min_tier: T1
+    license: {class: permissive, spdx: MIT, engine: "Godot Engine 4.7.2 (MIT), run as a separate process"}

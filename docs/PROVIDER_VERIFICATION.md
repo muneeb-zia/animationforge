@@ -100,6 +100,17 @@ Text-to-motion therefore has **no adoptable generative model**; `forge-motion` a
 (vocabulary, then tags) and says so in every response (`generator: "library-search"`). Revisit when a model trained on
 commercially licensed motion appears.
 
+## Verified (Phase 5)
+
+Date 2026-10-29. Machine: RTX 3050 Laptop 4 GB (driver 566.07), Windows 11, Blender 5.2.2. Godot was installed by the
+checksum-verified script, started on this GPU, and the engine's own output read; godot-mcp was installed into a scratch
+directory with `--ignore-scripts` and driven through the official Python MCP client.
+
+| name | url | version/commit | code licence | weights / data licence | class | tier | verified | status | date |
+|---|---|---|---|---|---|---|---|---|---|
+| **Godot Engine** | https://github.com/godotengine/godot | **4.7.2-stable** (2026-08-18, 72 days old; 4.7.1 is the previous patch). Windows `Godot_v4.7.2-stable_win64.exe.zip` 86,013,866 B sha256 `73198…1e953`, Linux `…linux.x86_64.zip` 77,860,424 B sha256 `cadd3…329e4` (GitHub's asset digests); macOS ships a `.app`: install normally + `GODOT_BINARY` | MIT (`LICENSE.txt`) | n/a | permissive | T1 | `--version` = `4.7.2.stable.official.ed1daf0bf`; starts on the RTX 3050 with the **Compatibility** renderer (`OpenGL 3.3.0 NVIDIA 566.07`); `--write-movie f.png --fixed-fps 24` writes a PNG sequence not tied to real time; **peak VRAM 118 MiB** at 854×480; no runtime dependencies | **adopted** (script download, as Blender) | 2026-10-29 |
+| **godot-mcp** (`Coding-Solo/godot-mcp`, npm `@coding-solo/godot-mcp`) | https://github.com/Coding-Solo/godot-mcp | npm **0.1.1** (2026-02-03; self-reports server 0.1.0), repo last pushed 2026-04-16, 6.4 k stars, not archived; MCP SDK 0.6.0, protocol 2024-11-05 | MIT | n/a | permissive | T1 | Ran it against our Godot: **14 tools** — `launch_editor, run_project, get_debug_output, stop_project, get_godot_version, list_projects, get_project_info, create_scene, add_node, load_sprite, export_mesh_library, save_scene, get_uid, update_project_uids` (snapshot: `docs/provider_snapshots/godot-mcp.json`). Read its source: **every scene operation starts a fresh `godot --headless --script …` process** (`execFileAsync`, build/index.js:410), and there is **no tool that renders a movie or reads node positions/overlaps** | **not adopted for previs** (see Deviations); kept as the optional studio-mode adapter slot | 2026-10-29 |
+
 ## Findings that changed the plan
 
 1. **`mcp` 2.x is a different API from 1.x.** `mcp.server.fastmcp` now raises `ModuleNotFoundError`;
@@ -291,12 +302,56 @@ commercially licensed motion appears.
 | Two real 3D shots rendered (854×480, Eevee preview, 5 s, 2 characters) | 28–47 s each; looked at: walk-in enters from free space, turns towards its partner, settles; run brakes into a walk; phone call, dance read clearly; feet planted |
 | Video-to-motion vs ground truth (mannequin filmed in Blender, tracked by MediaPipe through forge-motion) | person found in 100 % of frames; mean limb-direction error 14.7° (walk), 15.4° (dance); output trails by 1–2 frames |
 
+### Phase 5 findings (previs)
+
+43. **godot-mcp is an editor-automation server, not a renderer.** Building the animatic scene through it would mean one
+    Godot start per node (every call spawns `godot --headless --script`) and it cannot render a movie or report
+    overlaps at all. The documented fallback applies: our own `forge-previs` server drives Godot's command line
+    (`--write-movie`), and godot-mcp stays a verified, optional studio-mode adapter.
+44. **Godot's movie mode ignores `--resolution`.** The recording size is the project's viewport size
+    (`display/window/size/viewport_*`), found by a probe that produced 1152×648 instead of 854×480. Each render now
+    generates its own throw-away `project.godot` with the animatic's size.
+45. **The first render was overexposed**, found by looking: a light blue-grey floor came out white. The Compatibility
+    renderer applies sun and ambient light additively; ambient 0.32 and sun × 0.6 read like the real lighting.
+46. **Collision analysis needs the *real* set, so the layout comes from Blender**, not from a hand-copied table that
+    would drift: a job runs the very template and prop code a render uses and returns every object's world box
+    (`environment_layout`, 0.03–0.25 s per set).
+47. **The Phase-2 promise "nothing is placed in the acting area" is true — now measured.** For all 9 templates, with
+    all 8 feature-prop kinds, no object that a body could touch stands in x ∈ [-2.3, 2.3], y ∈ [-1.5, 1.0].
+    (`tests/integration/test_previs_real.py::test_no_set_puts_anything_in_the_acting_area`.)
+48. **Set-dressing defect found in the layout numbers (not fixed here):** feature props are placed in fixed slots
+    without checking what is already there, so they can intersect template props — the cafe's table at x ∈ [-4.0, -3.2]
+    and a feature table at [-3.68, -2.92]; two cars at (3.55, 2.76) and (3.57, 3.06); two street lamps 10 cm apart.
+    They sit outside the acting area, so no character is affected, but a close shot can show a clipped table.
+    Roadmap: skip occupied slots.
+49. **The walk-in's arrival is a diagonal**, from about (1.9, 1.0) to the mark, because the character walks along the
+    travel heading (68° off the camera axis) and then turns. My first overlap test put its obstacle on the x-axis and the
+    detector — correctly — found nothing; the previs shows the walk as it will render.
+50. **The previs and the render share their code on purpose.** `cast.make_actor` (actors from a shot spec),
+    `footlock.track` (the baked motion), `framing` (field of view, fit, camera path) are one implementation used by
+    Blender's job, the QC, the previs compiler and the overlap analysis; a unit test pins the actor construction.
+    Without that, an approved animatic could show motion the render does not do.
+51. **Explicit blockers.** An IR prop with a tag *and* a transform is now an obstacle (drawn by Blender as a plain box,
+    flagged by the previs); untransformed tags still go to the feature-prop slots. Shots without obstacles keep their
+    exact previous spec, so existing render cache keys are unchanged.
+
+### Real results (Phase 5, 2026-10-29, RTX 3050 Laptop 4 GB)
+
+| Check | Result |
+|---|---|
+| Demo film (66.9 s, 12 shots, 803 frames @ 12 fps, 854×480) end to end | **27.2 s** total (acceptance: < 120 s): Blender set layouts 3.5 s, compile 1.8 s, Godot 19.4 s (41 frames/s), encode and file I/O ≈ 2.5 s |
+| Godot start-up + 192 frames @ 854×480 | ≈ 5 s; first-ever run of a project ≈ 10 s (shader/driver warm-up) |
+| Godot peak VRAM | 118 MiB (manifest lease 250 MB) |
+| Deliberately placed crate on a walker's path | caught: `pip walks through crate`, depth > 0.2 m; the rendered frame shows the crate glowing red, the warning line and the caption (looked at) |
+| Every previs-ready set template keeps the acting area clear | 9/9 |
+| Full pipeline to the Previs gate through the API (8 s film, real engines) | Godot animatic is the gate's video; motion report + overlap report in the status; the document is downloadable |
+| Without Godot | `ENGINE_UNAVAILABLE` with the install command; the gate falls back to the Blender playblast with a visible warning |
+
 ## Pending (will be verified in the phase that introduces them — nothing below is wired in yet)
 
 | project | phase | notes |
 |---|---|---|
 | `ahujasid/blender-mcp` (studio mode) | 6 | Verified on paper in Phase 2 (see above); run it only with telemetry disabled |
-| Godot 4, `Coding-Solo/godot-mcp` | 5 | Needs Godot installed (user step) |
 | Keycloak, Valkey/Redis, SeaweedFS/MinIO, OpenTelemetry stack | 6 | |
 | k3s, Helm, KEDA, Locust | 7 | |
 | Unity MCP, PINOC, three.ws | — | **Rejected by policy** (proprietary / freemium SaaS). The registry keeps disabled stubs that can never be enabled. Their existence was *not* re-verified. |

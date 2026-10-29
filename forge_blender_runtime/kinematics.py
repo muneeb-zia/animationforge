@@ -140,6 +140,42 @@ def matrix_to_euler(m: Mat, near: Vec | None = None) -> Vec:
     return a if sum((a[i] - near[i]) ** 2 for i in range(3)) <= sum((b[i] - near[i]) ** 2 for i in range(3)) else b
 
 
+def matrix_to_quaternion(m: Mat) -> tuple[float, float, float, float]:
+    """Unit quaternion ``(x, y, z, w)`` of a rotation matrix (Shepperd's method: always divides by a large term)."""
+    tr = m[0][0] + m[1][1] + m[2][2]
+    if tr > 0:
+        s = math.sqrt(tr + 1.0) * 2
+        q = ((m[2][1] - m[1][2]) / s, (m[0][2] - m[2][0]) / s, (m[1][0] - m[0][1]) / s, 0.25 * s)
+    elif m[0][0] > m[1][1] and m[0][0] > m[2][2]:
+        s = math.sqrt(1.0 + m[0][0] - m[1][1] - m[2][2]) * 2
+        q = (0.25 * s, (m[0][1] + m[1][0]) / s, (m[0][2] + m[2][0]) / s, (m[2][1] - m[1][2]) / s)
+    elif m[1][1] > m[2][2]:
+        s = math.sqrt(1.0 + m[1][1] - m[0][0] - m[2][2]) * 2
+        q = ((m[0][1] + m[1][0]) / s, 0.25 * s, (m[1][2] + m[2][1]) / s, (m[0][2] - m[2][0]) / s)
+    else:
+        s = math.sqrt(1.0 + m[2][2] - m[0][0] - m[1][1]) * 2
+        q = ((m[0][2] + m[2][0]) / s, (m[1][2] + m[2][1]) / s, 0.25 * s, (m[1][0] - m[0][1]) / s)
+    n = math.sqrt(sum(c * c for c in q))
+    q = tuple(c / n for c in q)
+    return q if q[3] >= 0 else tuple(-c for c in q)  # type: ignore[return-value]
+
+
+# Godot is Y-up and looks down -Z; we are Z-up and our characters face -Y. (x, y, z) -> (x, z, -y) is a proper
+# rotation (determinant +1): nothing is mirrored, a character's left stays +X, and a character facing the camera
+# (-Y) ends up facing Godot's +Z, towards a camera that looks down -Z.
+GODOT_FROM_OURS: Mat = ((1, 0, 0), (0, 0, 1), (0, -1, 0))  # type: ignore[assignment]
+
+
+def to_godot(v: Vec) -> Vec:
+    return (v[0], v[2], -v[1])
+
+
+def to_godot_quaternion(m: Mat) -> tuple[float, float, float, float]:
+    """Our rotation matrix, expressed as a Godot-space quaternion (conjugation by the axis change)."""
+    c = GODOT_FROM_OURS
+    return matrix_to_quaternion(mul(mul(c, m), transpose(c)))
+
+
 # ── skeleton ────────────────────────────────────────────
 
 REST_HEAD: dict[str, Vec] = {name: head for name, _, head, _ in SKELETON}

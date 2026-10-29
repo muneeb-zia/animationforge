@@ -31,7 +31,7 @@ logger = get_logger(__name__)
 # a compromised or buggy engine must not be able to read what it has no business with.
 _FORWARD_SETTINGS = {"DATA_DIR": "data_dir", "MODELS_DIR": "models_dir", "CONFIG_DIR": "config_dir",
                      "KOKORO_MODEL": "kokoro_model", "RHUBARB_BINARY": "rhubarb_binary",
-                     "BLENDER_BINARY": "blender_binary",
+                     "BLENDER_BINARY": "blender_binary", "GODOT_BINARY": "godot_binary",
                      "ASSET_LIBRARY": "asset_library", "BLENDER_MAX_PARALLEL": "blender_max_parallel",
                      "COMFYUI_DIR": "comfyui_dir", "COMFYUI_URL": "comfyui_url", "COMFY_EXTRA_ARGS": "comfy_extra_args",
                      "COMFY_FREE_AFTER_JOB": "comfy_free_after_job"}

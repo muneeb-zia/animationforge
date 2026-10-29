@@ -1,0 +1,33 @@
+# forge-previs — fast 3D animatics (architecture §6.4, Phase 5): the Previs gate's video, rendered by Godot 4 in
+# seconds instead of the minutes a real render takes. Godot (MIT) runs as a separate process with the Compatibility
+# renderer (low VRAM). The compiler (services/previs) decides everything that moves, from the same code the final
+# render uses; Godot only draws. Falls back to the Blender playblast (and then to the 2D renderer).
+name: forge-previs
+version: 0.1.0
+transport: stdio
+command: ["${PYTHON}", "-m", "forge_servers.previs"]
+
+license:
+  class: permissive
+  spdx: MIT
+  engine: "Godot Engine 4.7.2 (MIT), run as a separate process"
+
+cost_tier: free_local
+min_tier: T1             # needs a GPU context (OpenGL 3.3); T0 workers keep the Blender/2D preview
+max_concurrency: 1
+gpu_mb: 250              # measured peak 118 MiB (RTX 3050, 854x480) with 2x margin; leased from the shared GPU budget
+scores: {quality: 0.5, speed: 0.95, reliability: 0.85, consistency: 1.0}
+
+capabilities:
+  previs.render:
+    tool: render_previs
+    timeout_s: 900
+    progress: true
+    cacheable: true
+    path_args: [previs_path, tracks_path, out_path]
+    output_args: [out_path]
+
+healthcheck: {tool: health, interval_s: 30}
+sandbox:
+  allowed_paths: ["${DATA_DIR}/projects"]
+  network: false
