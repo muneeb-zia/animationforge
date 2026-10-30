@@ -359,7 +359,22 @@ has the same status, download, resume and approval behaviour as a story project.
 Measured on the RTX 3050 laptop: 0.9 s per final-quality 720p frame (a 6 s film renders in about 2.5 minutes), 0.25 s per
 preview frame.
 
-Limits (deliberate for now): one car, one generated road type (mountain pass), no people; lengths 3-20 s.
+Cinematography (second pass, after the first films looked flat): a **speed ramp** drops playback to 30 % through the first
+corner's apex (the car is simulated in *car time* at 240 Hz and sampled for the film, so smoke, skid marks and sound follow
+the ramp); the cut sequence is roadside fly-by -> slow-motion **orbit** around the sliding car -> a wheel-level insert -> a
+low chase from beside the smoke trail -> a low front finish; a **film look** in the compositor (bloom, a time-of-day colour
+grade, a touch of lens dispersion); engine pitch and tyre screech drop with the slow motion. All of it is deterministic and
+unit-tested (`tests/unit/test_vehicle_motion.py`), including that the ramp is centred on the apex and that no camera sits
+inside the car.
+
+Story films, second pass: objects a scene's beats and dialogue name are added to its props (`derive_scene_props`; a sparse
+scene gets sensible defaults for its set); the story's tabletop objects stand on a **hero prep table** between the
+characters, where the camera sees them; characters **hold** the prop their action calls for (spoon to stir, bowl to serve,
+cup to drink, phone to call: parented to the right-hand bone); a character **walks in** the first time they appear; and a
+film whose shots are mostly static gets camera movement (`vary_cameras`).
+
+Limits (deliberate for now): one car, one generated road type (mountain pass), no people; lengths 3-20 s. Held props are
+not shown in the Godot previs (it draws mannequins).
 
 ## Deviations (v2)
 

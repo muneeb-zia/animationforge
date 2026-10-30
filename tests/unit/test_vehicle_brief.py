@@ -117,3 +117,14 @@ def test_found_records_only_what_the_words_chose_so_a_revision_note_changes_only
     assert parse("a car").found == set()
     assert {"body", "mode", "camera", "duration_s"} <= parse("a coupe drifting, aerial view, 8 seconds").found
     assert "found" not in parse("a coupe").spec()
+
+
+@pytest.mark.parametrize(("text", "slowmo", "chosen"), [
+    ("a car drifting in slow motion", True, True), ("a car drifting, no slow motion", False, True),
+    ("a car drifting with a speed ramp", True, True), ("a car drifting in real time", False, True),
+    ("a car drifting", True, False),    # the default: a drift gets the ramp
+])
+def test_slow_motion_is_on_by_default_and_the_words_can_switch_it(text, slowmo, chosen):
+    b = parse(text)
+    assert b.slowmo is slowmo and ("slowmo" in b.found) is chosen
+    assert VehicleSpec.model_validate(b.spec()).slowmo is slowmo

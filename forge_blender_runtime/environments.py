@@ -321,6 +321,22 @@ class Kit:
     def ball(self, x: float, y: float, accent: str) -> None:
         self.obj("ball", lambda pm: pm.sphere(0.16, trs((x, y, 0.16)), self.m("glossy", accent), seg=24, rings=12))
 
+    def prep_table(self, x: float, y: float, w: float = 1.5, d: float = 0.75, h: float = 0.78) -> None:
+        """A sturdy table the story's objects stand on, between the characters where the camera sees it."""
+        top = self.m("wood", "#B98A55")
+        leg = self.m("wood", "#7A5632")
+        self.obj("prep_table", lambda pm: (
+            pm.box((w, d, 0.06), trs((x, y, h)), top, bevel=0.012, segments=2),
+            [pm.box((0.07, 0.07, h), trs((x + sx * (w / 2 - 0.08), y + sy * (d / 2 - 0.08), h / 2)), leg)
+             for sx in (1, -1) for sy in (1, -1)],
+            pm.box((w - 0.2, d - 0.2, 0.03), trs((x, y, 0.2)), leg)))
+
+    def phone(self, x: float, y: float, z: float) -> None:
+        body = self.m("plastic", "#1D1F24")
+        screen = self.m("screen", "#8FD0FF")
+        self.obj("phone", lambda pm: (pm.box((0.075, 0.012, 0.15), trs((x, y, z + 0.075)), body, bevel=0.01),
+                                      pm.box((0.062, 0.004, 0.13), trs((x, y - 0.007, z + 0.075)), screen)))
+
     def fridge(self, x: float, y: float) -> None:
         body = self.m("glossy", "#E9EDF0")
         line = self.m("plastic", "#9AA1A8")
@@ -915,10 +931,39 @@ def _floor_prop(kit: Kit, kind: str, x: float, y: float, accent: str, rng: rando
         kit.sink(x, y - 0.02, 0.9)
 
 
+def build_held(kit: Kit, kind: str) -> bpy.types.Object | None:
+    """An in-hand prop of *kind*, built at the origin (the caller parents it to a hand bone)."""
+    builders = {
+        "utensil": lambda: kit.utensil(0, 0, 0), "bowl": lambda: kit.bowl(0, 0, 0), "plate": lambda: kit.plate(0, 0, 0),
+        "cup": lambda: kit.cup(0, 0, 0), "cake": lambda: kit.cake(0, 0, 0, "#FF6B9D"), "bread": lambda: kit.bread(0, 0, 0),
+        "fruit": lambda: kit.fruit(0, 0, 0), "bottle": lambda: kit.bottle(0, 0, 0, "#E8B53C"),
+        "box": lambda: kit.box_prop(0, 0, "#FFD166", 0.3), "ball": lambda: kit.ball(0, 0, "#FF6B6B"),
+        "phone": lambda: kit.phone(0, 0, 0),
+    }
+    build = builders.get(kind)
+    if build is None:
+        return None
+    before = len(kit.objects)
+    build()
+    return kit.objects[-1] if len(kit.objects) > before else None
+
+
+def _hero_table(kit: Kit, props: list[str]) -> None:
+    """When the story's objects include anything that stands on a table, put a prep table between the characters
+    (behind the acting area) and let the first objects land on it, where the camera sees them."""
+    if not any(classify(p) in TABLETOP and classify(p) not in kit.provides for p in props):
+        return
+    if not _clear(0.0, 1.45, 0.4, _footprints(kit)):
+        return
+    kit.prep_table(0.0, 1.45)
+    kit.surfaces[:0] = [(-0.5, 1.45, 0.81), (0.0, 1.45, 0.81), (0.5, 1.45, 0.81), (-0.25, 1.3, 0.81), (0.25, 1.3, 0.81)]
+
+
 def _feature_props(kit: Kit, props: list[str], accent: str, rng: random.Random) -> tuple[list[str], list[str]]:
     """Place the storyboard's props. Returns (placed, unmapped): ``unmapped`` lists every prop that is NOT on
     screen — no builder for it, or no free spot left — so the pipeline can tell the user."""
     placed, unmapped = [], []
+    _hero_table(kit, props[:8])
     for raw in props[:8]:
         kind = classify(raw)
         if kind is None:

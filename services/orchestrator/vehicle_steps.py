@@ -47,7 +47,8 @@ def _plan(spec: dict[str, Any], fps: int) -> vm.VehiclePlan:
     return vm.plan_shot(vm.DriftSpec(duration=spec["duration_s"], fps=fps, mode=spec.get("mode", "drift"),
                                      speed=spec.get("speed"), drift_angle_deg=spec.get("drift_angle_deg", 34.0),
                                      corners=spec.get("corners", 2), hairpin=spec.get("hairpin", False),
-                                     seed=spec.get("seed", 0)), camera=spec.get("camera", "cinematic"))
+                                     seed=spec.get("seed", 0), slowmo=spec.get("slowmo", True)),
+                        camera=spec.get("camera", "cinematic"))
 
 
 async def plan_vehicle(ctx: StageContext) -> None:

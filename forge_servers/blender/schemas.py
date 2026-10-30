@@ -256,6 +256,7 @@ class VehicleSpec(BaseModel):
     drift_angle_deg: float = Field(default=34.0, ge=10.0, le=55.0)
     corners: int = Field(default=2, ge=0, le=4)
     hairpin: bool = False
+    slowmo: bool = True                                                    # speed ramp through the first corner (drift)
     seed: int = Field(default=0, ge=0, le=999_999)
 
     def runtime(self) -> dict:

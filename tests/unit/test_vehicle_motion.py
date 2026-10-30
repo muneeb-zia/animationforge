@@ -81,15 +81,14 @@ def test_other_modes_do_not_drift_or_smoke(mode):
 def test_smoke_comes_from_the_rear_tyres_only_while_drifting_and_is_bounded():
     p = plan(corners=4, duration=10.0)
     assert 20 < len(p.puffs) <= vm.MAX_PUFFS
-    by_t = {round(f.t, 3): f for f in p.frames}
+    _road, _frames, track, _warp = vm.plan_motion(vm.DriftSpec(duration=10.0, seed=3, corners=4))
     for puff in p.puffs[:60]:
-        f = max((fr for fr in p.frames if fr.t <= puff.start), key=lambda fr: fr.t)
+        f = max((fr for fr in track if fr.tau <= puff.start), key=lambda fr: fr.tau)   # smoke is timed in car time
         assert f.drift >= 0.12
         pts = vm.wheel_points(f)
         near = min(dist(puff.origin[:2], pts[w][:2]) for w in ("rl", "rr"))
         assert near < 0.5
         assert puff.size1 > puff.size0 and 0 < puff.alpha < 1 and puff.life > 1.0
-    assert by_t
 
 
 def test_skid_marks_are_revealed_in_time_order_on_the_road():
@@ -108,11 +107,54 @@ def test_wheels_spin_and_the_rear_spins_faster_while_sliding():
     assert steps_r[0] / steps_f[0] == pytest.approx(1.0, abs=0.01)
 
 
-def test_the_cinematic_cut_sequence_uses_four_angles_in_order():
+def cuts(p):
+    return [r for i, r in enumerate(p.rigs) if i == 0 or r != p.rigs[i - 1]]
+
+
+def test_a_drift_with_slow_motion_is_cut_as_flyby_orbit_then_close_angles_that_follow_the_ramp():
     p = plan()
-    order = [r for i, r in enumerate(p.rigs) if i == 0 or r != p.rigs[i - 1]]
-    assert order == [name for name, _ in vm.CINEMATIC]
+    assert p.warp is not None and cuts(p)[:2] == ["roadside", "orbit"] and cuts(p)[-1] == "front_low"
+    orbit = [f for f, r in zip(p.frames, p.rigs, strict=True) if r == "orbit"]
+    assert orbit and min(f.rate for f in orbit) == pytest.approx(vm.SLOWMO_RATE, abs=0.01)   # the hero shot is slow
+    assert all(f.rate == 1.0 for f, r in zip(p.frames, p.rigs, strict=True) if r == "roadside")
     assert len(p.cameras) == len(p.frames)
+
+
+def test_without_a_speed_ramp_the_cut_sequence_is_the_fixed_one():
+    p = plan(mode="race")
+    assert p.warp is None and cuts(p) == [name for name, _ in vm.CINEMATIC]
+    assert all(f.rate == 1.0 for f in p.frames)
+
+
+def test_the_speed_ramp_slows_film_time_not_the_car_and_car_time_is_its_integral():
+    p = plan()
+    taus = [f.tau for f in p.frames]
+    assert taus == sorted(taus) and all(b > a for a, b in zip(taus, taus[1:], strict=False))
+    steps = [(b.tau - a.tau) * 24 for a, b in zip(p.frames, p.frames[1:], strict=False)]       # car seconds per film second
+    for step, f in zip(steps, p.frames, strict=False):
+        assert step == pytest.approx(f.rate, abs=0.06)
+    assert p.frames[-1].tau < p.frames[-1].t - 0.3          # the film covers less car time than its length
+    assert p.film_time(p.frames[40].tau) == pytest.approx(p.frames[40].t, abs=0.02)
+
+
+def test_the_ramp_is_centred_on_the_first_corner_and_leaves_a_fast_lead_in_and_exit():
+    p = plan(duration=7.0)
+    w = p.warp
+    assert w.t0 >= 1.2 and p.frames[-1].t - w.t1 >= 1.4
+    apex = next(f for f in p.frames if f.s >= (p.road.corners[0].s0 + p.road.corners[0].s1) / 2)
+    assert w.t0 < apex.t < w.t1 and apex.drift > 0.9
+
+
+@pytest.mark.parametrize("kw", [{"duration": 4.0}, {"mode": "cruise"}, {"mode": "race"}, {"slowmo": False}])
+def test_no_speed_ramp_for_short_shots_cruise_race_or_when_switched_off(kw):
+    assert plan(**kw).warp is None
+
+
+def test_smoke_and_skid_marks_are_still_laid_by_a_sliding_car_in_slow_motion():
+    p = plan()
+    assert len(p.puffs) > 60 and p.marks
+    slow = [f for f in p.frames if f.rate < 0.5]
+    assert slow and all(f.drift > 0.9 for f in slow)
 
 
 def test_a_single_rig_can_be_requested_and_unknown_ones_fall_back_to_chase():

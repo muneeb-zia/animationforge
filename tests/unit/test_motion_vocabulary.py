@@ -58,10 +58,12 @@ def test_free_text_maps_to_the_closest_action(text, word):
 def test_the_director_parser_uses_synonyms_instead_of_dropping_to_idle():
     raw = {"title": "t", "characters": [{"id": "a", "name": "A", "kind": "robot"}, {"id": "b", "name": "B"}],
            "scenes": [{"id": "s", "environment": "cafe"}],
-           "shots": [{"scene_id": "s", "characters": [{"character_id": "a", "action": "sips coffee"},
+           "shots": [{"scene_id": "s", "characters": [{"character_id": "a", "action": "wave"},      # both appear first,
+                                                       {"character_id": "b", "action": "wave"}]},     # so no entrance below
+                     {"scene_id": "s", "characters": [{"character_id": "a", "action": "sips coffee"},
                                                        {"character_id": "b", "action": "moonwalks"}]}]}
-    sb = coerce_storyboard(raw, duration=6)
-    actions = {p.character_id: p.action for p in sb.shots[0].characters}
+    sb = coerce_storyboard(raw, duration=8)
+    actions = {p.character_id: p.action for p in sb.shots[1].characters}
     assert actions == {"a": "drink", "b": "idle"}
 
 

@@ -20,4 +20,5 @@ Layout
 # 0.2.0 (Phase 4): library clips, foot lock, procedural stand-ins for the extended vocabulary.
 # 0.3.0 (demo sprint): kitchen set, story-prop library (food, kitchenware, boxes), feature props avoid the dressing.
 # 0.4.0 (demo sprint): vehicle shots (procedural car, mountain road, drift, smoke, cameras).
-RUNTIME_VERSION = "0.4.1"
+# 0.5.0: slow-motion speed ramp, orbit/wheel cameras, film look, held props and a hero prep table.
+RUNTIME_VERSION = "0.5.0"

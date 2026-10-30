@@ -12,8 +12,10 @@ Protocol on stdout (everything else Blender prints is ignored by the server):
 from __future__ import annotations
 
 import json
+import math
 import os
 import time
+from typing import Any
 
 import bpy
 
@@ -23,8 +25,9 @@ from forge_blender_runtime.build import new_collection, reset_scene
 from forge_blender_runtime.camera import build_camera
 from forge_blender_runtime.cast import make_actor, marks_of
 from forge_blender_runtime.characters import build_character, yaw_matrix
-from forge_blender_runtime.environments import build_environment, set_layout
+from forge_blender_runtime.environments import Kit, build_environment, build_held, set_layout
 from forge_blender_runtime.ingest import job_ingest_motion
+from forge_blender_runtime.propwords import classify, held_kind
 
 
 def emit(tag: str, payload) -> None:
@@ -42,6 +45,34 @@ def _render_still(scene: bpy.types.Scene, path: str) -> None:
     bpy.ops.render.render(write_still=True)
 
 
+HELD_OFFSET = (0.0, 0.0, 0.0)     # bone-local metres from the hand bone's tail
+HELD_ROTATION = (0.0, 0.0, 0.0)   # degrees
+
+
+def _give_prop(spec: dict, a: dict, rig: Any, style: str, collection: bpy.types.Collection) -> str | None:
+    """Put the prop the action calls for (a spoon to stir, a bowl to serve, a phone to call) in the character's hand:
+    parented to the hand bone, so it follows every pose."""
+    env = spec["environment"]
+    kinds = [k for k in (classify(p) for p in env.get("props", [])) if k]
+    kind = held_kind(str(a.get("action")), str(env.get("template", "generic")), kinds)
+    if not kind:
+        return None
+    obj = build_held(Kit(style, collection), kind)
+    if obj is None:
+        return None
+    obj.parent = rig.armature
+    obj.parent_type = "BONE"
+    obj.parent_bone = "hand.R"
+    off, rot = HELD_POSE.get(kind, (HELD_OFFSET, HELD_ROTATION))
+    obj.location = off
+    obj.rotation_euler = tuple(math.radians(d) for d in rot)
+    return kind
+
+
+# (offset, rotation) of each prop in the right hand's bone space (the bone points down the arm; its tail is the palm)
+HELD_POSE: dict[str, tuple[tuple[float, float, float], tuple[float, float, float]]] = {}
+
+
 def _cast(spec: dict, scene: bpy.types.Scene, style: str, frames: int, fps: float, baker: Baker) -> dict:
     col = new_collection("cast")
     marks = marks_of(spec)
@@ -54,6 +85,7 @@ def _cast(spec: dict, scene: bpy.types.Scene, style: str, frames: int, fps: floa
         if r.accessories_unmapped:
             info["accessories_unmapped"][cid] = r.accessories_unmapped
         own = [ln for ln in lines if ln["character"] == cid]
+        info.setdefault("held", {})[cid] = _give_prop(spec, a, r, style, col)
         actor = make_actor(spec, a, duration=frames / fps, kind=r.kind)
         bake_character(baker, r, actor, frames=frames, fps=fps, lines=own, emotion=a.get("emotion", "neutral"))
     return {"marks": marks, **info}

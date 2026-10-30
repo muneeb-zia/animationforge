@@ -54,8 +54,8 @@ BODIES = {
         "roof": (-1.95, 0.8, 1.68), "pillar_x": -0.5,
     },
 }
-SUN_BOOST = {"morning": 3.2, "day": 2.4, "evening": 4.0, "night": 6.0}
-EXPOSURE = {"morning": 0.15, "day": -0.2, "evening": 0.9, "night": 1.3}
+SUN_BOOST = {"morning": 3.2, "day": 2.4, "evening": 4.0, "night": 14.0}
+EXPOSURE = {"morning": 0.1, "day": -0.25, "evening": 0.55, "night": 0.9}
 TOD_LIGHTS = {"morning": 0.0, "day": 0.0, "evening": 0.45, "night": 1.0}   # headlight strength
 
 
@@ -88,6 +88,32 @@ def _prism(pm: PartMesh, pts, half_w: float, mat, bevel: float = 0.0, y: float =
     pm._finish(before, mat, None, bevel > 0)
 
 
+def _shrink(poly: list[tuple[float, float]], d: float) -> list[tuple[float, float]]:
+    """Move every vertex of a side profile *d* metres towards its centre (window openings inside the pillars)."""
+    cx = sum(x for x, _ in poly) / len(poly)
+    cz = sum(z for _, z in poly) / len(poly)
+    out = []
+    for x, z in poly:
+        dx, dz = cx - x, cz - z
+        n = math.hypot(dx, dz) or 1.0
+        out.append((x + dx / n * d, z + dz / n * d))
+    return out
+
+
+def _slab(a: tuple[float, float], b: tuple[float, float], centre: tuple[float, float], trim: float = 0.07,
+          t: float = 0.014) -> list[tuple[float, float]]:
+    """A thin slab lying on the sloped edge a-b of the cabin (windscreen / rear window), pushed outwards."""
+    dx, dz = b[0] - a[0], b[1] - a[1]
+    ln = math.hypot(dx, dz) or 1.0
+    ux, uz = dx / ln, dz / ln
+    a2, b2 = (a[0] + ux * trim, a[1] + uz * trim), (b[0] - ux * trim, b[1] - uz * trim)
+    nx, nz = uz, -ux
+    mx, mz = (a2[0] + b2[0]) / 2 - centre[0], (a2[1] + b2[1]) / 2 - centre[1]
+    if nx * mx + nz * mz < 0:
+        nx, nz = -nx, -nz
+    return [a2, b2, (b2[0] + nx * t, b2[1] + nz * t), (a2[0] + nx * t, a2[1] + nz * t)]
+
+
 class CarRig:
     def __init__(self, root, front, rear, wheels, body) -> None:
         self.root, self.front, self.rear, self.wheels, self.body = root, front, rear, wheels, body
@@ -115,12 +141,15 @@ def build_car(col: bpy.types.Collection, style: str, spec: dict, lit: float) -> 
     _prism(pm, _with_arches(kind["lower"]), half_w, paint, bevel=0.04)
     pm.box((max(p[0] for p in kind["lower"]) - min(p[0] for p in kind["lower"]) - 0.5, kind["width"] - 0.62, 0.42),
            trs((0, 0, 0.42)), dark, bevel=0.03)   # chassis between the arches, so the notches do not show daylight
-    _prism(pm, kind["cabin"], half_w - 0.10, glass, bevel=0.03)
-    rx0, rx1, rz = kind["roof"]
-    pm.box((rx1 - rx0, kind["width"] - 0.22, 0.08), trs(((rx0 + rx1) / 2, 0, rz - 0.005)), paint, bevel=0.03)
-    for side in (1, -1):    # B pillars
-        top = rz - 0.03   # never taller than the roof: a coupe's low roof once showed the pillar sticking out
-        pm.box((0.09, 0.05, top - 0.92), trs((kind["pillar_x"], side * (half_w - 0.10), (top + 0.92) / 2)), paint, bevel=0.01)
+    cab, cw = kind["cabin"], half_w - 0.10
+    _prism(pm, cab, cw, paint, bevel=0.035)                                   # roof, pillars: the whole greenhouse is paint
+    centre = (sum(x for x, _ in cab) / len(cab), sum(z for _, z in cab) / len(cab))
+    for side in (1, -1):                                                      # side windows, inset from the pillars
+        _prism(pm, _shrink(cab, 0.075), 0.006, glass, y=side * (cw + 0.002))
+        pm.box((0.09, 0.012, kind["roof"][2] - 0.97), trs((kind["pillar_x"], side * (cw + 0.006),
+                                                           (kind["roof"][2] + 0.97) / 2)), paint)   # B pillar
+    _prism(pm, _slab(cab[-1], cab[-2], centre), cw - 0.07, glass)             # windscreen
+    _prism(pm, _slab(cab[0], cab[1], centre), cw - 0.07, glass)               # rear window
     lo = kind["lower"]
     front_x, rear_x = max(p[0] for p in lo), min(p[0] for p in lo)
     for side in (1, -1):
@@ -132,6 +161,17 @@ def build_car(col: bpy.types.Collection, style: str, spec: dict, lit: float) -> 
     pm.box((0.30, kind["width"] + 0.02, 0.22), trs((front_x - 0.12, 0, 0.36)), trim, bevel=0.05)   # bumpers
     pm.box((0.28, kind["width"] + 0.02, 0.22), trs((rear_x + 0.12, 0, 0.38)), trim, bevel=0.05)
     pm.cylinder(0.04, 0.04, 0.22, trs((rear_x + 0.02, half_w - 0.35, 0.28), rot=(0, 90, 0)), steel, seg=12)  # exhaust
+    plate = m("plastic", "#E8E8E0")
+    pm.box((0.012, 0.36, 0.11), trs((front_x + 0.0, 0, 0.30)), plate)                              # blank number plates (no text)
+    pm.box((0.012, 0.36, 0.11), trs((rear_x - 0.0, 0, 0.42)), plate)
+    for side in (1, -1):
+        pm.box((2.1, 0.05, 0.11), trs((0, side * (half_w + 0.012), 0.33)), dark, bevel=0.015)       # side skirts
+        for ax in (vm.WHEELBASE / 2, -vm.WHEELBASE / 2):                                            # arch trim rings
+            outer = [(ax + 0.46 * math.cos(math.radians(a)), 0.31 + 0.46 * math.sin(math.radians(a))) for a in range(0, 181, 15)]
+            inner = [(ax + 0.40 * math.cos(math.radians(a)), 0.31 + 0.40 * math.sin(math.radians(a))) for a in range(180, -1, -15)]
+            _prism(pm, outer + inner, 0.014, dark, y=side * (half_w + 0.004))
+    for hx in (0.3, 0.55):                                                                         # bonnet vents
+        pm.box((0.16, kind["width"] * 0.34, 0.012), trs((front_x - 0.9 + hx, 0, kind["lower"][-4][1] + 0.01)), dark)
     if stripe:
         sm = m("plastic", stripe)
         for side in (1, -1):
@@ -365,7 +405,8 @@ def build_mountain_road(col: bpy.types.Collection, style: str, plan: vm.VehicleP
 # ── smoke, skid marks ──────────────────────────────────
 
 
-def build_smoke(col: bpy.types.Collection, style: str, puffs: list[vm.Puff], fps: int, baker: Baker, tod: str) -> int:
+def build_smoke(col: bpy.types.Collection, style: str, plan: vm.VehiclePlan, fps: int, baker: Baker, tod: str) -> int:
+    puffs = plan.puffs
     if not puffs:
         return 0
     mat = bpy.data.materials.new("tyre_smoke")
@@ -394,12 +435,13 @@ def build_smoke(col: bpy.types.Collection, style: str, puffs: list[vm.Puff], fps
     for i, p in enumerate(puffs):
         obj = bpy.data.objects.new(f"puff_{i}", mesh)
         col.objects.link(obj)
-        f0 = 1 + p.start * fps
-        f1 = f0 + p.life * fps
+        f0 = 1 + plan.film_time(p.start) * fps                 # a puff lives in car time; slow motion stretches it
+        f1 = 1 + plan.film_time(p.start + p.life) * fps
+        fm = 1 + plan.film_time(p.start + 0.35 * p.life) * fps
         end = tuple(o + v * p.life * 0.8 for o, v in zip(p.origin, p.velocity, strict=True))
         mid = tuple(o + v * p.life * 0.35 for o, v in zip(p.origin, p.velocity, strict=True))
         baker.vector(obj, "scale", f0 - 1, (0.0, 0.0, 0.0))
-        for f, size, alpha, pos in ((f0, p.size0, p.alpha, p.origin), (f0 + (f1 - f0) * 0.35, (p.size0 + p.size1) / 2,
+        for f, size, alpha, pos in ((f0, p.size0, p.alpha, p.origin), (fm, (p.size0 + p.size1) / 2,
                                                                        p.alpha * 0.8, mid), (f1, p.size1, 0.0, end)):
             baker.vector(obj, "scale", f, (size, size, size * 0.8))
             baker.vector(obj, "location", f, pos)
@@ -518,7 +560,49 @@ def build_cameras(col: bpy.types.Collection, scene: bpy.types.Scene, plan: vm.Ve
     return names
 
 
-AMBIENT = {"morning": 2.2, "day": 1.6, "evening": 2.8, "night": 3.0}   # x the interior-tuned sky-light strength
+GRADE = {   # (lift, gamma, gain) tints per time of day: a teal-and-orange film grade, stronger at dusk and night
+    "morning": ((1.0, 1.0, 1.03), (1.0, 1.0, 1.0), (1.04, 1.0, 0.95)),
+    "day": ((0.99, 1.0, 1.02), (1.0, 1.0, 1.0), (1.03, 1.0, 0.97)),
+    "evening": ((0.92, 0.96, 1.05), (1.0, 0.98, 0.97), (1.08, 0.98, 0.90)),
+    "night": ((0.97, 0.99, 1.05), (1.0, 1.0, 1.0), (1.06, 1.0, 1.04)),
+}
+BLOOM = {"morning": (1.0, 0.5), "day": (1.2, 0.35), "evening": (0.75, 0.45), "night": (0.6, 0.9)}  # (threshold, strength)
+
+
+def build_compositor(scene: bpy.types.Scene, tod: str, quality: str) -> bool:
+    """Film look in the compositor: bloom on lights and bright smoke, a colour grade, a touch of lens dispersion.
+    Best effort: a Blender build without this node API simply renders without it (returns False)."""
+    try:
+        ng = bpy.data.node_groups.new("film_look", "CompositorNodeTree")
+        ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+        rl = ng.nodes.new("CompositorNodeRLayers")
+        glare = ng.nodes.new("CompositorNodeGlare")
+        glare.inputs["Type"].default_value = "Bloom"
+        glare.inputs["Threshold"].default_value, glare.inputs["Strength"].default_value = BLOOM[tod]
+        glare.inputs["Smoothness"].default_value = 0.6
+        glare.inputs["Size"].default_value = 0.7
+        grade = ng.nodes.new("CompositorNodeColorBalance")
+        grade.inputs["Type"].default_value = "Lift/Gamma/Gain"
+        lift, gamma, gain = GRADE[tod]
+        for name, rgb in (("Lift", lift), ("Gamma", gamma), ("Gain", gain)):
+            sock = [i for i in grade.inputs if i.name == name and i.type == "RGBA"][0]
+            sock.default_value = (*rgb, 1.0)
+        lens = ng.nodes.new("CompositorNodeLensdist")
+        lens.inputs["Distortion"].default_value = 0.012
+        lens.inputs["Fit"].default_value = True
+        lens.inputs["Dispersion"].default_value = 0.014 if quality != "preview" else 0.0
+        out = ng.nodes.new("NodeGroupOutput")
+        ng.links.new(rl.outputs["Image"], glare.inputs["Image"])
+        ng.links.new(glare.outputs["Image"], grade.inputs["Image"])
+        ng.links.new(grade.outputs["Image"], lens.inputs["Image"])
+        ng.links.new(lens.outputs["Image"], out.inputs["Image"])
+        scene.compositing_node_group = ng
+        return True
+    except Exception:
+        return False
+
+
+AMBIENT = {"morning": 2.0, "day": 1.5, "evening": 2.2, "night": 4.5}   # x the interior-tuned sky-light strength
 
 
 def _lift_ambient(scene: bpy.types.Scene, factor: float) -> None:
@@ -545,7 +629,8 @@ def build_vehicle_scene(scene: bpy.types.Scene, spec: dict, style: str, hdri: st
     plan = vm.plan_shot(vm.DriftSpec(duration=spec["duration_s"], fps=fps, mode=spec.get("mode", "drift"),
                                      speed=spec.get("speed"), drift_angle_deg=spec.get("drift_angle_deg", 34.0),
                                      corners=spec.get("corners", 2), hairpin=spec.get("hairpin", False),
-                                     seed=spec.get("seed", 0)), camera=spec.get("camera", "cinematic"))
+                                     seed=spec.get("seed", 0), slowmo=spec.get("slowmo", True)),
+                        camera=spec.get("camera", "cinematic"))
     set_col, car_col, fx_col, cam_col = (new_collection(n) for n in ("scenery", "car", "effects", "cameras"))
     _world(scene, tod, hdri, False, style)
     _lift_ambient(scene, AMBIENT[tod])
@@ -554,7 +639,7 @@ def build_vehicle_scene(scene: bpy.types.Scene, spec: dict, style: str, hdri: st
     baker = Baker()
     car = build_car(car_col, style, spec, lit)
     bake_car(car, plan.frames, baker)
-    info["puffs"] = build_smoke(fx_col, style, plan.puffs, fps, baker, tod)
+    info["puffs"] = build_smoke(fx_col, style, plan, fps, baker, tod)
     info["skid_marks"] = build_skid_marks(fx_col, style, plan.marks, fps, tod)
     build_lights(fx_col, scene, plan.frames, baker, tod, style)
     info["cameras"] = build_cameras(cam_col, scene, plan, fps, baker, style, car.root)
@@ -562,5 +647,6 @@ def build_vehicle_scene(scene: bpy.types.Scene, spec: dict, style: str, hdri: st
     frames = len(plan.frames)
     scene.frame_start, scene.frame_end = 1, frames
     render_settings(scene, quality, tod)
+    info["film_look"] = build_compositor(scene, tod, quality)
     info["frames"] = frames
     return plan, info

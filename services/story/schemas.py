@@ -324,6 +324,9 @@ def coerce_storyboard(
     rebalance_for_speech(shots)
     fit_dialogue(shots, total_len)
     rebalance_for_speech(shots)
+    derive_scene_props(scenes, shots)
+    stage_entrances(shots)
+    vary_cameras(shots)
 
     guide = _dict(raw.get("style_guide"))
     music = _dict(raw.get("music"))
@@ -397,6 +400,64 @@ def acts_from_beat(beat: str, placements: list[Placement], names: dict[str, str]
     for p in placements:
         if p.action in GENERIC_ACTIONS and p.character_id in found:
             p.action = found[p.character_id]  # type: ignore[assignment]
+
+
+MAX_SCENE_PROPS = 8
+SET_DEFAULT_PROPS = {
+    "kitchen": ("bowl", "spoon", "bread", "bottle"), "cafe": ("coffee cup", "plant", "menu"),
+    "office": ("laptop", "coffee mug", "plant"), "lab": ("flask", "beaker", "laptop"), "home": ("book", "plant", "lamp"),
+    "park": ("bench", "tree", "ball"), "street": ("lamp", "car", "sign"),
+}
+GENERIC_ENTRY = ("idle", "talk")
+
+
+def derive_scene_props(scenes: list[Scene], shots: list[Shot]) -> None:
+    """Add the objects a scene's own story names (beats, dialogue, description) to its prop list.
+
+    The model lists 2-4 props, usually the obvious ones; the beats say more ("stirs the soup with a spoon, serves the
+    bowl"). Every kind is added once, after the model's own props, up to ``MAX_SCENE_PROPS``."""
+    from forge_blender_runtime.propwords import classify, mentioned
+
+    for sc in scenes:
+        text = " ".join([sc.name, sc.description] + [
+            f"{sh.beat} " + " ".join(d.text for d in sh.dialogue) for sh in shots if sh.scene_id == sc.id])
+        have = {classify(pr) for pr in sc.props} - {None}
+        for word in mentioned(text):
+            kind = classify(word)
+            if kind not in have and len(sc.props) < MAX_SCENE_PROPS:
+                sc.props.append(word)
+                have.add(kind)
+        for word in SET_DEFAULT_PROPS.get(sc.environment, ()):   # a sparse scene still gets objects worth looking at
+            kind = classify(word)
+            if len(sc.props) >= 4:
+                break
+            if kind not in have:
+                sc.props.append(word)
+                have.add(kind)
+
+
+def stage_entrances(shots: list[Shot]) -> None:
+    """A character who first appears in the film walks in (a standing start reads as a slideshow). Characters who were
+    given a specific action by the model keep it."""
+    seen: set[str] = set()
+    for sh in shots:
+        for pl in sh.characters:
+            if pl.character_id not in seen and pl.action in GENERIC_ENTRY:
+                pl.action = "walk_in"  # type: ignore[assignment]
+            seen.add(pl.character_id)
+
+
+CAMERA_CYCLE = ("push_in", "pan_right", "static", "pan_left", "push_in", "static")
+
+
+def vary_cameras(shots: list[Shot]) -> None:
+    """When most shots are static, give the film camera movement: it opens by pulling out to reveal the set, then
+    pushes in, pans and holds in turn. A move the model chose is never changed."""
+    if len(shots) < 3 or sum(sh.camera == "static" for sh in shots) < 0.6 * len(shots):
+        return
+    for i, sh in enumerate(shots):
+        if sh.camera == "static":
+            sh.camera = "pull_out" if i == 0 else CAMERA_CYCLE[(i - 1) % len(CAMERA_CYCLE)]  # type: ignore[assignment]
 
 
 def estimate_speech_seconds(text: str) -> float:

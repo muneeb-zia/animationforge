@@ -34,3 +34,28 @@ def test_unknown_props_are_reported_not_guessed(text):
 
 def test_tabletop_kinds_are_real_kinds():
     assert TABLETOP <= set(KINDS)
+
+
+from forge_blender_runtime.propwords import held_kind, mentioned  # noqa: E402
+
+
+@pytest.mark.parametrize(("text", "expected"), [
+    ("Bolt stirs the soup with a spoon, then serves the bowl", ["soup", "spoon", "bowl"]),
+    ("the boss presents the light-hearted plan", []),                       # everyday words are not objects
+    ("Pip grabs a cup of coffee and opens the laptop", ["cup", "laptop"]),  # coffee is the same kind as cup
+    ("The robot burns the pancakes on the stove while the kettle whistles", ["pancake", "stove", "kettle"]),
+    ("", []),
+])
+def test_objects_a_story_names_are_found_once_per_kind_in_order(text, expected):
+    assert mentioned(text) == expected
+
+
+@pytest.mark.parametrize(("action", "template", "kinds", "expected"), [
+    ("interact", "kitchen", [], "utensil"), ("interact", "office", [], None),
+    ("pick_up", "kitchen", ["pot", "bowl"], "bowl"), ("pick_up", "kitchen", [], "bowl"), ("pick_up", "office", [], "box"),
+    ("pick_up", "cafe", ["cup"], "cup"), ("drink", "cafe", [], "cup"), ("eat", "kitchen", ["cake"], "cake"),
+    ("throw", "park", [], "ball"), ("phone_call", "office", [], "phone"), ("repair", "lab", [], "utensil"),
+    ("talk", "kitchen", ["bowl"], None), ("idle", "cafe", [], None), ("dance", "kitchen", ["bowl"], None),
+])
+def test_what_a_character_holds_follows_what_they_do_and_where(action, template, kinds, expected):
+    assert held_kind(action, template, kinds) == expected

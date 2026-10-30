@@ -2555,6 +2555,11 @@
                 "title": "Seed",
                 "type": "integer"
               },
+              "slowmo": {
+                "default": true,
+                "title": "Slowmo",
+                "type": "boolean"
+              },
               "speed": {
                 "anyOf": [
                   {

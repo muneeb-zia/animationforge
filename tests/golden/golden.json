@@ -98,7 +98,9 @@
         "name": "Main scene",
         "props": [
           "plant",
-          "lamp"
+          "lamp",
+          "coffee",
+          "menu"
         ],
         "time_of_day": "morning"
       }

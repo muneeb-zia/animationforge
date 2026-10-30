@@ -62,3 +62,59 @@ def classify(raw: str) -> str | None:
 
 
 KINDS: tuple[str, ...] = tuple(dict.fromkeys(kind for _, kind in PROP_WORDS))
+
+
+# Words that, found in a story's beats and dialogue, reliably mean "this object is in the scene". A smaller, safer list
+# than PROP_WORDS: "light", "present", "tap", "range", "board", "seat", "oil", "glass" and "dish" are everyday words
+# that are not objects in a sentence like "the boss presents the light-hearted plan".
+MENTION_WORDS: tuple[str, ...] = (
+    "soup", "stew", "pot", "saucepan", "kettle", "teapot", "pan", "skillet", "wok", "spoon", "ladle", "spatula", "whisk",
+    "fork", "knife", "bowl", "plate", "tray", "platter", "stove", "oven", "fridge", "refrigerator", "sink",
+    "cake", "cupcake", "pie", "dessert", "cookie", "pancake", "donut", "bread", "loaf", "pizza", "burger", "sandwich",
+    "fruit", "apple", "banana", "orange", "carrot", "tomato", "bottle", "jar", "wine", "juice", "milk",
+    "box", "crate", "package", "parcel", "gift", "ball", "balloon", "plant", "flower", "vase", "table", "chair", "stool",
+    "lamp", "laptop", "computer", "monitor", "desk", "cup", "mug", "coffee", "tea", "sofa", "couch", "book", "books",
+    "shelf", "bookshelf", "tree", "bench", "sign", "menu", "poster", "car", "taxi", "flask", "beaker", "potion", "phone",
+)
+_MENTION = [(w, _pattern(w)) for w in MENTION_WORDS]
+
+
+def mentioned(text: str, *, limit: int = 8) -> list[str]:
+    """Object words a piece of story text names, in order of first appearance, one per prop kind.
+
+    "Bolt stirs the soup with a spoon, then serves the bowl" -> ["soup", "spoon", "bowl"]. A word whose kind was already
+    named is skipped, so "soup", "pot" and "stew" give one cooking-pot prop (the kitchen already has one on the cooker)."""
+    t = str(text or "").lower()
+    found: list[tuple[int, str, str]] = []
+    for word, pattern in _MENTION:
+        m = pattern.search(t)
+        kind = classify(word)
+        if m and kind:
+            found.append((m.start(), word, kind))
+    out, seen = [], set()
+    for _, word, kind in sorted(found):
+        if kind not in seen:
+            seen.add(kind)
+            out.append(word)
+    return out[:limit]
+
+
+# What a character holds while doing an action, by the kind of set. ``None`` = nothing in hand.
+def held_kind(action: str, template: str, scene_kinds: list[str]) -> str | None:
+    """The prop kind a character holds during *action* in a *template* set, given the prop kinds in the scene."""
+    pick = next((k for k in ("bowl", "plate", "cake", "bread", "fruit", "cup", "bottle", "box") if k in scene_kinds), None)
+    if action == "interact":
+        return "utensil" if template in ("kitchen", "home") else None
+    if action == "pick_up":
+        return pick or ("bowl" if template == "kitchen" else "box")
+    if action in ("eat", "drink"):
+        return "cup" if action == "drink" and template != "kitchen" else (pick or "bowl")
+    if action == "throw":
+        return "ball"
+    if action == "phone_call":
+        return "phone"
+    if action == "repair":
+        return "utensil"
+    if action == "push":
+        return "box"
+    return None

@@ -76,6 +76,7 @@ class VehicleBrief:
     duration_s: float = 6.0
     corners: int = 2
     hairpin: bool = False
+    slowmo: bool = True
     drift_angle_deg: float = 34.0
     seed: int = 0
     title: str = "Mountain drift"
@@ -171,6 +172,12 @@ def parse(text: str, *, duration_s: float | None = None, style: str = "",
         notes.append(f"A vehicle shot runs {MIN_SECONDS:g}-{MAX_SECONDS:g} s: {d:g} s was changed to {clipped:g} s.")
         d = clipped
     b.duration_s = round(d, 2)
+    if _has(t, ("no slow motion", "without slow motion", "no slow-mo", "no slowmo", "real time", "no speed ramp")):
+        b.slowmo = False
+        b.found.add("slowmo")
+    elif _has(t, ("slow motion", "slow-motion", "slow mo", "slow-mo", "slowmo", "speed ramp", "bullet time")):
+        b.slowmo = True
+        b.found.add("slowmo")
     b.hairpin = _has(t, ("hairpin", "switchback", "tight corner"))
     if b.hairpin:
         b.found.add("hairpin")

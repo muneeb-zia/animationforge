@@ -170,3 +170,43 @@ def test_the_prompt_offers_every_set_and_asks_for_the_briefs_whole_cast():
     assert "|".join(ENVIRONMENTS) in system and "kitchen" in system
     assert "EVERY person or creature the brief mentions" in system
     assert '"accent": "american|british"' in system and "{shots}" not in system and "ENVIRONMENTS" not in system
+
+
+def test_objects_named_in_the_beats_join_the_scenes_props_after_the_models_own():
+    raw = {"characters": [{"name": "A"}, {"name": "B"}],
+           "scenes": [{"id": "k", "name": "Kitchen", "environment": "kitchen", "props": ["soup pot"]}],
+           "shots": [{"scene_id": "k", "duration": 4, "beat": "A stirs the soup with a spoon and serves a bowl of it",
+                      "characters": [{"character_id": "a"}], "dialogue": [{"character_id": "a", "text": "Try this cake!"}]}]}
+    props = coerce_storyboard(raw, duration=4).scenes[0].props
+    assert props[0] == "soup pot" and props[1:4] == ["spoon", "bowl", "cake"]   # soup is the model's pot: no duplicate
+
+
+def test_a_sparse_scene_still_gets_objects_for_its_set():
+    raw = {"characters": [{"name": "A"}], "scenes": [{"id": "k", "name": "Kitchen", "environment": "kitchen"}],
+           "shots": [{"scene_id": "k", "duration": 4, "beat": "A waits", "characters": [{"character_id": "a"}]}]}
+    sb = coerce_storyboard(raw, duration=4)
+    assert len(sb.scenes[0].props) == 4 and "bowl" in sb.scenes[0].props
+    office = coerce_storyboard({**raw, "scenes": [{"id": "k", "name": "Office", "environment": "office"}]}, duration=4)
+    assert "laptop" in office.scenes[0].props
+
+
+def test_a_character_walks_in_the_first_time_they_appear_and_a_chosen_action_is_kept():
+    raw = {"characters": [{"name": "A"}, {"name": "B"}], "scenes": [{"id": "s", "environment": "cafe"}],
+           "shots": [{"scene_id": "s", "duration": 4, "characters": [{"character_id": "a", "action": "idle"}]},
+                     {"scene_id": "s", "duration": 4, "characters": [{"character_id": "a", "action": "talk"},
+                                                                       {"character_id": "b", "action": "talk"}]},
+                     {"scene_id": "s", "duration": 4, "characters": [{"character_id": "b", "action": "dance"}]}]}
+    sb = coerce_storyboard(raw, duration=12)
+    acts = [{p.character_id: p.action for p in sh.characters} for sh in sb.shots]
+    assert acts[0] == {"a": "walk_in"} and acts[1] == {"a": "talk", "b": "walk_in"} and acts[2] == {"b": "dance"}
+
+
+def test_an_all_static_film_gets_camera_movement_and_the_models_own_moves_are_kept():
+    shots = [{"scene_id": "s", "duration": 3, "camera": "static", "characters": [{"character_id": "a"}]} for _ in range(6)]
+    raw = {"characters": [{"name": "A"}], "scenes": [{"id": "s", "environment": "cafe"}], "shots": shots}
+    cams = [sh.camera for sh in coerce_storyboard(raw, duration=18).shots]
+    assert cams[0] == "pull_out" and len(set(cams)) >= 4 and cams.count("static") <= 2
+    shots[2]["camera"], shots[4]["camera"] = "pan_left", "push_in"
+    assert [sh.camera for sh in coerce_storyboard(raw, duration=18).shots][2] == "pan_left"   # the model's choice stands
+    few = [{"scene_id": "s", "duration": 3, "camera": "static", "characters": [{"character_id": "a"}]}] * 2
+    assert {sh.camera for sh in coerce_storyboard({**raw, "shots": few}, duration=6).shots} == {"static"}   # too short

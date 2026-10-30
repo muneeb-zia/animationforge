@@ -35,11 +35,12 @@ def drive_sfx(frames: list[vm.CarFrame], fps: int, seed: int = 0) -> np.ndarray:
     rng = np.random.default_rng(seed)
     speed = _control([f.speed for f in frames], fps, n)
     drift = _control([f.drift for f in frames], fps, n)
+    rate = _control([getattr(f, "rate", 1.0) for f in frames], fps, n)       # playback rate: < 1 in slow motion
     # smooth the controls so pitch glides instead of stepping at frame boundaries
     k = np.ones(int(SR * 0.05)) / int(SR * 0.05)
-    speed, drift = np.convolve(speed, k, "same"), np.convolve(drift, k, "same")
+    speed, drift, rate = np.convolve(speed, k, "same"), np.convolve(drift, k, "same"), np.convolve(rate, k, "same")
 
-    rpm_hz = 38.0 + 3.1 * speed + 70.0 * drift          # fundamental of a four-cylinder: rises with speed and slip
+    rpm_hz = (38.0 + 3.1 * speed + 70.0 * drift) * (0.45 + 0.55 * rate)   # a four-cylinder; slow motion drops the pitch
     phase = 2 * np.pi * np.cumsum(rpm_hz) / SR
     engine = sum(np.sin(h * phase + h) / h ** 1.15 for h in range(1, 9))
     engine += 0.35 * np.sin(0.5 * phase)                 # firing-order rumble below the fundamental
@@ -49,7 +50,10 @@ def drive_sfx(frames: list[vm.CarFrame], fps: int, seed: int = 0) -> np.ndarray:
 
     noise = rng.standard_normal(n)
     screech = _band(noise, 1500.0, 4200.0)
+    screech_slow = _band(noise, 500.0, 1400.0)   # the same screech an octave down, used while slowed
     screech /= max(np.max(np.abs(screech)), 1e-9)
+    screech_slow /= max(np.max(np.abs(screech_slow)), 1e-9)
+    screech = rate * screech + (1.0 - rate) * screech_slow
     gate = np.clip((drift - 0.1) / 0.5, 0, 1) ** 1.3
     screech *= gate * (0.7 + 0.3 * np.sin(2 * np.pi * (11.0 + 6.0 * drift) * np.arange(n) / SR + 2.0))
     rumble = _band(rng.standard_normal(n), 60.0, 400.0)  # tyres scrubbing the tarmac
