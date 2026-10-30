@@ -187,6 +187,10 @@ def _sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+class NoGltf(ValueError):
+    """The library lists the asset but offers no glTF at our resolution."""
+
+
 class ObjectLibrary:
     """``<asset_library>/objects``: ``catalog.json`` (cached API listing), ``resolved.json`` (name -> id or null),
     ``index.json`` (installed id -> files with sha256, dims, licence) and one folder per model."""
@@ -272,7 +276,11 @@ class ObjectLibrary:
         client = self._client()
         files = client.get(f"{API}/files/{asset_id}")
         files.raise_for_status()
-        gltf = files.json()["gltf"][RESOLUTION]["gltf"]
+        listing = files.json()
+        try:
+            gltf = listing["gltf"][RESOLUTION]["gltf"]
+        except (KeyError, TypeError):
+            raise NoGltf(f"{asset_id} has no {RESOLUTION} glTF download") from None
         info = client.get(f"{API}/info/{asset_id}")
         info.raise_for_status()
         meta = info.json()
@@ -306,14 +314,40 @@ class ObjectLibrary:
         return entry
 
     def provide(self, names: Iterable[str], ask: Chooser | None = None) -> tuple[dict[str, str], list[str]]:
-        """{name: installed asset id} for every name that resolves and installs; plus human-readable problems."""
+        """{name: installed asset id} for every name that resolves and installs; plus human-readable problems.
+
+        When the chosen asset has no glTF download (some library entries ship only .blend/.fbx), the next lexical
+        candidate for the same object is tried, and the memory is corrected."""
         found, problems = {}, []
         for name in dict.fromkeys(n for n in names if n and n.strip()):
             try:
                 aid = self.resolve(name, ask)
-                if aid:
+                if not aid:
+                    continue
+                try:
                     self.install(aid)
-                    found[name] = aid
+                except NoGltf:
+                    aid = self._next_installable(name, exclude={aid})
+                    if not aid:
+                        continue
+                found[name] = aid
             except Exception as exc:  # never fatal: the set falls back to the built-in props
                 problems.append(f"{name}: {str(exc)[:120]}")
         return found, problems
+
+    def _next_installable(self, name: str, exclude: set[str]) -> str | None:
+        key = " ".join(query_words(name))
+        pick = None
+        for cand in search(name, self.catalog()):
+            if cand.id in exclude:
+                continue
+            try:
+                self.install(cand.id)
+                pick = cand.id
+                break
+            except NoGltf:
+                continue
+        memo = self._load("resolved.json")
+        memo[key] = pick
+        self._save("resolved.json", memo)
+        return pick

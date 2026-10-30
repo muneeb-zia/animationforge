@@ -512,11 +512,20 @@ def _area(name: str, loc, target, color: str, power: float, size: float, collect
     collection.objects.link(obj)
 
 
+# A room at night is lit by its lamps, not the moon: warm key and fill, the cool night only in the rim (the window),
+# and a practical lamp over the story's objects. (A real night film came out dark and blue; the clock was lost.)
+NIGHT_INTERIOR = {"key": ("#FFC488", 620), "fill": ("#FFD9AE", 230), "practical": ("#FFB46B", 260)}
+
+
 def _lights(time_of_day: str, interior: bool, style: str, collection) -> None:
     k = 1.25 if style == "toon" else 1.0
     kc, kp = KEY[time_of_day]
     fc, fp = FILL[time_of_day]
     rc, rp = RIM[time_of_day]
+    if interior and time_of_day == "night":
+        (kc, kp), (fc, fp) = NIGHT_INTERIOR["key"], NIGHT_INTERIOR["fill"]
+        pc, pp = NIGHT_INTERIOR["practical"]
+        _point("practical", (0.0, 1.1, 2.3), pc, pp * k, collection)
     _area("key", (-3.4, -3.8, 4.4), (0, 0, 1.0), kc, kp * k, 3.0, collection)
     _area("fill", (4.2, -3.2, 2.4), (0, 0, 1.0), fc, fp * k * (1.5 if style == "toon" else 1.0), 4.0, collection)
     _area("rim", (2.2, 3.0, 3.6), (0, 0, 1.2), rc, rp, 1.6, collection)

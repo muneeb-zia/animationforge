@@ -151,3 +151,30 @@ def test_server_maps_ids_to_files_only_through_the_index(tmp_path, monkeypatch):
     assert list(paths) == ["hydrant"] and paths["hydrant"]["gltf"].endswith("fire_hydrant.gltf")
     assert used == [{"id": "polyhaven-model-fire_hydrant",
                      "license": json.loads((tmp_path / "objects" / "index.json").read_text())["fire_hydrant"]["license"]}]
+
+
+def test_an_asset_without_a_gltf_download_falls_back_to_the_next_match(tmp_path):
+    """A real run: the chosen book set ships no glTF; the next book in the catalogue is used and remembered."""
+    catalog = {"book_set": meta("Book Set", ["book"]), "old_book": meta("Old Book", ["book"], downloads=10)}
+    gltf = b'{"asset": {"version": "2.0"}}'
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        url = str(request.url)
+        if url.startswith("https://api.polyhaven.com/assets"):
+            return httpx.Response(200, json=catalog)
+        if url == "https://api.polyhaven.com/files/book_set":
+            return httpx.Response(200, json={"blend": {}})  # no glTF at all
+        if url == "https://api.polyhaven.com/files/old_book":
+            return httpx.Response(200, json={"gltf": {"1k": {"gltf": {
+                "url": "https://dl.example/old_book.gltf", "size": len(gltf),
+                "md5": hashlib.md5(gltf).hexdigest(), "include": {}}}}})  # noqa: S324
+        if url == "https://api.polyhaven.com/info/old_book":
+            return httpx.Response(200, json=catalog["old_book"])
+        if url.endswith(".gltf"):
+            return httpx.Response(200, content=gltf)
+        return httpx.Response(404)
+
+    library = ObjectLibrary(tmp_path, http=httpx.Client(transport=httpx.MockTransport(handler)))
+    found, problems = library.provide(["book"], ask=lambda s, u: {"choice": 1})
+    assert found == {"book": "old_book"} and problems == []
+    assert json.loads((tmp_path / "objects" / "resolved.json").read_text())["book"] == "old_book"

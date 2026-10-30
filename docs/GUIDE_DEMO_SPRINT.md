@@ -141,6 +141,11 @@ actually good at.**
 ### Bugs found by looking at real frames
 * The park had no free spot for anything: the scattered flowers were one object whose bounding box covered the lawn.
 * Both characters wore brown: the colour picked from a painted concept image was the *shading*, not the costume.
+* A living room at night was lit like a moonlit street (dark and blue; the grandfather clock vanished). A room at night
+  is lit by its lamps: warm key and fill, a lamp over the story's objects, and the cool night only in the rim light.
+* One library book set had no glTF download: the next book in the catalogue is used instead, and remembered.
+* Two projects created at once: the second answered 404 to "generate" because its row was committed only after the
+  response. It is committed before answering now.
 * A desert test render ran for 25 minutes: one mesh built from hundreds of smooth parts gets slower with every part
   (the cost grows with the square of the count). Built in small batches it takes 7.5 seconds.
 
