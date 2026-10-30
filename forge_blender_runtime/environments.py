@@ -571,6 +571,7 @@ def _cafe(kit: Kit, tod: str, accent: str, rng: random.Random) -> None:
     kit.plant(5.0, 2.7, 1.1)
     kit.plant(-5.3, 2.6, 0.9, pot="#E0B04A")
     kit.shelf(1.4, 3.15, 2.3, rng)
+    kit.provides |= {"sign", "plant", "shelf"}   # already in the set: a story's "menu" or "plant" is this one
 
 
 def _office(kit: Kit, tod: str, accent: str, rng: random.Random) -> None:
@@ -591,6 +592,7 @@ def _office(kit: Kit, tod: str, accent: str, rng: random.Random) -> None:
     kit.plant(-4.6, 2.4, 1.0, pot="#5A6475")
     panel = kit.m("emit", "#F4F7FF")
     kit.obj("ceiling_lights", lambda pm: [pm.box((1.2, 0.4, 0.03), trs((x, 1.2, 3.6)), panel) for x in (-2.5, 0, 2.5)])
+    kit.provides |= {"plant", "desk"}
 
 
 def _home(kit: Kit, tod: str, accent: str, rng: random.Random) -> None:
@@ -615,6 +617,7 @@ def _home(kit: Kit, tod: str, accent: str, rng: random.Random) -> None:
     kit.obj("picture", lambda pm: (pm.box((0.9, 0.04, 0.65), trs((1.2, 3.28, 2.1)), frame),
                                    pm.box((0.78, 0.03, 0.53), trs((1.2, 3.25, 2.1)), art)))
     kit.plant(4.6, 2.8, 1.0)
+    kit.provides |= {"plant", "sofa", "shelf", "lamp"}
 
 
 def _tiles(kit: Kit, name: str, color: str, size: float, grout: str) -> bpy.types.Material:

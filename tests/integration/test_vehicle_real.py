@@ -53,12 +53,14 @@ async def test_a_drift_renders_to_an_mp4_of_the_planned_length_with_the_car_smok
     assert res["frames"] == 36 and abs(probe_duration(str(out)) - 3.0) < 0.2
     assert m["puffs"] > 0 and len(m["cameras"]) >= 2
     assert m["corners"] == 1
-    # the road is dark, the sky bright; the car (white) is on screen in the middle of the shot
-    img = frame(out, 1.5, tmp_path / "mid.png")
-    w, h = img.size
+    # every cut shows a real picture (not black, not flat) and the white car is on screen: the cut angles change with
+    # the shot's plan, so the test looks at several moments instead of assuming where the sky is
     lum = lambda p: 0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2]  # noqa: E731
-    top = sum(lum(img.getpixel((x, 20))) for x in range(0, w, 40)) / (w // 40)
-    bottom = sum(lum(img.getpixel((x, h - 20))) for x in range(0, w, 40)) / (w // 40)
-    assert top > bottom, "sky should be brighter than the tarmac"
-    assert sum(lum(p) > 200 for p in (img.getpixel((x, y)) for x in range(0, w, 8) for y in range(0, h, 8))) > 20, \
-        "no white car in the middle of the shot"
+    for t in (0.4, 1.0, 1.6, 2.4):
+        img = frame(out, t, tmp_path / f"f{t}.png")
+        values = [lum(p) for p in img.getdata()][::17]
+        mean = sum(values) / len(values)
+        spread = (sum((v - mean) ** 2 for v in values) / len(values)) ** 0.5
+        assert 15 < mean < 245 and spread > 20, f"t={t}: mean {mean:.0f}, spread {spread:.0f}: a blank or flat frame"
+    img = frame(out, 1.0, tmp_path / "car.png")
+    assert sum(1 for p in list(img.getdata())[::9] if lum(p) > 200) > 20, "no white car on screen at t=1.0"

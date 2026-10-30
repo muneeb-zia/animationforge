@@ -81,3 +81,32 @@ watch the car go sideways; raise `carry[wheel] += 0.85 * f.drift` to make more s
 3. `forge_blender_runtime/vehicles.py` — the car and the world
 4. `services/orchestrator/vehicle_steps.py` — how it plugs into the pipeline
 5. `services/audio/vehicle_sfx.py` — the sound
+
+---
+
+## 5. The second pass: why the first films looked flat, and what made them feel like films
+
+The first drift film was correct and boring. Nothing was *wrong*; nothing had *intent*. What changed:
+
+| Technique | What it adds |
+|---|---|
+| **Speed ramp (slow motion)** | The car is simulated in its own time at 240 Hz; the film samples it. Slowing the film through the corner's apex stretches the best second of the shot to about three, and smoke, skid marks and sound follow because they are all timed in car time. |
+| **A cut sequence with a purpose** | Fly-by (the camera is still, the car sweeps past) -> orbit around the slide in slow motion -> a low wheel-level insert -> a chase from *beside* the smoke -> a low head-on finish. Each cut is its own Blender camera so motion blur never smears across a cut. |
+| **Film look in the compositor** | Bloom on lights and bright smoke, a colour grade per time of day (teal shadows, warm highlights at dusk), a hint of lens dispersion. It costs almost nothing and changes the mood completely. |
+| **Sound that follows the picture** | Pitch and screech drop with the slow motion. |
+
+For story films the problem was the opposite: the objects and the movement did not come from the story.
+Props now come from what the beats and dialogue *say*, stand on a table where the camera sees them, and are **held**
+(a spoon to stir, a bowl to serve). A character walks in the first time they appear; mostly-static films get camera moves.
+
+### A bug worth remembering
+Making "walk in on first appearance" the default exposed something no test had ever checked: **in every one of the ten
+sets, furniture stood on the diagonal path a character walks in along.** The acting area had been proven clear, but not the
+way *into* it. The previs overlap report caught it on a real film ("customer walks through table"), and a real-engine test
+now measures every set, from three marks, walking and running. The fix was a rule: side dressing stays at y >= 2.0.
+
+**Lesson:** when you change a default, ask what else silently relied on the old one.
+
+### Try it
+`python -m pytest tests/integration/test_previs_real.py -k walk_in_from_either -v` (about 80 s) shows the entrance check
+over every set. In `vehicle_motion.py` change `SLOWMO_RATE` from 0.3 to 0.15 for a more extreme ramp.

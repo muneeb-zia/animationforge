@@ -194,3 +194,18 @@ async def test_a_character_can_walk_in_from_either_side_without_touching_the_set
     finally:
         await blender.aclose()
     assert not failures, f"{template}: {sorted(set(failures))}"
+
+
+@needs_blender
+@pytest.mark.parametrize(("template", "props", "shown"), [
+    ("cafe", ["menu", "plant"], ["menu", "plant"]), ("office", ["plant", "laptop"], ["plant", "laptop"]),
+    ("home", ["sofa", "lamp", "book"], ["sofa", "lamp", "book"]), ("kitchen", ["soup pot", "bowl"], ["soup pot", "bowl"]),
+])
+async def test_what_a_set_already_has_is_not_reported_as_missing(template, props, shown, tmp_path):
+    blender, _ = providers(tmp_path)
+    try:
+        out = await blender.invoke("scene.layout", {"scene": {"id": "t", "template": template, "time_of_day": "day",
+                                                              "props": props, "accent": "#FFD166"}})
+    finally:
+        await blender.aclose()
+    assert out["props_unmapped"] == [], f"{template}: {out['props_unmapped']} reported as not shown"
