@@ -72,14 +72,19 @@ CROSS = 1.2         # a carrier crosses this far towards the centre before the d
 MIN_MOVE = 0.6      # a character whose new mark is closer than this to where they stood just stays
 
 
-def _block(sb_shot: Shot, xs: list[float], last: dict[str, tuple[float, float]]) -> dict[str, dict[str, Any]]:
+SLOTS_X = (-1.5, 1.5, 0.0, -2.6, 2.6)  # where a newcomer may stand, nearest its stated slot first
+MIN_GAP = 1.0                          # a newcomer never stands closer than this to someone already there
+
+
+def _block(sb_shot: Shot, xs: list[float], last: dict[str, tuple[float, float]],
+           ys: list[float] | None = None) -> dict[str, dict[str, Any]]:
     """Blocking: where each actor ends (``mark``) and where they come from (``start``).
 
     Characters keep their place from the previous shot of the same scene and walk to the new one; the business
     moves them: a giver walks up to the receiver, a character fetching something walks towards the middle where
     it waits, a carrier crosses the set before dropping or throwing. A first entrance keeps its walk-in."""
     ids = [p.character_id for p in sb_shot.characters]
-    marks = {cid: (x, 0.0) for cid, x in zip(ids, xs, strict=True)}
+    marks = {cid: (x, y) for cid, x, y in zip(ids, xs, ys or [0.0] * len(xs), strict=True)}
     out: dict[str, dict[str, Any]] = {cid: {"mark": marks[cid], "start": last.get(cid)} for cid in ids}
     for p in sb_shot.characters:
         cid, x = p.character_id, marks[p.character_id][0]
@@ -128,8 +133,21 @@ def _shot(sb_shot: Shot, index: int, start: float,
         order = sorted(range(len(xs)), key=lambda i: (xs[i], i))
         for rank, i in enumerate(order):
             xs[i] = (rank - (len(xs) - 1) / 2) * MARK_SPACING
-    blocking = _block(sb_shot, xs, {} if last is None else
-                      {c: v for c, v in last.items() if c in ids and not _enters(sb_shot, c)})
+    known = {} if last is None else {c: v for c, v in last.items() if c in ids and not _enters(sb_shot, c)}
+    ys = [0.0] * len(xs)
+    if known:  # screen direction: whoever is already in the scene stays where they were (no swapping sides)
+        for i, p in enumerate(actors):
+            if p.character_id in known:
+                xs[i], ys[i] = known[p.character_id]
+        taken = [known[p.character_id][0] for p in actors if p.character_id in known]
+        for i, p in enumerate(actors):
+            if p.character_id in known:
+                continue
+            free = sorted(SLOTS_X, key=lambda x: (min((abs(x - t) for t in taken), default=9.0) < MIN_GAP,
+                                                   abs(x - xs[i])))
+            xs[i] = free[0]
+            taken.append(xs[i])
+    blocking = _block(sb_shot, xs, known, ys)
 
     ir_actors = []
     for p in actors:

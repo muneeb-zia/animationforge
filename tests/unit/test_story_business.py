@@ -166,3 +166,20 @@ def test_liquids_and_two_handed_objects_are_recognised_by_name():
     assert business.liquid_of("coffee mug") == business.LIQUIDS["coffee"]
     assert business.liquid_of("book") is None and business.liquid_of("bottle") is None
     assert business.two_handed("soup bowl") and not business.two_handed("coins")
+
+
+def test_characters_keep_their_side_of_the_screen_within_a_scene():
+    """The model swapped left/right between shots; the blocking then walked the two through each other, and a seated
+    man jumped across the street. Whoever is already in the scene stays where they were."""
+    from services.ir.from_storyboard import storyboard_to_ir
+
+    shot = lambda a, pa, b, pb, beat="": {"scene_id": "st", "beat": beat, "characters": [  # noqa: E731
+        {"character_id": a, "position": pa, "action": "talk"}, {"character_id": b, "position": pb, "action": "talk"}]}
+    sb = coerce_storyboard({
+        "characters": [{"id": "sami", "name": "Sami"}, {"id": "nadia", "name": "Nadia"}],
+        "scenes": [{"id": "st", "name": "Street", "environment": "street"}],
+        "shots": [shot("sami", "left", "nadia", "right"), shot("nadia", "left", "sami", "right")]}, duration=8)
+    ir = storyboard_to_ir(sb, project_id="p")
+    first = {a.character: a.mark for a in ir.shots[0].actors}
+    second = {a.character: a.mark for a in ir.shots[1].actors}
+    assert first == second and all(a.start is None for a in ir.shots[1].actors)
