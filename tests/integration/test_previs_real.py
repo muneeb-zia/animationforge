@@ -162,3 +162,35 @@ async def test_the_demo_film_previs_renders_in_under_two_minutes(tmp_path):
           f"frames/s), total {total:.1f} s; overlaps {len(c.overlaps)}: {[o.as_dict()['text'] for o in c.overlaps][:5]}")
     assert total < 120, f"previs took {total:.0f} s"
     assert abs(probe_duration(str(work / "p.mp4")) - c.document["duration"]) < 0.2
+
+
+ENTRY_PROPS = ["plant", "table", "chair", "lamp", "desk", "sofa", "tree", "bench", "bowl", "cake", "box", "sign"]
+
+
+@needs_blender
+@pytest.mark.parametrize("template", TEMPLATES)
+async def test_a_character_can_walk_in_from_either_side_without_touching_the_set(template, tmp_path):
+    """Every story's first appearance is now a walk-in, so the entrance path (not just the acting area) has to be clear:
+    the cafe's side table once sat exactly on the right-hand diagonal. Real Blender layout, real library motion, every
+    feature-prop slot filled, entrances from the left, the centre and the right, walking and running."""
+    lib = get_library()
+    blender, _ = providers(tmp_path)
+    try:
+        failures = []
+        for mark in (-1.5, 0.0, 1.5):
+            for action in ("walk_in", "run_in"):
+                shot = specs(demo_storyboard())[0]
+                shot["duration_s"] = 5.0
+                shot["camera"]["keys"] = shot["camera"]["keys"][:1]
+                shot["environment"] = {**shot["environment"], "template": template, "props": ENTRY_PROPS}
+                walker, other = shot["actors"][0], shot["actors"][1]
+                walker.update(action=action, mark=[mark, 0.0, 0.0], procedural="walk_in")
+                other["mark"] = [-mark if mark else 1.5, 0.0, 0.0]
+                planned, _ = plan_shot(shot, lib)
+                (layout,) = await layouts_for(blender, [planned])
+                c = pc.compile_previs([pc.ShotInput(planned, 0.0, layout)], fps=12, size=(320, 180))
+                failures += [f"{action} to x={mark}: {o.a} through {o.b} ({o.depth:.2f} m)"
+                             for o in c.overlaps if o.kind == "character-prop" and o.a == walker["character"]]
+    finally:
+        await blender.aclose()
+    assert not failures, f"{template}: {sorted(set(failures))}"

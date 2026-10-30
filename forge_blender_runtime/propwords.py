@@ -54,7 +54,7 @@ _COMPILED = [(tuple(_pattern(w) for w in words), kind) for words, kind in PROP_W
 
 def classify(raw: str) -> str | None:
     """The builder kind for a prop description, or ``None`` when we have no builder for it."""
-    text = str(raw or "").lower()
+    text = re.sub(r"[_\-/]+", " ", str(raw or "").lower())   # ids like "soup_pot" and "frying-pan" are words
     for patterns, kind in _COMPILED:
         if any(p.search(text) for p in patterns):
             return kind
@@ -84,7 +84,7 @@ def mentioned(text: str, *, limit: int = 8) -> list[str]:
 
     "Bolt stirs the soup with a spoon, then serves the bowl" -> ["soup", "spoon", "bowl"]. A word whose kind was already
     named is skipped, so "soup", "pot" and "stew" give one cooking-pot prop (the kitchen already has one on the cooker)."""
-    t = str(text or "").lower()
+    t = re.sub(r"[_\-/]+", " ", str(text or "").lower())
     found: list[tuple[int, str, str]] = []
     for word, pattern in _MENTION:
         m = pattern.search(t)

@@ -564,10 +564,10 @@ def _cafe(kit: Kit, tod: str, accent: str, rng: random.Random) -> None:
     for x in (-2.0, 0.0, 2.0):
         kit.lamp_pendant(x, 1.6, 2.65, warm)
         _point(f"pendant_{x}", (x, 1.6, 2.45), warm, 60 if tod != "night" else 120, kit.col)
-    kit.table(3.6, 0.9, r=0.4)
-    kit.chair(3.6, 1.6, 180, accent)
-    kit.chair(-3.9, 0.8, 90, accent)
-    kit.table(-3.6, 1.2, r=0.4)
+    kit.table(4.1, 2.2, r=0.4)
+    kit.chair(4.1, 2.9, 180, accent)
+    kit.chair(-4.6, 2.2, 90, accent)
+    kit.table(-4.1, 2.5, r=0.4)
     kit.plant(5.0, 2.7, 1.1)
     kit.plant(-5.3, 2.6, 0.9, pot="#E0B04A")
     kit.shelf(1.4, 3.15, 2.3, rng)
@@ -579,10 +579,10 @@ def _office(kit: Kit, tod: str, accent: str, rng: random.Random) -> None:
     city = "#9CC7EE" if tod in ("day", "morning") else "#F2B680" if tod == "evening" else "#203055"
     kit.window(-2.8, 3.32, 1.8, 3.4, 1.8, city, frame="#D8DCE2")
     kit.window(2.8, 3.32, 1.8, 3.4, 1.8, city, frame="#D8DCE2")
-    kit.screen_desk(-2.6, 1.9, "#9FD3FF")
-    kit.screen_desk(2.6, 1.9, "#B9F5D0")
-    kit.chair(-2.6, 1.3, 0, "#30343C")
-    kit.chair(2.6, 1.3, 0, "#30343C")
+    kit.screen_desk(-2.6, 2.4, "#9FD3FF")
+    kit.screen_desk(2.6, 2.4, "#B9F5D0")
+    kit.chair(-2.6, 1.8, 0, "#30343C")
+    kit.chair(2.6, 1.8, 0, "#30343C")
     board = kit.m("plastic", "#FAFAFA")
     kit.obj("whiteboard", lambda pm: (pm.box((1.6, 0.04, 1.0), trs((0.0, 3.26, 1.7)), board, bevel=0.01, segments=2),
                                       [pm.box((0.9 - i * 0.2, 0.01, 0.03), trs((-0.2 + i * 0.05, 3.23, 1.95 - i * 0.18)),
@@ -721,9 +721,9 @@ def _street(kit: Kit, tod: str, accent: str, rng: random.Random, tall: bool = Fa
             h = 25 + rng.random() * 40
             kit.building(-40 + i * 6.5, 40 + rng.random() * 10, 5.5, 5.0, h, "#7C8BA6", lit)
     for sx in (1, -1):
-        kit.street_lamp(sx * 3.4, 1.15, lit)
+        kit.street_lamp(sx * 3.4, 2.35, lit)
         if lit:
-            _point(f"street_{sx}", (sx * 3.4 - 0.42, 1.15, 3.35), "#FFD9A0", 400, kit.col)
+            _point(f"street_{sx}", (sx * 3.4 - 0.42, 2.35, 3.35), "#FFD9A0", 400, kit.col)
     kit.tree(-5.6, 0.8, 0.8)
     kit.tree(6.0, 0.6, 0.85)
     kit.car(4.6, 3.3, accent)
@@ -741,7 +741,7 @@ def _park(kit: Kit, tod: str, accent: str, rng: random.Random) -> None:
     kit.obj("bushes", lambda pm: [pm.sphere(0.5 + rng.random() * 0.3, trs((x, 2.2 + rng.random(), 0.3)), bush, seg=16, rings=8)
                                   for x in (-6.2, -3.0, 2.6, 6.4, 8.0)])
     kit.bench(3.3, 1.6)
-    kit.street_lamp(-3.4, 1.3, tod in ("evening", "night"))
+    kit.street_lamp(-3.6, 2.4, tod in ("evening", "night"))
     hills = kit.m("foliage", "#6FA36A")
     kit.obj("hills", lambda pm: [pm.sphere(1.0, trs((x, 45, -6), scale=(28, 10, 14)), hills, seg=24, rings=12)
                                  for x in (-30, 10, 45)])
@@ -838,8 +838,11 @@ TEMPLATES = {"cafe": _cafe, "office": _office, "home": _home, "kitchen": _kitche
              "lab": _lab, "generic": _generic}
 
 # Floor spots for story props, tried in order; a spot already covered by the template's dressing is skipped.
-SLOTS = [(-3.3, 1.2), (3.3, 1.2), (-4.6, 0.2), (4.6, 0.2), (0.0, 2.6), (-1.6, 2.9),
-         (-3.6, 2.3), (3.6, 2.3), (-5.3, 1.3), (5.3, 1.3)]
+# Nothing may stand in the entrance corridor: characters walk in from either side along a diagonal that ends on their
+# mark (y runs from about 1.0 at the frame edge to 0), so side dressing keeps to y >= 2.0 (tests/integration:
+# test_a_character_can_walk_in_from_either_side_without_touching_the_set).
+SLOTS = [(-3.4, 2.3), (3.4, 2.3), (-4.9, 2.1), (4.9, 2.1), (0.0, 2.9), (-1.6, 2.9), (-3.6, 3.0), (3.6, 3.0),
+         (-5.6, 2.4), (5.6, 2.4)]
 # Footprint radius of each floor kind (m) and where it really stands relative to its slot.
 FOOTPRINT = {"car": 1.15, "sofa": 1.15, "bench": 0.85, "desk": 0.75, "tree": 0.4, "fridge": 0.55, "stove": 0.55}
 OFFSET = {"car": lambda x, y: (x * 1.4, y + 2.4), "desk": lambda x, y: (x, y + 0.3), "sofa": lambda x, y: (x, y + 0.4),

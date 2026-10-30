@@ -59,3 +59,10 @@ def test_objects_a_story_names_are_found_once_per_kind_in_order(text, expected):
 ])
 def test_what_a_character_holds_follows_what_they_do_and_where(action, template, kinds, expected):
     assert held_kind(action, template, kinds) == expected
+
+
+@pytest.mark.parametrize(("text", "kind"), [("soup_pot", "pot"), ("frying-pan", "pan"), ("Birthday_Cake", "cake"),
+                                            ("coffee/cup", "cup"), ("burnt_spoon", "utensil")])
+def test_ids_with_underscores_and_hyphens_are_read_as_words(text, kind):
+    """The chef film's model wrote the prop id "soup_pot"; the underscore hid the word from the matcher."""
+    assert classify(text) == kind
