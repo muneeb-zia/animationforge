@@ -1069,6 +1069,36 @@ def _import_model(kit: Kit, name: str, model: dict, loc: tuple[float, float, flo
     return root
 
 
+HELD_SIDE = (0.3, 0.55)  # a carried story object keeps its real size within this range (m): a duck, a ukulele
+
+
+def holdable(model: dict) -> bool:
+    """Small enough to carry in one hand: the same objects that stand on a table (not the treasure chest itself)."""
+    return _on_table(model)
+
+
+def build_held_model(kit: Kit, name: str, model: dict) -> bpy.types.Object | None:
+    """A story object from the library, centred on the origin at hand size (the caller parents it to a hand bone)."""
+    root = _import_model(kit, f"held_{name}", model, (0.0, 0.0, 0.0))
+    if root is None:
+        return None
+    meshes = [o for o in root.children_recursive if o.type == "MESH"]
+    bpy.context.view_layer.update()
+    pts = [o.matrix_world @ Vector(c) for o in meshes for c in o.bound_box]
+    lo = Vector([min(p[i] for p in pts) for i in range(3)])
+    hi = Vector([max(p[i] for p in pts) for i in range(3)])
+    side = max(hi - lo) or 1.0
+    real = max(_model_size(model))
+    k = min(HELD_SIDE[1], max(HELD_SIDE[0], real)) / side
+    centre = (lo + hi) / 2
+    root.scale = tuple(v * k for v in root.scale)
+    root.location = tuple((root.location[i] - centre[i]) * k for i in range(3))
+    for o in meshes:  # carried, not standing in the set: no footprint
+        if o in kit.objects:
+            kit.objects.remove(o)
+    return root
+
+
 def _hero_table(kit: Kit, props: list[str], models: dict | None = None) -> None:
     """When the story's objects include anything that stands on a table, put a prep table between the characters
     (behind the acting area) and let the first objects land on it, where the camera sees them."""

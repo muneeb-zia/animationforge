@@ -83,7 +83,9 @@ async def create_project(body: ProjectCreate, db: AsyncSession = Depends(get_db)
         brief["vehicle"] = body.vehicle.model_dump(exclude_none=True) if body.vehicle else {}
     project = Project(name=body.name, brief=brief, status="CREATED", run_state="idle", state={})
     db.add(project)
-    await db.flush()
+    # Commit before answering: the session dependency commits only after the handler returns, and a client that
+    # calls /generate the moment it has the id raced it under load (404 "Project not found" in a real run).
+    await db.commit()
     await db.refresh(project)
     publish(DomainEvent(event_type="project.created",
                         payload={"project_id": str(project.id), "name": project.name}))

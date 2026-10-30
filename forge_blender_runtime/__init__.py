@@ -22,4 +22,5 @@ Layout
 # 0.4.0 (demo sprint): vehicle shots (procedural car, mountain road, drift, smoke, cameras).
 # 0.5.0: slow-motion speed ramp, orbit/wheel cameras, film look, held props and a hero prep table.
 # 0.6.0: story objects as real CC0 library models (open vocabulary), park bushes split, more floor spots.
-RUNTIME_VERSION = "0.6.0"
+# 0.6.1: the story's main object centre stage; characters carry the story's own small objects; car locations.
+RUNTIME_VERSION = "0.6.1"

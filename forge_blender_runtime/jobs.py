@@ -25,7 +25,8 @@ from forge_blender_runtime.build import new_collection, reset_scene
 from forge_blender_runtime.camera import build_camera
 from forge_blender_runtime.cast import make_actor, marks_of
 from forge_blender_runtime.characters import build_character, yaw_matrix
-from forge_blender_runtime.environments import Kit, build_environment, build_held, set_layout
+from forge_blender_runtime.environments import (Kit, build_environment, build_held, build_held_model, holdable,
+                                                set_layout)
 from forge_blender_runtime.ingest import job_ingest_motion
 from forge_blender_runtime.propwords import classify, held_kind
 
@@ -45,6 +46,9 @@ def _render_still(scene: bpy.types.Scene, path: str) -> None:
     bpy.ops.render.render(write_still=True)
 
 
+# Actions in which a character shows the story's own object rather than the set's default prop.
+# (Not "interact": a chef stirring holds a spoon, never the story's pot.)
+STORY_HELD_ACTIONS = {"pick_up", "throw"}
 HELD_OFFSET = (0.0, 0.0, 0.0)     # bone-local metres from the hand bone's tail
 HELD_ROTATION = (0.0, 0.0, 0.0)   # degrees
 
@@ -54,17 +58,27 @@ def _give_prop(spec: dict, a: dict, rig: Any, style: str, collection: bpy.types.
     parented to the hand bone, so it follows every pose."""
     env = spec["environment"]
     kinds = [k for k in (classify(p) for p in env.get("props", [])) if k]
-    kind = held_kind(str(a.get("action")), str(env.get("template", "generic")), kinds)
-    if not kind:
-        return None
-    obj = build_held(Kit(style, collection), kind)
+    action = str(a.get("action"))
+    kind = held_kind(action, str(env.get("template", "generic")), kinds)
+    obj = None
+    if action in STORY_HELD_ACTIONS:  # what the story is about beats a generic box: the duck, the ukulele, the lantern
+        models = env.get("model_paths") or {}
+        name = next((p for p in env.get("props", []) if p in models and holdable(models[p])), None)
+        if name is not None and kind not in kinds:  # a curated prop the story names (a bowl to serve) still wins
+            obj = build_held_model(Kit(style, collection), name, models[name])
+            kind = name if obj is not None else kind
+    if obj is None:
+        if not kind:
+            return None
+        obj = build_held(Kit(style, collection), kind)
     if obj is None:
         return None
     obj.parent = rig.armature
     obj.parent_type = "BONE"
     obj.parent_bone = "hand.R"
     off, rot = HELD_POSE.get(kind, (HELD_OFFSET, HELD_ROTATION))
-    obj.location = off
+    base = tuple(obj.location) if obj.type == "EMPTY" else (0.0, 0.0, 0.0)  # a library model is centred by its root
+    obj.location = tuple(o + b for o, b in zip(off, base, strict=True))
     obj.rotation_euler = tuple(math.radians(d) for d in rot)
     return kind
 
