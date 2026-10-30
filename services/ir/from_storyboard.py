@@ -68,7 +68,7 @@ def _camera(move: str, look_at: str, duration: float) -> tuple[str, list[dict[st
 GIVE_GAP = 0.95     # m between a giver and the one receiving: both arms meet halfway
 GRAB_PULL = 0.45    # a character fetching something walks this share of the way towards the centre ...
 GRAB_DEPTH = 0.35   # ... and a little upstage, so we see them reach for it
-CROSS = 1.2         # a carrier crosses this far towards the centre before the drop/throw
+CROSS_FROM, CROSS_TO = 1.4, 0.4  # a carrier crosses from beyond its slot to near the centre before a drop/throw
 MIN_MOVE = 0.6      # a character whose new mark is closer than this to where they stood just stays
 
 
@@ -102,9 +102,10 @@ def _block(sb_shot: Shot, xs: list[float], last: dict[str, tuple[float, float]],
             out[cid]["mark"] = (x * (1 - GRAB_PULL), GRAB_DEPTH)
             if out[cid]["start"] is None:
                 out[cid]["start"] = (x, 0.0)
-        elif p.business in ("drop", "throw") and out[cid]["start"] is None:
-            side = -1.0 if x > 0.01 else 1.0 if x < -0.01 else -1.0
-            out[cid]["start"] = (x - side * CROSS, 0.15)
+        elif p.business in ("drop", "throw"):  # carried across towards the middle, where the camera looks
+            out[cid]["mark"] = (x * CROSS_TO, 0.1)
+            if out[cid]["start"] is None:
+                out[cid]["start"] = (x * CROSS_FROM, 0.15)
     for cid, b in out.items():
         s, m = b.get("start"), b["mark"]
         if s is not None and math.hypot(s[0] - m[0], s[1] - m[1]) < MIN_MOVE:
