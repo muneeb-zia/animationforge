@@ -339,7 +339,7 @@ def coerce_storyboard(
     fit_dialogue(shots, total_len)
     rebalance_for_speech(shots)
     derive_scene_props(scenes, shots)
-    derive_business(chars, scenes, shots)
+    derive_business(chars, scenes, shots, brief_text)
     keep_seated(shots)
     stage_entrances(shots)
     vary_cameras(shots)
@@ -466,7 +466,7 @@ def _business_word(value: Any) -> str:
     return found[1] if found else ""
 
 
-def derive_business(chars: list[Character], scenes: list[Scene], shots: list[Shot]) -> None:
+def derive_business(chars: list[Character], scenes: list[Scene], shots: list[Shot], brief_text: str = "") -> None:
     """Fill in what each character does with the story's objects (``services.story.business``): the model's own
     ``business``/``object``/``to`` first, else what the beat says; then run the film's inventory (who holds what as
     each shot starts) and put every handled object in its scene's props, so a real model is found for it."""
@@ -474,7 +474,14 @@ def derive_business(chars: list[Character], scenes: list[Scene], shots: list[Sho
 
     from services.story.business import PRIORITY, handleable
 
-    names = {c.id: aliases(c.id, c.name, c.role, c.description) for c in chars}
+    def in_brief(name: str) -> str:
+        """What the client's brief says right after a character's name ("Nadia: Sami's mom, early thirties"): small
+        models drop the relation from the role ("supporting"), and the beats still call her "mom"."""
+        first = name.split()[-1] if name.split() else name
+        m = re.search(r"\b" + re.escape(first) + r"\b[^.\n]{0,80}", brief_text or "", re.I)
+        return m.group(0)[len(first):] if m else ""
+
+    names = {c.id: aliases(c.id, c.name, f"{c.role} {in_brief(c.name)}", c.description) for c in chars}
     worn = {a.lower() for c in chars for a in c.accessories}
     props_of = {s.id: [p for p in s.props if handleable(p, worn)] for s in scenes}
     docs = []
@@ -493,6 +500,16 @@ def derive_business(chars: list[Character], scenes: list[Scene], shots: list[Sho
             pick = beat if beat and (own is None or PRIORITY[beat["do"]] > PRIORITY[own["do"]]) else own
             if pick is not None:
                 biz[p.character_id] = pick
+        for giver, b in list(biz.items()):  # two giving one object to each other: the beat says which one
+            other = biz.get(b.get("to", ""))
+            if b["do"] == "give" and other and other["do"] == "give" and other["object"] == b["object"] \
+                    and other.get("to") == giver:
+                said = found.get(giver)
+                keep_this = bool(said and said["do"] == "give" and said.get("to") == b.get("to"))
+                if not keep_this and not (found.get(b["to"]) or {}).get("do") == "give":
+                    keep_this = giver == cast[-1]  # no word either way: the later-listed one (the reply)
+                del biz[b["to"] if keep_this else giver]
+                break
         for giver, b in list(biz.items()):  # someone being handed a thing receives it: no grab of their own
             if b["do"] == "give" and b.get("to") in biz and biz[b["to"]]["object"] == b["object"] \
                     and biz[b["to"]]["do"] in ("grab", "hold"):

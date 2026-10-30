@@ -115,6 +115,23 @@ def test_model_fields_that_contradict_the_story_are_repaired():
     assert sb.shots[4].holding == {"coins": "sami"}
 
 
+def test_two_giving_one_object_to_each_other_keep_the_give_the_beat_describes():
+    """qwen3:4b wrote both "Sami gives the coins to Nadia" and "Nadia gives them to Sami" for "Sami asks for money
+    and mom gives him coins"; Nadia's role was just "supporting", her relation only in the client's brief."""
+    sb = coerce_storyboard({
+        "characters": [{"id": "hero", "name": "Sami", "role": "protagonist", "description": "8-year-old boy"},
+                       {"id": "customer", "name": "Nadia", "role": "supporting", "description": "early thirties"}],
+        "scenes": [{"id": "st", "name": "Street", "environment": "street", "props": ["coins"]}],
+        "shots": [{"scene_id": "st", "beat": "Sami asks for money and mom gives him coins",
+                   "characters": [
+                       {"character_id": "hero", "action": "pick_up", "business": "give", "object": "coins", "to": "customer"},
+                       {"character_id": "customer", "action": "pick_up", "business": "give", "object": "coins", "to": "hero"}]}]},
+        duration=5, brief_text="1. Sami (hero): an 8-year-old boy. 2. Nadia: Sami's mom, early thirties.")
+    biz = {p.character_id: (p.business, p.object, p.to) for p in sb.shots[0].characters if p.business}
+    assert biz == {"customer": ("give", "coins", "hero")}
+    assert sb.shots[0].holding == {"coins": "customer"}
+
+
 # ── an object's track ──────────────────────────────────
 
 

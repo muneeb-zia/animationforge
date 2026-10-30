@@ -106,10 +106,9 @@ def aliases(cid: str, name: str, role: str = "", description: str = "") -> set[s
              ("mr", "mrs", "ms", "dr", "the")]
     out |= set(parts)
     text = f" {role} {description[:60]} ".lower()
-    for noun in ROLE_NOUNS:
-        if re.search(rf"\b{noun}\b", text):
-            out.add(noun)
-            break  # the first role noun only: "Sami's mom, kind to every boy" is the mom, not a boy
+    found = [(m.start(), noun) for noun in ROLE_NOUNS if (m := re.search(rf"\b{noun}\b", text))]
+    if found:  # the first role noun in the text only: "Sami's mom, kind to every boy" is the mom, not a boy
+        out.add(min(found)[1])
     if "homeless" in text:
         out |= {"homeless man", "homeless woman", "homeless"}
     return {a for a in out if a.strip()}
