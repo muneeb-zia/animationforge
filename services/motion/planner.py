@@ -80,12 +80,12 @@ def _good_times(clip: dict[str, Any], target: list[tuple[float, float]], slack: 
 
 
 def _stop_time(gait: dict[str, Any], offset: float, target: list[tuple[float, float]], *,
-               not_before: float, fade: float) -> float:
+               not_before: float, fade: float, slack: float = 0.0) -> float:
     """First shot time >= *not_before* at which *gait*, fading out over *fade*, is at a (near-)best match for the
     *target* feet in the middle of that fade."""
     period = clips.duration(gait)
     best = None
-    for good in _good_times(gait, target):
+    for good in _good_times(gait, target, slack):
         t2 = good - offset + fade / 2
         while t2 < not_before:
             t2 += period
@@ -256,9 +256,11 @@ def _plan_business(action: str, *, duration: float, library: MotionLibrary, seed
         room = max(0.6, min(duration - once_len - ONCE_LEAD - TAIL - fade, share * duration))
         dist = min(float(approach["distance"]), speed * room)
         target = _feet(clips.sample(idle, idle_offset))
-        t2 = _stop_time(gait, offset, target, not_before=max(0.5, dist / speed), fade=fade)
+        # a business walk may stop on a near-best step (it has a deadline); walk-ins keep the best match only
+        t2 = _stop_time(gait, offset, target, not_before=max(0.5, dist / speed), fade=fade, slack=0.06)
         if t2 > room + 0.15:  # the next good step is past the budget: stop on the last good step before it
-            earlier = _stop_time(gait, offset, target, not_before=max(0.5, room - clips.duration(gait)), fade=fade)
+            earlier = _stop_time(gait, offset, target, not_before=max(0.5, room - clips.duration(gait)), fade=fade,
+                                 slack=0.06)
             if earlier <= room + 0.15:
                 t2 = earlier
         used[gait_id] = gait

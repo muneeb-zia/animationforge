@@ -22,7 +22,8 @@ def test_an_actor_gets_its_marks_facing_gaze_seed_and_speech_windows():
     a, b = (cast.make_actor(s, x, duration=3.0) for x in s["actors"])
     assert a.mark == tuple(s["actors"][0]["mark"]) and a.seed == s["characters"][a.id]["seed"]
     assert a.speaking == [(0.5, 1.5)] and a.listening == [] and b.speaking == [] and b.listening == [(0.5, 1.5)]
-    assert a.gaze == (1.5, 0.0, pytest.approx(1.4616, abs=1e-3))  # gazes at the other character's head
+    other = s["actors"][1]["mark"]  # gazes at the other character's head, wherever the blocking put them
+    assert a.gaze == (pytest.approx(other[0]), pytest.approx(other[1]), pytest.approx(1.4616, abs=1e-3))
     s["actors"][0]["gaze"] = "camera"
     assert cast.make_actor(s, s["actors"][0], duration=3.0).gaze == tuple(s["camera"]["keys"][0]["pos"])
     s["actors"][0]["gaze"] = None
