@@ -50,6 +50,7 @@ class Kit:
         # already shows (a kitchen has a stove and a pot: a story's "soup pot" is that pot, not a second one).
         self.surfaces: list[tuple[float, float, float]] = []
         self.provides: set[str] = set()
+        self.hero_table = False  # a prep table stands between the characters (story objects on it)
 
     def m(self, kind: str, color: str):
         return styles.material(self.style, kind, color)
@@ -741,8 +742,9 @@ def _park(kit: Kit, tod: str, accent: str, rng: random.Random) -> None:
                     (-13, 12, 2.0), (13, 13, 2.1)):
         kit.tree(x, y, s)
     bush = kit.m("foliage", "#447F3B")
-    kit.obj("bushes", lambda pm: [pm.sphere(0.5 + rng.random() * 0.3, trs((x, 2.2 + rng.random(), 0.3)), bush, seg=16, rings=8)
-                                  for x in (-6.2, -3.0, 2.6, 6.4, 8.0)])
+    for x in (-6.2, -3.0, 2.6, 6.4, 8.0):  # one object per bush: a single mesh's box would cover the whole row
+        r, y = 0.5 + rng.random() * 0.3, 2.2 + rng.random()
+        kit.obj("bush", lambda pm, x=x, r=r, y=y: pm.sphere(r, trs((x, y, 0.3)), bush, seg=16, rings=8))
     kit.bench(3.3, 1.6)
     kit.street_lamp(-3.6, 2.4, tod in ("evening", "night"))
     hills = kit.m("foliage", "#6FA36A")
@@ -845,7 +847,9 @@ TEMPLATES = {"cafe": _cafe, "office": _office, "home": _home, "kitchen": _kitche
 # mark (y runs from about 1.0 at the frame edge to 0), so side dressing keeps to y >= 2.0 (tests/integration:
 # test_a_character_can_walk_in_from_either_side_without_touching_the_set).
 SLOTS = [(-3.4, 2.3), (3.4, 2.3), (-4.9, 2.1), (4.9, 2.1), (0.0, 2.9), (-1.6, 2.9), (-3.6, 3.0), (3.6, 3.0),
-         (-5.6, 2.4), (5.6, 2.4)]
+         (-5.6, 2.4), (5.6, 2.4),
+         # later spots (tried last, so earlier placements never move): between the side dressing and the back
+         (-2.2, 2.4), (2.2, 2.4), (1.6, 2.9), (-2.4, 3.6), (2.4, 3.6), (-1.4, 3.9), (1.4, 3.9)]
 # Footprint radius of each floor kind (m) and where it really stands relative to its slot.
 FOOTPRINT = {"car": 1.15, "sofa": 1.15, "bench": 0.85, "desk": 0.75, "tree": 0.4, "fridge": 0.55, "stove": 0.55}
 OFFSET = {"car": lambda x, y: (x * 1.4, y + 2.4), "desk": lambda x, y: (x, y + 0.3), "sofa": lambda x, y: (x, y + 0.4),
@@ -856,7 +860,7 @@ def _footprints(kit: Kit) -> list[tuple[float, float, float, float]]:
     """Floor rectangles (x0, y0, x1, y1) of everything standing on the floor (rugs, pendants and wall art excluded)."""
     rects = []
     for o in kit.objects:
-        if o.name.split(".")[0] in STRUCTURAL:
+        if o.name.split(".")[0] in STRUCTURAL + GROUND_COVER:
             continue
         pts = [o.matrix_world @ Vector(c) for c in o.bound_box]
         z0, z1 = min(p.z for p in pts), max(p.z for p in pts)
@@ -954,29 +958,201 @@ def build_held(kit: Kit, kind: str) -> bpy.types.Object | None:
     return kit.objects[-1] if len(kit.objects) > before else None
 
 
-def _hero_table(kit: Kit, props: list[str]) -> None:
+TABLE_MAX_H = 0.6   # a model this small (height, and footprint side below) stands on a table, not the floor
+TABLE_MAX_SIDE = 0.75
+HERO_MIN_SIDE = 0.3  # story objects smaller than this are scaled up to it (an apple at true size is a few pixels)
+HERO_MAX_GAIN = 2.2
+
+
+def _model_size(model: dict) -> tuple[float, float, float]:
+    w, d, h = (list(model.get("dims_m") or []) + [0.3, 0.3, 0.3])[:3]
+    return float(w), float(d), float(h)
+
+
+def _on_table(model: dict) -> bool:
+    w, d, h = _model_size(model)
+    return h <= TABLE_MAX_H and max(w, d) <= TABLE_MAX_SIDE
+
+
+def _xy_box(o: bpy.types.Object) -> tuple[float, float, float, float]:
+    pts = [o.matrix_world @ Vector(c) for c in o.bound_box]
+    return min(p.x for p in pts), min(p.y for p in pts), max(p.x for p in pts), max(p.y for p in pts)
+
+
+def _one_variant(meshes: list[bpy.types.Object]) -> list[bpy.types.Object]:
+    """Library files often hold several variants of the object side by side (clean and worn). Group the parts whose
+    floor boxes touch; when the groups are copies of one another (same size), keep the one nearest the origin and
+    delete the rest. A chess set (pieces stand on the board) or a tea set (cups differ from the pot) is untouched."""
+    boxes = {o.name: _xy_box(o) for o in meshes}
+    parent = {o.name: o.name for o in meshes}
+
+    def root(n: str) -> str:
+        while parent[n] != n:
+            parent[n] = parent[parent[n]]
+            n = parent[n]
+        return n
+
+    eps = 0.01
+    for i, a in enumerate(meshes):
+        for b in meshes[i + 1:]:
+            p, q = boxes[a.name], boxes[b.name]
+            if p[0] <= q[2] + eps and q[0] <= p[2] + eps and p[1] <= q[3] + eps and q[1] <= p[3] + eps:
+                parent[root(a.name)] = root(b.name)
+    groups: dict[str, list[bpy.types.Object]] = {}
+    for o in meshes:
+        groups.setdefault(root(o.name), []).append(o)
+    if len(groups) < 2:
+        return meshes
+
+    def extent(g):
+        bs = [boxes[o.name] for o in g]
+        x0, y0, x1, y1 = min(b[0] for b in bs), min(b[1] for b in bs), max(b[2] for b in bs), max(b[3] for b in bs)
+        return x1 - x0, y1 - y0, (x0 + x1) / 2, (y0 + y1) / 2
+
+    sized = sorted(groups.values(), key=lambda g: -(extent(g)[0] * extent(g)[1]))
+    w0, d0, _, _ = extent(sized[0])
+    copies = [g for g in sized if abs(extent(g)[0] - w0) <= 0.15 * w0 + 0.01 and abs(extent(g)[1] - d0) <= 0.15 * d0 + 0.01]
+    if len(copies) < 2:
+        return meshes
+    keep = min(copies, key=lambda g: extent(g)[2] ** 2 + extent(g)[3] ** 2)
+    drop = [o for g in copies if g is not keep for o in g]
+    kept = [o for o in meshes if all(o is not d for d in drop)]
+    for o in drop:
+        bpy.data.objects.remove(o, do_unlink=True)
+    return kept
+
+
+def _import_model(kit: Kit, name: str, model: dict, loc: tuple[float, float, float]) -> bpy.types.Object | None:
+    """A CC0 glTF from the object library, grounded with its footprint centred on *loc* (bottom at loc's z).
+
+    Its meshes join ``kit.objects``, so footprints, collision boxes and toon outlines treat it like any built prop."""
+    before = set(bpy.data.objects)
+    try:
+        bpy.ops.import_scene.gltf(filepath=model["gltf"])
+    except Exception as exc:  # a broken file must not break the set
+        print(f"[forge] model {name!r} failed to import: {exc}")
+        return None
+    new = [o for o in bpy.data.objects if o not in before]
+    if not new:
+        return None
+    for o in new:
+        for c in list(o.users_collection):
+            c.objects.unlink(o)
+        kit.col.objects.link(o)
+    root = bpy.data.objects.new(f"model_{name}", None)
+    kit.col.objects.link(root)
+    for o in new:
+        if o.parent is None:
+            o.parent = root
+    bpy.context.view_layer.update()
+    meshes = _one_variant([o for o in new if o.type == "MESH"])
+    pts = [o.matrix_world @ Vector(c) for o in meshes for c in o.bound_box]
+    if not pts:
+        return None
+    lo = Vector([min(p[i] for p in pts) for i in range(3)])
+    hi = Vector([max(p[i] for p in pts) for i in range(3)])
+    side = max(hi.x - lo.x, hi.y - lo.y, hi.z - lo.z) or 1.0
+    gain = 1.0
+    w, d, h = _model_size(model)
+    real = max(w, d, h)
+    if real and not 0.5 < side / real < 2.0:  # units disagree with the publisher's size: trust the published one
+        gain = real / side
+    if real and real < HERO_MIN_SIDE:
+        gain *= min(HERO_MAX_GAIN, HERO_MIN_SIDE / real)
+    root.scale = (gain, gain, gain)
+    centre = (lo + hi) / 2
+    root.location = (loc[0] - centre.x * gain, loc[1] - centre.y * gain, loc[2] - lo.z * gain)
+    bpy.context.view_layer.update()
+    for o in meshes:
+        o.name = f"prop_{name}"[:60]
+        kit.objects.append(o)
+    return root
+
+
+def _hero_table(kit: Kit, props: list[str], models: dict | None = None) -> None:
     """When the story's objects include anything that stands on a table, put a prep table between the characters
     (behind the acting area) and let the first objects land on it, where the camera sees them."""
-    if not any(classify(p) in TABLETOP and classify(p) not in kit.provides for p in props):
+    models = models or {}
+    small = any(p in models and _on_table(models[p]) and classify(p) not in kit.provides for p in props)
+    if not small and not any(classify(p) in TABLETOP and classify(p) not in kit.provides for p in props):
         return
     if not _clear(0.0, 1.45, 0.4, _footprints(kit)):
         return
     kit.prep_table(0.0, 1.45)
+    kit.hero_table = True
     kit.surfaces[:0] = [(-0.5, 1.45, 0.81), (0.0, 1.45, 0.81), (0.5, 1.45, 0.81), (-0.25, 1.3, 0.81), (0.25, 1.3, 0.81)]
 
 
-def _feature_props(kit: Kit, props: list[str], accent: str, rng: random.Random) -> tuple[list[str], list[str]]:
+def _place_model(kit: Kit, raw: str, model: dict) -> bool:
+    """A library model on the hero table / a worktop when it is small, else on a free floor spot."""
+    if _on_table(model):
+        if kit.surfaces:
+            x, y, z = kit.surfaces.pop(0)
+            return _import_model(kit, raw, model, (x, y, z)) is not None
+        rects = _footprints(kit)
+        spot = next(((x, y) for x, y in SLOTS if _clear(x, y, 0.5, rects)), None)
+        if spot is None:
+            return False
+        kit.table(spot[0], spot[1], r=0.38)
+        return _import_model(kit, raw, model, (spot[0], spot[1], 0.775)) is not None
+    w, d, _h = _model_size(model)
+    r = max(w, d) / 2 + 0.1
+    rects = _footprints(kit)
+    behind_table = kit.hero_table  # the centre slots stand right behind it: an object there would be hidden
+    spot = next(((x, y) for x, y in SLOTS
+                 if not (behind_table and abs(x) < 1.3) and _clear(x, y + r * 0.5, r, rects)), None)
+    if spot is None:
+        return False
+    return _import_model(kit, raw, model, (spot[0], spot[1] + r * 0.5, 0.0)) is not None
+
+
+HERO_SPOT = (0.0, 0.75)  # between the characters' marks, behind their line: the camera frames it with them
+HERO_MAX_H = 1.0         # low enough never to hide a face; narrow enough to leave both walk-in paths free
+HERO_MAX_SIDE = 1.3
+
+
+def _hero_object(kit: Kit, props: list[str], models: dict) -> str | None:
+    """The story's first object, when it is a floor-standing library model (a treasure chest, a guitar case, a
+    barrel), stands at the centre of the shot instead of with the set dressing: it is what the story is about."""
+    if not props or props[0] not in models:
+        return None
+    raw = props[0]
+    kind = classify(raw)
+    if (kind is not None and kind in kit.provides) or _on_table(models[raw]):
+        return None
+    w, d, h = _model_size(models[raw])
+    if h > HERO_MAX_H or max(w, d) > HERO_MAX_SIDE:
+        return None
+    if not _clear(HERO_SPOT[0], HERO_SPOT[1], max(w, d) / 2, _footprints(kit)):
+        return None
+    return raw if _import_model(kit, raw, models[raw], (HERO_SPOT[0], HERO_SPOT[1], 0.0)) is not None else None
+
+
+def _feature_props(kit: Kit, props: list[str], accent: str, rng: random.Random,
+                   models: dict | None = None) -> tuple[list[str], list[str]]:
     """Place the storyboard's props. Returns (placed, unmapped): ``unmapped`` lists every prop that is NOT on
-    screen — no builder for it, or no free spot left — so the pipeline can tell the user."""
+    screen — no builder for it, or no free spot left — so the pipeline can tell the user.
+
+    *models* maps a prop to an installed CC0 model (``{"gltf": path, "dims_m": [w, d, h]}``, found by the object
+    library for whatever the story names); it wins over the built-in builders, which remain the offline fallback."""
     placed, unmapped = [], []
-    _hero_table(kit, props[:8])
+    models = models or {}
+    hero = _hero_object(kit, props, models)
+    if hero:
+        placed.append(hero)
+    _hero_table(kit, [p for p in props[:8] if p != hero], models)
     for raw in props[:8]:
+        if raw == hero:
+            continue
         kind = classify(raw)
+        if kind is not None and kind in kit.provides:  # the set already shows one (the kitchen's pot is the soup pot)
+            placed.append(raw)
+            continue
+        if raw in models and _place_model(kit, raw, models[raw]):
+            placed.append(raw)
+            continue
         if kind is None:
             unmapped.append(raw)
-            continue
-        if kind in kit.provides:  # the set already shows one (the kitchen's pot is the story's "soup pot")
-            placed.append(raw)
             continue
         if kind in TABLETOP and kit.surfaces:
             x, y, z = kit.surfaces.pop(0)
@@ -1001,6 +1177,8 @@ def _feature_props(kit: Kit, props: list[str], accent: str, rng: random.Random) 
 
 
 # The shell of a set — never an obstacle a character can walk into (and never outlined as a prop).
+# Scattered low cover (one mesh spread over the lawn): props may stand among it, so it claims no floor space.
+GROUND_COVER = ("flowers",)
 STRUCTURAL = ("floor", "ground", "back_wall", "side_walls", "backsplash", "road", "sidewalk", "far_walk", "hills", "cyclorama", "path")
 
 
@@ -1025,7 +1203,7 @@ def set_layout(env: dict, collection: bpy.types.Collection) -> dict:
     rng = random.Random(f"{template}:{env.get('id', '')}")
     kit = Kit("pixar_like", collection)
     TEMPLATES[template](kit, tod, accent, rng)
-    _placed, unmapped = _feature_props(kit, list(env.get("props") or []), accent, rng)
+    _placed, unmapped = _feature_props(kit, list(env.get("props") or []), accent, rng, env.get("model_paths"))
     _obstacles(kit, list(env.get("obstacles") or []))
     boxes = []
     for o in kit.objects:
@@ -1046,7 +1224,7 @@ def build_environment(scene: bpy.types.Scene, env: dict, style: str, collection:
     rng = random.Random(f"{template}:{env.get('id', '')}")
     kit = Kit(style, collection)
     TEMPLATES[template](kit, tod, accent, rng)
-    placed, unmapped = _feature_props(kit, list(env.get("props") or []), accent, rng)
+    placed, unmapped = _feature_props(kit, list(env.get("props") or []), accent, rng, env.get("model_paths"))
     _obstacles(kit, list(env.get("obstacles") or []))
     interior = template in INTERIOR
     _world(scene, tod, hdri, interior, style)

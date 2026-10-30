@@ -73,12 +73,18 @@ class EnvironmentSpec(BaseModel):
     props: list[Annotated[str, StringConstraints(max_length=60)]] = Field(default_factory=list, max_length=12)
     accent: HexColor = "#FFD166"
     obstacles: list[Obstacle] = Field(default_factory=list, max_length=8)
+    # prop -> installed object-library model id (services.assets.objects); the server maps ids to files itself
+    models: dict[Annotated[str, StringConstraints(max_length=60)],
+                 Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_\-]{1,80}$")]] = Field(default_factory=dict,
+                                                                                               max_length=12)
 
     def runtime(self) -> dict:
         doc = {"id": self.id, "template": self.environment or self.template, "time_of_day": self.time_of_day,
                "props": self.props, "accent": self.accent}
         if self.obstacles:  # absent when empty: shots without obstacles keep their render cache keys
             doc["obstacles"] = [o.model_dump(mode="json") for o in self.obstacles]
+        if self.models:  # likewise: only sets that use library models carry the key
+            doc["models"] = dict(self.models)
         return doc
 
 
@@ -250,6 +256,8 @@ class VehicleSpec(BaseModel):
     stripe: HexColor | None = None
     spoiler: bool = False
     time_of_day: Literal["morning", "day", "evening", "night"] = "evening"
+    # where: None = the mountain pass (keeps the cache keys of shots made before locations existed)
+    location: Literal["mountain", "city", "desert", "snow", "coast"] | None = None
     mode: Literal["cruise", "drift", "race"] = "drift"
     camera: Literal["cinematic", "roadside", "chase", "side_track", "rear_low", "front_low", "aerial"] = "cinematic"
     speed: float | None = Field(default=None, ge=5.0, le=45.0)           # m/s; default per mode

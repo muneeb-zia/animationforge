@@ -57,3 +57,24 @@ def test_unreadable_palettes_are_repaired_not_trusted():
     assert abs(luminance(out["secondary"]) - luminance(out["primary"])) >= 0.15  # parts stay distinguishable
     assert luminance(out["accent"]) >= 0.55  # robot eyes glow bright on a dark screen
     assert apply_palette(ident, {"primary": "not-a-colour"}, "robot") == ident  # garbage in, unchanged identity out
+
+
+def test_a_muddy_concept_palette_keeps_the_storyboard_colour():
+    """A real run: the concept image's extracted main colour was brown (#563021) for the pirate girl the story made
+    red (#FF6B6B); both characters ended up in brown. Shading in a painting is not a costume colour."""
+    from services.orchestrator.concepts import vivid
+
+    ident = {**make_identity(ROBOT, 0).to_dict(), "primary": "#FF6B6B"}
+    out = apply_palette(ident, {"primary": "#563021", "secondary": "#E9E7E6", "accent": "#D5926E"}, "human")
+    assert out["primary"] == "#FF6B6B"
+    assert out == apply_palette(out, {"primary": "#563021", "secondary": "#E9E7E6", "accent": "#D5926E"}, "human")
+    assert vivid("#1D6FA5") and not vivid("#563021") and not vivid("#808080")
+
+
+def test_no_two_characters_wear_the_same_main_colour():
+    from services.orchestrator.concepts import MIN_CAST_DISTANCE, _rgb_distance, distinct_cast
+
+    cast = distinct_cast(["#563021", "#4A2A1C", "#5A3022"])
+    assert cast[0] == "#563021"  # the lead keeps theirs
+    assert all(_rgb_distance(a, b) >= MIN_CAST_DISTANCE for i, a in enumerate(cast) for b in cast[i + 1:])
+    assert distinct_cast(["#FF6B6B", "#3A86FF"]) == ["#FF6B6B", "#3A86FF"]  # already distinct: untouched

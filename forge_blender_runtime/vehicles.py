@@ -635,7 +635,13 @@ def build_vehicle_scene(scene: bpy.types.Scene, spec: dict, style: str, hdri: st
     _world(scene, tod, hdri, False, style)
     _lift_ambient(scene, AMBIENT[tod])
     lit = TOD_LIGHTS[tod]
-    info = build_mountain_road(set_col, style, plan, tod, spec.get("seed", 0))
+    location = spec.get("location") or "mountain"
+    if location == "mountain":
+        info = build_mountain_road(set_col, style, plan, tod, spec.get("seed", 0))
+    else:
+        from forge_blender_runtime.locations import build_location
+
+        info = build_location(set_col, style, plan, tod, spec.get("seed", 0), location)
     baker = Baker()
     car = build_car(car_col, style, spec, lit)
     bake_car(car, plan.frames, baker)

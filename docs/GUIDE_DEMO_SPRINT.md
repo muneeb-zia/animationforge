@@ -110,3 +110,40 @@ now measures every set, from three marks, walking and running. The fix was a rul
 ### Try it
 `python -m pytest tests/integration/test_previs_real.py -k walk_in_from_either -v` (about 80 s) shows the entrance check
 over every set. In `vehicle_motion.py` change `SLOWMO_RATE` from 0.3 to 0.15 for a more extreme ramp.
+
+---
+
+## 6. Third pass: from hand-written lists to a product that finds what it needs
+
+The feedback was right: a product meant for *any* story cannot depend on a list of 27 object builders someone typed in.
+Three changes move the decisions from code to data and to the AI:
+
+| Before | Now | Where |
+|---|---|---|
+| 27 hand-built prop kinds; anything else was "not shown" | Any object the story names is searched in a free CC0 library of real 3D models (Poly Haven, 521 models), checked, installed once and reused | `services/assets/objects.py` |
+| The car always drove the same mountain pass | Five locations described as data: mountain, neon city, desert, snowy pass, coast | `forge_blender_runtime/locations.py` |
+| The AI concept image's colours replaced the story's | The story's colours are art direction; no two characters may wear the same main colour | `services/orchestrator/concepts.py` |
+
+### Why not let the AI build the objects?
+We tried first. Asked for a guitar, a treasure chest and a fire hydrant as boxes and cylinders, the local 4-billion-parameter
+model put every part at the same point, a few centimetres big. Small language models are poor at *geometry* but good at
+*judging names*. So the AI now does the part it is good at: when the search finds several candidates ("chest": treasure
+chest or tool chest?), it picks the one a viewer would recognise, or says none. **Lesson: give each tool the job it is
+actually good at.**
+
+### How an object goes from a word to the screen
+1. Search the catalogue. The *head noun* must match ("soup pot" must be a pot, never a soup can).
+2. Clear winner? Take it. Close call? Ask the AI to choose. Nothing? Ask the AI for other names ("couch" -> "sofa").
+3. Download the glTF, check every file against the publisher's checksum, pin it, remember the decision.
+4. Blender imports it, keeps one copy when the file holds variants (the hydrant ships clean *and* worn), puts it on the
+   ground, enlarges tiny objects to a readable size, and places the story's main object between the characters.
+
+### Bugs found by looking at real frames
+* The park had no free spot for anything: the scattered flowers were one object whose bounding box covered the lawn.
+* Both characters wore brown: the colour picked from a painted concept image was the *shading*, not the costume.
+* A desert test render ran for 25 minutes: one mesh built from hundreds of smooth parts gets slower with every part
+  (the cost grows with the square of the count). Built in small batches it takes 7.5 seconds.
+
+### Try it
+`python -m pytest tests/unit/test_object_library.py -v` (search rules, checksum refusal, offline behaviour), then type
+*"a red coupe drifting through neon city streets at night"* or a story with unusual objects in the UI.

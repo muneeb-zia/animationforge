@@ -55,10 +55,19 @@ The status chips at the top-left of the UI show what is active:
 | **Voice: sapi / say / espeak** | Local text-to-speech engine in use. |
 | **Renderer / FFmpeg** | Must be green. (FFmpeg is bundled automatically.) |
 
+## Any object a story names
+
+Story objects are real 3D models: the planner searches the free CC0 library of Poly Haven (521 models: furniture,
+food, tools, instruments, toys, street props...), lets the local AI pick the right one when names are ambiguous,
+downloads and verifies it once, and places it in the set. A ukulele, a treasure chest, a fire hydrant or a chess set
+shows up without anyone writing code for it. Offline, the built-in props are used. Set `OBJECT_LIBRARY=false` to disable.
+
 ## Vehicle shots
 
 Describe a car instead of a story and you get a cinematic car shot: *"a white 80s hatchback drifting through a mountain
-road at dusk"*, *"a red coupe racing down a coastal pass, 8 seconds"*, *"a black SUV cruising at night, aerial view"*.
+road at dusk"*, *"a red coupe drifting through neon city streets at night"*, *"a jeep racing across the desert at
+sunset"*, *"a blue coupe on a snowy alpine pass"*, *"a sports car cruising the coast road"*. Five locations: mountain
+pass, neon city, desert, snowy pass, coast road.
 The type is detected automatically (or pick **Vehicle shot** in the form). You get a preview with engine, tyre and music
 sound, approve it (or ask for a change such as "make it night" or "red car"), and the final MP4 renders in about 2.5
 minutes for 6 seconds on a 4 GB laptop GPU. Everything is generated locally and free; the car is a generic design with

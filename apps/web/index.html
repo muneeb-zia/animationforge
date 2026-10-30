@@ -133,16 +133,17 @@ function showForm() {
     quality: h("select", {}, h("option", {value: "final"}, "Final quality (24 fps, best)"), h("option", {value: "preview"}, "Draft (faster)")),
     res: h("select", {}, h("option", {value: "1280x720"}, "720p"), h("option", {value: "1920x1080"}, "1080p"), h("option", {value: "854x480"}, "480p")),
     auto: h("input", {type: "checkbox"}),
-    kind: h("select", {}, h("option", {value: "auto"}, "Auto-detect"), h("option", {value: "story"}, "Story film (characters, dialogue)"), h("option", {value: "vehicle"}, "Vehicle shot (a car on a mountain road)")),
+    kind: h("select", {}, h("option", {value: "auto"}, "Auto-detect"), h("option", {value: "story"}, "Story film (characters, dialogue)"), h("option", {value: "vehicle"}, "Vehicle shot (a car on a road: mountain, city, desert, snow, coast)")),
     vtime: h("select", {}, ...[["", "from the brief"], ["morning", "Dawn"], ["day", "Day"], ["evening", "Dusk"], ["night", "Night"]].map(([v, t]) => h("option", {value: v}, t))),
     vcam: h("select", {}, ...[["", "from the brief"], ["cinematic", "Cinematic cuts"], ["chase", "Chase"], ["roadside", "Roadside fly-by"], ["side_track", "Side tracking"], ["front_low", "Low front"], ["aerial", "Aerial"]].map(([v, t]) => h("option", {value: v}, t))),
     vmode: h("select", {}, ...[["", "from the brief"], ["drift", "Drift"], ["race", "Race"], ["cruise", "Cruise"]].map(([v, t]) => h("option", {value: v}, t))),
+    vloc: h("select", {}, ...[["", "from the brief"], ["mountain", "Mountain pass"], ["city", "Neon city"], ["desert", "Desert"], ["snow", "Snowy pass"], ["coast", "Coast road"]].map(([v, t]) => h("option", {value: v}, t))),
   };
   $("#view").replaceChildren(
     h("h1", {}, "New animation"), h("div", {class: "sub"}, "Describe your idea: a story with characters, or a vehicle shot (\"a white hatchback drifting through a mountain road at dusk\"). You review a preview before the final render."),
     h("div", {class: "card"},
       h("label", {}, "Project name"), f.name, h("label", {}, "Your brief"), f.brief,
-      h("div", {class: "row"}, h("div", {}, h("label", {}, "Type"), f.kind), h("div", {}, h("label", {}, "Vehicle: time of day"), f.vtime)),
+      h("div", {class: "row"}, h("div", {}, h("label", {}, "Type"), f.kind), h("div", {}, h("label", {}, "Vehicle: time of day"), f.vtime), h("div", {}, h("label", {}, "Vehicle: location"), f.vloc)),
       h("div", {class: "row"}, h("div", {}, h("label", {}, "Vehicle: camera"), f.vcam), h("div", {}, h("label", {}, "Vehicle: driving"), f.vmode)),
       h("div", {class: "row"}, h("div", {}, h("label", {}, "Length (seconds)"), f.dur), h("div", {}, h("label", {}, "Format"), f.fmt)),
       h("div", {class: "row"}, h("div", {}, h("label", {}, "Visual style"), f.style), h("div", {}, h("label", {}, "Audience (optional)"), f.audience)),
@@ -158,7 +159,7 @@ function showForm() {
           const p = await api("/api/v1/projects", {method: "POST", body: JSON.stringify({
             name: f.name.value.trim() || "Untitled", brief: f.brief.value.trim(), format: f.fmt.value, duration_seconds: +f.dur.value || 15,
             style: f.style.value.trim() || null, audience: f.audience.value.trim() || null, brand, voice: f.voice.checked, music: f.music.checked,
-            kind: f.kind.value, vehicle: Object.fromEntries([["time_of_day", f.vtime.value], ["camera", f.vcam.value], ["mode", f.vmode.value]].filter(([, v]) => v))})});
+            kind: f.kind.value, vehicle: Object.fromEntries([["time_of_day", f.vtime.value], ["location", f.vloc.value], ["camera", f.vcam.value], ["mode", f.vmode.value]].filter(([, v]) => v))})});
           await api(`/api/v1/projects/${p.id}/generate`, {method: "POST", body: JSON.stringify({quality: f.quality.value, resolution: f.res.value, auto_approve: f.auto.checked})});
           formDraft = null; openProject(p.id);
         } catch (err) { toast(err.message); e.target.disabled = false; }
@@ -271,12 +272,13 @@ function scenesCard(s, id) {
 function vehicleCard(s) {
   const v = s.story.vehicle, names = {hatchback: "Hatchback", coupe: "Coupe", sedan: "Sedan", suv: "SUV"},
     times = {morning: "Dawn", day: "Day", evening: "Dusk", night: "Night"}, cams = {cinematic: "Cinematic cuts"},
+    locs = {mountain: "Mountain pass", city: "Neon city", desert: "Desert", snow: "Snowy pass", coast: "Coast road"},
     chip = (t, extra) => h("span", {class: "pill", style: "margin:0 6px 6px 0;display:inline-block"}, extra || null, t);
   return h("div", {class: "card"}, h("h2", {style: "margin-top:0"}, "Shot plan: " + (s.story.title || "Vehicle shot")),
     h("div", {}, chip(names[v.body] || v.body), chip("", h("span", {style: `display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:middle;margin-right:6px;background:${v.color};border:1px solid #888`}, "")),
-      chip(times[v.time_of_day] || v.time_of_day), chip(v.mode), chip(cams[v.camera] || v.camera.replace("_", " ") + " camera"),
+      chip(times[v.time_of_day] || v.time_of_day), chip(locs[v.location || "mountain"] || v.location), chip(v.mode), chip(cams[v.camera] || v.camera.replace("_", " ") + " camera"),
       chip(`${v.duration_s}s`), chip(`${v.corners} corner${v.corners === 1 ? "" : "s"}`)),
-    h("div", {class: "muted"}, "A procedural car (no brand, no logos) is driven along a generated mountain road: tyre smoke, skid marks, motion blur and camera cuts, with engine, tyre and music sound. Request changes on the preview, e.g. \"make it night\" or \"red car\"."));
+    h("div", {class: "muted"}, "A procedural car (no brand, no logos) is driven along a generated road: tyre smoke, skid marks, motion blur and camera cuts, with engine, tyre and music sound. Request changes on the preview, e.g. \"make it night\" or \"red car\"."));
 }
 function previewCard(s, id) {
   const card = h("div", {class: "card"}, h("h2", {style: "margin-top:0"}, "Preview cut"), h("video", {src: fileUrl(id, s.artifacts.preview), controls: true, style: "max-height:480px"}),

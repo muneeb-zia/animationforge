@@ -111,6 +111,18 @@ directory with `--ignore-scripts` and driven through the official Python MCP cli
 | **Godot Engine** | https://github.com/godotengine/godot | **4.7.2-stable** (2026-08-18, 72 days old; 4.7.1 is the previous patch). Windows `Godot_v4.7.2-stable_win64.exe.zip` 86,013,866 B sha256 `73198…1e953`, Linux `…linux.x86_64.zip` 77,860,424 B sha256 `cadd3…329e4` (GitHub's asset digests); macOS ships a `.app`: install normally + `GODOT_BINARY` | MIT (`LICENSE.txt`) | n/a | permissive | T1 | `--version` = `4.7.2.stable.official.ed1daf0bf`; starts on the RTX 3050 with the **Compatibility** renderer (`OpenGL 3.3.0 NVIDIA 566.07`); `--write-movie f.png --fixed-fps 24` writes a PNG sequence not tied to real time; **peak VRAM 118 MiB** at 854×480; no runtime dependencies | **adopted** (script download, as Blender) | 2026-10-29 |
 | **godot-mcp** (`Coding-Solo/godot-mcp`, npm `@coding-solo/godot-mcp`) | https://github.com/Coding-Solo/godot-mcp | npm **0.1.1** (2026-02-03; self-reports server 0.1.0), repo last pushed 2026-04-16, 6.4 k stars, not archived; MCP SDK 0.6.0, protocol 2024-11-05 | MIT | n/a | permissive | T1 | Ran it against our Godot: **14 tools** — `launch_editor, run_project, get_debug_output, stop_project, get_godot_version, list_projects, get_project_info, create_scene, add_node, load_sprite, export_mesh_library, save_scene, get_uid, update_project_uids` (snapshot: `docs/provider_snapshots/godot-mcp.json`). Read its source: **every scene operation starts a fresh `godot --headless --script …` process** (`execFileAsync`, build/index.js:410), and there is **no tool that renders a movie or reads node positions/overlaps** | **not adopted for previs** (see Deviations); kept as the optional studio-mode adapter slot | 2026-10-29 |
 
+## Verified (open-vocabulary story objects, 2026-10-30)
+
+| name | url | version/commit | code licence | weights / data licence | class | tier | verified | status | date |
+|---|---|---|---|---|---|---|---|---|---|
+| **Poly Haven public API** (3D models) | https://api.polyhaven.com (docs: `/api-docs/swagger.json`; terms: github.com/Poly-Haven/Public-API/blob/master/ToS.md; agent guide polyhaven.com/llms.txt) | live API, no version; `GET /assets?t=models` returned **521 models** (id, name, tags, categories, description, `dimensions` in mm, `polycount`, `files_hash`); `GET /files/{id}` -> `gltf.1k.gltf` = `{url, size, md5, include: {relpath: {url, size, md5}}}`; `GET /info/{id}` | n/a (HTTP API) | **every asset CC0**; API terms: free for any use incl. commercial and revenue-generating products (§2.1-2.3), no key; calls **must** carry an identifying User-Agent or Referer (§2.4); attribution only when surfacing content live through the API (§2.5) — we install files, and credit Poly Haven in LICENSES.json anyway | permissive | T0 (network at plan time only) | Real run on this machine: 12 objects resolved and installed in 25 s (md5 + size checked per file, then sha256-pinned); glTF imported by Blender 5.2.2 `import_scene.gltf`; sets rendered with them (kitchen, home, park) | **adopted** (`services/assets/objects.py`) | 2026-10-30 |
+
+Findings: (1) a 4B local LLM cannot model geometry — asked for a guitar, a treasure chest and a fire hydrant as primitive
+parts, qwen3:4b put every part at the origin at a few centimetres; it *does* pick well among named candidates, which is
+the job it now has. (2) Some library files hold several variants side by side (the fire hydrant ships clean + aged): the
+importer keeps one copy (`environments._one_variant`). (3) A model can be over our 4 GB budget: entries over 300 k
+polygons or 4 m are never offered.
+
 ## Findings that changed the plan
 
 1. **`mcp` 2.x is a different API from 1.x.** `mcp.server.fastmcp` now raises `ModuleNotFoundError`;

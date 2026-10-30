@@ -233,6 +233,7 @@ async def generate_characters(ctx: StageContext) -> None:
         ai_sheet = base / f"ai_concepts_v{ver}.png"
         options = await _ai_concepts(ctx, c, variants, ver, ai_sheet) if ai_available else None
         ai_available = ai_available and options is not None
+        _distinct_from(chars, variants)
         render_sheet = out if options is None else base / f"render_v{ver}.png"
         res = await ctx.invoke("character.concept_sheet", _visual_payload(ctx, {
             "variants": variants, "out_path": str(render_sheet), "label": c["name"]}), **_engine(ctx))
@@ -249,6 +250,17 @@ async def generate_characters(ctx: StageContext) -> None:
             "concept_options": [{"seed": o["seed"], "palette": o["palette"]} for o in options] if options else [],
             "concept_source": "ai" if options else "generated"})
     ctx.state.characters = chars
+
+
+def _distinct_from(earlier: list[dict[str, Any]], variants: list[dict[str, Any]]) -> None:
+    """No two characters may wear the same main colour (two brown shirts read as one person): each option of a new
+    character is recoloured until it stands apart from the same option of every earlier character. Runs before the
+    concept sheet is rendered, so the gate shows exactly the colours the film will use."""
+    from services.orchestrator.concepts import distinct_cast
+
+    for v, variant in enumerate(variants):
+        before = [c["variants"][v]["primary"] for c in earlier if v < len(c["variants"])]
+        variant["primary"] = distinct_cast([*before, variant["primary"]])[-1]
 
 
 async def lock_characters(ctx: StageContext) -> None:
@@ -426,6 +438,7 @@ async def plan_shots(ctx: StageContext) -> None:
                 ln["visemes"] = visemes[ln["key"]]
     if _style(ctx) in STYLES_3D:
         _compile_3d(ctx, tl, ver)
+        await _provide_objects(ctx, tl)
     tl_path = ctx.dir / f"timeline_v{ver}.json"
     tl_path.write_text(json.dumps(tl, indent=2), encoding="utf-8")
     ctx.asset("timeline", tl_path, "orchestrator", ver, duration=tl["duration"])
@@ -480,6 +493,34 @@ def _compile_3d(ctx: StageContext, tl: dict[str, Any], ver: int) -> None:
     for sh, spec in zip(tl["shots"], shot_specs(ir, tl, identities, project_dir=ctx.dir), strict=True):
         sh["shot3d"] = spec
     tl["transitions3d"] = [s.transitions.out for s in ir.shots[:-1]]
+
+
+async def _provide_objects(ctx: StageContext, tl: dict[str, Any]) -> None:
+    """Find, verify and install a real CC0 model for every object the story names (``services.assets.objects``), and
+    tell each shot's set which model to use. Never fatal: without a network or a match the built-in props are used."""
+    from core.config import get_settings
+    from services.assets.objects import ObjectLibrary, ollama_chooser
+
+    if not get_settings().object_library:
+        return
+
+    names = sorted({p for sh in tl["shots"] for p in sh["shot3d"]["environment"].get("props") or []})
+    if not names:
+        return
+    s = get_settings()
+    lib = ObjectLibrary(Path(s.asset_library))
+    ask = ollama_chooser(s.ollama_base_url, s.ollama_model)
+    found, problems = await asyncio.to_thread(lib.provide, names, ask)
+    for sh in tl["shots"]:
+        env = sh["shot3d"]["environment"]
+        models = {p: found[p] for p in env.get("props") or [] if p in found}
+        if models:
+            env["models"] = models
+    if found:
+        logger.info("objects.provided", project=ctx.project_id, models=found)
+    if problems:
+        _warn_once(ctx, "Some story objects could not be fetched from the CC0 model library (built-in props used): "
+                        + "; ".join(problems[:3]))
 
 
 def _uses_3d(ctx: StageContext, tl: dict[str, Any]) -> bool:

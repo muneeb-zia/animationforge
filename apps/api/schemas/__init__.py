@@ -25,6 +25,7 @@ class VehicleOptions(BaseModel):
     body: Literal["hatchback", "coupe", "sedan", "suv"] | None = None
     color: str | None = Field(default=None, pattern=r"^#[0-9A-Fa-f]{6}$")
     time_of_day: Literal["morning", "day", "evening", "night"] | None = None
+    location: Literal["mountain", "city", "desert", "snow", "coast"] | None = None
     mode: Literal["cruise", "drift", "race"] | None = None
     camera: Literal["cinematic", "roadside", "chase", "side_track", "rear_low", "front_low", "aerial"] | None = None
     corners: int | None = Field(default=None, ge=0, le=4)

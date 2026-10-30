@@ -58,6 +58,14 @@ CAMERAS = (("aerial", ("aerial", "drone", "overhead", "bird's eye", "from above"
            ("rear_low", ("rear view", "rear low", "low rear")))
 STYLES = (("toon", ("toon", "anime", "cel", "cel-shaded", "cel shaded", "cartoon outline")),
           ("clay", ("clay", "claymation", "plasticine")))
+LOCATIONS = (("city", ("city", "downtown", "street", "streets", "urban", "neon", "tokyo", "skyscraper", "skyscrapers",
+                        "metropolis", "new york", "shibuya", "night city", "town")),
+             ("desert", ("desert", "canyon", "dunes", "sand", "sandy", "mesa", "nevada", "arizona", "outback", "sahara",
+                         "route 66", "badlands")),
+             ("snow", ("snow", "snowy", "winter", "ice", "icy", "alps", "alpine", "frozen", "blizzard", "glacier")),
+             ("coast", ("coast", "coastal", "beach", "seaside", "ocean", "sea", "cliff", "cliffs", "shore", "bay",
+                        "island", "harbour", "harbor")),
+             ("mountain", ("mountain", "mountains", "touge", "mountain pass", "hills", "hillside", "forest")))
 PERSON_WORDS = ("robot", "chef", "boy", "girl", "man", "woman", "kid", "child", "customer", "boss", "teacher",
                 "student", "dialogue", "says", "said", "conversation", "talks", "talking", "story about", "dog", "cat")
 NUMBER_WORDS = {"one": 1, "single": 1, "two": 2, "three": 3, "four": 4}
@@ -70,6 +78,7 @@ class VehicleBrief:
     stripe: str | None = None
     spoiler: bool = False
     time_of_day: str = "evening"
+    location: str = "mountain"
     mode: str = "drift"
     camera: str = "cinematic"
     style: str = "pixar_like"
@@ -91,6 +100,8 @@ class VehicleBrief:
         d.pop("found")
         if d["stripe"] is None:
             d.pop("stripe")
+        if d["location"] == "mountain":  # the original location: absent, so earlier shots keep their cache keys
+            d.pop("location")
         return d
 
 
@@ -107,7 +118,7 @@ def looks_like_vehicle_brief(text: str) -> bool:
         return False
     if _has(t, PERSON_WORDS):
         return False
-    action = _has(t, DRIFT_WORDS) or _has(t, MODES[1][1]) or _has(t, ("road", "mountain", "highway", "pass", "track"))
+    action = _has(t, DRIFT_WORDS) or _has(t, MODES[1][1]) or _has(t, ("road", "mountain", "highway", "pass", "track"))         or any(_has(t, words) for _, words in LOCATIONS)
     return action or _has(t, BRANDS)
 
 
@@ -139,6 +150,11 @@ def parse(text: str, *, duration_s: float | None = None, style: str = "",
         if _has(t, words):
             b.time_of_day = tod
             b.found.add("time_of_day")
+            break
+    for loc, words in LOCATIONS:
+        if _has(t, words):
+            b.location = loc
+            b.found.add("location")
             break
     for mode, words in MODES:
         if _has(t, words):

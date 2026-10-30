@@ -74,10 +74,18 @@ def _hdri(env: dict) -> str | None:
     return pick["abs_path"] if pick else None
 
 
+def _with_models(env: dict) -> dict:
+    """The runtime environment with the story-object models resolved to installed files (``model_paths``)."""
+    if env.get("models"):
+        env["model_paths"], _ = assets.model_paths(env["models"])
+    return env
+
+
 def _assets_used(env: dict) -> list[dict]:
     """Bill of materials for LICENSES.json: every library asset that went into the pixels."""
     pick = _hdri_asset(env)
-    return [{"id": pick["id"], "license": pick["license"]}] if pick else []
+    used = [{"id": pick["id"], "license": pick["license"]}] if pick else []
+    return used + assets.model_paths(env.get("models") or {})[1]
 
 
 async def _progress(ctx: Context | None, span: tuple[float, float], label: str):
@@ -103,6 +111,7 @@ async def health() -> dict[str, Any]:
 async def _render(ctx: Context | None, shot: ShotSpec, out: Path, *, quality: str, fps: int, size: tuple[int, int],
                   crf: int, preset: str, blend_path: str | None) -> dict[str, Any]:
     spec = shot.runtime()
+    _with_models(spec["environment"])
     tmp = Path(tempfile.mkdtemp(prefix="forge-frames-"))
     try:
         job = {"kind": "shot", "shot": spec, "fps": fps, "resolution": list(size), "quality": quality,
@@ -214,6 +223,7 @@ async def shot_still(shot3d: ShotSpec, t_local: float, out_path: str, resolution
         raise invalid("t_local must lie inside the shot")
     out = safe_path(out_path, argument="out_path")
     spec = shot3d.runtime()
+    _with_models(spec["environment"])
     size = _resolution(resolution or [640, 360])
     result = await run_job({"kind": "shot", "shot": spec, "fps": 24, "resolution": list(size), "quality": "preview",
                             "t": t_local, "still_path": str(out), "hdri": _hdri(spec["environment"])})
@@ -253,7 +263,7 @@ async def expression_sheet(identity: Identity, out_path: str, style: Style = "pi
 @guard
 async def environment_layout(scene: EnvironmentSpec) -> dict[str, Any]:
     """Where everything in a set stands, as world-space boxes (for previs collision checks); renders nothing."""
-    env = scene.runtime()
+    env = _with_models(scene.runtime())
     result = await run_job({"kind": "environment_layout", "environment": env})
     return envelope({}, VERSION, {"objects": len(result["objects"]), "seconds": result["seconds"]},
                     template=result["template"], objects=result["objects"], props_unmapped=result["props_unmapped"])
@@ -265,7 +275,7 @@ async def build_environment(scene: EnvironmentSpec, out_path: str, accent: str =
                             style: Style = "pixar_like", blend_path: str | None = None) -> dict[str, Any]:
     """Build a set and render its establishing view (scene concept); optionally save the .blend."""
     out = safe_path(out_path, argument="out_path")
-    env = scene.runtime()
+    env = _with_models(scene.runtime())
     if accent.startswith("#") and len(accent) == 7:
         env["accent"] = accent
     job: dict[str, Any] = {"kind": "environment", "style": style, "environment": env, "out_path": str(out),

@@ -51,8 +51,9 @@ Rules:
 - 1-3 scenes, {shots} shots, total duration about {duration} seconds. A clear beginning, problem and ending.
 - Environment: the place where the brief happens (cooking = kitchen, coffee shop = cafe, laptop work =
   office, living room = home, outdoors = park, science = lab). Name the scene after that place.
-- Props: 2-4 concrete objects the story actually uses, named simply (e.g. "soup pot", "bowl", "spoon",
-  "cake", "box", "laptop"); they appear on screen.
+- Props: 2-5 concrete physical objects the story actually uses or shows, each named by its everyday noun
+  (e.g. "soup pot", "treasure chest", "ukulele", "fire hydrant", "laptop"; never an idea or a person). Real 3D
+  models are found for them and they appear on screen, so name the objects the beats talk about.
 - Action: one word from the list per character per shot, showing what the beat says the character DOES
   ("stirs the soup" = interact, "drops the spoon" = flinch, "fixes it" = repair, "serves" = pick_up,
   "rushes in" = run_in). Use "talk" only when the character just talks. Vary actions between shots.

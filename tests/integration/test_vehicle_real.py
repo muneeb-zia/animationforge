@@ -64,3 +64,27 @@ async def test_a_drift_renders_to_an_mp4_of_the_planned_length_with_the_car_smok
         assert 15 < mean < 245 and spread > 20, f"t={t}: mean {mean:.0f}, spread {spread:.0f}: a blank or flat frame"
     img = frame(out, 1.0, tmp_path / "car.png")
     assert sum(1 for p in list(img.getdata())[::9] if lum(p) > 200) > 20, "no white car on screen at t=1.0"
+
+
+@needs_blender
+@pytest.mark.parametrize("location", ["city", "desert", "snow", "coast"])
+async def test_every_location_builds_quickly_and_renders_a_real_picture(tmp_path, location):
+    """Each location dresses the same planned road; a build must stay fast (a few hundred plants in one mesh once took
+    25 minutes) and the frame must show a picture, not a blank."""
+    from forge_servers.blender.runner import run_job
+
+    still = tmp_path / f"{location}.png"
+    res = await run_job({"kind": "vehicle", "vehicle": {"duration_s": 4.0, "seed": 5, "location": location,
+                                                        "time_of_day": "evening", "body": "coupe", "color": "#C62828"},
+                         "fps": 24, "resolution": [480, 270], "quality": "preview", "hdri": None,
+                         "still_path": str(still), "t": 0.8})
+    print(f"\n{location}: build {res['build_seconds']} s, render {res['render_seconds']} s, {res['vehicle']}")
+    assert res["vehicle"]["location"] == location
+    assert res["build_seconds"] < 30
+    from PIL import Image
+
+    img = Image.open(still).convert("L")
+    values = list(img.getdata())[::7]
+    mean = sum(values) / len(values)
+    spread = (sum((v - mean) ** 2 for v in values) / len(values)) ** 0.5
+    assert 10 < mean < 245 and spread > 15

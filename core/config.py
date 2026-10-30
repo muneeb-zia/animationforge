@@ -83,6 +83,9 @@ class Settings(BaseSettings):
     godot_binary: str = ""  # optional explicit path; else the pinned portable build under models_dir/godot
     blender_binary: str = ""  # optional explicit path; else the pinned portable build under models_dir/blender
     asset_library: str = str(_REPO_ROOT / "assets_library")  # CC0 packs installed by scripts/fetch_assets.py
+    # story objects -> real CC0 models searched and installed from Poly Haven (services/assets/objects.py); off = the
+    # built-in procedural props only (offline installs, air-gapped tests)
+    object_library: bool = True
     blender_max_parallel: int = 2  # concurrent Blender renders per worker (each needs ~0.6-1 GB VRAM)
     # ── Images (Phase 3) ──
     comfyui_dir: str = ""  # ComfyUI install dir; else the pinned portable build under models_dir/comfyui

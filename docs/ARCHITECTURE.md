@@ -336,6 +336,33 @@ causes and fixes, each pinned by a test on that run's own storyboard (`tests/fix
 | Robot and customer spoke in arbitrary accents | `accent` (american/british) per character → Kokoro's British voices (`male:british`) |
 | The brief's "boss" never appeared | The prompt now requires every person the brief mentions; no automatic check yet (roadmap) |
 
+## Open-vocabulary story objects (2026-10-30)
+
+A product that makes *any* story cannot ship a hand-made builder for every object a story names. Story props now resolve
+through a CC0 model library (`services/assets/objects.py`), with the built-in builders as the offline fallback:
+
+    story prop "treasure chest" -> lexical search of the Poly Haven catalogue (head noun must match)
+        -> clear exact match? take it : the local LLM picks among <= 6 named candidates, or says none
+        -> none? the LLM proposes up to 3 other names for the same object -> search again
+        -> download glTF 1k, check md5 + size per file, pin sha256 in objects/index.json, remember the decision
+    plan_shots -> shot3d.environment.models = {prop: asset id}
+    forge-blender maps ids to files ONLY through objects/index.json (never paths from the request), Blender imports
+    the glTF, keeps one variant, grounds it, scales tiny objects up to a readable size (hero props), and places it on
+    the hero table (small) or a free floor spot (large); the previs layout uses the same code, so collisions see it.
+
+Renders still never download: resolution and install happen in the orchestrator before the first still. Every model is
+listed in LICENSES.json (`polyhaven-model-<id>`, CC0-1.0). `OBJECT_LIBRARY=false` turns it off (tests, air-gapped).
+
+## Vehicle locations (2026-10-30)
+
+The road plan is location-independent; `forge_blender_runtime/locations.py` dresses it from data (`LOOKS`): `city`
+(towers with window grids, neon on the facades facing the street, lamps), `desert` (sand, red rock, cacti, mesas),
+`snow` (white slopes, snow-capped pines, white peaks), `coast` (low ground floods into a sea plane; palms). The brief's
+words choose it ("neon city streets", "desert canyon", "snowy alpine pass", "coast road"); the UI and API (`vehicle.
+location`) can force it. The mountain pass stays the default and its spec has no `location` key, so its cached renders
+stay valid. Lesson: `PartMesh` tracks new vertices per primitive in O(mesh size), so a few hundred smooth capsules in
+one mesh took 25+ min; scattered plants are now low-poly and built in batches (desert: 7.5 s).
+
 ## Vehicle shots (demo sprint)
 
 A brief that is about a car and has no characters ("a white 80s hatchback drifting through a mountain road at dusk") is

@@ -21,6 +21,7 @@ async def _running_app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, serve
     monkeypatch.setenv("OLLAMA_BASE_URL", "http://127.0.0.1:9")  # unreachable -> template fallback
     monkeypatch.setenv("RETRY_BACKOFF_SECONDS", "0")
     monkeypatch.setenv("LOG_LEVEL", "WARNING")
+    monkeypatch.setenv("OBJECT_LIBRARY", "false")  # no network in tests; tests/unit/test_object_library.py covers it
     monkeypatch.setenv("API_KEY", "")
     monkeypatch.setenv("FORGE_SERVERS_ENABLED", "true" if servers else "false")
     monkeypatch.setenv("WORKER_TIER", tier)

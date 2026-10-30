@@ -166,6 +166,18 @@
                 "title": "Id",
                 "type": "string"
               },
+              "models": {
+                "additionalProperties": {
+                  "pattern": "^[A-Za-z0-9_\\-]{1,80}$",
+                  "type": "string"
+                },
+                "maxProperties": 12,
+                "propertyNames": {
+                  "maxLength": 60
+                },
+                "title": "Models",
+                "type": "object"
+              },
               "name": {
                 "default": "",
                 "title": "Name",
@@ -457,6 +469,18 @@
                 "default": "",
                 "title": "Id",
                 "type": "string"
+              },
+              "models": {
+                "additionalProperties": {
+                  "pattern": "^[A-Za-z0-9_\\-]{1,80}$",
+                  "type": "string"
+                },
+                "maxProperties": 12,
+                "propertyNames": {
+                  "maxLength": 60
+                },
+                "title": "Models",
+                "type": "object"
               },
               "name": {
                 "default": "",
@@ -1022,6 +1046,18 @@
                 "default": "",
                 "title": "Id",
                 "type": "string"
+              },
+              "models": {
+                "additionalProperties": {
+                  "pattern": "^[A-Za-z0-9_\\-]{1,80}$",
+                  "type": "string"
+                },
+                "maxProperties": 12,
+                "propertyNames": {
+                  "maxLength": 60
+                },
+                "title": "Models",
+                "type": "object"
               },
               "name": {
                 "default": "",
@@ -1902,6 +1938,18 @@
                 "title": "Id",
                 "type": "string"
               },
+              "models": {
+                "additionalProperties": {
+                  "pattern": "^[A-Za-z0-9_\\-]{1,80}$",
+                  "type": "string"
+                },
+                "maxProperties": 12,
+                "propertyNames": {
+                  "maxLength": 60
+                },
+                "title": "Models",
+                "type": "object"
+              },
               "name": {
                 "default": "",
                 "title": "Name",
@@ -2538,6 +2586,25 @@
                 "title": "Hairpin",
                 "type": "boolean"
               },
+              "location": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "mountain",
+                      "city",
+                      "desert",
+                      "snow",
+                      "coast"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Location"
+              },
               "mode": {
                 "default": "drift",
                 "enum": [
@@ -3015,6 +3082,18 @@
                 "default": "",
                 "title": "Id",
                 "type": "string"
+              },
+              "models": {
+                "additionalProperties": {
+                  "pattern": "^[A-Za-z0-9_\\-]{1,80}$",
+                  "type": "string"
+                },
+                "maxProperties": 12,
+                "propertyNames": {
+                  "maxLength": 60
+                },
+                "title": "Models",
+                "type": "object"
               },
               "name": {
                 "default": "",

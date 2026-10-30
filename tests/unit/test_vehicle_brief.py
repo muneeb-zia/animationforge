@@ -128,3 +128,21 @@ def test_slow_motion_is_on_by_default_and_the_words_can_switch_it(text, slowmo, 
     b = parse(text)
     assert b.slowmo is slowmo and ("slowmo" in b.found) is chosen
     assert VehicleSpec.model_validate(b.spec()).slowmo is slowmo
+
+
+@pytest.mark.parametrize(("text", "location"), [
+    ("a red coupe drifting through neon city streets at night", "city"),
+    ("a jeep racing across the desert canyon at sunset", "desert"),
+    ("a white hatchback sliding down a snowy alpine pass", "snow"),
+    ("a blue sports car cruising the coast road above the ocean", "coast"),
+    ("a Toyota AE86 drifting through a mountain road at dusk", "mountain"),
+])
+def test_the_brief_chooses_where_the_shot_happens(text, location):
+    b = parse(text)
+    assert b.location == location
+    assert ("location" in b.spec()) == (location != "mountain")  # the original pass keeps old cache keys
+
+
+def test_a_location_alone_makes_a_vehicle_brief():
+    assert looks_like_vehicle_brief("a supercar in the desert")
+    assert not looks_like_vehicle_brief("a girl walks her dog on the beach")
