@@ -24,4 +24,4 @@ Layout
 # 0.6.0: story objects as real CC0 library models (open vocabulary), park bushes split, more floor spots.
 # 0.6.1: the story's main object centre stage; characters carry the story's own small objects; car locations.
 # 0.6.2: rooms at night are lamp-lit (warm key/fill, practical over the story objects, cool rim).
-RUNTIME_VERSION = "0.6.2"
+RUNTIME_VERSION = "0.7.0"

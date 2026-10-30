@@ -28,8 +28,10 @@ LOCATIONS = ("mountain", "city", "desert", "snow", "coast")
 
 LOOKS = {
     #           asphalt    verge      near ground  far ground  rock       relief  verge drop  horizon
+    # The ground always stays below the asphalt (a ground mesh above the road buried the wheels: the car looked as if
+    # it sank into the road); a city verge is a raised sidewalk instead (``curb``).
     "city": dict(asphalt="#3A3C42", verge="#9A968F", near="#55575C", far="#4A4C52", rock="#5E6066", relief=0.0,
-                 drop=-0.12, horizon="#5C6680", rail=False),
+                 drop=0.3, horizon="#5C6680", rail=False, curb=0.15),
     "desert": dict(asphalt="#4A4642", verge="#C9A06A", near="#C69A62", far="#D9B27C", rock="#A8623E", relief=0.55,
                    drop=0.6, horizon="#D08A5C", rail=False),
     "snow": dict(asphalt="#34373D", verge="#D5DDE6", near="#E4EAF1", far="#F2F5F9", rock="#7E8692", relief=1.0,
@@ -67,9 +69,12 @@ def _road(col, m, road: vm.Road, look: dict, dim: float) -> None:
     verge = m("stone", adjust(look["verge"], light=dim))
     white, yellow = m("plastic", adjust("#ECECE6", light=dim)), m("plastic", adjust("#E8B820", light=dim))
     _ribbon(pm, road, -half, half, 0.0, asphalt, step=1)
-    lift = 0.14 if look["drop"] < 0 else -0.02  # a city verge is a raised sidewalk
+    lift = look.get("curb", -0.02)  # a city verge is a raised sidewalk
     _ribbon(pm, road, half, half + 3.4, lift, verge)
     _ribbon(pm, road, -half - 3.4, -half, lift, verge)
+    if lift > 0:  # the kerb faces, so the raised sidewalk does not float
+        for d in (half, half + 3.4, -half, -half - 3.4):
+            _wall(pm, road, d, lift, -look["drop"], verge)
     _ribbon(pm, road, half - 0.42, half - 0.27, 0.012, white, step=1)
     _ribbon(pm, road, -half + 0.27, -half + 0.42, 0.012, white, step=1)
     for k in range(int(road.length / 9)):
@@ -77,6 +82,19 @@ def _road(col, m, road: vm.Road, look: dict, dim: float) -> None:
         if s0 + 3.0 < road.length:
             _ribbon(pm, road, -0.07, 0.07, 0.012, yellow, step=1, s0=s0, s1=s0 + 3.0)
     pm.to_object("road", col)
+
+
+def _wall(pm: PartMesh, road: vm.Road, d: float, top: float, bottom: float, mat, step: int = 2) -> None:
+    """A vertical strip along the road at lateral offset *d*, from *top* down to *bottom* (relative to the road)."""
+    before = set(pm.bm.verts)
+    rows = []
+    for i in range(int((road.length - 1) / (vm.ROAD_STEP * step)) + 1):
+        x, y, z, h, _ = road.at(i * vm.ROAD_STEP * step)
+        px, py = x - math.sin(h) * d, y + math.cos(h) * d
+        rows.append((pm.bm.verts.new((px, py, z + top)), pm.bm.verts.new((px, py, z + bottom))))
+    for (a0, b0), (a1, b1) in zip(rows, rows[1:], strict=False):
+        pm.bm.faces.new((a0, b0, b1, a1))
+    pm._finish(before, mat, None, False)
 
 
 def _ground(col, m, road: vm.Road, buckets: dict, look: dict, seed_f: float, dim: float) -> tuple:

@@ -63,7 +63,7 @@ def _local_scale(rest: Matrix, world_scale) -> Vector:
 
 
 def bake_character(baker: Baker, rig: CharacterRig, actor: motion.Actor, *, frames: int, fps: float,
-                   lines: list[dict], emotion: str, frame_start: int = 1) -> None:
+                   lines: list[dict], emotion: str, frame_start: int = 1, poses: list | None = None) -> None:
     rests = rest_matrices(rig)
     arm = rig.armature
     blinks = motion.blink_times(actor.seed, actor.duration + 1)
@@ -71,7 +71,8 @@ def bake_character(baker: Baker, rig: CharacterRig, actor: motion.Actor, *, fram
     previous: dict[str, Quaternion] = {}
     if rig.kind == "robot":
         brow_raise *= 0.6
-    poses = footlock.track(actor, fps=fps, frames=frames)  # the same track the foot-slide QC measures
+    if poses is None:  # the same track the foot-slide QC measures (and the story objects follow)
+        poses = footlock.track(actor, fps=fps, frames=frames)
     for i in range(frames):
         t = i / fps
         f = frame_start + i

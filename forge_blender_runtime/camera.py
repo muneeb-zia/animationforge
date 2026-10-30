@@ -18,7 +18,7 @@ from forge_blender_runtime.framing import SENSOR_MM, fit_marks, horizontal_fov, 
 
 def build_camera(scene: bpy.types.Scene, cam_ir: dict, marks: dict[str, tuple], *, fps: float, frames: int,
                  width: int, height: int, collection: bpy.types.Collection, baker: Baker, style: str,
-                 seed: int = 0) -> bpy.types.Object:
+                 seed: int = 0, scales: dict[str, float] | None = None) -> bpy.types.Object:
     lens = float(cam_ir.get("lens_mm", 35.0))
     keys = fit_marks(sorted(cam_ir["keys"], key=lambda k: k["t"]), marks, lens, width, height)
     data = bpy.data.cameras.new("shot_cam")
@@ -41,7 +41,7 @@ def build_camera(scene: bpy.types.Scene, cam_ir: dict, marks: dict[str, tuple], 
     for k in keys:
         f = 1 + k["t"] * fps
         baker.vector(cam, "location", f, k["pos"])
-        baker.vector(target, "location", f, rig.target_point(k["look_at"], marks))
+        baker.vector(target, "location", f, rig.target_point(k["look_at"], marks, scales))
     rig_kind = cam_ir.get("rig", "static")
     for i in range(frames):  # life layer on the target, so framing drifts without the camera sliding
         baker.vector(target, "delta_location", 1 + i, life(rig_kind, i / fps, seed))

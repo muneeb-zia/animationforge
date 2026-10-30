@@ -8,6 +8,7 @@ has no opinion on (camera distances, marks, lighting presets) the choice is a na
 
 from __future__ import annotations
 
+import math
 import re
 from collections.abc import Mapping
 from typing import Any
@@ -64,7 +65,54 @@ def _camera(move: str, look_at: str, duration: float) -> tuple[str, list[dict[st
     }[move]
 
 
-def _shot(sb_shot: Shot, index: int, start: float) -> dict[str, Any]:
+GIVE_GAP = 0.95     # m between a giver and the one receiving: both arms meet halfway
+GRAB_PULL = 0.45    # a character fetching something walks this share of the way towards the centre ...
+GRAB_DEPTH = 0.35   # ... and a little upstage, so we see them reach for it
+CROSS = 1.2         # a carrier crosses this far towards the centre before the drop/throw
+MIN_MOVE = 0.6      # a character whose new mark is closer than this to where they stood just stays
+
+
+def _block(sb_shot: Shot, xs: list[float], last: dict[str, tuple[float, float]]) -> dict[str, dict[str, Any]]:
+    """Blocking: where each actor ends (``mark``) and where they come from (``start``).
+
+    Characters keep their place from the previous shot of the same scene and walk to the new one; the business
+    moves them: a giver walks up to the receiver, a character fetching something walks towards the middle where
+    it waits, a carrier crosses the set before dropping or throwing. A first entrance keeps its walk-in."""
+    ids = [p.character_id for p in sb_shot.characters]
+    marks = {cid: (x, 0.0) for cid, x in zip(ids, xs, strict=True)}
+    out: dict[str, dict[str, Any]] = {cid: {"mark": marks[cid], "start": last.get(cid)} for cid in ids}
+    for p in sb_shot.characters:
+        cid, x = p.character_id, marks[p.character_id][0]
+        if p.business == "give" and p.to in marks:
+            rx, ry = marks[p.to]
+            side = 1.0 if x >= rx else -1.0
+            out[cid]["mark"] = (rx + side * GIVE_GAP, ry)
+            out[cid]["face"] = "full"
+            out[cid]["facing"] = p.to
+            out[p.to]["face"] = "full"
+            out[p.to]["facing"] = cid
+            if out[cid]["start"] is None:
+                out[cid]["start"] = (rx + side * (GIVE_GAP + 1.3), ry + 0.2)
+        elif p.business == "grab":
+            out[cid]["mark"] = (x * (1 - GRAB_PULL), GRAB_DEPTH)
+            if out[cid]["start"] is None:
+                out[cid]["start"] = (x, 0.0)
+        elif p.business in ("drop", "throw") and out[cid]["start"] is None:
+            side = -1.0 if x > 0.01 else 1.0 if x < -0.01 else -1.0
+            out[cid]["start"] = (x - side * CROSS, 0.15)
+    for cid, b in out.items():
+        s, m = b.get("start"), b["mark"]
+        if s is not None and math.hypot(s[0] - m[0], s[1] - m[1]) < MIN_MOVE:
+            b["start"] = None
+    return out
+
+
+def _enters(sb_shot: Shot, cid: str) -> bool:
+    return any(p.character_id == cid and p.action in ("walk_in", "run_in") for p in sb_shot.characters)
+
+
+def _shot(sb_shot: Shot, index: int, start: float,
+          last: dict[str, tuple[float, float]] | None = None) -> dict[str, Any]:
     actors = sb_shot.characters
     ids = [p.character_id for p in actors]
     look_at = f"{ids[0]}.head" if len(ids) == 1 else "set.center"
@@ -80,18 +128,31 @@ def _shot(sb_shot: Shot, index: int, start: float) -> dict[str, Any]:
         order = sorted(range(len(xs)), key=lambda i: (xs[i], i))
         for rank, i in enumerate(order):
             xs[i] = (rank - (len(xs) - 1) / 2) * MARK_SPACING
+    blocking = _block(sb_shot, xs, {} if last is None else
+                      {c: v for c, v in last.items() if c in ids and not _enters(sb_shot, c)})
 
     ir_actors = []
-    for p, x in zip(actors, xs, strict=True):
+    for p in actors:
         others = [i for i in ids if i != p.character_id]
+        b = blocking[p.character_id]
         tracks: list[dict[str, Any]] = [
             {"type": "clip", "clip": ACTION_CLIPS[p.action], "t": 0, "blend": 0.3},
             {"type": "emotion", "value": p.emotion, "t": 0, "intensity": 0.8},
         ]
         if others:  # two-shots: characters look at each other, which reads as a conversation
-            tracks.append({"type": "gaze", "target": f"{others[0]}.head", "t": 0})
-        ir_actors.append({"character": p.character_id, "mark": [x, 0, 0],
-                          "facing": others[0] if others else "camera", "tracks": tracks})
+            target = b.get("facing") if b.get("facing") in others else others[0]
+            tracks.append({"type": "gaze", "target": f"{target}.head", "t": 0})
+        held = {o for o, who in sb_shot.holding.items() if who == p.character_id}
+        if p.business and p.object:
+            tracks.append({"type": "prop", "object": p.object, "do": p.business, "t": 0,
+                           "holding": p.object in held, **({"to": p.to} if p.business == "give" and p.to else {})})
+        for o in sorted(held - {p.object}):  # carried along from an earlier shot
+            tracks.append({"type": "prop", "object": o, "do": "hold", "t": 0, "holding": True})
+        actor: dict[str, Any] = {"character": p.character_id, "mark": [round(b["mark"][0], 3), round(b["mark"][1], 3), 0],
+                                 "facing": b.get("facing") or (others[0] if others else "camera"), "tracks": tracks}
+        if b.get("start") is not None:
+            actor["start"] = [round(b["start"][0], 3), round(b["start"][1], 3), 0]
+        ir_actors.append(actor)
 
     return {
         "id": f"s{index + 1:02d}", "environment": sb_shot.scene_id, "start_s": round(start, 3),
@@ -135,8 +196,12 @@ def storyboard_to_ir(
     } for s in sb.scenes]
 
     shots, t = [], 0.0
+    where: dict[str, dict[str, tuple[float, float]]] = {}  # scene -> character -> where they last stood
     for i, sh in enumerate(sb.shots):
-        shots.append(_shot(sh, i, t))
+        doc = _shot(sh, i, t, where.get(sh.scene_id, {}))
+        for a in doc["actors"]:
+            where.setdefault(sh.scene_id, {})[a["character"]] = (a["mark"][0], a["mark"][1])
+        shots.append(doc)
         t += sh.duration
     # A dissolve marks a change of location; cuts everywhere else.
     for prev, nxt in zip(shots, shots[1:], strict=False):

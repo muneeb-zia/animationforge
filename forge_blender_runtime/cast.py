@@ -35,13 +35,35 @@ def make_actor(spec: dict[str, Any], a: dict[str, Any], *, duration: float, kind
     other = marks.get(facing) if facing != "camera" else None
     gaze = a.get("gaze")
     gaze_pt = None
+    scales = scales_of(spec)
     if gaze == "camera":
         gaze_pt = tuple(spec["camera"]["keys"][0]["pos"])
     elif gaze:
-        gaze_pt = rig.target_point(gaze, marks)
+        gaze_pt = rig.target_point(gaze, marks, scales)
+    # handing something over needs the two to face each other squarely, not the usual cheat open to the camera
+    yaw = (motion.yaw_towards(marks[cid], other) if a.get("face") == "full" and other is not None
+           else motion.facing_yaw(marks[cid], other))
+    start = a.get("start")
     return motion.Actor(
         id=cid, action=procedural_action(a), motion=a.get("motion"), mark=marks[cid],
-        facing_yaw=motion.facing_yaw(marks[cid], other), duration=duration,
+        facing_yaw=yaw, duration=duration,
         speaking=[(ln["start"], ln["end"]) for ln in lines if ln["character"] == cid],
         listening=[(ln["start"], ln["end"]) for ln in lines if ln["character"] != cid],
-        gaze=gaze_pt, kind=kind or ident.get("kind", "human"), seed=int(ident.get("seed", 0)))  # type: ignore[arg-type]
+        gaze=gaze_pt, kind=kind or ident.get("kind", "human"), seed=int(ident.get("seed", 0)),  # type: ignore[arg-type]
+        scale=scales.get(cid, rig.SCALE), posture=motion.posture_for(ident),
+        holds=[(float(h[0]), float(h[1]), str(h[2]), bool(h[3])) for h in a.get("holds", [])],
+        start=tuple(start) if start is not None and not a.get("motion") else None)  # type: ignore[arg-type]
+
+
+def scales_of(spec: dict[str, Any]) -> dict[str, float]:
+    """Each character's body scale (``rig.body_scale``)."""
+    return {cid: rig.body_scale(ident) for cid, ident in spec.get("characters", {}).items()}
+
+
+def framing_marks(spec: dict[str, Any]) -> dict[str, tuple[float, float, float]]:
+    """Marks plus where actors start a cross (``<id>~start``): the camera keeps the whole move in frame."""
+    out = marks_of(spec)
+    for a in spec.get("actors", []):
+        if a.get("start") is not None:
+            out[f"{a['character']}~start"] = tuple(a["start"])  # type: ignore[assignment]
+    return out

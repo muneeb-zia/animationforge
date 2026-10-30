@@ -43,16 +43,16 @@ _L1 = {s: k.norm(k.sub(k.REST_HEAD[f"shin.{s}"], k.REST_HEAD[f"thigh.{s}"])) for
 _L2 = {s: k.norm(k.sub(k.REST_HEAD[f"foot.{s}"], k.REST_HEAD[f"shin.{s}"])) for s in "LR"}
 
 
-def _to_local(p: k.Vec, pose: Pose) -> k.Vec:
+def _to_local(p: k.Vec, pose: Pose, scale: float = SCALE) -> k.Vec:
     """World point -> armature space of *pose* (inverse of ``kinematics.to_world``)."""
     c, s = math.cos(math.radians(pose.yaw)), math.sin(math.radians(pose.yaw))
     x, y, z = p[0] - pose.location[0], p[1] - pose.location[1], p[2] - pose.location[2]
-    return ((c * x + s * y) / SCALE, (-s * x + c * y) / SCALE, z / SCALE)
+    return ((c * x + s * y) / scale, (-s * x + c * y) / scale, z / scale)
 
 
-def _contacts_world(pose: Pose) -> dict[str, dict[str, k.Vec]]:
+def _contacts_world(pose: Pose, scale: float = SCALE) -> dict[str, dict[str, k.Vec]]:
     posed = k.Posed(pose.joints, pose.hips_offset)
-    return {foot: {n: k.to_world(p, pose.location, pose.yaw, SCALE) for n, p in pts.items()}
+    return {foot: {n: k.to_world(p, pose.location, pose.yaw, scale) for n, p in pts.items()}
             for foot, pts in posed.contacts().items()}
 
 
@@ -156,7 +156,8 @@ def _speed(world: Sequence[dict[str, dict[str, k.Vec]]], foot: str, i: int, fps:
     return math.hypot(b[0] - a[0], b[1] - a[1]) * fps
 
 
-def stabilize(poses: Sequence[Pose], report: dict | None = None, *, fps: float = 24.0) -> list[Pose]:
+def stabilize(poses: Sequence[Pose], report: dict | None = None, *, fps: float = 24.0,
+              scale: float = SCALE) -> list[Pose]:
     """Floor clamp + foot lock over a whole shot's motion track (see module docstring).
 
     *report*, if given, receives what the lock had to do — ``corrections`` (metres per corrected frame) and
@@ -164,7 +165,7 @@ def stabilize(poses: Sequence[Pose], report: dict | None = None, *, fps: float =
     moving faster than its legs step needs a lot, and the QC judges that, not only the repaired result."""
     out = [clamp_to_floor(p) for p in poses]
     n = len(out)
-    world = [_contacts_world(p) for p in out]
+    world = [_contacts_world(p, scale) for p in out]
     for foot in LEGS:
         low = [min(w[foot]["heel"][2], w[foot]["toe"][2]) for w in world]
         drift: dict[int, tuple[float, float, float]] = {}  # frame -> (dx, dy, weight)
@@ -186,8 +187,8 @@ def stabilize(poses: Sequence[Pose], report: dict | None = None, *, fps: float =
             if w <= 0 or (abs(dx) < 1e-5 and abs(dy) < 1e-5):
                 continue
             pose = out[i]
-            ankle_world = k.to_world(k.Posed(pose.joints, pose.hips_offset).head[foot], pose.location, pose.yaw, SCALE)
-            target = _to_local((ankle_world[0] - dx * w, ankle_world[1] - dy * w, ankle_world[2]), pose)
+            ankle_world = k.to_world(k.Posed(pose.joints, pose.hips_offset).head[foot], pose.location, pose.yaw, scale)
+            target = _to_local((ankle_world[0] - dx * w, ankle_world[1] - dy * w, ankle_world[2]), pose, scale)
             if report is not None:
                 report.setdefault("corrections", []).append(math.hypot(dx, dy) * w)
                 report["unreached"] = report.get("unreached", 0) + (0 if reachable(pose, foot, target) else 1)
@@ -199,4 +200,4 @@ def track(actor: motion.Actor, *, fps: float, frames: int, report: dict | None =
     """The poses a shot renders, frame by frame: library motion is stabilised, procedural motion is not (the
     Phase-2 animator keeps its own behaviour; the QC reports on it like on everything else)."""
     raw = [motion.pose_at(actor, i / fps) for i in range(frames)]
-    return stabilize(raw, report, fps=fps) if actor.motion else raw
+    return stabilize(raw, report, fps=fps, scale=actor.scale) if actor.motion else raw

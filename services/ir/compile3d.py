@@ -17,14 +17,18 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
+from forge_blender_runtime.business import liquid_of, two_handed
+from forge_blender_runtime.rig import body_scale
 from services.ir.from_storyboard import storyboard_to_ir
+
+SEAT_HEIGHT = 0.27  # armature units: the seated loop's thighs rest this high (hips 0.35, minus the thigh's thickness)
 from services.ir.models import AnimationIR, Transform
 from services.motion.vocabulary import ACTION_OF_CLIP, procedural_for
 from services.story.schemas import Storyboard
 
 STYLES_3D = ("pixar_like", "toon", "clay")
 IDENTITY_KEYS = ("kind", "primary", "secondary", "accent", "skin", "hair", "hair_style", "accessories", "seed",
-                 "name")
+                 "name", "age", "build", "gender")
 
 
 def build_ir(story: Mapping[str, Any], timeline: Mapping[str, Any], *, project_id: str,
@@ -78,18 +82,38 @@ def shot_spec(ir: AnimationIR, shot_index: int, timeline: Mapping[str, Any],
     cast = sorted({a.character for a in shot.actors} | {d.character for d in shot.dialogue})
 
     actors = []
+    objects: dict[str, dict[str, Any]] = {}
+    givers_to = {t.to for a in shot.actors for t in a.tracks if t.type == "prop" and t.do == "give" and t.to}
     for a in shot.actors:
         clip = next((t for t in a.tracks if t.type == "clip"), None)
         emotion = next((t for t in a.tracks if t.type == "emotion"), None)
         gaze = next((t for t in a.tracks if t.type == "gaze"), None)
+        props = [t for t in a.tracks if t.type == "prop"]
         name = clip.clip.rsplit("/", 1)[-1] if clip else "idle"
         action = ACTION_OF_CLIP.get(name, "idle")
-        actors.append({
+        doc: dict[str, Any] = {
             "character": a.character, "mark": list(a.mark), "facing": a.facing,
             "action": action, "procedural": procedural_for(action),
             "emotion": emotion.value if emotion else "neutral",
             "gaze": gaze.target if gaze else "camera",
-        })
+        }
+        if a.start is not None and action != "sit":
+            doc["start"] = list(a.start)
+        if action == "sit":  # something to sit on, at the height of the seated clip's thighs for this body
+            doc["seat"] = round(SEAT_HEIGHT * body_scale(identities.get(a.character)), 3)
+        main = next((t for t in props if t.do != "hold"), props[0] if props else None)
+        if main is not None:
+            doc["business"] = {"do": main.do, "object": main.object, **({"to": main.to} if main.to else {})}
+            if main.do == "give" and main.to:
+                doc["face"] = "full"
+        if a.character in givers_to:
+            doc["face"] = "full"
+        for t in props:
+            o = objects.setdefault(t.object, {"name": t.object, "holder": None,
+                                              "two_hands": two_handed(t.object), "liquid": liquid_of(t.object)})
+            if t.holding:
+                o["holder"] = a.character
+        actors.append(doc)
 
     dialogue = []
     for line, tl_line in zip(shot.dialogue, tl_shot["lines"], strict=True):
@@ -105,7 +129,7 @@ def shot_spec(ir: AnimationIR, shot_index: int, timeline: Mapping[str, Any],
                 "accent": scene.get("accent", "#FFD166")}
     if obstacles:
         env_spec["obstacles"] = obstacles
-    return {
+    spec = {
         "id": shot.id,
         "duration_s": shot.duration_s,
         "style": ir.project.style_preset if uses_3d(ir) else "pixar_like",
@@ -116,6 +140,9 @@ def shot_spec(ir: AnimationIR, shot_index: int, timeline: Mapping[str, Any],
         "actors": actors,
         "dialogue": dialogue,
     }
+    if objects:  # absent when nobody handles anything: those shots keep their cache keys
+        spec["objects"] = [{k: v for k, v in o.items() if v is not None} for o in objects.values()]
+    return spec
 
 
 def shot_specs(ir: AnimationIR, timeline: Mapping[str, Any], identities: Mapping[str, Mapping[str, Any]], *,

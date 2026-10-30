@@ -23,11 +23,11 @@ from forge_blender_runtime import styles
 from forge_blender_runtime.build import PartMesh, trs
 from forge_blender_runtime.colors import adjust, luminance
 from forge_blender_runtime.face import SHAPES
-from forge_blender_runtime.rig import HEAD_CENTER, HEAD_RADIUS, SCALE, SKELETON
+from forge_blender_runtime.rig import HEAD_CENTER, HEAD_GAIN, HEAD_RADIUS, SCALE, SKELETON, body_scale
 
 HC = Vector(HEAD_CENTER)
 ACCESSORY_WORDS = ("hat", "cap", "glasses", "tie", "bow", "scarf", "apron", "backpack", "headphone", "crown",
-                   "helmet", "badge")
+                   "helmet", "badge", "beard", "moustache", "coat", "shawl")
 
 
 @dataclass
@@ -99,10 +99,18 @@ def _face(pm: PartMesh, ident: dict, style: str, kind: str) -> None:
                       f"brow.{side}", seg=16, rings=8)
 
 
+HAIR_STYLES = 6  # 0 side volume, 1 top bun, 2 swept fringe, 3 long, 4 bob, 5 balding
+
+
 def _hair(pm: PartMesh, ident: dict, style: str) -> None:
     mat = styles.material(style, "hair", ident.get("hair", "#2B1B12"))
-    variant = int(ident.get("hair_style", 0)) % 3
+    variant = int(ident.get("hair_style", 0)) % HAIR_STYLES
 
+    if variant == 5:    # balding: a fringe of hair around the back and the sides, a bare crown
+        pm.cap(HEAD_RADIUS + 0.012, HEAD_CENTER, mat, "head", plane_no=(0.0, 0.85, -0.5), offset=0.02)
+        for sx in (1, -1):
+            pm.sphere(0.06, trs((sx * 0.222, 0.05, 1.33), scale=(0.55, 1.0, 1.0)), mat, "head", seg=16, rings=8)
+        return
     # cut plane tilted forward: the hairline sits above the brows at the front and low at the nape
     pm.cap(HEAD_RADIUS + 0.016, HEAD_CENTER, mat, "head", plane_no=(0.0, 0.62, 1.0), offset=0.05)
     if variant == 1:    # top bun
@@ -110,9 +118,36 @@ def _hair(pm: PartMesh, ident: dict, style: str) -> None:
     elif variant == 2:  # swept fringe tufts
         for i, (x, tilt) in enumerate(((-0.11, 20), (-0.03, 8), (0.06, -6), (0.14, -18))):
             pm.cylinder(0.05, 0.004, 0.13, trs((x, -0.17 + 0.01 * i, 1.53), rot=(-55, tilt, 0)), mat, "head", seg=12)
+    elif variant == 3:  # long hair: a fall down the back to the shoulders, locks framing the face
+        pm.sphere(1.0, trs((0, 0.1, 1.2), rot=(-8, 0, 0), scale=(0.25, 0.14, 0.3)), mat, "head", seg=24, rings=12)
+        for sx in (1, -1):
+            pm.sphere(1.0, trs((sx * 0.2, -0.04, 1.2), scale=(0.07, 0.09, 0.2)), mat, "head", seg=16, rings=8)
+        pm.box((0.34, 0.05, 0.07), trs((0, -0.2, 1.48), rot=(-28, 0, 0)), mat, "head", bevel=0.03)  # fringe
+    elif variant == 4:  # bob: jaw-length volume at the sides and back, the face left open
+        pm.sphere(1.0, trs((0, 0.07, 1.31), scale=(0.27, 0.22, 0.2)), mat, "head", seg=24, rings=12)
+        for sx in (1, -1):
+            pm.sphere(1.0, trs((sx * 0.215, -0.06, 1.24), scale=(0.065, 0.1, 0.13)), mat, "head", seg=16, rings=8)
     else:               # side volume
         for sx in (1, -1):
             pm.sphere(0.07, trs((sx * 0.215, 0.03, 1.38), scale=(0.6, 1.0, 1.0)), mat, "head", seg=16, rings=8)
+
+
+# torso (x, y, z radii), hips radii, limb radii (arm, leg) per build
+BUILD_SHAPE = {
+    "slim": ((0.21, 0.165, 0.27), (0.185, 0.15, 0.12), 0.05, 0.066),
+    "average": ((0.235, 0.185, 0.27), (0.205, 0.165, 0.12), 0.058, 0.075),
+    "heavy": ((0.285, 0.255, 0.29), (0.25, 0.215, 0.14), 0.068, 0.085),
+}
+TROUSER_WORDS = ("trouser", "pants", "jeans", "shorts", "suit", "overalls", "uniform")
+
+
+def wears_skirt(ident: dict) -> bool:
+    """A woman or girl wears a skirt or dress unless her description says otherwise (a silhouette that tells two
+    characters apart at a glance, which colour alone could not)."""
+    if ident.get("gender") != "female":
+        return False
+    words = " ".join(str(a) for a in ident.get("accessories", [])) + " " + str(ident.get("outfit", ""))
+    return not any(w in words.lower() for w in TROUSER_WORDS)
 
 
 def _human(pm: PartMesh, ident: dict, style: str) -> None:
@@ -120,14 +155,25 @@ def _human(pm: PartMesh, ident: dict, style: str) -> None:
     shirt = styles.material(style, "cloth", ident["primary"])
     pants = styles.material(style, "cloth", ident["secondary"])
     shoes = styles.material(style, "rubber", adjust(ident["secondary"], light=0.55))
-    pm.sphere(1.0, trs((0, 0, 0.85), scale=(0.235, 0.185, 0.27)), shirt, "spine")
-    pm.sphere(1.0, trs((0, 0, 0.645), scale=(0.205, 0.165, 0.12)), pants, "hips")
+    torso, hips, arm_r, leg_r = BUILD_SHAPE.get(str(ident.get("build", "average")), BUILD_SHAPE["average"])
+    female = ident.get("gender") == "female"
+    if female and ident.get("build", "average") != "heavy":  # a narrower waist and shoulders
+        torso = (torso[0] * 0.93, torso[1], torso[2])
+    belly = -0.03 if ident.get("build") == "heavy" else 0.0
+    pm.sphere(1.0, trs((0, belly, 0.85), scale=torso), shirt, "spine")
+    pm.sphere(1.0, trs((0, 0, 0.645), scale=hips), pants, "hips")
+    if wears_skirt(ident):  # a flared skirt from the waist to the knee, swinging with the hips
+        pm.cylinder(hips[0] * 1.38, hips[0] * 0.95, 0.38, trs((0, 0, 0.52)), pants, "hips", seg=28)
     pm.cylinder(0.056, 0.056, 0.12, trs((0, 0, 1.065)), skin, "neck", seg=16)
     pm.sphere(HEAD_RADIUS, trs(HEAD_CENTER, scale=(1.0, 0.96, 0.98)), skin, "head")
     pm.sphere(0.034, trs((0, -0.252, 1.262), scale=(1.0, 1.0, 0.9)), skin, "head", seg=16, rings=8)
     for sx in (1, -1):
         pm.sphere(0.055, trs((sx * 0.245, 0.01, 1.3), scale=(0.5, 0.9, 1.0)), skin, "head", seg=16, rings=8)
-    _limbs(pm, sleeve=shirt, skin=skin, legs=pants, shoes=shoes)
+    if ident.get("age") == "elder":  # cheek lines read as age at film resolution
+        lines = styles.material(style, "skin", adjust(ident.get("skin", "#F5CBA7"), light=0.8))
+        for sx in (1, -1):
+            pm.cylinder(0.006, 0.006, 0.07, trs((sx * 0.07, -0.235, 1.215), rot=(80, 0, sx * 25)), lines, "head", seg=6)
+    _limbs(pm, sleeve=shirt, skin=skin, legs=pants, shoes=shoes, arm_r=arm_r, leg_r=leg_r)
     _hair(pm, ident, style)
 
 
@@ -198,6 +244,10 @@ def _accessories(pm: PartMesh, ident: dict, style: str) -> tuple[list[str], list
                 pm.torus(0.052, 0.007, trs((sx * 0.085, -0.262, 1.335), rot=(90, 0, 0)), frame, "head", seg=24,
                          ring=8)
             pm.cylinder(0.006, 0.006, 0.07, trs((0, -0.27, 1.345), rot=(0, 90, 0)), frame, "head", seg=8)
+        elif "chef" in a or "toque" in a:  # the tall white chef's hat: a band and a puffed crown
+            white = styles.material(style, "cloth", "#F7F7F2")
+            pm.cylinder(0.215, 0.215, 0.1, trs((0, 0.01, 1.52)), white, "head", seg=32)
+            pm.sphere(1.0, trs((0, 0.01, 1.68), scale=(0.25, 0.24, 0.16)), white, "head", seg=28, rings=14)
         elif "hat" in a or "cap" in a or "helmet" in a:
             mat = styles.material(style, "cloth", dark if "hat" in a else acc_col)
             pm.cylinder(0.31 if "hat" in a else 0.27, 0.31 if "hat" in a else 0.27, 0.025,
@@ -235,6 +285,28 @@ def _accessories(pm: PartMesh, ident: dict, style: str) -> tuple[list[str], list
         elif "badge" in a:
             mat = styles.material(style, "metal", "#E9B83A")
             pm.cylinder(0.03, 0.03, 0.01, trs((0.1, -0.19, 0.95), rot=(90, 0, 0)), mat, "spine", seg=16)
+        elif "beard" in a or "moustache" in a or "mustache" in a:
+            mat = styles.material(style, "hair", adjust(ident.get("hair", "#2B1B12"), light=0.95))
+            if "beard" in a:  # round full beard along the jaw, below the mouth
+                pm.sphere(1.0, trs((0, -0.15, 1.115), scale=(0.19, 0.12, 0.115)), mat, "head", seg=24, rings=12)
+                for sx in (1, -1):
+                    pm.sphere(1.0, trs((sx * 0.17, -0.07, 1.2), scale=(0.07, 0.09, 0.11)), mat, "head", seg=16,
+                              rings=8)
+            for sx in (1, -1):  # moustache above the lip
+                pm.sphere(1.0, trs((sx * 0.04, -0.238, 1.218), rot=(0, sx * 18, 0), scale=(0.045, 0.02, 0.016)),
+                          mat, "head", seg=16, rings=8)
+        elif "coat" in a or "cloak" in a or "robe" in a:
+            # a padded coat over the torso, flaring over the hips, with a turned-up collar (a long skirted coat
+            # cannot follow the thighs of a rigid rig: seated, it stuck out behind like a crate)
+            mat = styles.material(style, "cloth", adjust(ident["primary"], light=0.85))
+            torso = BUILD_SHAPE.get(str(ident.get("build", "average")), BUILD_SHAPE["average"])[0]
+            pm.sphere(1.0, trs((0, 0.005, 0.84), scale=(torso[0] * 1.09, torso[1] * 1.12, torso[2] * 1.06)), mat,
+                      "spine")
+            pm.cylinder(torso[0] * 1.14, torso[0] * 0.98, 0.16, trs((0, 0.0, 0.66)), mat, "hips", seg=28)
+            pm.torus(0.085, 0.032, trs((0, 0.01, 1.03)), mat, "spine", seg=24, ring=8)
+        elif "shawl" in a:
+            mat = styles.material(style, "cloth", acc_col)
+            pm.sphere(1.0, trs((0, 0.01, 1.0), scale=(0.27, 0.21, 0.09)), mat, "spine", seg=24, rings=12)
         else:
             unmapped.append(raw)
             continue
@@ -285,6 +357,11 @@ def build_character(ident: dict, style: str, collection: bpy.types.Collection) -
         kind = "human"
     name = ident["id"]
     arm = _armature(name, collection)
+    s = body_scale({**ident, "kind": kind})
+    arm.scale = (s, s, s)
+    gain = HEAD_GAIN.get(str(ident.get("age", "adult")), 1.0) if kind == "human" else 1.0
+    if gain != 1.0:  # constant: the head bone is never scale-keyed (only the eyes, for blinks)
+        arm.pose.bones["head"].scale = (gain, gain, gain)
     pm = PartMesh()
     {"robot": _robot, "creature": _creature}.get(kind, _human)(pm, ident, style)
     _face(pm, ident, style, kind)

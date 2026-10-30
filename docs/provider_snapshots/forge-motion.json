@@ -32,10 +32,22 @@
                   "throw",
                   "flinch",
                   "crouch",
-                  "repair"
+                  "repair",
+                  "sit"
                 ],
                 "title": "Action",
                 "type": "string"
+              },
+              "business": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Business"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
               },
               "character": {
                 "maxLength": 64,
@@ -58,6 +70,19 @@
                 "title": "Emotion",
                 "type": "string"
               },
+              "face": {
+                "anyOf": [
+                  {
+                    "const": "full",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Face"
+              },
               "facing": {
                 "default": "camera",
                 "title": "Facing",
@@ -75,6 +100,35 @@
                 ],
                 "default": "camera",
                 "title": "Gaze"
+              },
+              "holds": {
+                "items": {
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "enum": [
+                        "L",
+                        "R",
+                        "B"
+                      ],
+                      "type": "string"
+                    },
+                    {
+                      "type": "boolean"
+                    }
+                  ],
+                  "type": "array"
+                },
+                "maxItems": 12,
+                "title": "Holds",
+                "type": "array"
               },
               "mark": {
                 "default": [
@@ -129,12 +183,140 @@
                 ],
                 "default": null,
                 "title": "Procedural"
+              },
+              "seat": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 1.0,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Seat"
+              },
+              "start": {
+                "anyOf": [
+                  {
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "prefixItems": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ],
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Start"
               }
             },
             "required": [
               "character"
             ],
             "title": "ActorSpec",
+            "type": "object"
+          },
+          "Business": {
+            "additionalProperties": false,
+            "description": "What an actor does with a story object in this shot (``services.story.business``).",
+            "properties": {
+              "do": {
+                "enum": [
+                  "grab",
+                  "give",
+                  "drop",
+                  "place",
+                  "throw",
+                  "use",
+                  "hold"
+                ],
+                "title": "Do",
+                "type": "string"
+              },
+              "object": {
+                "maxLength": 60,
+                "title": "Object",
+                "type": "string"
+              },
+              "reach": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "floor",
+                      "waist"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Reach"
+              },
+              "to": {
+                "anyOf": [
+                  {
+                    "maxLength": 64,
+                    "pattern": "^[a-z0-9][a-z0-9_\\-]*$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "To"
+              }
+            },
+            "required": [
+              "do",
+              "object"
+            ],
+            "title": "Business",
+            "type": "object"
+          },
+          "BusinessClip": {
+            "additionalProperties": false,
+            "properties": {
+              "clip": {
+                "maxLength": 64,
+                "title": "Clip",
+                "type": "string"
+              },
+              "length": {
+                "default": 0.0,
+                "maximum": 60,
+                "minimum": 0,
+                "title": "Length",
+                "type": "number"
+              },
+              "start": {
+                "maximum": 600,
+                "minimum": 0,
+                "title": "Start",
+                "type": "number"
+              }
+            },
+            "required": [
+              "clip",
+              "start"
+            ],
+            "title": "BusinessClip",
             "type": "object"
           },
           "CameraKey": {
@@ -405,6 +587,37 @@
                 "title": "Accessories",
                 "type": "array"
               },
+              "age": {
+                "default": "adult",
+                "enum": [
+                  "child",
+                  "teen",
+                  "adult",
+                  "elder"
+                ],
+                "title": "Age",
+                "type": "string"
+              },
+              "build": {
+                "default": "average",
+                "enum": [
+                  "slim",
+                  "average",
+                  "heavy"
+                ],
+                "title": "Build",
+                "type": "string"
+              },
+              "gender": {
+                "default": "neutral",
+                "enum": [
+                  "male",
+                  "female",
+                  "neutral"
+                ],
+                "title": "Gender",
+                "type": "string"
+              },
               "hair": {
                 "default": "#2B1B12",
                 "pattern": "^#[0-9A-Fa-f]{6}$",
@@ -555,6 +768,17 @@
                 "title": "Arms Busy",
                 "type": "number"
               },
+              "business": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/BusinessClip"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
               "clips": {
                 "additionalProperties": {
                   "$ref": "#/$defs/ClipData"
@@ -611,6 +835,112 @@
               "segments"
             ],
             "title": "MotionBlock",
+            "type": "object"
+          },
+          "ObjectEvent": {
+            "additionalProperties": false,
+            "properties": {
+              "at": {
+                "anyOf": [
+                  {
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "prefixItems": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ],
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "At"
+              },
+              "by": {
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9_\\-]*$",
+                "title": "By",
+                "type": "string"
+              },
+              "do": {
+                "enum": [
+                  "grab",
+                  "give",
+                  "drop",
+                  "place",
+                  "throw"
+                ],
+                "title": "Do",
+                "type": "string"
+              },
+              "hand": {
+                "default": "R",
+                "enum": [
+                  "L",
+                  "R",
+                  "B"
+                ],
+                "title": "Hand",
+                "type": "string"
+              },
+              "spill": {
+                "default": false,
+                "title": "Spill",
+                "type": "boolean"
+              },
+              "t": {
+                "maximum": 600,
+                "minimum": -5,
+                "title": "T",
+                "type": "number"
+              },
+              "to": {
+                "anyOf": [
+                  {
+                    "maxLength": 64,
+                    "pattern": "^[a-z0-9][a-z0-9_\\-]*$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "To"
+              },
+              "to_hand": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "L",
+                      "R",
+                      "B"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "To Hand"
+              }
+            },
+            "required": [
+              "t",
+              "do",
+              "by"
+            ],
+            "title": "ObjectEvent",
             "type": "object"
           },
           "Obstacle": {
@@ -793,6 +1123,14 @@
                 "title": "Id",
                 "type": "string"
               },
+              "objects": {
+                "items": {
+                  "$ref": "#/$defs/StoryObject"
+                },
+                "maxItems": 6,
+                "title": "Objects",
+                "type": "array"
+              },
               "style": {
                 "default": "pixar_like",
                 "enum": [
@@ -812,6 +1150,97 @@
               "camera"
             ],
             "title": "ShotSpec",
+            "type": "object"
+          },
+          "StoryObject": {
+            "additionalProperties": false,
+            "description": "A story object the cast handles: who holds it as the shot starts, and what happens to it (timed by the\nmotion planner to the clips' contact moments).",
+            "properties": {
+              "events": {
+                "items": {
+                  "$ref": "#/$defs/ObjectEvent"
+                },
+                "maxItems": 12,
+                "title": "Events",
+                "type": "array"
+              },
+              "hand": {
+                "default": "R",
+                "enum": [
+                  "L",
+                  "R",
+                  "B"
+                ],
+                "title": "Hand",
+                "type": "string"
+              },
+              "holder": {
+                "anyOf": [
+                  {
+                    "maxLength": 64,
+                    "pattern": "^[a-z0-9][a-z0-9_\\-]*$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Holder"
+              },
+              "liquid": {
+                "anyOf": [
+                  {
+                    "pattern": "^#[0-9A-Fa-f]{6}$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Liquid"
+              },
+              "name": {
+                "maxLength": 60,
+                "title": "Name",
+                "type": "string"
+              },
+              "rest": {
+                "anyOf": [
+                  {
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "prefixItems": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ],
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rest"
+              },
+              "two_hands": {
+                "default": false,
+                "title": "Two Hands",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "title": "StoryObject",
             "type": "object"
           },
           "Travel": {
@@ -845,6 +1274,20 @@
                 "minimum": 0,
                 "title": "Turn",
                 "type": "number"
+              },
+              "yaw0": {
+                "anyOf": [
+                  {
+                    "maximum": 360,
+                    "minimum": -360,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Yaw0"
               }
             },
             "required": [
@@ -924,10 +1367,22 @@
                   "throw",
                   "flinch",
                   "crouch",
-                  "repair"
+                  "repair",
+                  "sit"
                 ],
                 "title": "Action",
                 "type": "string"
+              },
+              "business": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Business"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
               },
               "character": {
                 "maxLength": 64,
@@ -950,6 +1405,19 @@
                 "title": "Emotion",
                 "type": "string"
               },
+              "face": {
+                "anyOf": [
+                  {
+                    "const": "full",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Face"
+              },
               "facing": {
                 "default": "camera",
                 "title": "Facing",
@@ -967,6 +1435,35 @@
                 ],
                 "default": "camera",
                 "title": "Gaze"
+              },
+              "holds": {
+                "items": {
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "enum": [
+                        "L",
+                        "R",
+                        "B"
+                      ],
+                      "type": "string"
+                    },
+                    {
+                      "type": "boolean"
+                    }
+                  ],
+                  "type": "array"
+                },
+                "maxItems": 12,
+                "title": "Holds",
+                "type": "array"
               },
               "mark": {
                 "default": [
@@ -1021,12 +1518,140 @@
                 ],
                 "default": null,
                 "title": "Procedural"
+              },
+              "seat": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 1.0,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Seat"
+              },
+              "start": {
+                "anyOf": [
+                  {
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "prefixItems": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ],
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Start"
               }
             },
             "required": [
               "character"
             ],
             "title": "ActorSpec",
+            "type": "object"
+          },
+          "Business": {
+            "additionalProperties": false,
+            "description": "What an actor does with a story object in this shot (``services.story.business``).",
+            "properties": {
+              "do": {
+                "enum": [
+                  "grab",
+                  "give",
+                  "drop",
+                  "place",
+                  "throw",
+                  "use",
+                  "hold"
+                ],
+                "title": "Do",
+                "type": "string"
+              },
+              "object": {
+                "maxLength": 60,
+                "title": "Object",
+                "type": "string"
+              },
+              "reach": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "floor",
+                      "waist"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Reach"
+              },
+              "to": {
+                "anyOf": [
+                  {
+                    "maxLength": 64,
+                    "pattern": "^[a-z0-9][a-z0-9_\\-]*$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "To"
+              }
+            },
+            "required": [
+              "do",
+              "object"
+            ],
+            "title": "Business",
+            "type": "object"
+          },
+          "BusinessClip": {
+            "additionalProperties": false,
+            "properties": {
+              "clip": {
+                "maxLength": 64,
+                "title": "Clip",
+                "type": "string"
+              },
+              "length": {
+                "default": 0.0,
+                "maximum": 60,
+                "minimum": 0,
+                "title": "Length",
+                "type": "number"
+              },
+              "start": {
+                "maximum": 600,
+                "minimum": 0,
+                "title": "Start",
+                "type": "number"
+              }
+            },
+            "required": [
+              "clip",
+              "start"
+            ],
+            "title": "BusinessClip",
             "type": "object"
           },
           "CameraKey": {
@@ -1297,6 +1922,37 @@
                 "title": "Accessories",
                 "type": "array"
               },
+              "age": {
+                "default": "adult",
+                "enum": [
+                  "child",
+                  "teen",
+                  "adult",
+                  "elder"
+                ],
+                "title": "Age",
+                "type": "string"
+              },
+              "build": {
+                "default": "average",
+                "enum": [
+                  "slim",
+                  "average",
+                  "heavy"
+                ],
+                "title": "Build",
+                "type": "string"
+              },
+              "gender": {
+                "default": "neutral",
+                "enum": [
+                  "male",
+                  "female",
+                  "neutral"
+                ],
+                "title": "Gender",
+                "type": "string"
+              },
               "hair": {
                 "default": "#2B1B12",
                 "pattern": "^#[0-9A-Fa-f]{6}$",
@@ -1447,6 +2103,17 @@
                 "title": "Arms Busy",
                 "type": "number"
               },
+              "business": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/BusinessClip"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
               "clips": {
                 "additionalProperties": {
                   "$ref": "#/$defs/ClipData"
@@ -1503,6 +2170,112 @@
               "segments"
             ],
             "title": "MotionBlock",
+            "type": "object"
+          },
+          "ObjectEvent": {
+            "additionalProperties": false,
+            "properties": {
+              "at": {
+                "anyOf": [
+                  {
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "prefixItems": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ],
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "At"
+              },
+              "by": {
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9_\\-]*$",
+                "title": "By",
+                "type": "string"
+              },
+              "do": {
+                "enum": [
+                  "grab",
+                  "give",
+                  "drop",
+                  "place",
+                  "throw"
+                ],
+                "title": "Do",
+                "type": "string"
+              },
+              "hand": {
+                "default": "R",
+                "enum": [
+                  "L",
+                  "R",
+                  "B"
+                ],
+                "title": "Hand",
+                "type": "string"
+              },
+              "spill": {
+                "default": false,
+                "title": "Spill",
+                "type": "boolean"
+              },
+              "t": {
+                "maximum": 600,
+                "minimum": -5,
+                "title": "T",
+                "type": "number"
+              },
+              "to": {
+                "anyOf": [
+                  {
+                    "maxLength": 64,
+                    "pattern": "^[a-z0-9][a-z0-9_\\-]*$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "To"
+              },
+              "to_hand": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "L",
+                      "R",
+                      "B"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "To Hand"
+              }
+            },
+            "required": [
+              "t",
+              "do",
+              "by"
+            ],
+            "title": "ObjectEvent",
             "type": "object"
           },
           "Obstacle": {
@@ -1685,6 +2458,14 @@
                 "title": "Id",
                 "type": "string"
               },
+              "objects": {
+                "items": {
+                  "$ref": "#/$defs/StoryObject"
+                },
+                "maxItems": 6,
+                "title": "Objects",
+                "type": "array"
+              },
               "style": {
                 "default": "pixar_like",
                 "enum": [
@@ -1704,6 +2485,97 @@
               "camera"
             ],
             "title": "ShotSpec",
+            "type": "object"
+          },
+          "StoryObject": {
+            "additionalProperties": false,
+            "description": "A story object the cast handles: who holds it as the shot starts, and what happens to it (timed by the\nmotion planner to the clips' contact moments).",
+            "properties": {
+              "events": {
+                "items": {
+                  "$ref": "#/$defs/ObjectEvent"
+                },
+                "maxItems": 12,
+                "title": "Events",
+                "type": "array"
+              },
+              "hand": {
+                "default": "R",
+                "enum": [
+                  "L",
+                  "R",
+                  "B"
+                ],
+                "title": "Hand",
+                "type": "string"
+              },
+              "holder": {
+                "anyOf": [
+                  {
+                    "maxLength": 64,
+                    "pattern": "^[a-z0-9][a-z0-9_\\-]*$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Holder"
+              },
+              "liquid": {
+                "anyOf": [
+                  {
+                    "pattern": "^#[0-9A-Fa-f]{6}$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Liquid"
+              },
+              "name": {
+                "maxLength": 60,
+                "title": "Name",
+                "type": "string"
+              },
+              "rest": {
+                "anyOf": [
+                  {
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "prefixItems": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ],
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rest"
+              },
+              "two_hands": {
+                "default": false,
+                "title": "Two Hands",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "title": "StoryObject",
             "type": "object"
           },
           "Travel": {
@@ -1737,6 +2609,20 @@
                 "minimum": 0,
                 "title": "Turn",
                 "type": "number"
+              },
+              "yaw0": {
+                "anyOf": [
+                  {
+                    "maximum": 360,
+                    "minimum": -360,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Yaw0"
               }
             },
             "required": [

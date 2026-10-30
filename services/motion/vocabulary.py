@@ -76,6 +76,9 @@ _TABLE = [
                                                          "drops", "burn", "burns", "spill", "spills", "trip")),
     ActionSpec("crouch", "crouch", "loop", "idle", 1.0, ("hide", "hides", "squat", "duck", "ducks", "sneak")),
     ActionSpec("repair", "repair", "once", "think", 1.0, ("fix", "fixes", "mend", "tinker", "kneel", "build")),
+    # seated for the whole shot (on a bench, a crate, the kerb); a seated speaker plays the seated-talk loop
+    ActionSpec("sit", "sit_idle", "loop", "idle", 0.0, ("sits", "sitting", "seated", "sit down", "sits down",
+                                                        "sat", "huddled", "slumped")),
 ]
 
 ACTIONS: dict[str, ActionSpec] = {a.word: a for a in _TABLE}

@@ -64,6 +64,8 @@ class Character(BaseModel):
     voice: Voice = "neutral"
     accent: Accent = "american"
     accessories: list[str] = Field(default_factory=list)
+    age: str = ""     # child|teen|adult|elder, or a number; "" = read from the description (services.story.people)
+    build: str = ""   # slim|average|heavy; "" = read from the description
 
 
 class Scene(BaseModel):
@@ -80,6 +82,10 @@ class Placement(BaseModel):
     position: Position = "center"
     action: Action = "idle"
     emotion: Emotion = "neutral"
+    # business with a story object (services.story.business): grab|give|drop|place|throw|use|hold, "" = none
+    business: str = ""
+    object: str = ""
+    to: str = ""            # give: the character who receives it
 
 
 class DialogueLine(BaseModel):
@@ -96,6 +102,7 @@ class Shot(BaseModel):
     characters: list[Placement] = Field(default_factory=list)
     dialogue: list[DialogueLine] = Field(default_factory=list)
     caption: str = ""
+    holding: dict[str, str] = Field(default_factory=dict)  # object -> who holds it as the shot starts
 
 
 class StyleGuide(BaseModel):
@@ -219,6 +226,8 @@ def coerce_storyboard(
                 voice=_enum(c.get("voice") or c.get("gender"), VOICES, "neutral"),  # type: ignore[arg-type]
                 accent=_accent(c.get("accent")),  # type: ignore[arg-type]
                 accessories=_str_list(c.get("accessories"))[:4],
+                age=str(c.get("age") or "")[:12],
+                build=str(c.get("build") or "")[:12],
             )
         )
     if not chars:
@@ -267,12 +276,17 @@ def coerce_storyboard(
                 continue
             if any(x.character_id == cid for x in placements):
                 continue
+            do = _business_word(p.get("business") or p.get("object_action"))
+            obj = str(p.get("object") or "").strip()[:60]
             placements.append(
                 Placement(
                     character_id=cid,
                     position=_enum(p.get("position"), POSITIONS, "center"),  # type: ignore[arg-type]
                     action=_action(p.get("action")),  # type: ignore[arg-type]
                     emotion=_enum(p.get("emotion"), EMOTIONS, "neutral"),  # type: ignore[arg-type]
+                    business=do if obj else "",
+                    object=obj if do else "",
+                    to=_slug(p.get("to") or p.get("gives_to") or "", "") if do == "give" else "",
                 )
             )
         lines: list[DialogueLine] = []
@@ -325,6 +339,8 @@ def coerce_storyboard(
     fit_dialogue(shots, total_len)
     rebalance_for_speech(shots)
     derive_scene_props(scenes, shots)
+    derive_business(chars, scenes, shots)
+    keep_seated(shots)
     stage_entrances(shots)
     vary_cameras(shots)
 
@@ -434,6 +450,90 @@ def derive_scene_props(scenes: list[Scene], shots: list[Shot]) -> None:
             if kind not in have:
                 sc.props.append(word)
                 have.add(kind)
+
+
+BUSINESS_DOES = ("grab", "give", "drop", "place", "throw", "use", "hold")
+
+
+def _business_word(value: Any) -> str:
+    """grab|give|drop|place|throw|use|hold from what the model wrote ("picks up", "hands over", "carry")."""
+    from services.story.business import _find_verb
+
+    v = str(value or "").strip().lower().replace("_", " ")
+    if v.replace(" ", "_") in BUSINESS_DOES:
+        return v.replace(" ", "_")
+    found = _find_verb(v)
+    return found[1] if found else ""
+
+
+def derive_business(chars: list[Character], scenes: list[Scene], shots: list[Shot]) -> None:
+    """Fill in what each character does with the story's objects (``services.story.business``): the model's own
+    ``business``/``object``/``to`` first, else what the beat says; then run the film's inventory (who holds what as
+    each shot starts) and put every handled object in its scene's props, so a real model is found for it."""
+    from services.story.business import aliases, business_from_beat, run_inventory
+
+    from services.story.business import PRIORITY, handleable
+
+    names = {c.id: aliases(c.id, c.name, c.role, c.description) for c in chars}
+    worn = {a.lower() for c in chars for a in c.accessories}
+    props_of = {s.id: [p for p in s.props if handleable(p, worn)] for s in scenes}
+    docs = []
+    for sh in shots:
+        cast = [p.character_id for p in sh.characters]
+        found = business_from_beat(sh.beat, cast, names, props_of.get(sh.scene_id, []))
+        biz = {}
+        for p in sh.characters:
+            own = None
+            if p.business and p.object and handleable(p.object, worn):  # never "holds" its own hoodie
+                own = {"do": p.business, "object": p.object, **({"to": p.to} if p.to else {})}
+                if p.business == "hold":
+                    own = None  # carrying is the inventory's job; a model's "hold" was noise ("asks for money")
+            beat = found.get(p.character_id)
+            # the beat is what the audience must see: it wins over a model field that says less ("hold" vs "give")
+            pick = beat if beat and (own is None or PRIORITY[beat["do"]] > PRIORITY[own["do"]]) else own
+            if pick is not None:
+                biz[p.character_id] = pick
+        for giver, b in list(biz.items()):  # someone being handed a thing receives it: no grab of their own
+            if b["do"] == "give" and b.get("to") in biz and biz[b["to"]]["object"] == b["object"] \
+                    and biz[b["to"]]["do"] in ("grab", "hold"):
+                del biz[b["to"]]
+        docs.append({"cast": cast, "business": biz})
+    run_inventory(docs)
+    by_id = {s.id: s for s in scenes}
+    for sh, doc in zip(shots, docs, strict=True):
+        sh.holding = dict(doc["holding"])
+        for p in sh.characters:
+            b = doc["business"].get(p.character_id)
+            p.business, p.object, p.to = (b["do"], b["object"], b.get("to", "")) if b else ("", "", "")
+            scene = by_id.get(sh.scene_id)
+            if b and scene is not None and b["object"] not in scene.props:
+                if len(scene.props) >= MAX_SCENE_PROPS:
+                    scene.props.pop()  # a handled object matters more than the last piece of set dressing
+                scene.props.insert(0, b["object"])
+            if b and b["do"] in ("grab", "give", "drop", "place", "throw") and p.action in ("idle", "talk"):
+                p.action = {"grab": "pick_up", "give": "pick_up", "drop": "flinch", "place": "pick_up",
+                            "throw": "throw"}[b["do"]]  # type: ignore[assignment]
+
+
+SEATED_OK = ("idle", "talk", "pick_up", "interact", "nod", "shake_head", "think", "eat", "drink", "fold_arms")
+
+
+def keep_seated(shots: list[Shot]) -> None:
+    """Someone seated when they first appear in a scene (the old man on his box) stays seated in that scene while
+    they only talk, nod or take something: small models stand them up for a shot and sit them down again."""
+    seated: set[tuple[str, str]] = set()
+    seen: set[tuple[str, str]] = set()
+    for sh in shots:
+        for p in sh.characters:
+            key = (sh.scene_id, p.character_id)
+            if key not in seen and p.action == "sit":
+                seated.add(key)
+            seen.add(key)
+            if key in seated:
+                if p.action in SEATED_OK:
+                    p.action = "sit"  # type: ignore[assignment]
+                elif p.action != "sit":
+                    seated.discard(key)  # they got up and walked: from now on they stand
 
 
 def stage_entrances(shots: list[Shot]) -> None:

@@ -191,13 +191,25 @@ class EmotionTrack(IRModel):
     intensity: float = Field(1.0, ge=0, le=1)
 
 
-Track = Annotated[ClipTrack | GazeTrack | EmotionTrack, Field(discriminator="type")]
+class PropTrack(IRModel):
+    """Business with a story object: what the actor does with it in this shot (``services.story.business``)."""
+
+    type: Literal["prop"] = "prop"
+    object: str = Field(min_length=1, max_length=60)
+    do: Literal["grab", "give", "drop", "place", "throw", "use", "hold"]
+    to: Slug | None = None      # give: who receives it
+    holding: bool = False       # the actor holds it as the shot starts
+    t: float = Field(0.0, ge=0)
+
+
+Track = Annotated[ClipTrack | GazeTrack | EmotionTrack | PropTrack, Field(discriminator="type")]
 
 
 class Actor(IRModel):
     character: Slug
     mark: Vec3 = (0.0, 0.0, 0.0)
     facing: str = "camera"  # "camera" or a character id
+    start: Vec3 | None = None  # blocking: walks from here onto the mark during the shot
     tracks: list[Track] = Field(default_factory=list)
 
 

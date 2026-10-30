@@ -79,6 +79,9 @@ class Identity:
     hair_style: int
     accessories: list[str] = field(default_factory=list)
     seed: int = 0
+    age: str = "adult"        # child | teen | adult | elder (services.story.people)
+    build: str = "average"    # slim | average | heavy
+    gender: str = "neutral"   # male | female | neutral
 
     def to_dict(self) -> dict[str, Any]:
         return self.__dict__.copy()
@@ -102,6 +105,22 @@ def make_identity(char: dict[str, Any], variant: int = 0) -> Identity:
         accent = _hue_shift(accent, 38 if variant == 1 else -52)
     primary, secondary, accent = ensure_readable(primary, secondary, accent, char.get("kind", "human"))
     acc = [a.lower() for a in char.get("accessories", [])]
+    from services.story.people import body_plan
+
+    plan = body_plan(char)
+    age, gender = plan["age"], plan["gender"]
+    hair = HAIR_COLORS[(digest >> 7 + variant) % len(HAIR_COLORS)]
+    styles = HAIR_BY[(gender if gender in ("male", "female") else "neutral", age)]
+    hair_style = styles[((digest >> 11) + variant) % len(styles)]
+    if age == "elder":
+        hair = GREY_HAIR[(digest >> 5 + variant) % len(GREY_HAIR)]
+        if gender == "female" and not any("glass" in a for a in acc):
+            acc.append("glasses")
+    if gender == "male" and age in ("adult", "elder") and (plan["beard"] or plan["scruffy"]) \
+            and not any("beard" in a for a in acc):
+        acc.append("beard")
+    if plan["scruffy"] and not any("coat" in a for a in acc):
+        acc.append("coat")
     return Identity(
         id=char["id"],
         name=char.get("name", char["id"]),
@@ -110,11 +129,25 @@ def make_identity(char: dict[str, Any], variant: int = 0) -> Identity:
         secondary=secondary,
         accent=accent,
         skin=SKIN_TONES[(digest >> 3) % len(SKIN_TONES)],
-        hair=HAIR_COLORS[(digest >> 7 + variant) % len(HAIR_COLORS)],
-        hair_style=(digest >> 11 + variant) % 3,
-        accessories=acc,
+        hair=hair,
+        hair_style=hair_style,
+        accessories=acc[:6],
         seed=digest % 10_000,
+        age=age,
+        build=plan["build"],
+        gender=gender,
     )
+
+
+GREY_HAIR = ["#D8D8D4", "#BFC2C6", "#ECEAE4", "#A9ADB2"]
+# 3D hair styles (forge_blender_runtime.characters): 0 side volume, 1 top bun, 2 swept fringe, 3 long, 4 bob,
+# 5 balding. The 2D renderer draws 0-2 and treats the rest as plain short hair.
+HAIR_BY = {
+    ("female", "child"): (3, 4), ("female", "teen"): (3, 4), ("female", "adult"): (3, 4, 1), ("female", "elder"): (1, 4),
+    ("male", "child"): (2, 0), ("male", "teen"): (2, 0), ("male", "adult"): (0, 2), ("male", "elder"): (5, 0),
+    ("neutral", "child"): (2, 0), ("neutral", "teen"): (2, 0, 4), ("neutral", "adult"): (0, 1, 2),
+    ("neutral", "elder"): (5, 1),
+}
 
 
 @dataclass

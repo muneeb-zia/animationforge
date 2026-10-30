@@ -353,6 +353,38 @@ through a CC0 model library (`services/assets/objects.py`), with the built-in bu
 Renders still never download: resolution and install happen in the orchestrator before the first still. Every model is
 listed in LICENSES.json (`polyhaven-model-<id>`, CC0-1.0). `OBJECT_LIBRARY=false` turns it off (tests, air-gapped).
 
+## Blocking, business and body plans (2026-10-31, runtime 0.7.0)
+
+Films read only through their dialogue: every character had one action per shot on a fixed spot, story objects
+never changed hands, and every human had one body. Three layers fix that, all deterministic and all data-driven:
+
+    storyboard: each placement may carry business {do: grab|give|drop|place|throw|use|hold, object, to}
+        <- the LLM's own fields, else read from the beat (services/story/business.py: clauses attributed to the
+           character they name, verb -> do, the direct object after the verb, "puts them in Sami's hand" = give)
+        -> run_inventory: who holds what as each shot starts; repairs contradictions (taking from a holder = them
+           giving; giving something you never had = you had it); handled objects join the scene's props (models)
+    IR: Actor.start (blocking) + PropTrack {object, do, to, holding}
+        from_storyboard._block: characters keep their place between shots of a scene and walk to the new one; a giver
+        walks up to the receiver (0.95 m, facing squarely), a fetcher walks towards the middle, a carrier crosses
+    compile3d: shot.objects [{name, holder, two_hands, liquid}], actor.business/start/face/seat
+    planner (pure Python): receivers walk first; walk -> business clip -> loop; contact time + working hand measured
+        from the clip (forge_blender_runtime/business.reach_of); events timed to contact; arm holds; rest point = palm
+    renderer: stagecraft builds each object (CC0 model > built-in prop > stand-in: coins, letter, gift, flower), bakes
+        business.object_frames (in hand / handed over / ballistic drop with tumble and bounce / placed / thrown) from the
+        very poses it bakes; a small table under an object waiting at hand height; puddle + droplets for a spill
+
+Body plans: `services/story/people.py` reads age/build/gender (strong cues such as a stated age, "grandmother", "mom"
+beat weak ones such as "man"); `rig.body_scale` makes a child 0.66 of an adult on the same skeleton with a 1.22 head,
+and travel speed, foot lock and foot QC use each actor's own scale, so feet stay planted. Hair styles (long, bob,
+balding), skirts, beards, coats, an elder's stoop (`motion.posture_for`), grey hair and glasses for elders.
+
+Lessons from real frames: the library's pick-up / use / eat clips act with the LEFT hand (props had hung in the idle
+right hand: "there was no bowl in the chef's hands"); the carry-walk clip leans 34 degrees and strides at half speed,
+so carried objects use the normal walk with an arm hold; a gait can only stop on a matching foot phase, so a walk
+that would overrun its time budget stops one good step earlier. City vehicle shots: the ground mesh sat 12 cm ABOVE
+the asphalt (`drop=-0.12`) and buried the wheels ("the car was drowning in the road"); ground now stays under the road
+and the sidewalk is a raised kerb with faces. Car bodies: bevelled shoulders, weighted normals, rounded tyres.
+
 ## Vehicle locations (2026-10-30)
 
 The road plan is location-independent; `forge_blender_runtime/locations.py` dresses it from data (`LOOKS`): `city`

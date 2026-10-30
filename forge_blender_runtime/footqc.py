@@ -45,9 +45,9 @@ UNREACHED_LIMIT = 0.03    # share of frames whose planted foot was out of the le
 UNREACHED_MIN = 3         # ... or this many frames, whichever is more (correct: <= 3; walk 25 % too fast: 13)
 
 
-def world_contacts(pose: motion.Pose) -> dict[str, dict[str, k.Vec]]:
+def world_contacts(pose: motion.Pose, scale: float = SCALE) -> dict[str, dict[str, k.Vec]]:
     posed = k.Posed(pose.joints, pose.hips_offset)
-    return {foot: {name: k.to_world(p, pose.location, pose.yaw, SCALE) for name, p in pts.items()}
+    return {foot: {name: k.to_world(p, pose.location, pose.yaw, scale) for name, p in pts.items()}
             for foot, pts in posed.contacts().items()}
 
 
@@ -63,7 +63,7 @@ def analyze(actor: motion.Actor, *, fps: float = 24.0, duration: float | None = 
     duration = actor.duration if duration is None else duration
     n = max(2, int(round(duration * fps)))
     report: dict[str, Any] = {}  # filled by the foot lock
-    track = [world_contacts(p) for p in footlock.track(actor, fps=fps, frames=n, report=report)]
+    track = [world_contacts(p, actor.scale) for p in footlock.track(actor, fps=fps, frames=n, report=report)]
     slides: list[float] = []
     pivots: list[float] = []
     lowest = math.inf

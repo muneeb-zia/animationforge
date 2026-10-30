@@ -152,3 +152,41 @@ actually good at.**
 ### Try it
 `python -m pytest tests/unit/test_object_library.py -v` (search rules, checksum refusal, offline behaviour), then type
 *"a red coupe drifting through neon city streets at night"* or a story with unusual objects in the UI.
+
+## 7. Fourth pass: characters who do what the story says
+
+**The problem, in one sentence:** you could follow the films by listening to the dialogue, but not by watching
+them. Three causes, each found by looking at real frames:
+
+1. **Everyone stood on one spot.** A character got one action per shot, played on a fixed mark. Real animators
+   *block* a scene first: where each person starts, where they walk to, and why.
+2. **Objects never changed hands.** The chef never held the soup. The surprising reason: the motion-capture clips
+   for picking up, using and eating reach with the **left** hand, but we had attached props to the **right** hand,
+   which just hung at the side. Lesson: measure your data, don't assume it. `business.reach_of` now finds the
+   working hand and the exact moment of contact from each clip.
+3. **Everyone had the same body.** A grandmother and her grandson were the same height and shape.
+
+**What was built (read in this order):**
+
+| File | What it teaches |
+|---|---|
+| `services/story/people.py` | Reading age, build and gender from plain words. Strong clues ("8-year-old", "grandmother") beat weak ones ("man"). |
+| `services/story/business.py` | Turning "Mom takes coins from her bag and puts them in Sami's hand" into `{give, coins, to: sami}`, plus an *inventory* that remembers who holds what from shot to shot. |
+| `services/ir/from_storyboard.py` (`_block`) | Blocking: characters keep their place between shots and walk to the next spot; a giver walks up to the receiver. |
+| `services/motion/planner.py` (`_plan_business`, `plan_objects`) | Timing: walk, then the action, with the object's events at the exact contact moment. The receiver arrives before the hand-over. |
+| `forge_blender_runtime/business.py` | Pure maths for where an object is on every frame: in a palm, handed over, falling under gravity (it tumbles, bounces once and lies still), placed or thrown. |
+| `forge_blender_runtime/stagecraft.py` | Building the object (a real CC0 model if we have one, else a built-in or a recognisable stand-in like coins), plus the spill puddle and droplets. |
+
+**Two ideas worth keeping:**
+- *Physics is cheap when you write it down:* a drop is `z = z0 + vz*t - 9.81*t*t/2` until it reaches the floor.
+  Ten lines make it believable.
+- *One source of truth:* the object follows the very poses that are rendered (the same foot-locked track). So the
+  hand and the coin can never drift apart.
+
+**The car "drowning in the road":** in the city location the ground mesh sat 12 cm *above* the asphalt and hid the
+wheels. A one-number bug that only showed up in pictures. The ground now stays below the road, and the sidewalk is a
+real kerb.
+
+### Try it
+Write a beat with an object that changes hands, for example "Mia picks up the ball and throws it to Rex", or
+"Grandma gives the cake to Leo". Look at the storyboard gate: each character now shows `business`, `object` and `to`.

@@ -51,6 +51,26 @@ LEG_LENGTH = 0.53  # hip joint to ankle; drives the "keep the planted foot on th
 # positions (eye height 1.6 m) frame our characters at eye level.
 SCALE = 1.12
 
+# Body plans: one skeleton for everyone, so every clip works on every body — a child is the same rig at 2/3 of the
+# size (with a bigger head, see ``characters``), an elder slightly shorter and stooped. Motion code scales travel
+# speed by the same factor, so a child takes child-sized steps and its feet still stay planted.
+AGES = ("child", "teen", "adult", "elder")
+BUILDS = ("slim", "average", "heavy")
+GENDERS = ("male", "female", "neutral")
+STATURE = {"child": 0.66, "teen": 0.88, "adult": 1.0, "elder": 0.95}
+HEAD_GAIN = {"child": 1.22, "teen": 1.07, "adult": 1.0, "elder": 1.0}  # children read as children by head size
+
+
+def body_scale(ident: dict | None) -> float:
+    """The armature object scale of a character (``SCALE`` for an average adult)."""
+    ident = ident or {}
+    if ident.get("kind", "human") != "human":
+        return SCALE
+    s = STATURE.get(str(ident.get("age", "adult")), 1.0)
+    if ident.get("gender") == "female" and ident.get("age", "adult") in ("adult", "elder", "teen"):
+        s *= 0.95
+    return round(SCALE * s, 4)
+
 
 def bone(name: str) -> tuple[str, str | None, tuple[float, float, float], tuple[float, float, float]]:
     for b in SKELETON:
@@ -59,14 +79,19 @@ def bone(name: str) -> tuple[str, str | None, tuple[float, float, float], tuple[
     raise KeyError(name)
 
 
-def target_point(target: str, marks: dict[str, tuple[float, float, float]]) -> tuple[float, float, float]:
-    """World position of an IR look-at target (``<character>.<head|body|feet>`` or ``set.center``)."""
+def target_point(target: str, marks: dict[str, tuple[float, float, float]],
+                 scales: dict[str, float] | None = None) -> tuple[float, float, float]:
+    """World position of an IR look-at target (``<character>.<head|body|feet>`` or ``set.center``). *scales* gives
+    each character's body scale (a child's head is lower); absent ones are average adults."""
+    scales = scales or {}
     if target == "set.center" or "." not in target:
         if not marks:
             return (0.0, 0.0, CHEST_HEIGHT)
         xs = [m[0] for m in marks.values()]
         ys = [m[1] for m in marks.values()]
-        return (sum(xs) / len(xs), sum(ys) / len(ys), SCALE * (CHEST_HEIGHT + 0.15))
+        s = sum(scales.get(c.split("~")[0], SCALE) for c in marks) / len(marks)
+        return (sum(xs) / len(xs), sum(ys) / len(ys), s * (CHEST_HEIGHT + 0.15))
     who, part = target.split(".", 1)
     x, y, z = marks.get(who, (0.0, 0.0, 0.0))
-    return (x, y, z + SCALE * {"head": EYE_HEIGHT - 0.03, "body": CHEST_HEIGHT, "feet": 0.1}.get(part, CHEST_HEIGHT))
+    s = scales.get(who, SCALE)
+    return (x, y, z + s * {"head": EYE_HEIGHT - 0.03, "body": CHEST_HEIGHT, "feet": 0.1}.get(part, CHEST_HEIGHT))

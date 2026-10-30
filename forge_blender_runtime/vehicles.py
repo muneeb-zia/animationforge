@@ -71,7 +71,7 @@ def _with_arches(lower: list[tuple[float, float]], r: float = 0.40, zc: float = 
     return out
 
 
-def _prism(pm: PartMesh, pts, half_w: float, mat, bevel: float = 0.0, y: float = 0.0) -> None:
+def _prism(pm: PartMesh, pts, half_w: float, mat, bevel: float = 0.0, y: float = 0.0, segments: int = 2) -> None:
     """Extrude a side profile (x, z) across the car's width (centred on *y*)."""
     before = set(pm.bm.verts)
     left = [pm.bm.verts.new((x, y + half_w, z)) for x, z in pts]
@@ -83,7 +83,7 @@ def _prism(pm: PartMesh, pts, half_w: float, mat, bevel: float = 0.0, y: float =
     if bevel > 0:
         verts = left + right
         edges = list({e for v in verts for e in v.link_edges})
-        bmesh.ops.bevel(pm.bm, geom=verts + edges, offset=bevel, segments=2, profile=0.5, affect="EDGES",
+        bmesh.ops.bevel(pm.bm, geom=verts + edges, offset=bevel, segments=segments, profile=0.5, affect="EDGES",
                         clamp_overlap=True)
     pm._finish(before, mat, None, bevel > 0)
 
@@ -138,11 +138,12 @@ def build_car(col: bpy.types.Collection, style: str, spec: dict, lit: float) -> 
     steel = m("metal", "#C9CDD3")
     half_w = kind["width"] / 2
     pm = PartMesh()
-    _prism(pm, _with_arches(kind["lower"]), half_w, paint, bevel=0.04)
+    # generous rounded shoulders: a profile pushed sideways with sharp edges is what read as "low-poly"
+    _prism(pm, _with_arches(kind["lower"]), half_w, paint, bevel=0.1, segments=5)
     pm.box((max(p[0] for p in kind["lower"]) - min(p[0] for p in kind["lower"]) - 0.5, kind["width"] - 0.62, 0.42),
            trs((0, 0, 0.42)), dark, bevel=0.03)   # chassis between the arches, so the notches do not show daylight
     cab, cw = kind["cabin"], half_w - 0.10
-    _prism(pm, cab, cw, paint, bevel=0.035)                                   # roof, pillars: the whole greenhouse is paint
+    _prism(pm, cab, cw, paint, bevel=0.07, segments=4)                        # roof, pillars: the whole greenhouse is paint
     centre = (sum(x for x, _ in cab) / len(cab), sum(z for _, z in cab) / len(cab))
     for side in (1, -1):                                                      # side windows, inset from the pillars
         _prism(pm, _shrink(cab, 0.075), 0.006, glass, y=side * (cw + 0.002))
@@ -184,6 +185,9 @@ def build_car(col: bpy.types.Collection, style: str, spec: dict, lit: float) -> 
         for side in (1, -1):
             pm.box((0.05, 0.04, 0.16), trs((rear_x + 0.45, side * (half_w - 0.35), kind["lower"][2][1] + 0.08)), sp)
     body = pm.to_object("car_body", col)
+    wn = body.modifiers.new("weighted_normals", "WEIGHTED_NORMAL")  # flat panels shade flat, bevels catch the light
+    wn.keep_sharp = True
+    wn.mode = "FACE_AREA"
     root = bpy.data.objects.new("car_root", None)
     root.rotation_mode = "ZYX"
     col.objects.link(root)
@@ -193,7 +197,9 @@ def build_car(col: bpy.types.Collection, style: str, spec: dict, lit: float) -> 
     for name, (wx, wy) in {"fl": (vm.WHEELBASE / 2, half_w - 0.17), "fr": (vm.WHEELBASE / 2, -(half_w - 0.17)),
                            "rl": (-vm.WHEELBASE / 2, half_w - 0.17), "rr": (-vm.WHEELBASE / 2, -(half_w - 0.17))}.items():
         wp = PartMesh()
-        wp.cylinder(vm.WHEEL_RADIUS, vm.WHEEL_RADIUS, 0.22, trs(rot=(90, 0, 0)), tyre, seg=28)
+        wp.cylinder(vm.WHEEL_RADIUS - 0.035, vm.WHEEL_RADIUS - 0.035, 0.22, trs(rot=(90, 0, 0)), tyre, seg=40)
+        for side in (1, -1):  # rounded tyre shoulders: a torus each side instead of a sharp cylinder rim
+            wp.torus(vm.WHEEL_RADIUS - 0.045, 0.045, trs((0, side * 0.075, 0), rot=(90, 0, 0)), tyre, seg=40, ring=10)
         wp.cylinder(vm.WHEEL_RADIUS * 0.66, vm.WHEEL_RADIUS * 0.66, 0.235, trs(rot=(90, 0, 0)), rim, seg=20)
         for k in range(5):  # spokes: a dark star on the rim face
             a = k * 72

@@ -19,13 +19,14 @@ Schema (use exactly these keys and allowed values):
   "music": {"mood": "upbeat|calm|dramatic|playful|mysterious", "tempo": 110},
   "characters": [
     {"id": "hero", "name": "Name", "role": "protagonist", "kind": "robot|human|creature",
+     "age": "child|teen|adult|elder", "build": "slim|average|heavy",
      "description": "look and personality", "personality": "traits",
      "colors": {"primary": "#RRGGBB", "secondary": "#RRGGBB", "accent": "#RRGGBB"},
      "voice": "male|female|neutral", "accent": "american|british", "accessories": ["apron"]},
-    {"id": "customer", "name": "Name", "role": "supporting", "kind": "human",
+    {"id": "customer", "name": "Name", "role": "supporting", "kind": "human", "age": "elder", "build": "slim",
      "description": "look", "personality": "traits", "colors": {"primary": "#RRGGBB",
      "secondary": "#RRGGBB", "accent": "#RRGGBB"}, "voice": "female", "accent": "american",
-     "accessories": []}
+     "accessories": ["glasses"]}
   ],
   "scenes": [
     {"id": "main", "name": "Scene name", "description": "what we see",
@@ -37,7 +38,9 @@ Schema (use exactly these keys and allowed values):
      "beat": "what happens",
      "characters": [{"character_id": "hero", "position": "left",
                      "action": "ACTIONS",
-                     "emotion": "happy|neutral|surprised|sad|excited"},
+                     "emotion": "happy|neutral|surprised|sad|excited",
+                     "business": "grab|give|drop|place|throw|use|hold", "object": "soup bowl",
+                     "to": "customer"},
                     {"character_id": "customer", "position": "right", "action": "talk",
                      "emotion": "surprised"}],
      "dialogue": [{"character_id": "customer", "text": "A short spoken line."},
@@ -57,6 +60,13 @@ Rules:
 - Action: one word from the list per character per shot, showing what the beat says the character DOES
   ("stirs the soup" = interact, "drops the spoon" = flinch, "fixes it" = repair, "serves" = pick_up,
   "rushes in" = run_in). Use "talk" only when the character just talks. Vary actions between shots.
+- Business: when a character handles one of the story's objects in a shot, say so with "business" + "object"
+  (+ "to" for give): grab = picks it up, give = hands it to "to", drop = drops/spills it, place = puts it down,
+  throw, use = eats/drinks/reads it, hold = carries it. The objects are what the story is about — the coins the boy
+  gives, the soup the chef spills — so every important object should change hands on screen. Omit business when the
+  character handles nothing.
+- Age and build: give every human an "age" (a grandmother is elder, her grandson a child) and a "build", so each
+  character has a different body. Someone sitting (on a bench, the pavement) has the action "sit".
 - Staging: two characters in one shot never share a position (use left and right).
 - Every character who speaks in a shot must appear in that shot's "characters" list.
 - Dialogue: 1-2 short lines per shot (max 14 words each). Each character speaks in their own voice that

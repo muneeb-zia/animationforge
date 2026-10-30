@@ -58,6 +58,11 @@ class Actor:
     kind: str = "human"                 # robot moves stiffer, creature bouncier
     seed: int = 0
     motion: dict[str, Any] | None = None  # library motion block (``clips``); None = procedural action
+    scale: float = SCALE                # armature object scale (``rig.body_scale``: a child is smaller)
+    posture: dict[str, Euler] = field(default_factory=dict)  # constant joint offsets (an elder's stoop)
+    # (start, end, hand "L"/"R", two-handed): the arm(s) hold an object in front of the body over [start, end]
+    holds: list[tuple[float, float, str, bool]] = field(default_factory=list)
+    start: tuple[float, float, float] | None = None  # procedural walk from here onto the mark (library: ``travel``)
 
 
 @dataclass
@@ -265,6 +270,68 @@ def _idle(j: dict[str, Euler], t: float, actor: Actor, amount: float) -> float:
     return 0.012 * _noise(t, actor.seed + 7, 0.09) * amount * stiff  # weight-shift sway (m)
 
 
+# ── holding objects, posture ───────────────────────────
+
+# Right-arm angles (armature axes) that hold an object in front of the chest; the left arm mirrors them. One hand:
+# palm 0.4 m in front at chest height; two hands: the forearms of the library's carry-walk clip, palms either side
+# of a box/bowl. Measured with ``kinematics`` (palm of hand.R at (-0.29, -0.40, 0.83) for the one-handed hold).
+HOLD_ONE = {"upper_arm": (-30.0, 14.0, 0.0), "forearm": (-70.0, -10.0, 0.0), "hand": (-5.0, 0.0, 0.0)}
+HOLD_TWO = {"upper_arm": (-41.0, 26.0, -8.0), "forearm": (-55.0, -27.0, 15.0), "hand": (-7.0, -9.0, 1.0)}
+HOLD_RAMP = 0.35  # s: the arm comes up to the hold (and lets go) over this long
+
+
+def _mirror(e: Euler) -> Euler:
+    return (e[0], -e[1], -e[2])
+
+
+def hold_weight(actor: Actor, t: float, hand: str) -> float:
+    """How fully *hand* is in its hold pose at *t* (0..1)."""
+    w = 0.0
+    for a, b, h, two in actor.holds:
+        if h == hand or two:
+            w = max(w, window(t, a, b, HOLD_RAMP))
+    return w
+
+
+def _apply_holds(j: dict[str, Euler], t: float, actor: Actor) -> float:
+    """Blend the holding arm(s) towards the hold pose; returns how busy the arms are (speech gestures back off)."""
+    busy = 0.0
+    for a, b, hand, two in actor.holds:
+        w = window(t, a, b, HOLD_RAMP)
+        if w <= 0:
+            continue
+        busy = max(busy, w)
+        pose = HOLD_TWO if two else HOLD_ONE
+        for side in (("L", "R") if two else (hand,)):
+            for part, e in pose.items():
+                tgt = e if side == "R" else _mirror(e)
+                x, y, z = j.get(f"{part}.{side}", (0.0, 0.0, 0.0))
+                j[f"{part}.{side}"] = (x + (tgt[0] - x) * w, y + (tgt[1] - y) * w, z + (tgt[2] - z) * w)
+    return busy
+
+
+def _apply_posture(j: dict[str, Euler], actor: Actor) -> None:
+    for name, (dx, dy, dz) in actor.posture.items():
+        _add(j, name, dx, dy, dz)
+
+
+def posture_for(ident: dict[str, Any] | None) -> dict[str, Euler]:
+    """Constant joint offsets that read as a body type: an elder stoops (spine and neck forward, chin up to look
+    ahead), a heavy body leans back a touch, a child stands tall with its head up."""
+    ident = ident or {}
+    if ident.get("kind", "human") != "human":
+        return {}
+    age, build = ident.get("age", "adult"), ident.get("build", "average")
+    out: dict[str, Euler] = {}
+    if age == "elder":
+        out = {"spine": (11.0, 0.0, 0.0), "neck": (9.0, 0.0, 0.0), "head": (-12.0, 0.0, 0.0)}
+    elif build == "heavy":
+        out = {"spine": (-4.0, 0.0, 0.0), "head": (3.0, 0.0, 0.0)}
+    elif age == "child":
+        out = {"head": (-4.0, 0.0, 0.0)}
+    return out
+
+
 # ── gaze ────────────────────────────────────────────────
 
 
@@ -272,7 +339,7 @@ def gaze_angles(actor: Actor, body_loc: tuple[float, float, float], body_yaw: fl
     """(head rotation, eye rotation) towards ``actor.gaze`` relative to the body."""
     if actor.gaze is None:
         return (0.0, 0.0, 0.0), (0.0, 0.0, 0.0)
-    eye = (body_loc[0], body_loc[1], body_loc[2] + EYE_HEIGHT * SCALE)
+    eye = (body_loc[0], body_loc[1], body_loc[2] + EYE_HEIGHT * actor.scale)
     yaw = yaw_towards(eye, actor.gaze) - body_yaw
     yaw = (yaw + 180) % 360 - 180
     dist = math.hypot(actor.gaze[0] - eye[0], actor.gaze[1] - eye[1]) or 1.0
@@ -331,8 +398,11 @@ def travel_path(actor: Actor, t: float) -> tuple[tuple[float, float, float], flo
     x, y, z = actor.mark
     if not travel:
         return (x, y, z), actor.facing_yaw
-    side = float(travel.get("side") or entry_side(actor))  # the planner picks a side with nobody in the way
-    yaw0, yaw1 = -side * TRAVEL_YAW, actor.facing_yaw
+    if travel.get("yaw0") is not None:  # a cross from a start point: heading along the line to the mark
+        yaw0, yaw1 = float(travel["yaw0"]), actor.facing_yaw
+    else:
+        side = float(travel.get("side") or entry_side(actor))  # the planner picks a side with nobody in the way
+        yaw0, yaw1 = -side * TRAVEL_YAW, actor.facing_yaw
     block = actor.motion or {}
     pts = _path(_key(block["segments"]), float(block.get("fade", 0.3)), float(travel["end"]),
                 float(travel.get("turn", 0.0)), yaw0, yaw1)
@@ -355,7 +425,9 @@ def _library_pose(actor: Actor, t: float) -> Pose:
     # same loop never look like copies
     _add(j, "head", 1.2 * _noise(t, actor.seed + 1, 0.11), 1.0 * _noise(t, actor.seed + 2, 0.09),
          1.5 * _noise(t, actor.seed + 4, 0.07), w=stiff)
-    _talk_gestures(j, t, actor, 1.0, float(block.get("arms_busy", 1.0)))
+    held = _apply_holds(j, t, actor)
+    _talk_gestures(j, t, actor, 1.0, max(float(block.get("arms_busy", 1.0)), held))
+    _apply_posture(j, actor)
     head, eyes = gaze_angles(actor, loc, yaw)
     _add(j, "head", *head)
     _add(j, "eye.L", *eyes)
@@ -374,24 +446,26 @@ def pose_at(actor: Actor, t: float) -> Pose:
     idle_amount = 1.0
     busy_arms = 0.0
 
-    if actor.action == "walk_in":
+    if actor.action == "walk_in" or actor.start is not None:
         w0, w1 = walk_window(actor)
         side = entry_side(actor)
-        start_x = x + side * ENTRY_DISTANCE
+        start_x, start_y = (actor.start[0], actor.start[1]) if actor.start else (x + side * ENTRY_DISTANCE, y)
         if t < w1:
             u = clamp(t / w1)
             # constant cruise with a short ease-out into the mark: (u * (2 - u)) is "ease-out quad"
             eased = 0.35 * u + 0.65 * (u * (2 - u))
             cur_x = start_x + (x - start_x) * eased
-            travelled = abs(cur_x - start_x)
+            cur_y = start_y + (y - start_y) * eased
+            travelled = math.hypot(cur_x - start_x, cur_y - start_y)
             phase = travelled / STRIDE * 6.283
             amount = 1.0 - smoothstep((u - 0.86) / 0.14)  # legs settle as the walker arrives
             gd, _ = _gait(j, phase, amount, actor.kind)
             drop += gd
-            travel_yaw = -side * 68.0  # mostly profile, opened up so we still see the face
+            # mostly profile, opened up so we still see the face; a cross heads along its own line
+            travel_yaw = yaw_towards((start_x, start_y, 0.0), (x, y, 0.0)) if actor.start else -side * 68.0
             turn = smoothstep((u - 0.8) / 0.2)
             yaw = travel_yaw + (actor.facing_yaw - travel_yaw) * turn
-            x = cur_x
+            x, y = cur_x, cur_y
             idle_amount = 0.3
             busy_arms = amount
         else:
@@ -414,7 +488,9 @@ def pose_at(actor: Actor, t: float) -> Pose:
         busy_arms = 1.0
 
     sway = _idle(j, t, actor, idle_amount)
-    _talk_gestures(j, t, actor, 1.0 if actor.action != "talk" else 1.35, busy_arms)
+    held = _apply_holds(j, t, actor)
+    _talk_gestures(j, t, actor, 1.0 if actor.action != "talk" else 1.35, max(busy_arms, held))
+    _apply_posture(j, actor)
 
     loc = (x, y, z + lift)
     head, eyes = gaze_angles(actor, loc, yaw)

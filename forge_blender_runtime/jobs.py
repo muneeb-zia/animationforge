@@ -19,11 +19,12 @@ from typing import Any
 
 import bpy
 
-from forge_blender_runtime import RUNTIME_VERSION, motion, styles
+from forge_blender_runtime import RUNTIME_VERSION, footlock, motion, styles
 from forge_blender_runtime.animate import Baker, bake_character, pose_static
-from forge_blender_runtime.build import new_collection, reset_scene
+from forge_blender_runtime.build import new_collection, reset_scene, trs
 from forge_blender_runtime.camera import build_camera
-from forge_blender_runtime.cast import make_actor, marks_of
+from forge_blender_runtime.cast import framing_marks, make_actor, marks_of, scales_of
+from forge_blender_runtime.stagecraft import stage_objects
 from forge_blender_runtime.characters import build_character, yaw_matrix
 from forge_blender_runtime.environments import (Kit, build_environment, build_held, build_held_model, holdable,
                                                 set_layout)
@@ -92,6 +93,8 @@ def _cast(spec: dict, scene: bpy.types.Scene, style: str, frames: int, fps: floa
     marks = marks_of(spec)
     lines = spec.get("dialogue", [])
     info = {"accessories_unmapped": {}}
+    poses, holds = {}, {}
+    handled = {o["name"] for o in spec.get("objects", [])}
     for a in spec.get("actors", []):
         cid = a["character"]
         ident = spec["characters"][cid]
@@ -99,10 +102,32 @@ def _cast(spec: dict, scene: bpy.types.Scene, style: str, frames: int, fps: floa
         if r.accessories_unmapped:
             info["accessories_unmapped"][cid] = r.accessories_unmapped
         own = [ln for ln in lines if ln["character"] == cid]
-        info.setdefault("held", {})[cid] = _give_prop(spec, a, r, style, col)
+        if not a.get("holds") and not (a.get("business") or {}).get("object") in handled:
+            info.setdefault("held", {})[cid] = _give_prop(spec, a, r, style, col)
         actor = make_actor(spec, a, duration=frames / fps, kind=r.kind)
-        bake_character(baker, r, actor, frames=frames, fps=fps, lines=own, emotion=a.get("emotion", "neutral"))
+        poses[cid] = footlock.track(actor, fps=fps, frames=frames)
+        holds[cid] = a.get("holds", [])
+        bake_character(baker, r, actor, frames=frames, fps=fps, lines=own, emotion=a.get("emotion", "neutral"),
+                       poses=poses[cid])
+        if a.get("seat"):  # sitting: a crate / step under the hips
+            _seat(col, style, actor, float(a["seat"]))
+    if spec.get("objects"):
+        info["objects"] = stage_objects(spec, poses=poses, scales=scales_of(spec), holds=holds, style=style,
+                                        collection=col, baker=baker, fps=fps, frames=frames)
     return {"marks": marks, **info}
+
+
+def _seat(col: bpy.types.Collection, style: str, actor, height: float) -> None:
+    """Something to sit on (an upturned crate) under a seated actor's hips, behind its mark."""
+    import math as _m
+
+    fx, fy = _m.sin(_m.radians(actor.facing_yaw)), -_m.cos(_m.radians(actor.facing_yaw))
+    back = 0.17 * actor.scale  # the seated loop puts the hips this far behind the mark
+    x, y = actor.mark[0] - fx * back, actor.mark[1] - fy * back
+    kit = Kit(style, col)
+    wood = kit.m("wood", "#8A6A48")
+    kit.obj("seat", lambda pm: pm.box((0.5, 0.42, height), trs((x, y, height / 2), rot=(0, 0, actor.facing_yaw)),
+                                      wood, bevel=0.02))
 
 
 def build_shot(job: dict) -> tuple[bpy.types.Scene, int, dict]:
@@ -113,11 +138,16 @@ def build_shot(job: dict) -> tuple[bpy.types.Scene, int, dict]:
     scene = _fresh(style)
     frames = max(1, int(round(float(spec["duration_s"]) * fps)))
     t0 = time.perf_counter()
-    env_info = build_environment(scene, spec["environment"], style, new_collection("set"), job.get("hdri"))
+    env = spec["environment"]
+    handled = {o["name"] for o in spec.get("objects", [])}
+    if handled:  # the story's objects are on stage with the cast (in hands, on a stand), not in the set dressing
+        env = {**env, "props": [p for p in env.get("props", []) if p not in handled]}
+    env_info = build_environment(scene, env, style, new_collection("set"), job.get("hdri"))
     baker = Baker()
     cast = _cast(spec, scene, style, frames, fps, baker)
-    build_camera(scene, spec["camera"], cast["marks"], fps=fps, frames=frames, width=width, height=height,
-                 collection=new_collection("camera"), baker=baker, style=style, seed=len(spec.get("id", "")))
+    build_camera(scene, spec["camera"], framing_marks(spec), fps=fps, frames=frames, width=width, height=height,
+                 collection=new_collection("camera"), baker=baker, style=style, seed=len(spec.get("id", "")),
+                 scales=scales_of(spec))
     baker.write()
     scene.frame_start, scene.frame_end = 1, frames
     styles.configure_render(scene, style=style, quality=job.get("quality", "final"), width=width, height=height,
@@ -125,6 +155,8 @@ def build_shot(job: dict) -> tuple[bpy.types.Scene, int, dict]:
     info = {"frames": frames, "fps": fps, "width": width, "height": height, "style": style,
             "environment": env_info, "accessories_unmapped": cast["accessories_unmapped"],
             "build_seconds": round(time.perf_counter() - t0, 3)}
+    if cast.get("objects"):
+        info["objects"] = cast["objects"]
     return scene, frames, info
 
 

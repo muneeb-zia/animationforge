@@ -3,8 +3,11 @@
     "friend": {
       "accent": "#FFBE0B",
       "accessories": [],
+      "age": "adult",
+      "build": "average",
+      "gender": "female",
       "hair": "#1C1C1C",
-      "hair_style": 0,
+      "hair_style": 3,
       "id": "friend",
       "kind": "human",
       "name": "Mia",
@@ -16,6 +19,9 @@
     "hero": {
       "accent": "#FFD166",
       "accessories": [],
+      "age": "adult",
+      "build": "average",
+      "gender": "neutral",
       "hair": "#D9A441",
       "hair_style": 0,
       "id": "hero",
@@ -55,6 +61,8 @@
       {
         "accent": "american",
         "accessories": [],
+        "age": "",
+        "build": "",
         "colors": {
           "accent": "#FFD166",
           "primary": "#FF7A00",
@@ -71,6 +79,8 @@
       {
         "accent": "american",
         "accessories": [],
+        "age": "",
+        "build": "",
         "colors": {
           "accent": "#FFBE0B",
           "primary": "#3A86FF",
@@ -113,9 +123,12 @@
         "characters": [
           {
             "action": "walk_in",
+            "business": "",
             "character_id": "hero",
             "emotion": "happy",
-            "position": "center"
+            "object": "",
+            "position": "center",
+            "to": ""
           }
         ],
         "dialogue": [
@@ -125,6 +138,7 @@
           }
         ],
         "duration": 4.13,
+        "holding": {},
         "id": "shot_1",
         "scene_id": "main"
       },
@@ -135,15 +149,21 @@
         "characters": [
           {
             "action": "think",
+            "business": "",
             "character_id": "friend",
             "emotion": "surprised",
-            "position": "left"
+            "object": "",
+            "position": "left",
+            "to": ""
           },
           {
             "action": "talk",
+            "business": "",
             "character_id": "hero",
             "emotion": "excited",
-            "position": "right"
+            "object": "",
+            "position": "right",
+            "to": ""
           }
         ],
         "dialogue": [
@@ -157,6 +177,7 @@
           }
         ],
         "duration": 6.88,
+        "holding": {},
         "id": "shot_2",
         "scene_id": "main"
       },
@@ -167,15 +188,21 @@
         "characters": [
           {
             "action": "celebrate",
+            "business": "",
             "character_id": "hero",
             "emotion": "excited",
-            "position": "left"
+            "object": "",
+            "position": "left",
+            "to": ""
           },
           {
             "action": "wave",
+            "business": "",
             "character_id": "friend",
             "emotion": "happy",
-            "position": "right"
+            "object": "",
+            "position": "right",
+            "to": ""
           }
         ],
         "dialogue": [
@@ -185,6 +212,7 @@
           }
         ],
         "duration": 3.99,
+        "holding": {},
         "id": "shot_3",
         "scene_id": "main"
       }

@@ -41,6 +41,9 @@ class Identity(BaseModel):
     hair_style: int = Field(0, ge=0, le=16)
     accessories: list[Annotated[str, StringConstraints(max_length=40)]] = Field(default_factory=list, max_length=12)
     seed: int = 0
+    age: Literal["child", "teen", "adult", "elder"] = "adult"
+    build: Literal["slim", "average", "heavy"] = "average"
+    gender: Literal["male", "female", "neutral"] = "neutral"
 
 
 class Obstacle(BaseModel):
@@ -152,6 +155,15 @@ class Travel(BaseModel):
     end: float = Field(gt=0, le=600)
     turn: float = Field(0.0, ge=0, le=10)
     side: Literal[-1, 1] | None = None  # enter from the left (-1) or right (+1) of the mark
+    yaw0: float | None = Field(None, ge=-360, le=360)  # a cross from a start point: heading while walking
+
+
+class BusinessClip(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    clip: str = Field(max_length=64)
+    start: float = Field(ge=0, le=600)
+    length: float = Field(0.0, ge=0, le=60)
 
 
 class MotionBlock(BaseModel):
@@ -166,6 +178,7 @@ class MotionBlock(BaseModel):
     fade: float = Field(0.3, ge=0, le=5)
     travel: Travel | None = None
     arms_busy: float = Field(1.0, ge=0, le=1)
+    business: BusinessClip | None = None  # the one-shot that handles a story object (``business`` module)
 
     @model_validator(mode="after")
     def _segments(self) -> MotionBlock:
@@ -175,6 +188,21 @@ class MotionBlock(BaseModel):
             if s.end < s.start:
                 raise ValueError("segment end must be >= start")
         return self
+
+
+Do = Literal["grab", "give", "drop", "place", "throw", "use", "hold"]
+Hand = Literal["L", "R", "B"]
+
+
+class Business(BaseModel):
+    """What an actor does with a story object in this shot (``services.story.business``)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    do: Do
+    object: str = Field(max_length=60)
+    to: Slug | None = None                        # give: who receives it
+    reach: Literal["floor", "waist"] | None = None  # grab/place: from/onto the floor or at hand height
 
 
 class ActorSpec(BaseModel):
@@ -188,6 +216,40 @@ class ActorSpec(BaseModel):
     motion: MotionBlock | None = None
     emotion: Emotion = "neutral"
     gaze: Target | None = "camera"
+    start: Vec3 | None = None        # walks from here onto the mark (a cross); planned walks record where they start
+    face: Literal["full"] | None = None  # face the ``facing`` character squarely (handing something over)
+    business: Business | None = None
+    # (start s, end s, hand, two-handed): the arms hold an object over this interval (planner output)
+    holds: list[tuple[float, float, Hand, bool]] = Field(default_factory=list, max_length=12)
+    seat: float | None = Field(None, gt=0, le=1.0)  # sitting: height of what is under the hips (m)
+
+
+class ObjectEvent(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    t: float = Field(ge=-5, le=600)
+    do: Literal["grab", "give", "drop", "place", "throw"]
+    by: Slug
+    to: Slug | None = None
+    hand: Hand = "R"
+    to_hand: Hand | None = None
+    at: Vec3 | None = None
+    spill: bool = False
+
+
+class StoryObject(BaseModel):
+    """A story object the cast handles: who holds it as the shot starts, and what happens to it (timed by the
+    motion planner to the clips' contact moments)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(max_length=60)
+    holder: Slug | None = None
+    hand: Hand = "R"
+    two_hands: bool = False
+    liquid: HexColor | None = None
+    rest: Vec3 | None = None
+    events: list[ObjectEvent] = Field(default_factory=list, max_length=12)
 
 
 class LineSpec(BaseModel):
@@ -217,6 +279,7 @@ class ShotSpec(BaseModel):
     camera: CameraSpec
     actors: list[ActorSpec] = Field(default_factory=list, max_length=8)
     dialogue: list[LineSpec] = Field(default_factory=list, max_length=40)
+    objects: list[StoryObject] = Field(default_factory=list, max_length=6)
 
     @model_validator(mode="after")
     def _references(self) -> ShotSpec:
@@ -231,10 +294,19 @@ class ShotSpec(BaseModel):
     def runtime(self) -> dict:
         doc = self.model_dump(mode="json")
         doc["environment"] = self.environment.runtime()
+        if not doc.get("objects"):  # absent when empty: shots without business keep their render cache keys
+            doc.pop("objects", None)
         for actor in doc["actors"]:  # absent, not null: the runtime then uses the procedural animator
-            for key in ("motion", "procedural"):
+            for key in ("motion", "procedural", "start", "face", "business", "seat"):
                 if actor.get(key) is None:
                     actor.pop(key, None)
+            if not actor.get("holds"):
+                actor.pop("holds", None)
+            m = actor.get("motion") or {}
+            if m.get("business") is None:
+                m.pop("business", None)
+            if m.get("travel") and m["travel"].get("yaw0") is None:
+                m["travel"].pop("yaw0", None)
             for seg in (actor.get("motion") or {}).get("segments", []):  # unset fades mean "the block's fade"
                 for key in ("fade_in", "fade_out"):
                     if seg.get(key) is None:
