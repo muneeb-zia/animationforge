@@ -37,6 +37,12 @@ _FORWARD_SETTINGS = {"DATA_DIR": "data_dir", "MODELS_DIR": "models_dir", "CONFIG
                      "COMFY_FREE_AFTER_JOB": "comfy_free_after_job"}
 
 
+def _skeleton_profile() -> str:
+    from forge_blender_runtime.rig import PROFILE
+
+    return PROFILE
+
+
 def server_environment(manifest: ServerManifest, sandbox: PathSandbox) -> dict[str, str]:
     s = get_settings()
     env = {k: str(getattr(s, attr)) for k, attr in _FORWARD_SETTINGS.items() if getattr(s, attr, "") != ""}
@@ -48,6 +54,8 @@ def server_environment(manifest: ServerManifest, sandbox: PathSandbox) -> dict[s
         # The RESOLVED tier, never "auto": a server in this scrubbed environment cannot probe the GPU itself and would
         # fall back to T0 (seen on real hardware), refusing every GPU workflow on a machine that can run them.
         "WORKER_TIER": worker_tier().name,
+        # The skeleton profile RESOLVED here: a server must animate the same skeleton the API compiled for.
+        "FORGE_SKELETON": _skeleton_profile(),
     })
     for name in manifest.env:  # explicit, per-manifest pass-through only
         if name in os.environ:

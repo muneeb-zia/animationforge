@@ -15,7 +15,7 @@ from __future__ import annotations
 import math
 from collections.abc import Iterable, Mapping
 
-from forge_blender_runtime.rig import SKELETON
+from forge_blender_runtime.rig import PROFILE, SKELETON
 
 Vec = tuple[float, float, float]
 Mat = tuple[Vec, Vec, Vec]
@@ -189,6 +189,11 @@ CONTACT_POINTS: dict[str, dict[str, Vec]] = {
     "foot.L": {"heel": (0.095, 0.075, 0.0), "toe": (0.095, -0.165, 0.0)},
     "foot.R": {"heel": (-0.095, 0.075, 0.0), "toe": (-0.095, -0.165, 0.0)},
 }
+if PROFILE == "kit":  # the kit's boot: heel 6 cm behind the ankle, toe tip 28 cm in front (measured on the meshes)
+    CONTACT_POINTS = {
+        "foot.L": {"heel": (0.114, 0.095, 0.0), "toe": (0.114, -0.245, 0.0)},
+        "foot.R": {"heel": (-0.114, 0.095, 0.0), "toe": (-0.114, -0.245, 0.0)},
+    }
 
 
 class Posed:

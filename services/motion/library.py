@@ -26,7 +26,10 @@ INDEX_SCHEMA = "animationforge.motion_index/1"
 
 
 def library_dir() -> Path:
-    return Path(get_settings().asset_library) / "motion"
+    """Clips are retargeted onto one skeleton, so each skeleton profile has its own library (``rig.PROFILE``)."""
+    from forge_blender_runtime.rig import PROFILE
+
+    return Path(get_settings().asset_library) / ("motion_kit" if PROFILE == "kit" else "motion")
 
 
 class MotionLibrary:

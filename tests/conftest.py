@@ -15,6 +15,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 # A test run never spends money, whatever the developer's .env says: the paid story writer (Claude) stays off and the
 # Claude tests use a fake client (tests/unit/test_claude_story.py). Environment variables outrank the .env file.
 os.environ["CLAUDE_ENABLED"] = "false"
+# The tested MVP renders the toy skeleton; the kit profile (MVP 2) is tested in subprocesses that set it themselves.
+os.environ["FORGE_SKELETON"] = "toy"
 
 
 @asynccontextmanager

@@ -15,8 +15,13 @@ bone roll conventions.
 
 from __future__ import annotations
 
-# name, parent, head (x, y, z), tail (x, y, z)
-SKELETON: list[tuple[str, str | None, tuple[float, float, float], tuple[float, float, float]]] = [
+import os
+from pathlib import Path
+
+Bone = tuple[str, str | None, tuple[float, float, float], tuple[float, float, float]]
+
+# name, parent, head (x, y, z), tail (x, y, z): the toy humanoid of the MVP (big head, short legs)
+TOY_SKELETON: list[Bone] = [
     ("root", None, (0.0, 0.0, 0.0), (0.0, 0.0, 0.25)),
     ("hips", "root", (0.0, 0.0, 0.60), (0.0, 0.0, 0.72)),
     ("spine", "hips", (0.0, 0.0, 0.72), (0.0, 0.0, 1.02)),
@@ -40,16 +45,73 @@ SKELETON: list[tuple[str, str | None, tuple[float, float, float], tuple[float, f
     ("foot.R", "shin.R", (-0.095, 0.0, 0.07), (-0.095, -0.14, 0.03)),
 ]
 
+# The kit skeleton (MVP 2): the same 21 bones with the proportions of the Quaternius kit characters (a 65-bone UE
+# rig, ``kit.py``), measured from the free Superhero_Male base at scale 1 (1.81 m). Arms hang (our motion convention);
+# the kit's T-pose is aligned to this rest when its bones are driven (``kitdrive``). Legs keep the kit's 3.6 cm hip
+# offset and a vertical shin, so a driven kit foot lands exactly where the foot lock planted ours.
+KIT_SKELETON: list[Bone] = [
+    ("root", None, (0.0, 0.0, 0.0), (0.0, 0.0, 0.25)),
+    ("hips", "root", (0.0, 0.0, 0.949), (0.0, 0.0, 1.072)),
+    ("spine", "hips", (0.0, 0.0, 1.072), (0.0, 0.0, 1.52)),
+    ("neck", "spine", (0.0, 0.0, 1.52), (0.0, 0.0, 1.60)),
+    ("head", "neck", (0.0, 0.0, 1.60), (0.0, 0.0, 1.81)),
+    ("eye.L", "head", (0.034, -0.066, 1.699), (0.034, -0.16, 1.699)),
+    ("eye.R", "head", (-0.034, -0.066, 1.699), (-0.034, -0.16, 1.699)),
+    ("brow.L", "head", (0.035, -0.08, 1.71), (0.035, -0.17, 1.71)),
+    ("brow.R", "head", (-0.035, -0.08, 1.71), (-0.035, -0.17, 1.71)),
+    ("upper_arm.L", "spine", (0.212, 0.0, 1.456), (0.222, 0.0, 1.205)),
+    ("forearm.L", "upper_arm.L", (0.222, 0.0, 1.205), (0.228, 0.0, 0.962)),
+    ("hand.L", "forearm.L", (0.228, 0.0, 0.962), (0.228, 0.0, 0.86)),
+    ("upper_arm.R", "spine", (-0.212, 0.0, 1.456), (-0.222, 0.0, 1.205)),
+    ("forearm.R", "upper_arm.R", (-0.222, 0.0, 1.205), (-0.228, 0.0, 0.962)),
+    ("hand.R", "forearm.R", (-0.228, 0.0, 0.962), (-0.228, 0.0, 0.86)),
+    ("thigh.L", "hips", (0.114, 0.036, 0.971), (0.114, 0.036, 0.542)),
+    ("shin.L", "thigh.L", (0.114, 0.036, 0.542), (0.114, 0.036, 0.086)),
+    ("foot.L", "shin.L", (0.114, 0.036, 0.086), (0.114, -0.107, 0.015)),
+    ("thigh.R", "hips", (-0.114, 0.036, 0.971), (-0.114, 0.036, 0.542)),
+    ("shin.R", "thigh.R", (-0.114, 0.036, 0.542), (-0.114, 0.036, 0.086)),
+    ("foot.R", "shin.R", (-0.114, 0.036, 0.086), (-0.114, -0.107, 0.015)),
+]
+
+# Which skeleton this process animates. Every process of a run must agree (the API, forge-motion, forge-blender and
+# its Blender children, forge-previs): the gateway forwards the resolved value as FORGE_SKELETON to every server.
+# "auto" = kit when the free kit is installed. Tests pin "toy" (tests/conftest.py).
+KIT_MARKER = Path("quaternius") / "universal-base-characters" / "Universal Base Characters[Standard]" / \
+    "Base Characters" / "Godot - UE" / "Superhero_Male_FullBody.gltf"
+
+
+def _resolve_profile() -> str:
+    want = os.environ.get("FORGE_SKELETON", "toy").strip().lower()
+    if want in ("toy", "kit"):
+        return want
+    lib = Path(os.environ.get("ASSET_LIBRARY") or Path(__file__).resolve().parent.parent / "assets_library")
+    return "kit" if (lib / KIT_MARKER).is_file() else "toy"
+
+
+PROFILE = _resolve_profile()
+
+if PROFILE == "kit":
+    SKELETON = KIT_SKELETON
+    HEAD_CENTER = (0.0, -0.01, 1.70)
+    HEAD_RADIUS = 0.115
+    EYE_HEIGHT = 1.699
+    CHEST_HEIGHT = 1.30
+    HEIGHT = 1.81
+    LEG_LENGTH = 0.885
+    SCALE = 0.96  # an average man 1.74 m
+else:
+    SKELETON = TOY_SKELETON
+    HEAD_CENTER = (0.0, 0.0, 1.30)
+    HEAD_RADIUS = 0.25
+    EYE_HEIGHT = 1.335
+    CHEST_HEIGHT = 0.90
+    HEIGHT = 1.56
+    LEG_LENGTH = 0.53  # hip joint to ankle; drives the "keep the planted foot on the floor" hip drop
+    # The skeleton is modelled at 1.56 m and scaled at the object level, so the IR's human-scale camera
+    # positions (eye height 1.6 m) frame our characters at eye level.
+    SCALE = 1.12
+
 BONES = [b[0] for b in SKELETON]
-HEAD_CENTER = (0.0, 0.0, 1.30)
-HEAD_RADIUS = 0.25
-EYE_HEIGHT = 1.335
-CHEST_HEIGHT = 0.90
-HEIGHT = 1.56
-LEG_LENGTH = 0.53  # hip joint to ankle; drives the "keep the planted foot on the floor" hip drop
-# The skeleton is modelled at 1.56 m and scaled at the object level, so the IR's human-scale camera
-# positions (eye height 1.6 m) frame our characters at eye level.
-SCALE = 1.12
 
 # Body plans: one skeleton for everyone, so every clip works on every body — a child is the same rig at 2/3 of the
 # size (with a bigger head, see ``characters``), an elder slightly shorter and stooped. Motion code scales travel

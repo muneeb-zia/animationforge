@@ -186,10 +186,10 @@ def _accessories(rig: KitRig, col: bpy.types.Collection) -> list[str]:
     for a in plan.accessories:
         bm = bmesh.new()
         if "chef" in a:  # band + puffed crown, the classic toque
-            _cyl(bm, 0.112, 0.118, 0.07, Matrix.Translation((0, ey + 0.08, top - 0.03)))
-            bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=12, radius=0.135,
-                                      matrix=Matrix.Translation((0, ey + 0.08, top + 0.09)) @ Matrix.Diagonal(
-                                          (1, 1, 0.85, 1)))
+            _cyl(bm, 0.105, 0.11, 0.06, Matrix.Translation((0, ey + 0.08, top - 0.035)))
+            bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=12, radius=0.112,
+                                      matrix=Matrix.Translation((0, ey + 0.08, top + 0.055)) @ Matrix.Diagonal(
+                                          (1, 1, 0.72, 1)))
             _mesh_obj("acc_chef_hat", bm, _material("chef_hat", "#F7F5F0", 0.8), col, arm, "Head")
         elif "glass" in a:
             for sx in (-1, 1):
@@ -211,8 +211,13 @@ def _accessories(rig: KitRig, col: bpy.types.Collection) -> list[str]:
             bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=0.006)
 
             def apron_weights(co: Vector) -> dict[str, float]:
+                """Bib on the chest, waist on the pelvis, skirt on the thighs (each half on its own leg, the middle
+                shared), so the cloth swings with the stride instead of standing off the hips like a board."""
                 up = min(1.0, max(0.0, (co.z - 1.0) / 0.2))
-                return {"pelvis": 1 - up, "spine_02": up}
+                down = min(1.0, max(0.0, (0.93 - co.z) / 0.2)) * (1 - up)
+                side = min(1.0, max(0.0, 0.5 + co.x / 0.12))  # 0 = right leg, 1 = left leg
+                waist = max(0.0, 1 - up - down)
+                return {"spine_02": up, "pelvis": waist, "thigh_l": down * side, "thigh_r": down * (1 - side)}
             _mesh_obj("acc_apron", bm, _material("apron", plan.secondary if plan.secondary else "#C0392B", 0.85),
                       col, arm, apron_weights)
         elif "hat" in a or "cap" in a:
@@ -229,6 +234,117 @@ def _accessories(rig: KitRig, col: bpy.types.Collection) -> list[str]:
             continue
         used.append(a)
     return used
+
+
+MOUTH_BELOW_EYES = 0.07  # the painted lips sit 7 cm below the eye line on both base bodies (measured on renders)
+MOUTH_R = 0.05           # radius of influence of the mouth shapes (lips, cheeks, chin follow with a soft falloff)
+BROW_UP_M = 0.01         # "brow_up" lifts the brows 1 cm at 1.0
+
+
+def _falloff(d: float, r: float) -> float:
+    return 0.0 if d >= r else (1 - d / r) ** 2
+
+
+def _add_face_keys(rig: KitRig, body: bpy.types.Object, eyes: bpy.types.Object | None,
+                   brows: list[bpy.types.Object]) -> None:
+    """Shape keys for the lip-sync and the face (``face.SHAPES`` + brows + blink): the free kit has none. The mouth
+    shapes deform the head around the painted lips (open drops the lower lip and chin, wide/round pull the corners,
+    smile/frown lift or drop them); brows move their own mesh; a blink flattens the eyeballs towards their centre
+    line, so the skin of the socket closes over them."""
+    cz = rig.eyes[2] - MOUTH_BELOW_EYES
+    me = body.data
+    co = [body.matrix_world @ v.co for v in me.vertices]
+    front = min((c.y for c in co if abs(c.x) < 0.02 and abs(c.z - cz) < 0.02), default=rig.face_front)
+    centre = Vector((0.0, front + 0.01, cz))
+    body.shape_key_add(name="Basis", from_mix=False)
+    inv = body.matrix_world.inverted().to_3x3()
+
+    def key(name: str, move) -> None:
+        k = body.shape_key_add(name=name, from_mix=False)
+        for i, c in enumerate(co):
+            d = c - centre
+            if d.y > 0.06:  # back of the head never moves
+                continue
+            off = move(d, (d.x ** 2 + (d.z * 1.4) ** 2) ** 0.5)
+            if off is not None:
+                k.data[i].co = me.vertices[i].co + inv @ off
+
+    def open_(d, r):
+        w = _falloff(r, MOUTH_R * 1.25)
+        if not w or d.z > 0.004:
+            return None
+        return Vector((0.0, 0.004, -0.016)) * w  # lower lip and jaw drop, slightly back
+
+    def wide(d, r):
+        w = _falloff(r, MOUTH_R)
+        return Vector((d.x * 0.35, 0.0, 0.0)) * w if w else None
+
+    def round_(d, r):
+        w = _falloff(r, MOUTH_R)
+        return Vector((-d.x * 0.35, -0.006, 0.0)) * w if w else None
+
+    def corners(lift: float):
+        def move(d, r):
+            w = _falloff(r, MOUTH_R) * min(1.0, abs(d.x) / 0.025)
+            return Vector((d.x * 0.12, 0.0, lift)) * w if w else None
+        return move
+
+    key("open", open_)
+    key("wide", wide)
+    key("round", round_)
+    key("smile", corners(0.006))
+    key("frown", corners(-0.006))
+    for b in brows:
+        b.shape_key_add(name="Basis", from_mix=False)
+        up = b.shape_key_add(name="brow_up", from_mix=False)
+        tilt = b.shape_key_add(name="brow_in_up", from_mix=False)
+        up.slider_min = tilt.slider_min = -1.5
+        for i, v in enumerate(b.data.vertices):
+            up.data[i].co = v.co + inv @ Vector((0, 0, BROW_UP_M))
+            x = abs((b.matrix_world @ v.co).x)
+            tilt.data[i].co = v.co + inv @ Vector((0, 0, 0.007 * max(-0.4, 1 - x / 0.035)))
+    if eyes is not None:
+        eyes.shape_key_add(name="Basis", from_mix=False)
+        blink = eyes.shape_key_add(name="blink", from_mix=False)
+        ez = rig.eyes[2]
+        for i, v in enumerate(eyes.data.vertices):
+            w = eyes.matrix_world @ v.co
+            blink.data[i].co = v.co + inv @ Vector((0, 0, (ez - w.z) * 0.9))
+    rig.face = {"body": body, "eyes": eyes, "brows": brows,  # type: ignore[attr-defined]
+                "mouth": _mouth_interior(rig, body, co, centre)}
+
+
+MOUTH_HALF_W = 0.021  # half the painted mouth's width
+
+
+def _mouth_interior(rig: KitRig, body: bpy.types.Object, co: list[Vector], centre: Vector) -> bpy.types.Object:
+    """The dark inside of the mouth: the kit's face is one closed skin, so an "open" lip shape only stretches it.
+    A thin curved lens on the lip line, collapsed at rest (invisible), opens with the same keys as the lips."""
+    cz = centre.z
+
+    def surface_y(x: float) -> float:
+        near = [c.y for c in co if abs(c.x - x) < 0.006 and abs(c.z - cz) < 0.008 and c.y < centre.y + 0.03]
+        return (min(near) if near else centre.y - 0.01) - 0.0015
+
+    n = 13
+    xs = [-MOUTH_HALF_W + 2 * MOUTH_HALF_W * i / (n - 1) for i in range(n)]
+    bm = bmesh.new()
+    top = [bm.verts.new((x, surface_y(x), cz + 0.0002)) for x in xs]
+    bot = [bm.verts.new((x, surface_y(x), cz - 0.0002)) for x in xs]
+    for i in range(n - 1):
+        bm.faces.new((top[i], top[i + 1], bot[i + 1], bot[i]))
+    o = _mesh_obj("kit_mouth", bm, _material("mouth_inside", "#3B1518", 0.9), body.users_collection[0],
+                  rig.armature, "Head")
+    o.shape_key_add(name="Basis", from_mix=False)
+    shapes = {"open": (1.0, 0.016), "wide": (1.3, 0.0), "round": (0.6, 0.004)}
+    for name, (width, gape) in shapes.items():
+        key = o.shape_key_add(name=name, from_mix=False)
+        for i, v in enumerate(o.data.vertices):
+            t = v.co.x / MOUTH_HALF_W
+            lens = 1 - t * t  # open widest in the middle, closed at the corners
+            dz = -gape * lens if v.co.z < cz else gape * 0.2 * lens  # the lower lip drops, the upper barely moves
+            key.data[i].co = Vector((v.co.x * width, v.co.y, v.co.z + dz))
+    return o
 
 
 def build_kit_character(ident: dict, library: Path, collection: bpy.types.Collection, plan: KitPlan) -> KitRig:
@@ -279,6 +395,7 @@ def build_kit_character(ident: dict, library: Path, collection: bpy.types.Collec
     rig.torso_front = tlo.y  # type: ignore[attr-defined]
     rig.torso_front_at = _torso_front(meshes)  # type: ignore[attr-defined]
     rig.accessories_used = _accessories(rig, collection)
+    _add_face_keys(rig, body, eyes, [o for o in meshes if o.name.startswith("Eyebrows")])
 
     arm.scale = (plan.scale,) * 3
     pb = arm.pose.bones

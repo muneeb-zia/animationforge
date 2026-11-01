@@ -13,7 +13,7 @@ import re
 from collections.abc import Mapping
 from typing import Any
 
-from forge_blender_runtime.rig import EYE_HEIGHT, body_scale
+from forge_blender_runtime.rig import EYE_HEIGHT, PROFILE, body_scale
 from services.ir.models import AnimationIR
 from services.motion.vocabulary import ACTION_CLIPS
 from services.shot import LINE_GAP, LINE_LEAD_IN, resolution_for
@@ -78,6 +78,10 @@ FRAMING = {
     "close_up": (50.0, 1.85, "head"),          # head and shoulders: reactions, decisions, emotion
     "over_shoulder": (40.0, None, "head"),     # past the listener's shoulder onto the subject's face
 }
+if PROFILE == "kit":  # MVP 2's kit characters have human proportions (head ~0.25 m): human framing distances
+    WIDE_DIST = 6.0
+    FRAMING = {**FRAMING, "two_shot": (35.0, 2.4, "set.center"), "medium": (40.0, 1.3, "body"),
+               "close_up": (50.0, 0.96, "head")}
 WIDE_DIST, WIDE_Z = 7.2, 1.85
 OTS_BACK, OTS_SIDE = 0.75, 0.45  # behind the listener's head and towards the camera side (the 180-degree line holds)
 ANGLE_LOW = 0.55   # a low angle puts the lens at 55 % of the subject's eye height: the subject looms

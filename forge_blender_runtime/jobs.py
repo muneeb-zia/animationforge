@@ -15,11 +15,12 @@ import json
 import math
 import os
 import time
+from pathlib import Path
 from typing import Any
 
 import bpy
 
-from forge_blender_runtime import RUNTIME_VERSION, footlock, motion, styles
+from forge_blender_runtime import RUNTIME_VERSION, footlock, kitdrive, motion, rig, styles
 from forge_blender_runtime.animate import Baker, bake_character, pose_static
 from forge_blender_runtime.build import new_collection, reset_scene, trs
 from forge_blender_runtime.camera import build_camera
@@ -29,6 +30,9 @@ from forge_blender_runtime.characters import build_character, yaw_matrix
 from forge_blender_runtime.environments import (Kit, build_environment, build_held, build_held_model, holdable,
                                                 set_layout)
 from forge_blender_runtime.ingest import job_ingest_motion
+from forge_blender_runtime.kit import build_kit_character
+from forge_blender_runtime.kitplan import CLIPS as KIT_CLIPS
+from forge_blender_runtime.kitplan import kit_installed, plan_kit
 from forge_blender_runtime.propwords import classify, held_kind
 
 
@@ -98,8 +102,15 @@ def _cast(spec: dict, scene: bpy.types.Scene, style: str, frames: int, fps: floa
     for a in spec.get("actors", []):
         cid = a["character"]
         ident = spec["characters"][cid]
-        r = build_character({**ident, "id": cid}, style, col)
-        if r.accessories_unmapped:
+        kit_rig = None
+        if _use_kit():
+            r = build_character({**ident, "id": cid}, style, col, driver_only=True)
+            kit_rig = _kit_body(ident, cid, r, col)
+            if kit_rig.plan.unmapped:
+                info["accessories_unmapped"][cid] = kit_rig.plan.unmapped
+        else:
+            r = build_character({**ident, "id": cid}, style, col)
+        if r.accessories_unmapped and kit_rig is None:
             info["accessories_unmapped"][cid] = r.accessories_unmapped
         own = [ln for ln in lines if ln["character"] == cid]
         if not a.get("holds") and not (a.get("business") or {}).get("object") in handled:
@@ -109,12 +120,56 @@ def _cast(spec: dict, scene: bpy.types.Scene, style: str, frames: int, fps: floa
         holds[cid] = a.get("holds", [])
         bake_character(baker, r, actor, frames=frames, fps=fps, lines=own, emotion=a.get("emotion", "neutral"),
                        poses=poses[cid])
+        if kit_rig is not None:  # the kit body follows the very poses the QC measured and the objects follow
+            kitdrive.bake(baker, kit_rig.driver, poses[cid])  # type: ignore[attr-defined]
+            kitdrive.bake_face(baker, kit_rig, frames=frames, fps=fps, lines=own, emotion=a.get("emotion", "neutral"),
+                               seed=actor.seed, duration=frames / fps)
         if a.get("seat"):  # sitting: a crate / step under the hips
             _seat(col, style, actor, float(a["seat"]))
     if spec.get("objects"):
         info["objects"] = stage_objects(spec, poses=poses, scales=scales_of(spec), holds=holds, style=style,
                                         collection=col, baker=baker, fps=fps, frames=frames)
     return {"marks": marks, **info}
+
+
+def _library() -> Path:
+    return Path(os.environ.get("ASSET_LIBRARY") or Path(__file__).resolve().parent.parent / "assets_library")
+
+
+def _use_kit() -> bool:
+    """MVP 2: the kit profile animates the Quaternius kit characters (``kit.py``), when the free kit is installed."""
+    return rig.PROFILE == "kit" and kit_installed(_library())
+
+
+_NATIVE: dict[str, bpy.types.Action] = {}
+
+
+def _native_actions() -> dict[str, bpy.types.Action]:
+    """The kit's own clips (UAL v3), imported once per Blender process: the fingers' poses come from them."""
+    if not _NATIVE:
+        before = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=str(_library() / KIT_CLIPS))
+        for o in [o for o in bpy.data.objects if o not in before]:
+            bpy.data.objects.remove(o, do_unlink=True)
+        _NATIVE.update({a.name: a for a in bpy.data.actions})
+    return _NATIVE
+
+
+def _kit_body(ident: dict, cid: str, driver: Any, col: bpy.types.Collection) -> Any:
+    """Dress the kit character, hang it under the (invisible) driver armature and prepare the bone driver."""
+    plan = plan_kit({**ident, "id": cid})
+    kr = build_kit_character({**ident, "id": cid}, _library(), col, plan)
+    fingers = {}
+    idle = _native_actions().get("Idle_Loop")
+    if idle is not None:
+        fingers = kitdrive.finger_pose_from(idle, 12, kr.armature)
+    drv = kitdrive.prepare(kr.armature, fingers)
+    kr.armature.parent = driver.armature
+    kr.armature.matrix_parent_inverse.identity()
+    kr.armature.location = (0.0, 0.0, 0.0)
+    kr.armature.scale = (drv.ratio,) * 3  # hips at our hip height; the driver object carries the body scale
+    kr.driver = drv  # type: ignore[attr-defined]
+    return kr
 
 
 def _seat(col: bpy.types.Collection, style: str, actor, height: float) -> None:

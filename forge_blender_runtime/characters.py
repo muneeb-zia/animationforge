@@ -351,14 +351,20 @@ def _mouth(ident: dict, style: str, kind: str, collection, armature) -> bpy.type
     return obj
 
 
-def build_character(ident: dict, style: str, collection: bpy.types.Collection) -> CharacterRig:
+def build_character(ident: dict, style: str, collection: bpy.types.Collection, *,
+                    driver_only: bool = False) -> CharacterRig:
     kind = ident.get("kind", "human")
     if kind not in ("human", "robot", "creature"):
         kind = "human"
     name = ident["id"]
     arm = _armature(name, collection)
-    s = body_scale({**ident, "kind": kind})
+    s = body_scale({**ident, "kind": "human" if driver_only else kind})
     arm.scale = (s, s, s)
+    if driver_only:  # MVP 2: an invisible skeleton the kit body follows; the mouth keeps the lip-sync track
+        mouth = _mouth(ident, style, "human", collection, arm)
+        mouth.hide_render = mouth.hide_viewport = True
+        return CharacterRig(id=name, armature=arm, body=mouth, mouth=mouth, kind="human", accessories_used=[],
+                            accessories_unmapped=[])
     gain = HEAD_GAIN.get(str(ident.get("age", "adult")), 1.0) if kind == "human" else 1.0
     if gain != 1.0:  # constant: the head bone is never scale-keyed (only the eyes, for blinks)
         arm.pose.bones["head"].scale = (gain, gain, gain)
