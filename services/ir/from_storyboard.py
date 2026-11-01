@@ -79,7 +79,7 @@ FRAMING = {
     "over_shoulder": (40.0, None, "head"),     # past the listener's shoulder onto the subject's face
 }
 if PROFILE == "kit":  # MVP 2's kit characters have human proportions (head ~0.25 m): human framing distances
-    WIDE_DIST = 6.0
+    WIDE_DIST = 5.0  # 6 m left the kit's human-sized characters small in the first MVP 2 film
     FRAMING = {**FRAMING, "two_shot": (35.0, 2.4, "set.center"), "medium": (40.0, 1.3, "body"),
                "close_up": (50.0, 0.96, "head")}
 WIDE_DIST, WIDE_Z = 7.2, 1.85

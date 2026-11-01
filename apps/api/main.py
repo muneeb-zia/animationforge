@@ -16,6 +16,14 @@ _repo_root = str(Path(__file__).resolve().parent.parent.parent)
 if _repo_root not in sys.path:
     sys.path.insert(0, _repo_root)
 
+# The skeleton profile is fixed when forge_blender_runtime.rig is first imported (by the routers below), so a value
+# from .env must reach the environment first. An explicit FORGE_SKELETON environment variable still wins.
+import os  # noqa: E402
+
+from core.config import get_settings as _settings  # noqa: E402
+
+os.environ.setdefault("FORGE_SKELETON", _settings().forge_skeleton)
+
 from apps.api.deps import init_mcp  # noqa: E402
 from apps.api.routers import events, health, projects  # noqa: E402
 from core.config import get_settings  # noqa: E402

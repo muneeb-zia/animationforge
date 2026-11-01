@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 os.environ["CLAUDE_ENABLED"] = "false"
 # The tested MVP renders the toy skeleton; the kit profile (MVP 2) is tested in subprocesses that set it themselves.
 os.environ["FORGE_SKELETON"] = "toy"
+os.environ["STORY_MODE"] = "llm"  # the tested MVP pipeline; director mode has its own tests
 
 
 @asynccontextmanager
