@@ -95,6 +95,36 @@ assets:
     tags: [humanoid, rigged]
     license: {class: permissive, spdx: CC0-1.0, engine: "Quaternius 'Universal Base Characters' Standard (quaternius.com)"}
 
+  - id: quaternius-modular-outfits-fantasy-standard
+    kind: character_kit
+    source: manual
+    inbox_glob: ["*Modular*Character*Outfits*Fantasy*Standard*.zip"]
+    page: https://quaternius.itch.io/modular-character-outfits-fantasy
+    instructions: >-
+      Open the page, click "Download Now", choose "No thanks, just take me to the downloads" and download
+      "Modular Character Outfits - Fantasy[Standard].zip" (the free tier). Put the zip, unopened, into
+      animationforge/assets/inbox/ and run: python scripts/fetch_assets.py
+    archive: zip
+    dest: quaternius/modular-outfits-fantasy/
+    tags: [humanoid, rigged, outfits]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Quaternius 'Modular Character Outfits - Fantasy' Standard"}
+
+  # The current Universal Animation Library (v3, 2026-06): the same 65-bone UE-style rig as the base characters and
+  # outfits (pelvis, spine_01, hand_l, index_01_l ...). The OpenGameArt copy below predates the rename (DEF-hips ...).
+  - id: quaternius-universal-animation-library-v3-standard
+    kind: animation_pack
+    source: manual
+    inbox_glob: ["Universal Animation Library[[]Standard[]].zip"]
+    page: https://quaternius.itch.io/universal-animation-library
+    instructions: >-
+      Open the page, click "Download Now", choose "No thanks, just take me to the downloads" and download
+      "Universal Animation Library[Standard].zip" (the free tier). Put the zip, unopened, into
+      animationforge/assets/inbox/ and run: python scripts/fetch_assets.py
+    archive: zip
+    dest: quaternius/universal-animation-library-v3/
+    tags: [humanoid, clips, ue-rig]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Quaternius 'Universal Animation Library' Standard v3"}
+
   # Motion packs: Quaternius' own OpenGameArt account publishes the free Standard tiers as direct downloads
   # (CC0; License.txt inside each zip). sha256 below = the files downloaded and inspected 2026-10-28
   # (PROVIDER_VERIFICATION.md, Phase 4); OpenGameArt publishes no checksum, so ours is the pin.
