@@ -39,7 +39,8 @@ def register_legacy(registry: MCPRegistry) -> None:
         quality=1.0, speed=0.6, cost=0.8, reliability=0.95, license=0.9, consistency=0.95),
         enabled=get_settings().claude_enabled)
     registry.register(OllamaStoryProvider(), score=ProviderScore(
-        quality=0.9, speed=0.5, reliability=0.8, consistency=0.6))
+        quality=0.9, speed=0.5, reliability=0.8, consistency=0.6),
+        enabled=get_settings().story_mode != "director")  # MVP 2: no Ollama anywhere
     registry.register(TemplateStoryProvider(), score=ProviderScore(
         quality=0.2, speed=1.0, reliability=1.0, consistency=0.3))
     registry.register(ProceduralRenderProvider(), score=ProviderScore(

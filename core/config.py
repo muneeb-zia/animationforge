@@ -69,6 +69,13 @@ class Settings(BaseSettings):
     ollama_fallback_models: str = "phi4-mini,mistral:7b"
     ollama_timeout_seconds: float = 240.0
 
+    # ── Who writes the story ─────────────────────────
+    # llm: a story model drafts it (Claude if enabled, else the local Ollama model, else the template).
+    # director (MVP 2): no model is called. The story gate shows a placeholder and waits for a director — a person or
+    # Claude in a coding session — to put the storyboard in (scripts/director.py story <pid> story.json). Object
+    # models are then matched by name only (no model chooses among library candidates).
+    story_mode: Literal["llm", "director"] = "llm"
+
     # ── Claude (opt-in, paid) ────────────────────────
     # The story writer on Anthropic's API. Off by default: the free install never spends money. Turn it on with
     # CLAUDE_ENABLED=true and ANTHROPIC_API_KEY; Ollama and the template stay behind it as automatic fallbacks.

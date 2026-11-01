@@ -159,10 +159,11 @@ async def validate_brief(ctx: StageContext) -> None:
 async def draft_story(ctx: StageContext) -> None:
     b = ctx.state.brief
     ver = ctx.version("story", bump=True)
+    director = _director_mode()
     result = await ctx.invoke("story.generate", {
         "brief": b, "duration": b["duration_seconds"],
         "feedback": ctx.state.feedback.get("story", ""),
-    })
+    }, **({"only": ["template_story"]} if director else {}))
     sb = Storyboard.model_validate(result["storyboard"])
     ctx.state.story = sb.model_dump()
     if result.get("model_license"):
@@ -171,7 +172,12 @@ async def draft_story(ctx: StageContext) -> None:
     else:
         ctx.state.models_used.pop("story.generate", None)  # a regenerate may fall back to the template
     served = result.get("_provider")
-    if served not in ("claude", "ollama"):
+    if director:
+        ctx.state.warnings.append(
+            "Director mode: this storyboard is a placeholder. The director puts the real one in at the story gate "
+            "(scripts/director.py story <project> story.json)."
+        )
+    elif served not in ("claude", "ollama"):
         ctx.state.warnings.append(
             "Story written by the built-in template (no story model was available) — "
             "start Ollama and pull the model, or enable Claude, for a custom story."
@@ -190,6 +196,12 @@ async def draft_story(ctx: StageContext) -> None:
     path.write_text(json.dumps(ctx.state.story, indent=2, ensure_ascii=False), encoding="utf-8")
     ctx.state.artifacts["story"] = ctx.asset(
         "story", path, ctx.current_provider or "", ver, model=result.get("model"))
+
+
+def _director_mode() -> bool:
+    from core.config import get_settings
+
+    return get_settings().story_mode == "director"
 
 
 def _claude_wanted() -> bool:
@@ -526,7 +538,7 @@ async def _provide_objects(ctx: StageContext, tl: dict[str, Any]) -> None:
         return
     s = get_settings()
     lib = ObjectLibrary(Path(s.asset_library))
-    ask = ollama_chooser(s.ollama_base_url, s.ollama_model)
+    ask = None if s.story_mode == "director" else ollama_chooser(s.ollama_base_url, s.ollama_model)
     found, problems = await asyncio.to_thread(lib.provide, names, ask)
     for sh in tl["shots"]:
         env = sh["shot3d"]["environment"]
