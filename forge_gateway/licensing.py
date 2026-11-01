@@ -27,6 +27,8 @@ class LicenseClass(StrEnum):
     COPYLEFT = "copyleft"              # GPL/LGPL/AGPL — only as a separate process, never vendored
     OPEN_RAIL = "open-rail"            # CreativeML OpenRAIL-M / OpenRAIL++-M
     COMMUNITY = "community"            # Llama / Stability community licences (allowed with notice)
+    PAID_API = "paid-api"              # a hosted model the owner pays for per use (Claude): nothing is redistributed,
+    #                                    outputs belong to the customer; opt-in only, never part of the free default
     NON_COMMERCIAL = "non-commercial"  # CC-BY-NC, CPML, Qwen Research, FLUX.1-dev …
     PROPRIETARY = "proprietary"        # closed engines with revenue thresholds (Unity)
     FREEMIUM_SAAS = "freemium-saas"    # hosted freemium services — violates the zero-cost rule
@@ -36,7 +38,7 @@ class LicenseClass(StrEnum):
 # Least -> most restrictive. Used to combine a code licence with a weights licence.
 _RANK = {c: i for i, c in enumerate([
     LicenseClass.PERMISSIVE, LicenseClass.COPYLEFT, LicenseClass.OPEN_RAIL, LicenseClass.COMMUNITY,
-    LicenseClass.NON_COMMERCIAL, LicenseClass.PROPRIETARY, LicenseClass.FREEMIUM_SAAS, LicenseClass.UNKNOWN])}
+    LicenseClass.PAID_API, LicenseClass.NON_COMMERCIAL, LicenseClass.PROPRIETARY, LicenseClass.FREEMIUM_SAAS, LicenseClass.UNKNOWN])}
 
 
 def _most_restrictive(*classes: LicenseClass) -> LicenseClass:
@@ -91,6 +93,9 @@ def evaluate_license(info: LicenseInfo, *, commercial_mode: bool) -> GateDecisio
             return GateDecision(
                 False, f"{source} licence is {cls.value} ({spdx}); blocked while COMMERCIAL_MODE=true")
         return GateDecision(True, notice=f"{source} licence is {cls.value} ({spdx}): not for commercial use")
+    if cls is LicenseClass.PAID_API:
+        return GateDecision(True, notice=f"a paid hosted API ({spdx}): billed per use, nothing redistributed; "
+                                         "outputs are the customer's under the provider's commercial terms")
     if cls is LicenseClass.COMMUNITY:
         return GateDecision(True, notice=f"the {source} licence is a community licence ({spdx}): "
                                          "keep the notice and check the usage thresholds")

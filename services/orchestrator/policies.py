@@ -26,8 +26,9 @@ REWIND_TO: dict[str, str] = {
 }
 
 CAPABILITY_POLICY: dict[str, dict[str, Any]] = {
-    "story.generate": {"primary": "ollama", "fallback": "template_story",
-                       "reason": "Free, private local LLM; deterministic template if unavailable"},
+    "story.generate": {"primary": "claude", "fallback": "ollama",
+                       "reason": "Claude when opted in (CLAUDE_ENABLED, paid per story); else the free local Ollama "
+                                 "model; the deterministic template if neither is available"},
     "character.concept_sheet": {"primary": "procedural2d", "fallback": "comfyui",
                                 "reason": "Instant, perfectly consistent concepts"},
     "scene.concept": {"primary": "procedural2d", "fallback": "comfyui", "reason": "Fast iteration"},

@@ -106,6 +106,7 @@ class CameraSpec(BaseModel):
     rig: Literal["dolly", "orbit", "static", "handheld", "crane"] = "static"
     keys: list[CameraKey] = Field(min_length=1, max_length=32)
     dof: dict | None = None
+    frame: list[str] | None = Field(None, max_length=8)  # characters the framing must fit (None = all)
 
 
 class ClipData(BaseModel):

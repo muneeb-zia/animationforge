@@ -61,6 +61,15 @@ def _obstacle(prop: Any) -> dict[str, Any]:
             "size": [round(v * s, 4) for v in DEFAULT_OBSTACLE]}
 
 
+def _camera_doc(shot: Any) -> dict[str, Any]:
+    """The shot camera for the render spec; ``frame`` only when the framing names who to fit (classic shots keep the
+    spec they always had, so their render-cache keys do not change)."""
+    doc = shot.camera.model_dump(mode="json")
+    if doc.get("frame") is None:
+        doc.pop("frame", None)
+    return doc
+
+
 def uses_3d(ir: AnimationIR) -> bool:
     return ir.project.style_preset in STYLES_3D
 
@@ -136,7 +145,7 @@ def shot_spec(ir: AnimationIR, shot_index: int, timeline: Mapping[str, Any],
         "environment": env_spec,
         "characters": {cid: {k: identities[cid][k] for k in IDENTITY_KEYS if k in identities[cid]}
                        for cid in cast if cid in identities},
-        "camera": shot.camera.model_dump(mode="json"),
+        "camera": _camera_doc(shot),
         "actors": actors,
         "dialogue": dialogue,
     }

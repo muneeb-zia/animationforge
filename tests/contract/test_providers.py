@@ -26,7 +26,10 @@ async def test_provider_contract(provider):
 
 
 def test_free_mvp_has_no_paid_providers():
-    assert all(p.cost_tier != "paid" for p in ALL)
+    """A paid provider (Claude) may be registered, but only switched on when the owner opted in (CLAUDE_ENABLED)."""
+    on = {p["name"] for p in REG.list_providers() if p["enabled"]}
+    assert all(p.cost_tier != "paid" or p.name not in on for p in ALL)
+    assert {p.name for p in ALL if p.cost_tier == "paid"} <= {"claude"}
 
 
 @pytest.mark.parametrize("name", ["procedural2d", "local_audio", "ffmpeg", "template_story"])

@@ -24,17 +24,22 @@ Environment = Literal[
 ]
 TimeOfDay = Literal["morning", "day", "evening", "night"]
 Action = Literal[*ACTION_WORDS]  # type: ignore[valid-type]  # the Director vocabulary (services.motion)
-Emotion = Literal["happy", "neutral", "surprised", "sad", "excited"]
+Emotion = Literal["happy", "neutral", "surprised", "sad", "excited", "angry", "afraid", "thinking"]
 CameraMove = Literal["static", "push_in", "pull_out", "pan_left", "pan_right"]
 Position = Literal["left", "center", "right"]
+# Shot grammar (services.ir.from_storyboard._camera): "" keeps the classic full-figure framing of every shot.
+ShotSize = Literal["", "wide", "medium", "close_up", "two_shot", "over_shoulder"]
+Angle = Literal["", "eye", "low", "high"]
 
 KINDS = ("robot", "human", "creature")
 ENVIRONMENTS = ("cafe", "office", "street", "home", "kitchen", "park", "space", "lab", "city", "generic")
 TIMES = ("morning", "day", "evening", "night")
 ACTIONS = ACTION_WORDS
-EMOTIONS = ("happy", "neutral", "surprised", "sad", "excited")
+EMOTIONS = ("happy", "neutral", "surprised", "sad", "excited", "angry", "afraid", "thinking")  # the 3D face's set
 CAMERAS = ("static", "push_in", "pull_out", "pan_left", "pan_right")
 POSITIONS = ("left", "center", "right")
+SHOT_SIZES = ("wide", "medium", "close_up", "two_shot", "over_shoulder")
+ANGLES = ("eye", "low", "high")
 VOICES = ("male", "female", "neutral")
 ACCENTS = ("american", "british")
 
@@ -98,6 +103,9 @@ class Shot(BaseModel):
     scene_id: str
     duration: float = 3.0
     camera: CameraMove = "static"
+    shot: ShotSize = ""     # framing; "" = the classic full-figure shot
+    subject: str = ""       # the character a close_up / medium / over_shoulder is about
+    angle: Angle = ""       # low = powerful, high = small/vulnerable; "" = eye level
     beat: str = ""
     characters: list[Placement] = Field(default_factory=list)
     dialogue: list[DialogueLine] = Field(default_factory=list)
@@ -320,6 +328,7 @@ def coerce_storyboard(
                 scene_id=scene_id,
                 duration=min(max(dur, 1.0), 20.0),
                 camera=_enum(sh.get("camera") or sh.get("camera_move"), CAMERAS, "static"),  # type: ignore[arg-type]
+                **_framing(sh, placements),
                 beat=beat,
                 characters=placements,
                 dialogue=lines,
@@ -575,6 +584,32 @@ def vary_cameras(shots: list[Shot]) -> None:
     for i, sh in enumerate(shots):
         if sh.camera == "static":
             sh.camera = "pull_out" if i == 0 else CAMERA_CYCLE[(i - 1) % len(CAMERA_CYCLE)]  # type: ignore[assignment]
+
+
+_SIZE_ALIASES = {"cu": "close_up", "ecu": "close_up", "mcu": "medium", "ms": "medium", "mid": "medium", "ws": "wide",
+                 "ls": "wide", "long": "wide", "establishing": "wide", "ots": "over_shoulder", "2_shot": "two_shot"}
+
+
+def _framing(sh: dict[str, Any], placements: list[Placement]) -> dict[str, str]:
+    """Shot size, subject and angle, repaired: a subject must be in the shot (else the first speaker or the first
+    character); single-subject sizes with nobody to frame fall back to the classic framing."""
+    said = str(sh.get("shot") or sh.get("shot_size") or sh.get("framing") or "").strip().lower()
+    said = re.sub(r"[\s-]+", "_", said).replace("closeup", "close_up").replace("over_the_shoulder", "over_shoulder")
+    said = said if said == "two_shot" else re.sub(r"_shot$", "", said)  # "establishing shot", "medium shot"
+    size = _SIZE_ALIASES.get(said) or _enum(said, SHOT_SIZES, "")
+    angle = _enum(sh.get("angle"), ANGLES, "")
+    ids = [p.character_id for p in placements]
+    if size == "over_shoulder" and len(ids) < 2:
+        size = "close_up"  # nobody's shoulder to look over
+    if size == "two_shot" and len(ids) < 2:
+        size = "medium"
+    subject = _slug(sh.get("subject") or "", "")
+    if size in ("close_up", "medium", "over_shoulder") and subject not in ids:
+        speakers = [_slug(d.get("character_id") or "", "") for d in _list(sh.get("dialogue")) if isinstance(d, dict)]
+        subject = next((c for c in speakers if c in ids), ids[0] if ids else "")
+    if size in ("", "wide", "two_shot"):
+        subject = ""
+    return {"shot": size, "subject": subject, "angle": "" if angle == "eye" else angle}
 
 
 def estimate_speech_seconds(text: str) -> float:

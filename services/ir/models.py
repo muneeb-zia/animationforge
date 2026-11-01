@@ -169,6 +169,7 @@ class Camera(IRModel):
     rig: Literal["dolly", "orbit", "static", "handheld", "crane"] = "static"
     keys: list[CameraKey] = Field(min_length=1)
     dof: DepthOfField | None = None
+    frame: list[Slug] | None = None  # who must stay in the picture (a close-up: its subject); None = every actor
 
 
 class ClipTrack(IRModel):

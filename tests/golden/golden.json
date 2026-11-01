@@ -117,6 +117,7 @@
     ],
     "shots": [
       {
+        "angle": "",
         "beat": "Introduce the hero",
         "camera": "push_in",
         "caption": "",
@@ -140,9 +141,12 @@
         "duration": 4.13,
         "holding": {},
         "id": "shot_1",
-        "scene_id": "main"
+        "scene_id": "main",
+        "shot": "",
+        "subject": ""
       },
       {
+        "angle": "",
         "beat": "The challenge",
         "camera": "pan_right",
         "caption": "",
@@ -179,9 +183,12 @@
         "duration": 6.88,
         "holding": {},
         "id": "shot_2",
-        "scene_id": "main"
+        "scene_id": "main",
+        "shot": "",
+        "subject": ""
       },
       {
+        "angle": "",
         "beat": "Resolution",
         "camera": "pull_out",
         "caption": "",
@@ -214,7 +221,9 @@
         "duration": 3.99,
         "holding": {},
         "id": "shot_3",
-        "scene_id": "main"
+        "scene_id": "main",
+        "shot": "",
+        "subject": ""
       }
     ],
     "style_guide": {

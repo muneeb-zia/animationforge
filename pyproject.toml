@@ -43,6 +43,8 @@ audio = ["kokoro-onnx==0.6.1", "onnxruntime==1.30.0"]
 # Audited with scripts/audit_deps.py: every dependency is permissive (Apache/BSD/MIT/PSF/MPL-2.0); the four
 # pinned below replace releases younger than 30 days that the resolver would otherwise pick.
 motion = ["mediapipe==1.1.0", "absl-py==2.5.0", "fonttools==4.66.0", "python-dateutil==2.9.0.post0"]
+# Claude as the story writer (opt-in, paid per use; CLAUDE_ENABLED=true + ANTHROPIC_API_KEY). Apache-2.0 SDK.
+claude = ["anthropic==1.11.0", "jiter==0.17.0"]  # newest release >= 30 days old at audit time (2026-11-01)
 # Scale-out stack (docker-compose): Postgres, Celery workers, MinIO
 postgres = ["asyncpg>=0.29,<1", "alembic>=1.13,<2"]
 celery = ["celery[redis]>=5.4,<6", "redis>=5,<7"]

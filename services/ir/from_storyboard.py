@@ -13,9 +13,11 @@ import re
 from collections.abc import Mapping
 from typing import Any
 
+from forge_blender_runtime.rig import EYE_HEIGHT, body_scale
 from services.ir.models import AnimationIR
 from services.motion.vocabulary import ACTION_CLIPS
 from services.shot import LINE_GAP, LINE_LEAD_IN, resolution_for
+from services.story.people import body_plan
 from services.story.schemas import Shot, Storyboard, estimate_speech_seconds
 
 FPS = 24
@@ -63,6 +65,91 @@ def _camera(move: str, look_at: str, duration: float) -> tuple[str, list[dict[st
         "pan_right": ("dolly", [key(0, -_TRUCK, _CAM_MID), key(d, _TRUCK, _CAM_MID)]),
         "pan_left": ("dolly", [key(0, _TRUCK, _CAM_MID), key(d, -_TRUCK, _CAM_MID)]),
     }[move]
+
+
+# Shot grammar: size -> (lens mm, camera distance in eye-heights of the subject, what the camera looks at).
+# Distance = visible height / (2 tan(vfov / 2)), sized for OUR characters: cartoon heads are big (0.56 m with the rig's
+# 0.25 head radius at scale 1.12, more under a chef's hat), so a head-and-shoulders close-up must show ~1.1 m, a
+# waist-up medium ~1.6 m. Measured on rendered frames: real-human distances (1.15 / 1.65) cropped the head.
+FRAMING = {
+    "wide": (30.0, None, "set.center"),        # establishing: further back than the classic shot, the whole set reads
+    "two_shot": (35.0, 2.9, "set.center"),     # both characters, closer than the classic shot
+    "medium": (40.0, 2.2, "body"),             # waist-up, head in the upper third
+    "close_up": (50.0, 1.85, "head"),          # head and shoulders: reactions, decisions, emotion
+    "over_shoulder": (40.0, None, "head"),     # past the listener's shoulder onto the subject's face
+}
+WIDE_DIST, WIDE_Z = 7.2, 1.85
+OTS_BACK, OTS_SIDE = 0.75, 0.45  # behind the listener's head and towards the camera side (the 180-degree line holds)
+ANGLE_LOW = 0.55   # a low angle puts the lens at 55 % of the subject's eye height: the subject looms
+ANGLE_HIGH = 0.45  # a high angle raises it this far (m) above the eyes, x4 on a wide: the subject looks small
+#                   (0.85 looked straight down onto a chef's hat)
+
+
+def _eye(heights: Mapping[str, float], cid: str) -> float:
+    return heights.get(cid, _CAM_Z - 0.14)
+
+
+def _framed_camera(sb_shot: Shot, marks: Mapping[str, tuple[float, float]],
+                   heights: Mapping[str, float]) -> dict[str, Any]:
+    """Camera for a storyboard shot that names its framing (``shot`` / ``subject`` / ``angle``).
+
+    The move (push, pull, pan) is applied on top of the framing and scaled to the camera distance, so a push-in on a
+    close-up is a slow creep and a pan on a wide a real truck. ``frame`` lists who must stay in the picture: a close-up
+    fits its subject only, so the other character may leave the frame (``framing.fit_marks``)."""
+    size, subject, d = sb_shot.shot or "two_shot", sb_shot.subject, sb_shot.duration
+    lens, rel, aim = FRAMING[size]
+    ids = list(marks)
+    frame: list[str] | None = None
+    if size in ("wide", "two_shot") or subject not in marks:
+        cx = sum(m[0] for m in marks.values()) / len(marks)
+        cy = sum(m[1] for m in marks.values()) / len(marks)
+        eye = sum(_eye(heights, c) for c in ids) / len(ids)
+        dist = WIDE_DIST if size == "wide" else (rel or 2.9) * eye
+        pos = (cx, cy - dist, WIDE_Z if size == "wide" else eye + 0.05)
+        look, target = "set.center", (cx, cy, eye * 0.8)
+    else:
+        sx, sy = marks[subject]
+        eye = _eye(heights, subject)
+        look, frame = f"{subject}.{aim}", [subject]
+        target = (sx, sy, eye if aim == "head" else eye * 0.68)
+        others = [c for c in ids if c != subject]
+        if size == "over_shoulder" and others:
+            o = min(others, key=lambda c: math.hypot(marks[c][0] - sx, marks[c][1] - sy))
+            ux, uy = sx - marks[o][0], sy - marks[o][1]
+            n = math.hypot(ux, uy) or 1.0
+            ux, uy = ux / n, uy / n
+            px, py = (uy, -ux) if -ux <= 0 else (-uy, ux)  # the perpendicular on the camera's side (-y)
+            pos = (marks[o][0] - ux * OTS_BACK + px * OTS_SIDE, marks[o][1] - uy * OTS_BACK + py * OTS_SIDE,
+                   _eye(heights, o) + 0.08)
+        else:
+            dist = (rel or 1.0) * eye
+            pos = (sx, sy - dist, eye + (0.0 if size == "close_up" else 0.05))
+    if sb_shot.angle == "low":
+        pos = (pos[0], pos[1], max(0.35, 0.75 if size == "wide" else target[2] * ANGLE_LOW))
+    elif sb_shot.angle == "high":
+        pos = (pos[0], pos[1], target[2] + ANGLE_HIGH * (4.0 if size == "wide" else 1.0))
+    dist = math.dist(pos, target)
+
+    def key(t: float, q: tuple[float, float, float]) -> dict[str, Any]:
+        return {"t": t, "pos": [round(q[0], 3), round(q[1], 3), round(q[2], 3)], "look_at": look}
+
+    def along(f: float) -> tuple[float, float, float]:
+        return tuple(t + (p - t) * f for p, t in zip(pos, target, strict=True))  # type: ignore[return-value]
+
+    move = sb_shot.camera
+    if move == "push_in":
+        rig, keys = "dolly", [key(0, along(1.22)), key(d, along(0.88))]
+    elif move == "pull_out":
+        rig, keys = "dolly", [key(0, along(0.88)), key(d, along(1.22))]
+    elif move in ("pan_left", "pan_right"):
+        w = (1.0 if move == "pan_right" else -1.0) * max(0.25, 0.18 * dist)
+        rig, keys = "dolly", [key(0, (pos[0] - w, pos[1], pos[2])), key(d, (pos[0] + w, pos[1], pos[2]))]
+    else:
+        rig, keys = "static", [key(0, pos), key(d, pos)]
+    cam: dict[str, Any] = {"lens_mm": lens, "rig": rig, "keys": keys}
+    if frame is not None:
+        cam["frame"] = frame
+    return cam
 
 
 GIVE_GAP = 0.95     # m between a giver and the one receiving: both arms meet halfway
@@ -118,11 +205,11 @@ def _enters(sb_shot: Shot, cid: str) -> bool:
 
 
 def _shot(sb_shot: Shot, index: int, start: float,
-          last: dict[str, tuple[float, float]] | None = None) -> dict[str, Any]:
+          last: dict[str, tuple[float, float]] | None = None,
+          heights: Mapping[str, float] | None = None) -> dict[str, Any]:
     actors = sb_shot.characters
     ids = [p.character_id for p in actors]
     look_at = f"{ids[0]}.head" if len(ids) == 1 else "set.center"
-    rig, keys = _camera(sb_shot.camera, look_at, sb_shot.duration)
 
     t, lines = LINE_LEAD_IN, []
     for d in sb_shot.dialogue:
@@ -149,6 +236,11 @@ def _shot(sb_shot: Shot, index: int, start: float,
             xs[i] = free[0]
             taken.append(xs[i])
     blocking = _block(sb_shot, xs, known, ys)
+    if sb_shot.shot or sb_shot.angle:
+        camera = _framed_camera(sb_shot, {c: b["mark"] for c, b in blocking.items()}, heights or {})
+    else:  # the classic framing, unchanged since the MVP (goldens; storyboards that name no framing)
+        rig, keys = _camera(sb_shot.camera, look_at, sb_shot.duration)
+        camera = {"lens_mm": 35, "rig": rig, "keys": keys}
 
     ir_actors = []
     for p in actors:
@@ -176,9 +268,20 @@ def _shot(sb_shot: Shot, index: int, start: float,
     return {
         "id": f"s{index + 1:02d}", "environment": sb_shot.scene_id, "start_s": round(start, 3),
         "duration_s": sb_shot.duration, "beat": sb_shot.beat, "caption": sb_shot.caption,
-        "camera": {"lens_mm": 35, "rig": rig, "keys": keys}, "actors": ir_actors, "dialogue": lines,
+        "camera": camera, "actors": ir_actors, "dialogue": lines,
         "transitions": {"in": "cut", "out": "cut"},
     }
+
+
+def eye_heights(sb: Storyboard) -> dict[str, float]:
+    """World eye height of every character (``rig.target_point``'s head point): a child's close-up is shot from a
+    child's eye level, not from an adult's looking down."""
+    out = {}
+    for c in sb.characters:
+        plan = body_plan(c.model_dump())
+        s = body_scale({"kind": c.kind, "age": plan["age"], "gender": plan["gender"]})
+        out[c.id] = round(s * (EYE_HEIGHT - 0.03), 3)
+    return out
 
 
 def storyboard_to_ir(
@@ -214,10 +317,11 @@ def storyboard_to_ir(
         "lighting_preset": LIGHTING[s.time_of_day], "props": [{"tag": p} for p in s.props],
     } for s in sb.scenes]
 
+    heights = eye_heights(sb)
     shots, t = [], 0.0
     where: dict[str, dict[str, tuple[float, float]]] = {}  # scene -> character -> where they last stood
     for i, sh in enumerate(sb.shots):
-        doc = _shot(sh, i, t, where.get(sh.scene_id, {}))
+        doc = _shot(sh, i, t, where.get(sh.scene_id, {}), heights)
         for a in doc["actors"]:
             where.setdefault(sh.scene_id, {})[a["character"]] = (a["mark"][0], a["mark"][1])
         shots.append(doc)

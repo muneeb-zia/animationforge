@@ -69,6 +69,17 @@ class Settings(BaseSettings):
     ollama_fallback_models: str = "phi4-mini,mistral:7b"
     ollama_timeout_seconds: float = 240.0
 
+    # ── Claude (opt-in, paid) ────────────────────────
+    # The story writer on Anthropic's API. Off by default: the free install never spends money. Turn it on with
+    # CLAUDE_ENABLED=true and ANTHROPIC_API_KEY; Ollama and the template stay behind it as automatic fallbacks.
+    # Only the story step uses it; every MCP server stays free and local (and never sees the key).
+    claude_enabled: bool = False
+    anthropic_api_key: str = ""
+    claude_model: str = "claude-opus-5-5"
+    claude_effort: Literal["low", "medium", "high", "xhigh", "max"] = "high"
+    claude_review_passes: int = 1  # director's notes -> revision rounds after the first draft (0 = draft only)
+    claude_timeout_seconds: float = 600.0
+
     # ── Audio ────────────────────────────────────────
     piper_binary: str = ""  # optional path to piper executable
     piper_model_male: str = ""

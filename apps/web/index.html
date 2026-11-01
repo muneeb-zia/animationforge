@@ -100,7 +100,9 @@ async function refreshSys() {
     const hl = await (await fetch("/health")).json(); const p = hl.providers || {}; const box = $("#sys"); box.replaceChildren();
     const chip = (t, c) => box.append(h("span", {class: "chip " + c}, t));
     chip("Renderer", p.procedural2d?.status === "healthy" ? "ok" : "bad");
-    const o = p.ollama?.status; chip(o === "healthy" ? "AI story: Ollama" : "AI story: template", o === "healthy" ? "ok" : "warn");
+    const o = p.ollama?.status, cl = p.claude?.status;
+    chip(cl === "healthy" ? "AI story: Claude" : o === "healthy" ? "AI story: Ollama" : "AI story: template",
+         cl === "healthy" || o === "healthy" ? "ok" : "warn");
     const a = p.local_audio; chip(a?.tts_engine ? "Voice: " + a.tts_engine : "Voice: none", a?.tts_engine ? "ok" : "warn");
     chip("FFmpeg", p.ffmpeg?.status === "healthy" ? "ok" : "bad");
   } catch { $("#sys").replaceChildren(h("span", {class: "chip bad"}, "Server offline")); }

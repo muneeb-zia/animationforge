@@ -385,6 +385,42 @@ that would overrun its time budget stops one good step earlier. City vehicle sho
 the asphalt (`drop=-0.12`) and buried the wheels ("the car was drowning in the road"); ground now stays under the road
 and the sidewalk is a raised kerb with faces. Car bodies: bevelled shoulders, weighted normals, rounded tyres.
 
+## Claude as the Director, and shot grammar (2026-11-01)
+
+The local 4B model could fill the storyboard schema but not direct a film: flat framing, nobody reacting, objects that
+never change hands, plots carried by dialogue. The story step can now use Claude (opt-in, paid), and the storyboard
+gained the one creative lever the engine had no words for — the camera's framing.
+
+    brief ─► ClaudeStoryProvider (forge_gateway/providers/claude.py; registered above Ollama, OFF unless CLAUDE_ENABLED)
+               system: services/story/director.system_prompt — a senior animator's brief: the silent-film test, a hero
+                       object with an arc, acting = reacting, shot grammar, and EXACTLY what this engine can render
+                       (actions with what each looks like, business verbs, accessories, places), + one rendered example.
+                       Cached (cache_control), byte-identical per duration.
+               output: structured outputs (director.storyboard_schema): every enum is the engine's vocabulary
+               thinking: adaptive at CLAUDE_EFFORT (default high); fallbacks: "default" (server-side refusal fallback)
+             ─► coerce_storyboard (unchanged: the same repairs every model gets)
+             ─► services/story/craft.review: deterministic head-of-story notes (lost business, hand-over to someone absent,
+                close-up of someone absent, nothing changes hands, everyone only talks, one framing throughout, opens close,
+                repeated framing, no close-up, flat emotion, long lines, too much talk incl. lines the engine would cut)
+             ─► notes? one revision in the same conversation (append-only: the assistant turn goes back with its thinking
+                blocks; CLAUDE_REVIEW_PASSES), keep the version with fewer notes ─► story gate (human approval, as before)
+    failure (no key / offline / refusal / bad answer) ─► ProviderInvocationError ─► router: Ollama ─► template
+
+    storyboard shot: + shot (wide|two_shot|medium|close_up|over_shoulder), subject, angle (eye|low|high); "" = classic
+    from_storyboard._framed_camera: lens + distance from the subject's own eye height (a child's close-up at a child's
+        eye level), over-the-shoulder behind the listener on the camera side (180-degree rule), moves scaled to distance
+    IR / render spec camera: + frame [ids] — framing.fit_marks fits only those (a close-up no longer pulls back to fit
+        everyone); the Blender camera and the Godot previs both use framing.framed, so the animatic frames like the render
+
+Kept deliberately: a storyboard that names no framing compiles to the byte-identical classic camera (35 mm, 5.5 m, no
+`frame` key), so the goldens, the render cache and every Ollama storyboard are unchanged; the Ollama prompt is not
+changed. The storyboard's emotions now include the 3D face's full set (angry, afraid, thinking were unreachable).
+
+Cost and safety: the only paid component; `cost_tier="paid"`, licence class `paid-api` (allowed with a notice, listed in
+LICENSES.json), estimated cost per story recorded in `models_used` and `story/story_vN_review.json`. The key lives in
+the API process only: MCP servers get an allow-listed environment (`mcp_provider.server_environment`). Tests force
+`CLAUDE_ENABLED=false` (tests/conftest.py) and use a fake client; switched off, the provider never opens a socket.
+
 ## Vehicle locations (2026-10-30)
 
 The road plan is location-independent; `forge_blender_runtime/locations.py` dresses it from data (`LOOKS`): `city`
@@ -481,6 +517,10 @@ not shown in the Godot previs (it draws mannequins).
 | `restyle_frames(frames_uri, control=depth\|lineart)` | `restyle_frames(image_path)` with a **Canny** ControlNet, one frame per call, T2+ | Canny works from any frame; depth/lineart need Blender passes the runtime does not render yet. Node names verified against the real `/object_info`; the ControlNet weights are optional and **the workflow has not been run**. |
 | SD 1.5 single-file fp16 weights | The official 4.27 GB checkpoint (ComfyUI casts to fp16 on the GPU) | No ungated single-file fp16 build from a publisher whose licence we have read. |
 | `forge-llm` MCP server (§10) | Still not built | Phase 3 is images; the story model still runs through the in-process Ollama provider. |
+| Zero-cost providers only (rule C1) | One opt-in paid provider: Claude for `story.generate` (`CLAUDE_ENABLED=false` by default) | The owner asked for it (2026-11-01): the 4B local model is the quality ceiling of the films. Every MCP server stays free/local; the free install is unchanged and still works with no key. |
+| Story model via an MCP server (`forge-llm`, §10) | Claude runs in-process like Ollama (`forge_gateway/providers/claude.py`) | It is one HTTPS call per pass and needs the API key, which MCP servers must never receive. |
+| "Train" the story model on our films | In-context: a Director prompt written from our engine's limits + one rendered example + an automatic review/revision loop | Fine-tuning is not something we can do for Claude; the prompt, schema and review are versioned code and can be improved per film. |
+| anthropic SDK 2.3.0 (latest) | `anthropic==1.11.0`, `jiter==0.17.0` | The dependency rule: no release younger than 30 days (2.3.0 and jiter 0.18.0 were 9 days old). 1.11.0 has structured outputs, adaptive thinking, effort and `fallbacks: "default"` (checked in the installed package). |
 | Servers in `forge_servers/` standalone | They import `core.*` / `services.audio` / `services.render.ffmpeg` | Shared Tier-0 libraries, same distribution; "standalone" means independently runnable, not dependency-free. |
 
 ## Verification status

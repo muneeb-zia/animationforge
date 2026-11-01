@@ -13,14 +13,15 @@ import bpy
 
 from forge_blender_runtime import rig
 from forge_blender_runtime.animate import Baker
-from forge_blender_runtime.framing import SENSOR_MM, fit_marks, horizontal_fov, life  # noqa: F401 (re-exported)
+from forge_blender_runtime.framing import SENSOR_MM, fit_marks, framed, horizontal_fov, life  # noqa: F401
 
 
 def build_camera(scene: bpy.types.Scene, cam_ir: dict, marks: dict[str, tuple], *, fps: float, frames: int,
                  width: int, height: int, collection: bpy.types.Collection, baker: Baker, style: str,
                  seed: int = 0, scales: dict[str, float] | None = None) -> bpy.types.Object:
     lens = float(cam_ir.get("lens_mm", 35.0))
-    keys = fit_marks(sorted(cam_ir["keys"], key=lambda k: k["t"]), marks, lens, width, height)
+    keys = fit_marks(sorted(cam_ir["keys"], key=lambda k: k["t"]), framed(marks, cam_ir.get("frame")), lens,
+                     width, height)
     data = bpy.data.cameras.new("shot_cam")
     data.lens = lens
     data.sensor_width = SENSOR_MM

@@ -101,7 +101,8 @@ def _camera_frames(spec: Mapping[str, Any], frames: int, fps: int, size: tuple[i
     marks = {a["character"]: tuple(a.get("mark", (0.0, 0.0, 0.0))) for a in spec.get("actors", [])}
     cam = spec["camera"]
     lens = float(cam.get("lens_mm", 35.0))
-    keys = framing.fit_marks(sorted(cam["keys"], key=lambda key: key["t"]), marks, lens, size[0], size[1])
+    keys = framing.fit_marks(sorted(cam["keys"], key=lambda key: key["t"]), framing.framed(marks, cam.get("frame")),
+                             lens, size[0], size[1])
     hfov = math.degrees(framing.horizontal_fov(lens, size[0], size[1]))
     seed = len(str(spec.get("id", "")))
     out: list[float] = []

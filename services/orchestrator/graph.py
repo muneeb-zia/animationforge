@@ -166,19 +166,36 @@ async def draft_story(ctx: StageContext) -> None:
     sb = Storyboard.model_validate(result["storyboard"])
     ctx.state.story = sb.model_dump()
     if result.get("model_license"):
-        ctx.state.models_used["story.generate"] = {"model": result["model"], "license": result["model_license"]}
+        ctx.state.models_used["story.generate"] = {"model": result["model"], "license": result["model_license"],
+                                                   **({"cost_usd": result["cost_usd"]} if "cost_usd" in result else {})}
     else:
         ctx.state.models_used.pop("story.generate", None)  # a regenerate may fall back to the template
-    if result.get("_provider") != "ollama":
+    served = result.get("_provider")
+    if served not in ("claude", "ollama"):
         ctx.state.warnings.append(
-            "Story written by the built-in template (Ollama was unavailable) — "
-            "start Ollama and pull the model for a custom story."
+            "Story written by the built-in template (no story model was available) — "
+            "start Ollama and pull the model, or enable Claude, for a custom story."
+        )
+    elif served == "ollama" and _claude_wanted():
+        ctx.state.warnings.append(
+            "Claude was unavailable, so the local Ollama model wrote this story — check ANTHROPIC_API_KEY "
+            "and the network (http://127.0.0.1:8000/health shows the reason)."
         )
     path = ctx.dir / "story" / f"story_v{ver}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
+    if result.get("review") is not None:  # the Director's draft notes, for whoever wonders why the board looks so
+        (ctx.dir / "story" / f"story_v{ver}_review.json").write_text(json.dumps(
+            {"model": result.get("model"), "rounds": result["review"], "usage": result.get("usage"),
+             "cost_usd": result.get("cost_usd")}, indent=2), encoding="utf-8")
     path.write_text(json.dumps(ctx.state.story, indent=2, ensure_ascii=False), encoding="utf-8")
     ctx.state.artifacts["story"] = ctx.asset(
         "story", path, ctx.current_provider or "", ver, model=result.get("model"))
+
+
+def _claude_wanted() -> bool:
+    from core.config import get_settings
+
+    return get_settings().claude_enabled
 
 
 async def approve_story(ctx: StageContext) -> None:

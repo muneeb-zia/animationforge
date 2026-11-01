@@ -50,6 +50,7 @@ The status chips at the top-left of the UI show what is active:
 
 | Chip | Meaning |
 |---|---|
+| **AI story: Claude** (green) | Claude writes your story (optional, paid per story: see `docs/GUIDE_CLAUDE_DIRECTOR.md`). |
 | **AI story: Ollama** (green) | A local LLM writes your story. |
 | **AI story: template** (yellow) | Ollama isn't running; a built-in template story is used. Start Ollama for custom stories. |
 | **Voice: sapi / say / espeak** | Local text-to-speech engine in use. |
@@ -133,6 +134,7 @@ Everything is optional; edit `.env` (created from `.env.example` on first run).
 |---|---|
 | `OLLAMA_MODEL` | Preferred story model. Default `qwen3:4b` (Apache-2.0, fits 4 GB GPUs). |
 | `OLLAMA_FALLBACK_MODELS` | Tried in order if the preferred model isn't pulled. Default `phi4-mini,mistral:7b`. |
+| `CLAUDE_ENABLED`, `ANTHROPIC_API_KEY` | Optional, paid: Claude writes the storyboards (Ollama and the template stay as fallbacks). Off by default; install with `pip install -e .[claude]`. See `docs/GUIDE_CLAUDE_DIRECTOR.md`. |
 | `COMMERCIAL_MODE` | Default `true`: refuses non-commercial / proprietary / unknown-licence models and providers (e.g. `qwen2.5:3b`). See `docs/LICENSING.md`. |
 | `API_KEY` | When set, all `/api` calls need `X-API-Key` (the UI prompts for it). Set this before exposing the server beyond localhost. |
 | `MAX_CONCURRENT_JOBS` | Simultaneous renders (default 1). |

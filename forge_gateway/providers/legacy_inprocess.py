@@ -20,6 +20,7 @@ from forge_gateway.providers.builtin import (
     ProceduralRenderProvider,
     TemplateStoryProvider,
 )
+from forge_gateway.providers.claude import ClaudeStoryProvider
 from forge_gateway.providers.comfyui import ComfyUIMCPProvider
 from forge_gateway.providers.godot import GodotMCPProvider
 from forge_gateway.providers.pinoc import PINOCMCPProvider
@@ -30,7 +31,13 @@ from forge_gateway.registry import MCPRegistry, ProviderScore
 
 def register_legacy(registry: MCPRegistry) -> None:
     """Register the built-in providers. Ollama outranks the template so a real LLM is used when present;
-    the router falls back to the template automatically when it is not."""
+    the router falls back to the template automatically when it is not. Claude (paid) outranks both, but is
+    registered switched off unless the owner opted in (CLAUDE_ENABLED=true): the free install never spends money."""
+    # cost 0.8, not 1.0: paid, but opted into — the ranking must put the better writer first once it is wanted
+    # (0.865 vs Ollama's 0.825); with it off or failing, the router falls through to Ollama, then the template.
+    registry.register(ClaudeStoryProvider(), score=ProviderScore(
+        quality=1.0, speed=0.6, cost=0.8, reliability=0.95, license=0.9, consistency=0.95),
+        enabled=get_settings().claude_enabled)
     registry.register(OllamaStoryProvider(), score=ProviderScore(
         quality=0.9, speed=0.5, reliability=0.8, consistency=0.6))
     registry.register(TemplateStoryProvider(), score=ProviderScore(

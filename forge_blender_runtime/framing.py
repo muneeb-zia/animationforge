@@ -25,6 +25,15 @@ def horizontal_fov(lens_mm: float, width: int, height: int) -> float:
     return 2 * math.atan(SENSOR_MM * width / height / 2 / lens_mm)
 
 
+def framed(marks: Mapping[str, k.Vec], frame: Sequence[str] | None) -> dict[str, k.Vec]:
+    """The marks a camera must fit: those of the characters in *frame* (with their ``<id>~start`` cross marks), or
+    all of them. A close-up names its subject only, so the person it cuts away from may leave the picture."""
+    if not frame:
+        return dict(marks)
+    keep = set(frame)
+    return {name: m for name, m in marks.items() if name.split("~")[0] in keep} or dict(marks)
+
+
 def fit_marks(keys: Sequence[Mapping[str, Any]], marks: Mapping[str, k.Vec], lens_mm: float, width: int,
               height: int) -> list[dict[str, Any]]:
     """Pull each key's camera back along its view axis when the actors would not fit the frame, so the same

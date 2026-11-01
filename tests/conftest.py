@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from collections.abc import AsyncGenerator, AsyncIterator
 from contextlib import asynccontextmanager
@@ -11,6 +12,9 @@ import pytest
 import pytest_asyncio
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+# A test run never spends money, whatever the developer's .env says: the paid story writer (Claude) stays off and the
+# Claude tests use a fake client (tests/unit/test_claude_story.py). Environment variables outrank the .env file.
+os.environ["CLAUDE_ENABLED"] = "false"
 
 
 @asynccontextmanager

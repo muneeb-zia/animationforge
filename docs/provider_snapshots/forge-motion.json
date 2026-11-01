@@ -374,6 +374,22 @@
                 "default": null,
                 "title": "Dof"
               },
+              "frame": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 8,
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Frame"
+              },
               "keys": {
                 "items": {
                   "$ref": "#/$defs/CameraKey"
@@ -1708,6 +1724,22 @@
                 ],
                 "default": null,
                 "title": "Dof"
+              },
+              "frame": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 8,
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Frame"
               },
               "keys": {
                 "items": {
