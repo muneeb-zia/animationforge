@@ -26,7 +26,7 @@ from services.ir.models import AnimationIR, Transform
 from services.motion.vocabulary import ACTION_OF_CLIP, procedural_for
 from services.story.schemas import Storyboard
 
-STYLES_3D = ("pixar_like", "toon", "clay")
+STYLES_3D = ("pixar_like", "toon", "clay", "vinyl_toy")
 IDENTITY_KEYS = ("kind", "primary", "secondary", "accent", "skin", "hair", "hair_style", "accessories", "seed",
                  "name", "age", "build", "gender")
 
@@ -67,6 +67,8 @@ def _camera_doc(shot: Any) -> dict[str, Any]:
     doc = shot.camera.model_dump(mode="json")
     if doc.get("frame") is None:
         doc.pop("frame", None)
+    doc.pop("cuts", None)  # bookkeeping for QC and sound cues; the renderer only needs the keys
+    doc["keys"] = [{k: v for k, v in key.items() if v is not None} for key in doc["keys"]]
     return doc
 
 

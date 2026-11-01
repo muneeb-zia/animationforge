@@ -151,6 +151,8 @@ async def validate_brief(ctx: StageContext) -> None:
     fmt = b.get("format") or "16:9"
     if fmt not in FORMATS:
         raise ValidationError(f"format must be one of {', '.join(FORMATS)}")
+    if fmt == "9:16" and not b.get("style"):  # a vertical film is a kids' Short: the bright vinyl-toy look
+        b["style"] = "vinyl_toy"
     b.update({"brief": text, "duration_seconds": duration, "format": fmt,
               "voice": b.get("voice", True), "music": b.get("music", True)})
     ctx.state.brief = b
@@ -228,6 +230,8 @@ async def _ai_concepts(ctx: StageContext, char: dict[str, Any], variants: list[d
     """
     from services.orchestrator.concepts import apply_palette, concept_seeds, concept_subject
 
+    if _director_mode() or _shorts(ctx):  # MVP 2: 2D concept art is off the path (it never matched the 3D cast)
+        return None
     try:
         res = await ctx.invoke("concept.character", {
             "prompt": concept_subject(char), "style": _style(ctx), "out_path": str(sheet),
@@ -521,6 +525,18 @@ def _compile_3d(ctx: StageContext, tl: dict[str, Any], ver: int) -> None:
     identities = {c["id"]: c["identity"] for c in ctx.state.characters}
     for sh, spec in zip(tl["shots"], shot_specs(ir, tl, identities, project_dir=ctx.dir), strict=True):
         sh["shot3d"] = spec
+    if _shorts(ctx):
+        from services.ir.from_storyboard import _statures
+        from services.ir.shorts import qc_shorts
+
+        sb = Storyboard.model_validate(ctx.state.story)
+        rep = qc_shorts(ir, sb.shots, _statures(sb))
+        ctx.state.render = {**(ctx.state.render or {}), "shorts": {"cuts": rep.cuts, "mean_cut_s": rep.mean_cut,
+                                                                   "findings": rep.findings}}
+        for f in rep.findings[:5]:
+            msg = f"Shorts QC: {f}"
+            if msg not in ctx.state.warnings:
+                ctx.state.warnings.append(msg)
     tl["transitions3d"] = [s.transitions.out for s in ir.shots[:-1]]
 
 
@@ -610,12 +626,15 @@ async def _render_3d(ctx: StageContext, tl: dict[str, Any], *, final: bool, out:
             "crf": 18 if final and not draft else 26, "preset": "medium" if final and not draft else "veryfast"})
     except Exception as exc:
         raise Render3DUnavailable(f"assembly failed: {exc}") from exc
+    await _burn_captions(ctx, tl, Path(out))
     for r in rendered:
         for a in r.get("assets_used") or []:
             ctx.state.models_used[f"asset:{a['id']}"] = {"model": a["id"], "license": a["license"]}
     hits = sum(1 for r in rendered if r.get("_cache") == "hit")
+    shorts = (ctx.state.render or {}).get("shorts")  # the Shorts QC report survives the render bookkeeping
     ctx.state.render = {"engine": "3d", "style": _style(ctx), "shots": len(rendered), "cache_hits": hits,
-                        "rendered": len(rendered) - hits, "stage": "final" if final else "preview"}
+                        "rendered": len(rendered) - hits, "stage": "final" if final else "preview",
+                        **({"shorts": shorts} if shorts else {})}
     return str(res["_provider"])
 
 
@@ -804,9 +823,56 @@ def _fallback_2d(ctx: StageContext, exc: BaseException) -> None:
                               f"Reason: {reason[:200]}")
 
 
+def _shorts(ctx: StageContext) -> bool:
+    """A vertical film is a kids' Short: cut grammar, burned-in captions and the busy stereo soundtrack."""
+    return ctx.state.brief.get("format") == "9:16"
+
+
+def _caption_beats(tl: dict[str, Any]) -> list[dict[str, Any]]:
+    return [{"text": sh["caption"], "start": round(float(sh["start"]) + 0.08, 3),
+             "end": round(float(sh["start"]) + float(sh["duration"]) - 0.02, 3)}
+            for sh in tl["shots"] if str(sh.get("caption") or "").strip()]
+
+
+async def _burn_captions(ctx: StageContext, tl: dict[str, Any], video: Path) -> None:
+    """Shorts: burn the storyboard's captions into *video* (in place). Best effort: a failure keeps the film."""
+    beats = _caption_beats(tl)
+    if not (_shorts(ctx) and beats and video.exists()):
+        return
+    tmp = video.with_name(video.stem + ".captions.mp4")
+    try:
+        await ctx.invoke("captions.burn", {"video": str(video), "captions": beats, "out_path": str(tmp)})
+        tmp.replace(video)
+    except Exception as exc:
+        ctx.state.warnings.append(f"Captions could not be burned in ({str(exc)[:120]}); the film has none.")
+
+
+def _asset_license(asset_id: str) -> dict[str, Any] | None:
+    from core.config import get_settings
+
+    try:
+        man = json.loads((Path(get_settings().asset_library) / "manifest.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    row = next((a for a in man.get("assets", []) if a.get("id") == asset_id), None)
+    return row.get("license") if row else None
+
+
 async def _mix(ctx: StageContext, tl: dict[str, Any], out: Path) -> str:
     clips = [{"path": ln["audio"], "start": sh["start"] + ln["start"]}
              for sh in tl["shots"] for ln in sh["lines"] if ln.get("audio")]
+    if _shorts(ctx):
+        from services.audio.shorts_audio import cues_for
+
+        res = await ctx.invoke("audio.mix_shorts", {
+            "out_path": str(out), "duration": tl["duration"], "voice_clips": clips,
+            "music_mood": (tl.get("music") or {}).get("mood", "playful"),
+            "cues": cues_for(tl["shots"], _caption_beats(tl)), "seed": len(tl["shots"])})
+        music = res.get("music") or (res.get("outputs") or {}).get("music") or {}
+        lic = _asset_license(music.get("asset", "")) if music else None
+        if lic:  # CC-BY tracks need their credit: it goes into LICENSES.json with the film
+            ctx.state.models_used[f"asset:{music['asset']}"] = {"model": music["asset"], "license": lic}
+        return str(res["_provider"])
     res = await ctx.invoke("audio.mix", {
         "out_path": str(out), "duration": tl["duration"],
         "music_path": ctx.state.audio.get("music_path"), "voice_clips": clips})

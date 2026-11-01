@@ -141,7 +141,9 @@
         "duration": 4.13,
         "holding": {},
         "id": "shot_1",
+        "one_take": false,
         "scene_id": "main",
+        "sfx": [],
         "shot": "",
         "subject": ""
       },
@@ -183,7 +185,9 @@
         "duration": 6.88,
         "holding": {},
         "id": "shot_2",
+        "one_take": false,
         "scene_id": "main",
+        "sfx": [],
         "shot": "",
         "subject": ""
       },
@@ -221,7 +225,9 @@
         "duration": 3.99,
         "holding": {},
         "id": "shot_3",
+        "one_take": false,
         "scene_id": "main",
+        "sfx": [],
         "shot": "",
         "subject": ""
       }

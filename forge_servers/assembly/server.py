@@ -1,6 +1,6 @@
 """forge-assembly MCP server (architecture §10): mux, thumbnails, captions, concat/transitions, QC.
 
-Tools: health, mux, thumbnail, build_captions, assemble, qc.
+Tools: health, mux, thumbnail, build_captions, burn_captions, assemble, qc.
 
 NOTE: no ``from __future__ import annotations`` here — the MCP SDK inspects real annotations (see audio).
 """
@@ -10,6 +10,7 @@ import os
 import subprocess
 import time
 from functools import cache
+from pathlib import Path
 from typing import Any
 
 import anyio
@@ -68,6 +69,49 @@ async def mux(video: str, audio: str, out_path: str) -> dict[str, Any]:
     duration = await anyio.to_thread.run_sync(run)
     return envelope({"path": str(out)}, VERSION, {"seconds": round(time.perf_counter() - t0, 3)},
                     path=str(out), duration=duration)
+
+
+FONT = "fonts/LuckiestGuy-Regular.ttf"  # Apache-2.0 (config/assets.yaml: font-luckiest-guy)
+
+
+@app.tool()
+@guard
+async def burn_captions(video: str, captions: list[dict[str, Any]], out_path: str, crf: int = 18) -> dict[str, Any]:
+    """Burn kinetic captions into a film: big bold upper-case words in the top third that pop in (scale overshoot)
+    and fade out with their beat — how a Short tells its story. ``captions``: ``[{"text", "start", "end"}]`` in
+    seconds. The audio is copied unchanged."""
+    from services.render.kinetic_captions import burn
+
+    v = safe_path(video, must_exist=True, argument="video")
+    out = safe_path(out_path, argument="out_path")
+    if not captions or len(captions) > 200:
+        raise invalid("captions must contain between 1 and 200 entries")
+    clean = []
+    for i, c in enumerate(captions):
+        try:
+            start, end, text = float(c["start"]), float(c["end"]), str(c["text"])[:120]
+        except (KeyError, TypeError, ValueError) as exc:
+            raise invalid(f"captions[{i}] needs text, start and end") from exc
+        if not 0 <= start < end:
+            raise invalid(f"captions[{i}]: start must be >= 0 and before end")
+        clean.append({"text": text, "start": start, "end": end})
+    font = Path(os.environ.get("ASSET_LIBRARY", "")) / FONT
+    if not font.is_file():
+        raise ForgeToolError(ErrorCode.ENGINE_UNAVAILABLE,
+                             "caption font missing: run python scripts/fetch_assets.py (font-luckiest-guy)")
+    probe = capture(["-i", str(v)])[1]
+    import re as _re
+
+    m = _re.search(r"Video:.*?(\d{2,5})x(\d{2,5}).*?(\d+(?:\.\d+)?) fps", probe)
+    if not m:
+        raise invalid("could not read the video's size and frame rate")
+    w, h, fps = int(m.group(1)), int(m.group(2)), float(m.group(3))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    t0 = time.perf_counter()
+    info = await anyio.to_thread.run_sync(
+        lambda: burn(v, out, clean, font, ffmpeg=ffmpeg_exe(), width=w, height=h, fps=fps, crf=crf))
+    return envelope({"path": str(out)}, VERSION, {"seconds": round(time.perf_counter() - t0, 3), **info},
+                    path=str(out), duration=probe_duration(str(out)))
 
 
 @app.tool()

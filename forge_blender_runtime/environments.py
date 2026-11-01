@@ -296,6 +296,15 @@ class Kit:
                                      pm.box((0.22, 0.004, 0.012), trs((x, y - 0.111, z + 0.07)), self.m("plastic", accent)),
                                      pm.sphere(0.022, trs((x, y, z + 0.14)), cherry, seg=12, rings=6)))
 
+    def cookie(self, x: float, y: float, z: float) -> None:
+        """A big chocolate-chip cookie, sized to read in a Short (a hand-held hero object, not a crumb)."""
+        dough = self.m("cloth", "#D9A15B")
+        chip = self.m("glossy", "#3B2116")
+        chips = [(0.03, 0.02), (-0.035, 0.025), (0.0, -0.035), (-0.02, -0.01), (0.04, -0.02), (0.012, 0.045)]
+        self.obj("cookie", lambda pm: (pm.cylinder(0.08, 0.078, 0.022, trs((x, y, z + 0.011)), dough, seg=32),
+                                       *[pm.sphere(0.011, trs((x + cx, y + cy, z + 0.022), scale=(1, 1, 0.6)), chip,
+                                                   seg=10, rings=5) for cx, cy in chips]))
+
     def bread(self, x: float, y: float, z: float) -> None:
         crust = self.m("cloth", "#C98B4A")
         self.obj("bread", lambda pm: (pm.box((0.36, 0.24, 0.02), trs((x, y, z + 0.01)), self.m("wood", "#B88A5A"), bevel=0.006),
@@ -452,6 +461,8 @@ def _world(scene: bpy.types.Scene, time_of_day: str, hdri: str | None, interior:
     nt.nodes.clear()
     out = nt.nodes.new("ShaderNodeOutputWorld")
     horizon, zenith = SKY[time_of_day]
+    if style == "vinyl_toy" and time_of_day in ("morning", "day"):  # a saturated cartoon-blue sky
+        horizon, zenith = "#BFE6FF", "#2F8BEA"
     # camera rays: stylised gradient sky
     coord = nt.nodes.new("ShaderNodeTexCoord")
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
@@ -485,6 +496,8 @@ def _world(scene: bpy.types.Scene, time_of_day: str, hdri: str | None, interior:
     strength = {"morning": 0.5, "day": 0.65, "evening": 0.35, "night": 0.05}[time_of_day] * (0.6 if interior else 1.0)
     if style == "toon":
         strength *= 1.4
+    elif style == "vinyl_toy":
+        strength *= 1.6
     light.inputs["Strength"].default_value = strength
     if hdri:
         env = nt.nodes.new("ShaderNodeTexEnvironment")
@@ -518,7 +531,7 @@ NIGHT_INTERIOR = {"key": ("#FFC488", 620), "fill": ("#FFD9AE", 230), "practical"
 
 
 def _lights(time_of_day: str, interior: bool, style: str, collection) -> None:
-    k = 1.25 if style == "toon" else 1.0
+    k = 1.25 if style == "toon" else 1.45 if style == "vinyl_toy" else 1.0  # kids' Shorts are high-key
     kc, kp = KEY[time_of_day]
     fc, fp = FILL[time_of_day]
     rc, rp = RIM[time_of_day]
@@ -526,6 +539,8 @@ def _lights(time_of_day: str, interior: bool, style: str, collection) -> None:
         (kc, kp), (fc, fp) = NIGHT_INTERIOR["key"], NIGHT_INTERIOR["fill"]
         pc, pp = NIGHT_INTERIOR["practical"]
         _point("practical", (0.0, 1.1, 2.3), pc, pp * k, collection)
+    if style == "vinyl_toy":  # a warm sunny key
+        kc = adjust(kc, light=1.0, sat=1.2) if kc else kc
     _area("key", (-3.4, -3.8, 4.4), (0, 0, 1.0), kc, kp * k, 3.0, collection)
     _area("fill", (4.2, -3.2, 2.4), (0, 0, 1.0), fc, fp * k * (1.5 if style == "toon" else 1.0), 4.0, collection)
     _area("rim", (2.2, 3.0, 3.6), (0, 0, 1.2), rc, rp, 1.6, collection)
@@ -903,6 +918,8 @@ def _tabletop(kit: Kit, kind: str, x: float, y: float, z: float, accent: str) ->
         kit.pot(x, y, z)
     elif kind == "cake":
         kit.cake(x, y, z, accent)
+    elif kind == "cookie":
+        kit.cookie(x, y, z)
     elif kind == "bread":
         kit.bread(x, y, z)
     elif kind == "fruit":
@@ -955,6 +972,7 @@ def build_held(kit: Kit, kind: str) -> bpy.types.Object | None:
     builders = {
         "utensil": lambda: kit.utensil(0, 0, 0), "bowl": lambda: kit.bowl(0, 0, 0), "plate": lambda: kit.plate(0, 0, 0),
         "cup": lambda: kit.cup(0, 0, 0), "cake": lambda: kit.cake(0, 0, 0, "#FF6B9D"), "bread": lambda: kit.bread(0, 0, 0),
+        "cookie": lambda: kit.cookie(0, 0, 0),
         "fruit": lambda: kit.fruit(0, 0, 0), "bottle": lambda: kit.bottle(0, 0, 0, "#E8B53C"),
         "box": lambda: kit.box_prop(0, 0, "#FFD166", 0.3), "ball": lambda: kit.ball(0, 0, "#FF6B6B"),
         "phone": lambda: kit.phone(0, 0, 0),

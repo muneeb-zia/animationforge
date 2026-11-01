@@ -40,6 +40,12 @@ capabilities:
     cacheable: true
     path_args: [out_path]
     output_args: [out_path]
+  audio.mix_shorts:
+    tool: mix_shorts
+    timeout_s: 300
+    progress: true
+    path_args: [out_path, "voice_clips.*.path"]
+    output_args: [out_path]
   audio.mix:
     tool: mix
     timeout_s: 300

@@ -35,12 +35,17 @@ def build_camera(scene: bpy.types.Scene, cam_ir: dict, marks: dict[str, tuple], 
     track.target = target
     track.track_axis = "TRACK_NEGATIVE_Z"
     track.up_axis = "UP_Y"
-    if style == "pixar_like":
+    if style in ("pixar_like", "vinyl_toy"):
         data.dof.use_dof = True
         data.dof.focus_object = target
         data.dof.aperture_fstop = 4.0  # soft background, faces stay sharp at these distances
     for k in keys:
         f = 1 + k["t"] * fps
+        if any(key.get("lens_mm") for key in keys):  # Shorts: every cut sets its lens (and a shallower focus up close)
+            ln = float(k.get("lens_mm") or lens)
+            baker.add(data, "lens", 0, f, ln)
+            if style == "vinyl_toy":
+                baker.add(data, "dof.aperture_fstop", 0, f, 1.8 if ln >= 50 else 2.8 if ln >= 40 else 5.6)
         baker.vector(cam, "location", f, k["pos"])
         baker.vector(target, "location", f, rig.target_point(k["look_at"], marks, scales))
     rig_kind = cam_ir.get("rig", "static")

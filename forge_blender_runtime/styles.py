@@ -5,6 +5,9 @@ Presets (architecture §8)
 * ``toon``       — cel shading (Diffuse -> Shader to RGB -> constant ramp -> Emission), inverted-hull
                    outlines, Standard view transform so the palette is reproduced exactly.
 * ``clay``       — rough, slightly desaturated plasticine materials, AgX base contrast.
+* ``vinyl_toy``  — kids' Shorts: glossy vinyl plastic (roughness 0.35 + a light clear coat), colours pushed 25 %
+                   more saturated, AgX "Punchy", motion blur, and a compositor pass with bloom and a saturation lift
+                   (``toy_compositor``). Brighter, warmer lights are set by ``environments``.
 
 Outlines use the inverted-hull technique (Solidify with flipped normals + a back-face-culled black
 material) rather than Line Art: it is renderer-agnostic, costs one modifier, and cannot break across the
@@ -106,6 +109,11 @@ def material(style: str, kind: str, color: str) -> bpy.types.Material:
         mat = _emission(name, color, strength if style != "toon" else max(1.0, strength * 0.5))
     elif style == "toon" and kind not in ("glass",):
         mat = _toon(name, color)
+    elif style == "vinyl_toy" and kind not in ("glass", "eye", "iris", "mouth", "metal"):
+        vinyl = {"skin": 0.42, "hair": 0.38, "cloth": 0.45, "rubber": 0.5, "wood": 0.5, "stone": 0.6,
+                 "foliage": 0.5}.get(kind, 0.35)
+        mat = _principled(name, adjust(color, sat=1.25), Roughness=vinyl, **{"Coat Weight": 0.25,
+                                                                            "Coat Roughness": 0.2})
     else:
         clay = style == "clay"
         c = adjust(color, light=1.05, sat=0.6) if clay else color
@@ -131,6 +139,29 @@ def material(style: str, kind: str, color: str) -> bpy.types.Material:
         mat = _principled(name, c, **presets)
     _CACHE[key] = mat
     return mat
+
+
+def toy_compositor(scene: bpy.types.Scene) -> bool:
+    """The vinyl_toy finish: soft bloom on highlights and a saturation lift. Best effort (False = rendered without)."""
+    try:
+        ng = bpy.data.node_groups.new("toy_look", "CompositorNodeTree")
+        ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+        rl = ng.nodes.new("CompositorNodeRLayers")
+        glare = ng.nodes.new("CompositorNodeGlare")
+        glare.inputs["Type"].default_value = "Bloom"
+        glare.inputs["Threshold"].default_value = 0.9
+        glare.inputs["Strength"].default_value = 0.35
+        glare.inputs["Size"].default_value = 0.6
+        sat = ng.nodes.new("CompositorNodeHueSat")
+        sat.inputs["Saturation"].default_value = 1.12
+        out = ng.nodes.new("NodeGroupOutput")
+        ng.links.new(rl.outputs["Image"], glare.inputs["Image"])
+        ng.links.new(glare.outputs["Image"], sat.inputs["Image"])
+        ng.links.new(sat.outputs["Image"], out.inputs["Image"])
+        scene.compositing_node_group = ng
+        return True
+    except Exception:
+        return False
 
 
 def outline_material() -> bpy.types.Material:
@@ -185,6 +216,9 @@ def configure_render(scene: bpy.types.Scene, *, style: str, quality: str, width:
         vs.look = "None"
     else:
         vs.view_transform = "AgX"
-        vs.look = "AgX - Punchy" if style == "pixar_like" else "AgX - Base Contrast"
+        vs.look = "AgX - Punchy" if style in ("pixar_like", "vinyl_toy") else "AgX - Base Contrast"
+    if style == "vinyl_toy":  # fast action reads as motion, not as a strobe of sharp poses
+        r.use_motion_blur = True
+        r.motion_blur_shutter = 0.4
     vs.exposure = 0.0
     vs.gamma = 1.0

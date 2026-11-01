@@ -119,6 +119,27 @@ deletion belong in the Phase 6 data-handling policy.
 
 The animatic shows mannequins and plain boxes: it contains no third-party art. Its captions are the film's own dialogue.
 
+### Kids' Shorts (Shorts phase 1) and the MVP 2 kit
+
+Every file below is downloaded by `scripts/fetch_assets.py` from `config/assets.yaml`, size- and sha256-pinned,
+and listed in `ASSET_LIBRARY/manifest.json`. The licence was read on each source page on 2026-11-02.
+
+| Asset | Licence | Credit needed |
+|---|---|---|
+| Luckiest Guy font (Astigmatic, Google Fonts) | Apache-2.0 | no (keep the licence with redistributed font files) |
+| Kenney: Music Jingles, UI SFX, Interface Sounds, RPG sounds | CC0-1.0 | no |
+| Boing (Aeva), Boings + Silly sound effects (EZduzziteh), Air whoosh (pyranostudios), 18 random SFX (bart) | CC0-1.0 | no |
+| Children's March Theme (CleytonKauffman), Feel Good Island (HaelDB) | CC0-1.0 | no |
+| Free Crowd Cheering Sounds (Gregor Quendel) | CC-BY-4.0 | **yes** |
+| Curious Critters, Caketown, Circus Dilemma (Matthew Pablo) | CC-BY-3.0 | **yes** |
+| La Spensierata polka loop (Bruno Belotti) | CC-BY-3.0 | **yes** |
+| Quaternius Universal Base Characters, Modular Outfits (Fantasy), Universal Animation Library (free tiers) | CC0-1.0 | no |
+
+CC-BY entries carry "CREDIT REQUIRED" and the author in their `engine` text. When a Short uses one, it is listed in that
+film's `final/LICENSES.json`: put the credit in the video description (e.g. "Music: 'Caketown' by Matthew Pablo,
+CC-BY 3.0, opengameart.org"). Not used, by policy: CC-BY-SA, NC, "free for personal use", Pixabay/YouTube Audio
+Library terms (not one of the allowed licences). FreePD closed in 2025.
+
 ## Known limitations (read before selling anything)
 
 * **Text classification trusts the licence text the model ships with.** Derivative models can carry

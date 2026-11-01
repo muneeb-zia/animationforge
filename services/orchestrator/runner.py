@@ -289,6 +289,7 @@ async def update_story(project_id: str, raw: dict[str, Any]) -> dict[str, Any]:
     sb = coerce_storyboard(raw, duration=float(state.brief["duration_seconds"]),
                            brief_text=str(state.brief.get("brief", "")), brand_colors=brand)
     state.story = sb.model_dump()
+    state.warnings = [w for w in state.warnings if not w.startswith("Director mode:")]  # the director's board is in
     ver = state.versions.get("story", 0) + 1
     state.versions["story"] = ver
     path = project_dir(project_id) / "story" / f"story_v{ver}.json"

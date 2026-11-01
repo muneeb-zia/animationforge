@@ -68,7 +68,7 @@ def build_timeline(
         shots.append({
             "id": sh.id, "scene_id": sh.scene_id, "start": round(cursor, 3), "duration": dur,
             "camera": sh.camera, "beat": sh.beat, "placements": raw["characters"],
-            "lines": lines, "caption": sh.caption,
+            "lines": lines, "caption": sh.caption, "sfx": list(getattr(sh, "sfx", []) or []),
         })
         cursor += dur
     return {

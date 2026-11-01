@@ -207,6 +207,8 @@ def build_shot(job: dict) -> tuple[bpy.types.Scene, int, dict]:
     scene.frame_start, scene.frame_end = 1, frames
     styles.configure_render(scene, style=style, quality=job.get("quality", "final"), width=width, height=height,
                             fps=fps)
+    if style == "vinyl_toy":
+        styles.toy_compositor(scene)
     info = {"frames": frames, "fps": fps, "width": width, "height": height, "style": style,
             "environment": env_info, "accessories_unmapped": cast["accessories_unmapped"],
             "build_seconds": round(time.perf_counter() - t0, 3)}

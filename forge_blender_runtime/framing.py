@@ -16,6 +16,7 @@ from forge_blender_runtime.motion import _noise, smoothstep
 
 SENSOR_MM = 36.0
 MARGIN_M = 0.55  # horizontal breathing room around the outermost actor
+MIN_CAMERA_Z = 0.25  # a camera below this sees the underside of the floor (found as blank frames in the first Short)
 
 
 def horizontal_fov(lens_mm: float, width: int, height: int) -> float:
@@ -40,12 +41,15 @@ def fit_marks(keys: Sequence[Mapping[str, Any]], marks: Mapping[str, k.Vec], len
     storyboard works in 16:9, 1:1 and 9:16 (vertical shrinks the horizontal field of view by 3x)."""
     if not marks:
         return [dict(key) for key in keys]
-    xs = [m[0] for m in marks.values()]
-    half = (max(xs) - min(xs)) / 2 + MARGIN_M
-    cx = (max(xs) + min(xs)) / 2
-    tan = math.tan(horizontal_fov(lens_mm, width, height) / 2)
     out = []
     for key in keys:
+        # A Shorts cut names its own subject and frames where they ARE, letting them walk into the shot: fitting their
+        # start mark too pulled a 2-second close-up back by metres (and, from a low angle, under the floor).
+        fit = ({n: m for n, m in framed(marks, key["frame"]).items() if "~" not in n} or marks) if key.get("frame")             else marks
+        xs = [m[0] for m in fit.values()]
+        half = (max(xs) - min(xs)) / 2 + MARGIN_M
+        cx = (max(xs) + min(xs)) / 2
+        tan = math.tan(horizontal_fov(float(key.get("lens_mm") or lens_mm), width, height) / 2)
         pos = tuple(key["pos"])
         target = rig.target_point(key["look_at"], dict(marks))
         view = k.sub(pos, target)
@@ -53,6 +57,8 @@ def fit_marks(keys: Sequence[Mapping[str, Any]], marks: Mapping[str, k.Vec], len
         need = (half + abs(target[0] - cx)) / tan
         if need > dist:
             pos = k.add(target, k.scale(view, need / dist))
+        if pos[2] < MIN_CAMERA_Z:  # pulled back along a downward axis: stay above the floor, keep the distance
+            pos = (pos[0], pos[1], MIN_CAMERA_Z)
         out.append({**key, "pos": pos})
     return out
 
@@ -74,6 +80,15 @@ def camera_at(keys: Sequence[Mapping[str, Any]], marks: Mapping[str, k.Vec], t: 
     ta, tb = rig.target_point(a["look_at"], dict(marks)), rig.target_point(b["look_at"], dict(marks))
     mix = lambda x, y: k.add(k.scale(x, 1 - u), k.scale(y, u))  # noqa: E731
     return mix(pa, pb), mix(ta, tb)
+
+
+def lens_at(keys: Sequence[Mapping[str, Any]], t: float, default: float) -> float:
+    """The lens in use at *t*: the last key at or before *t* that names one (Shorts cuts change lens)."""
+    lens = default
+    for key in sorted(keys, key=lambda key: key["t"]):
+        if key["t"] <= t + 1e-6 and key.get("lens_mm"):
+            lens = float(key["lens_mm"])
+    return lens
 
 
 def life(rig_kind: str, t: float, seed: int) -> k.Vec:

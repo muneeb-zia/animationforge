@@ -100,6 +100,42 @@
       "name": "build_captions"
     },
     {
+      "description": "Burn kinetic captions into a film: big bold upper-case words in the top third that pop in (scale overshoot)\nand fade out with their beat \u2014 how a Short tells its story. ``captions``: ``[{\"text\", \"start\", \"end\"}]`` in\nseconds. The audio is copied unchanged.",
+      "input_schema": {
+        "properties": {
+          "captions": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Captions",
+            "type": "array"
+          },
+          "crf": {
+            "default": 18,
+            "title": "Crf",
+            "type": "integer"
+          },
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "video": {
+            "title": "Video",
+            "type": "string"
+          }
+        },
+        "required": [
+          "video",
+          "captions",
+          "out_path"
+        ],
+        "title": "burn_captionsArguments",
+        "type": "object"
+      },
+      "name": "burn_captions"
+    },
+    {
       "description": "",
       "input_schema": {
         "properties": {},

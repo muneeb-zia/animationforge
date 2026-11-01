@@ -31,6 +31,11 @@ capabilities:
     timeout_s: 30
     path_args: [out_path]
     output_args: [out_path]
+  captions.burn:
+    tool: burn_captions
+    timeout_s: 900
+    path_args: [video, out_path]
+    output_args: [out_path]
   assemble.film:
     tool: assemble
     timeout_s: 3600

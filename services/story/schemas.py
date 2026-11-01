@@ -106,6 +106,8 @@ class Shot(BaseModel):
     shot: ShotSize = ""     # framing; "" = the classic full-figure shot
     subject: str = ""       # the character a close_up / medium / over_shoulder is about
     angle: Angle = ""       # low = powerful, high = small/vulnerable; "" = eye level
+    one_take: bool = False  # Shorts: hold one camera set-up for the whole shot (the hold is the joke)
+    sfx: list[dict[str, Any]] = Field(default_factory=list)  # the director's sound cues: {"at": s, "tag": "boing"}
     beat: str = ""
     characters: list[Placement] = Field(default_factory=list)
     dialogue: list[DialogueLine] = Field(default_factory=list)
@@ -329,6 +331,9 @@ def coerce_storyboard(
                 duration=min(max(dur, 1.0), 20.0),
                 camera=_enum(sh.get("camera") or sh.get("camera_move"), CAMERAS, "static"),  # type: ignore[arg-type]
                 **_framing(sh, placements),
+                one_take=bool(sh.get("one_take", False)),
+                sfx=[{"at": float(c.get("at", 0)), "tag": str(c["tag"])[:24], "gain": float(c.get("gain", 0.7))}
+                     for c in _list(sh.get("sfx"))[:12] if isinstance(c, dict) and c.get("tag")],
                 beat=beat,
                 characters=placements,
                 dialogue=lines,

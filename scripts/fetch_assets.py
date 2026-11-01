@@ -45,7 +45,7 @@ class AssetSpec(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     id: str
-    kind: Literal["hdri", "character_kit", "motion_library", "animation_pack", "prop", "texture"]
+    kind: Literal["hdri", "character_kit", "motion_library", "animation_pack", "prop", "texture", "font", "sfx", "music"]
     source: Literal["url", "manual"]
     dest: str
     license: LicenseInfo

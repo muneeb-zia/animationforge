@@ -13,7 +13,7 @@ import re
 from collections.abc import Mapping
 from typing import Any
 
-from forge_blender_runtime.rig import EYE_HEIGHT, PROFILE, body_scale
+from forge_blender_runtime.rig import EYE_HEIGHT, HEIGHT, PROFILE, body_scale
 from services.ir.models import AnimationIR
 from services.motion.vocabulary import ACTION_CLIPS
 from services.shot import LINE_GAP, LINE_LEAD_IN, resolution_for
@@ -40,6 +40,8 @@ _TRUCK = 1.5
 
 def _style_preset(style: str) -> str:
     s = style.lower()
+    if re.search(r"vinyl|toy|shorts?\b|kids?\b", s):
+        return "vinyl_toy"
     if re.search(r"storybook|\b2d\b|flat|paper|watercolou?r", s):
         return "storybook2d"
     if re.search(r"\bclay\b|claymation|plasticine", s):
@@ -208,9 +210,28 @@ def _enters(sb_shot: Shot, cid: str) -> bool:
     return any(p.character_id == cid and p.action in ("walk_in", "run_in") for p in sb_shot.characters)
 
 
+SHORTS_MARK_X = {"left": -0.75, "center": 0.0, "right": 0.75}  # 9:16 is narrow: stand closer together
+
+
+def _shorts_camera(sb_shot: Shot, marks: Mapping[str, tuple[float, float]], heights: Mapping[str, float],
+                   statures: Mapping[str, float], lines: list[dict[str, Any]], *, first: bool,
+                   counter: list[int]) -> dict[str, Any]:
+    from services.ir.shorts import plan_cuts, segment_keys
+
+    ends = {i: ln["t"] + estimate_speech_seconds(ln["text"]) for i, ln in enumerate(lines)}
+    segs = plan_cuts(sb_shot, first=first, lines=lines, line_end=ends, counter=counter)
+    keys: list[dict[str, Any]] = []
+    for seg in segs:
+        keys += segment_keys(seg, marks, heights, statures, kit=PROFILE == "kit", size=(720, 1280))
+    return {"lens_mm": keys[0]["lens_mm"], "rig": "dolly", "keys": keys,
+            "cuts": [{"t0": s.t0, "t1": s.t1, "size": s.size, "subject": s.subject, "angle": s.angle, "why": s.why}
+                     for s in segs]}
+
+
 def _shot(sb_shot: Shot, index: int, start: float,
           last: dict[str, tuple[float, float]] | None = None,
-          heights: Mapping[str, float] | None = None) -> dict[str, Any]:
+          heights: Mapping[str, float] | None = None, *, shorts: bool = False,
+          statures: Mapping[str, float] | None = None, counter: list[int] | None = None) -> dict[str, Any]:
     actors = sb_shot.characters
     ids = [p.character_id for p in actors]
     look_at = f"{ids[0]}.head" if len(ids) == 1 else "set.center"
@@ -220,7 +241,7 @@ def _shot(sb_shot: Shot, index: int, start: float,
         lines.append({"character": d.character_id, "text": d.text, "t": round(t, 3)})
         t += estimate_speech_seconds(d.text) + LINE_GAP
 
-    xs = [MARK_X[p.position] for p in actors]
+    xs = [(SHORTS_MARK_X if shorts else MARK_X)[p.position] for p in actors]
     if len(set(xs)) < len(xs):  # never two actors on one spot: fan out in the stated order, MARK_SPACING apart
         order = sorted(range(len(xs)), key=lambda i: (xs[i], i))
         for rank, i in enumerate(order):
@@ -240,7 +261,10 @@ def _shot(sb_shot: Shot, index: int, start: float,
             xs[i] = free[0]
             taken.append(xs[i])
     blocking = _block(sb_shot, xs, known, ys)
-    if sb_shot.shot or sb_shot.angle:
+    if shorts:
+        camera = _shorts_camera(sb_shot, {c: b["mark"] for c, b in blocking.items()}, heights or {},
+                                statures or {}, lines, first=index == 0, counter=counter if counter is not None else [0])
+    elif sb_shot.shot or sb_shot.angle:
         camera = _framed_camera(sb_shot, {c: b["mark"] for c, b in blocking.items()}, heights or {})
     else:  # the classic framing, unchanged since the MVP (goldens; storyboards that name no framing)
         rig, keys = _camera(sb_shot.camera, look_at, sb_shot.duration)
@@ -275,6 +299,15 @@ def _shot(sb_shot: Shot, index: int, start: float,
         "camera": camera, "actors": ir_actors, "dialogue": lines,
         "transitions": {"in": "cut", "out": "cut"},
     }
+
+
+def _statures(sb: Storyboard) -> dict[str, float]:
+    """Standing height of every character in metres (``rig.HEIGHT`` x body scale)."""
+    out = {}
+    for c in sb.characters:
+        plan = body_plan(c.model_dump())
+        out[c.id] = round(body_scale({"kind": c.kind, "age": plan["age"], "gender": plan["gender"]}) * HEIGHT, 3)
+    return out
 
 
 def eye_heights(sb: Storyboard) -> dict[str, float]:
@@ -322,10 +355,14 @@ def storyboard_to_ir(
     } for s in sb.scenes]
 
     heights = eye_heights(sb)
+    shorts = fmt == "9:16"
+    statures = _statures(sb)
+    counter = [0]
     shots, t = [], 0.0
     where: dict[str, dict[str, tuple[float, float]]] = {}  # scene -> character -> where they last stood
     for i, sh in enumerate(sb.shots):
-        doc = _shot(sh, i, t, where.get(sh.scene_id, {}), heights)
+        doc = _shot(sh, i, t, where.get(sh.scene_id, {}), heights, shorts=shorts, statures=statures,
+                    counter=counter)
         for a in doc["actors"]:
             where.setdefault(sh.scene_id, {})[a["character"]] = (a["mark"][0], a["mark"][1])
         shots.append(doc)

@@ -161,6 +161,82 @@
       "name": "mix"
     },
     {
+      "description": "A kids' Short soundtrack in STEREO: a real music bed from the free library chosen by mood (looped to length,\nducked under speech), sound effects on cue (``[{\"tag\", \"start\", \"gain\"}]``: pop, whoosh, boing, ding, cheer,\nfootsteps, jingle, sparkle, slide_up/down, drumroll, splash ...), voices in the middle; normalised to -14 LUFS.\nReturns the music track's asset id (its licence and credit go into the film's LICENSES.json).",
+      "input_schema": {
+        "properties": {
+          "cues": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cues"
+          },
+          "duration": {
+            "title": "Duration",
+            "type": "number"
+          },
+          "music_mood": {
+            "default": "playful",
+            "title": "Music Mood",
+            "type": "string"
+          },
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "seed": {
+            "default": 0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "default": "web",
+            "title": "Target"
+          },
+          "voice_clips": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Voice Clips"
+          }
+        },
+        "required": [
+          "out_path",
+          "duration"
+        ],
+        "title": "mix_shortsArguments",
+        "type": "object"
+      },
+      "name": "mix_shorts"
+    },
+    {
       "description": "Speak *text* into a 44.1 kHz mono WAV at *out_path*.\n\n``voice`` is male/female/neutral or a Kokoro voice id. ``slot``/``speaker`` make the choice stable per\ncharacter. ``rate`` (-10..10) is the MVP's speed knob; ``speed`` overrides it directly.",
       "input_schema": {
         "properties": {

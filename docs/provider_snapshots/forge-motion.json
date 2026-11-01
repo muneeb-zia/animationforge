@@ -322,6 +322,36 @@
           "CameraKey": {
             "additionalProperties": false,
             "properties": {
+              "frame": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 8,
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Frame"
+              },
+              "lens_mm": {
+                "anyOf": [
+                  {
+                    "maximum": 200,
+                    "minimum": 10,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Lens Mm"
+              },
               "look_at": {
                 "pattern": "^([a-z0-9][a-z0-9_\\-]*\\.(head|body|feet)|set\\.center|camera)$",
                 "title": "Look At",
@@ -1152,7 +1182,8 @@
                 "enum": [
                   "pixar_like",
                   "toon",
-                  "clay"
+                  "clay",
+                  "vinyl_toy"
                 ],
                 "title": "Style",
                 "type": "string"
@@ -1673,6 +1704,36 @@
           "CameraKey": {
             "additionalProperties": false,
             "properties": {
+              "frame": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 8,
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Frame"
+              },
+              "lens_mm": {
+                "anyOf": [
+                  {
+                    "maximum": 200,
+                    "minimum": 10,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Lens Mm"
+              },
               "look_at": {
                 "pattern": "^([a-z0-9][a-z0-9_\\-]*\\.(head|body|feet)|set\\.center|camera)$",
                 "title": "Look At",
@@ -2503,7 +2564,8 @@
                 "enum": [
                   "pixar_like",
                   "toon",
-                  "clay"
+                  "clay",
+                  "vinyl_toy"
                 ],
                 "title": "Style",
                 "type": "string"

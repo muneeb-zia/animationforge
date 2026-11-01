@@ -20,10 +20,11 @@ PROP_WORDS: list[tuple[tuple[str, ...], str]] = [
     (("spoon", "ladle", "spatula", "whisk", "fork", "knife", "utensil", "chopsticks"), "utensil"),
     (("frying pan", "pan", "skillet", "wok"), "pan"),
     (("pot", "saucepan", "cauldron", "soup", "stew", "kettle", "teapot"), "pot"),
-    (("cake", "cupcake", "pie", "dessert", "pancake", "cookie", "donut", "doughnut"), "cake"),
+    (("cake", "cupcake", "pie", "dessert", "pancake", "donut", "doughnut"), "cake"),
     (("bread", "loaf", "baguette", "croissant", "sandwich", "burger", "pizza"), "bread"),
     (("fruit", "apple", "banana", "orange", "lemon", "vegetable", "carrot", "tomato", "onion"), "fruit"),
     (("bottle", "jar", "sauce", "ketchup", "wine", "juice", "milk", "oil"), "bottle"),
+    (("cookie", "cookies", "biscuit", "biscuits"), "cookie"),  # after the jar: a "cookie jar" is a jar
     (("box", "crate", "package", "parcel", "gift", "present", "carton"), "box"),
     (("ball", "balloon"), "ball"),
     (("plant", "flower", "fern", "vase"), "plant"),
@@ -42,7 +43,8 @@ PROP_WORDS: list[tuple[tuple[str, ...], str]] = [
 ]
 
 # Small things that stand on a counter or a table rather than on the floor.
-TABLETOP = frozenset({"bowl", "plate", "utensil", "pan", "pot", "cake", "bread", "fruit", "bottle", "cup", "flask"})
+TABLETOP = frozenset({"bowl", "plate", "utensil", "pan", "pot", "cake", "cookie", "bread", "fruit", "bottle", "cup",
+                      "flask"})
 
 
 def _pattern(word: str) -> re.Pattern[str]:

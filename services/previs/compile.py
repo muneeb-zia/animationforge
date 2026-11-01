@@ -103,11 +103,11 @@ def _camera_frames(spec: Mapping[str, Any], frames: int, fps: int, size: tuple[i
     lens = float(cam.get("lens_mm", 35.0))
     keys = framing.fit_marks(sorted(cam["keys"], key=lambda key: key["t"]), framing.framed(marks, cam.get("frame")),
                              lens, size[0], size[1])
-    hfov = math.degrees(framing.horizontal_fov(lens, size[0], size[1]))
     seed = len(str(spec.get("id", "")))
     out: list[float] = []
     for i in range(frames):
         t = i / fps
+        hfov = math.degrees(framing.horizontal_fov(framing.lens_at(keys, t, lens), size[0], size[1]))
         pos, target = framing.camera_at(keys, marks, t)
         target = k.add(target, framing.life(cam.get("rig", "static"), t, seed))
         out += (*k.to_godot(pos), *k.to_godot(target), hfov)

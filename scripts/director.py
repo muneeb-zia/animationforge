@@ -5,7 +5,7 @@ checks it with the story review, puts it in at the story gate, looks at every ga
 single shots straight from the MCP servers, and approves or rejects with notes. Nothing here calls a paid API: the
 director is whoever runs the commands.
 
-    python scripts/director.py new "brief text" --seconds 30 [--name "Title"]   # create, run to the story gate
+    python scripts/director.py new "brief text" --seconds 30 [--name "Title"] [--format 9:16]  # to the story gate
     python scripts/director.py check story.json --seconds 30 [--brief "..."]   # coerce + story review, offline
     python scripts/director.py story <pid> story.json                          # check, put in, approve, run on
     python scripts/director.py look <pid> [characters|scenes|preview|final]    # contact sheet of what is there
@@ -208,7 +208,8 @@ def main() -> None:
     p.add_argument("brief")
     p.add_argument("--seconds", type=float, default=30)
     p.add_argument("--name", default="")
-    p.add_argument("--style", default="pixar_like")
+    p.add_argument("--style", default="")
+    p.add_argument("--format", default="16:9", choices=("16:9", "9:16", "1:1"), help="9:16 = a kids' Short")
     p = sub.add_parser("check")
     p.add_argument("file", type=Path)
     p.add_argument("--seconds", type=float, default=30)
@@ -237,8 +238,10 @@ def main() -> None:
 
     if a.cmd == "new":
         name = a.name or a.brief.split(".")[0][:60]
-        r = api.c.post(f"{api.base}", json={"name": name, "brief": a.brief, "duration_seconds": a.seconds,
-                                            "style": a.style})
+        body = {"name": name, "brief": a.brief, "duration_seconds": a.seconds, "format": a.format}
+        if a.style:
+            body["style"] = a.style
+        r = api.c.post(f"{api.base}", json=body)
         r.raise_for_status()
         pid = r.json()["id"]
         print("project", pid)

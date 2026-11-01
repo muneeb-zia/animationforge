@@ -96,14 +96,17 @@ def test_manual_assets_are_ingested_from_the_inbox_and_source_tiers_are_ignored(
     assert entry["files"] == 2 and ".glb" in entry["formats"] and entry["archive"] == "Kit[Standard].zip"
 
 
-def test_the_shipped_asset_manifest_is_valid_and_all_cc0():
+def test_the_shipped_asset_manifest_is_valid_and_commercially_licensed():
     from pathlib import Path
 
     raw = yaml.safe_load((Path(__file__).resolve().parents[2] / "config" / "assets.yaml").read_text(encoding="utf-8"))
     from scripts.fetch_assets import AssetSpec
 
     specs = [AssetSpec.model_validate(a) for a in raw["assets"]]
-    assert specs and all(s.license.spdx == "CC0-1.0" for s in specs)
+    # CC0 first; Apache-2.0 / OFL fonts; CC-BY only with the credit recorded (it ships in LICENSES.json)
+    assert specs and all(s.license.spdx in ("CC0-1.0", "Apache-2.0", "OFL-1.1") or (
+        s.license.spdx.startswith("CC-BY-") and "-SA" not in s.license.spdx and "-NC" not in s.license.spdx
+        and "CREDIT REQUIRED" in s.license.engine) for s in specs)
     assert all((s.md5 or s.sha256) and s.size_bytes for s in specs if s.source == "url")
     motion = [s for s in specs if s.kind == "motion_library"]
     assert len(motion) == 2 and all(s.source == "url" and s.sha256 and s.archive == "zip" for s in motion)

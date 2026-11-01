@@ -13,7 +13,7 @@ Design notes
 
 from __future__ import annotations
 
-from typing import Annotated, Literal
+from typing import Any, Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
 
@@ -25,7 +25,7 @@ Target = Annotated[str, StringConstraints(pattern=r"^([a-z0-9][a-z0-9_\-]*\.(hea
 Transition = Annotated[str, StringConstraints(pattern=r"^(cut|(dissolve|fade|wipe):\d+(\.\d+)?)$")]
 Vec3 = tuple[float, float, float]
 
-StylePreset = Literal["pixar_like", "toon", "clay", "storybook2d"]
+StylePreset = Literal["pixar_like", "toon", "clay", "storybook2d", "vinyl_toy"]
 Emotion = Literal["neutral", "happy", "sad", "surprised", "excited", "angry", "afraid", "thinking"]
 
 
@@ -157,6 +157,8 @@ class CameraKey(IRModel):
     t: float = Field(ge=0)
     pos: Vec3
     look_at: Target
+    lens_mm: float | None = Field(None, gt=0)  # a cut to another lens (Shorts); None = the camera's lens
+    frame: list[Slug] | None = None            # who this key must fit; None = the camera's frame
 
 
 class DepthOfField(IRModel):
@@ -170,6 +172,7 @@ class Camera(IRModel):
     keys: list[CameraKey] = Field(min_length=1)
     dof: DepthOfField | None = None
     frame: list[Slug] | None = None  # who must stay in the picture (a close-up: its subject); None = every actor
+    cuts: list[dict[str, Any]] | None = None  # Shorts: the camera set-ups covering this shot (QC, sound cues)
 
 
 class ClipTrack(IRModel):

@@ -1,4 +1,11 @@
 {
+  "font-luckiest-guy": "cfbdd68a039f92df51cf3721506af6242e64594c6325fe0bedbeff3fe385d980",
+  "music-caketown": "2de6f79842e2a276c66154ad15cea8e9fa3c229c100f4a388169e599b68da715",
+  "music-childrens-march": "5f3948419dc9b9f15ead808fa2d5da901efd1b806f4369fcd60f45c0501e07fc",
+  "music-circus-dilemma": "bb125bf874467cdb979c61b121c416d14bbd3a9fe33e2963a2e4ca585a41ae13",
+  "music-curious-critters": "f9b62b22db0a4ede471433ab592ddbb4cc2739a0816566424ad7f6821b7ac07a",
+  "music-feel-good-island": "e8e5a246faa95cdb7bb86fa7c62edfc4636749cabe83d158f43bd62c366cdc9d",
+  "music-spensierata-polka": "d33bf53a91500d24d8572c31de84b5e46205d071028a72be3352be6e36d0b1f9",
   "polyhaven-brown_photostudio_02": "469abc5e6035b6c450bae8adbb448f8d1fa7c51d9e384e501516c28352c91b58",
   "polyhaven-kiara_1_dawn": "ee70fb8c8fb3e34566802191d83b299e179ecc392b97639e6c750f66e161c8e2",
   "polyhaven-kloofendal_48d_partly_cloudy_puresky": "fd94c84997b8a3c353b62c2125a9b44e19509956986a126e472684432a02d798",
@@ -10,5 +17,17 @@
   "quaternius-universal-animation-library-2-standard": "ec0e40d6d78fe9aaad59e322f40865a8675c22f0745e291622e54520391a9217",
   "quaternius-universal-animation-library-standard": "18ff1a7215f4852b320203e8aaf02a1578b5c8eef9027fbaedfcedc7b85a3ac2",
   "quaternius-universal-animation-library-v3-standard": "cc73fc4e495b82958207316596317a3f40b9fa38065bde1027937452da537724",
-  "quaternius-universal-base-characters-standard": "fdbf1804c90dfc1ea03e992bff7da2dfd1a79318e13270a660180f9308455f40"
+  "quaternius-universal-base-characters-standard": "fdbf1804c90dfc1ea03e992bff7da2dfd1a79318e13270a660180f9308455f40",
+  "sfx-air-whoosh": "d3fbff5bb78b289af16b2dfa29083f07ef83b0cbaff4514c48dfda16d082b468",
+  "sfx-boing": "b8e00cd266e48ab75fd00564bc743a7427fdd927126ca07624b913e4327ea496",
+  "sfx-boings-bing1": "c09d39344940ff552c87f95b712313536be922c6d4c1ac8abb6ecf3ad049caff",
+  "sfx-boings-bung1": "a2ed9251698dfa9d7ec9952117095da7c0bfd13b3b0ef456382581f711b2ee7f",
+  "sfx-crowd-cheering": "4438762aceadab7bf8c89acaa5009611eefbfcdb2adda78e9c1ee0b2eaffc874",
+  "sfx-kenney-interface": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232",
+  "sfx-kenney-jingles": "be324b6cf26e35c95c2a344569a2470512819d0246cc81328bef3499de3682e5",
+  "sfx-kenney-rpg": "3ae398ad63e293f9c450bda22d5d81c3af69c74df66fc1400f33c012c0bbc231",
+  "sfx-kenney-ui-sfx": "66026b9e39859b85964dbb3ee7a2d1fc46a6a406bb3e97c8b0defee0e25fb369",
+  "sfx-random-sfx-18": "4b5e71b3378a5b46359e0099d0cf52b7e16c56fb7254aabdc9f7592f86b4a8cd",
+  "sfx-silly-bloop": "186737bca0bab79b3477fb21fd0d37c77490dae755707351aaccb144df14febf",
+  "sfx-silly-blung": "310f46f96358f9103fa6940906f2bd9ec3519efd57f9bc9b0280d6c1010a3c4a"
 }

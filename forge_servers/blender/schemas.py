@@ -19,7 +19,7 @@ HexColor = Annotated[str, StringConstraints(pattern=r"^#[0-9A-Fa-f]{6}$")]
 Slug = Annotated[str, StringConstraints(pattern=r"^[a-z0-9][a-z0-9_\-]*$", max_length=64)]
 Target = Annotated[str, StringConstraints(pattern=r"^([a-z0-9][a-z0-9_\-]*\.(head|body|feet)|set\.center|camera)$")]
 Vec3 = tuple[float, float, float]
-Style = Literal["pixar_like", "toon", "clay"]
+Style = Literal["pixar_like", "toon", "clay", "vinyl_toy"]
 Action = Literal[*ACTION_WORDS]  # type: ignore[valid-type]  # the Director's vocabulary (services.motion)
 ProceduralAction = Literal[*PROCEDURAL]  # type: ignore[valid-type]
 MAX_CLIP_FRAMES = 3000
@@ -97,6 +97,8 @@ class CameraKey(BaseModel):
     t: float = Field(ge=0)
     pos: Vec3
     look_at: Target
+    lens_mm: float | None = Field(None, ge=10, le=200)  # Shorts: each cut can change lens
+    frame: list[str] | None = Field(None, max_length=8)
 
 
 class CameraSpec(BaseModel):

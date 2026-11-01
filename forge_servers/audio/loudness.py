@@ -63,13 +63,14 @@ def measure(path: Path) -> dict[str, float | None]:
     return parse_loudness(err)
 
 
-def normalise(src: Path, dst: Path, target: float) -> dict[str, Any]:
-    """Normalise *src* to *target* LUFS into *dst*. Returns what was measured and whether gain was applied."""
+def normalise(src: Path, dst: Path, target: float, channels: int = 1) -> dict[str, Any]:
+    """Normalise *src* to *target* LUFS into *dst* (mono, or stereo for Shorts). Returns what was measured and
+    whether gain was applied."""
     _, err = capture(["-nostats", "-i", str(src), "-af", first_pass_filter(target), "-f", "null", "-"])
     m = parse_loudnorm(err)
     if m is None:  # silent (or unmeasurable): copy through untouched
-        run_ffmpeg(["-i", str(src), "-ar", str(OUTPUT_RATE), "-ac", "1", "-sample_fmt", "s16", str(dst)])
+        run_ffmpeg(["-i", str(src), "-ar", str(OUTPUT_RATE), "-ac", str(channels), "-sample_fmt", "s16", str(dst)])
         return {"normalised": False, "reason": "input is silent or unmeasurable", "input_lufs": None}
-    run_ffmpeg(["-i", str(src), "-af", second_pass_filter(target, m), "-ar", str(OUTPUT_RATE), "-ac", "1",
+    run_ffmpeg(["-i", str(src), "-af", second_pass_filter(target, m), "-ar", str(OUTPUT_RATE), "-ac", str(channels),
                 "-sample_fmt", "s16", str(dst)])
     return {"normalised": True, "input_lufs": m["input_i"], "input_true_peak": m["input_tp"], "target_lufs": target}

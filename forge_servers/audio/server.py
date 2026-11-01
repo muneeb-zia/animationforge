@@ -193,6 +193,65 @@ async def compose_music(out_path: str, duration: float, mood: str = "upbeat", te
 
 @app.tool()
 @guard
+async def mix_shorts(ctx: Context, out_path: str, duration: float, voice_clips: list[dict[str, Any]] | None = None,
+                     music_mood: str = "playful", cues: list[dict[str, Any]] | None = None, seed: int = 0,
+                     target: str | float = "web") -> dict[str, Any]:
+    """A kids' Short soundtrack in STEREO: a real music bed from the free library chosen by mood (looped to length,
+    ducked under speech), sound effects on cue (``[{"tag", "start", "gain"}]``: pop, whoosh, boing, ding, cheer,
+    footsteps, jingle, sparkle, slide_up/down, drumroll, splash ...), voices in the middle; normalised to -14 LUFS.
+    Returns the music track's asset id (its licence and credit go into the film's LICENSES.json)."""
+    from services.audio import shorts_audio as sa
+
+    if not 0.5 <= duration <= 600:
+        raise invalid("duration must be between 0.5 and 600 seconds")
+    lufs = loudness.resolve_target(target)
+    out = safe_path(out_path, argument="out_path")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    library = Path(os.environ.get("ASSET_LIBRARY", ""))
+    voice_paths = []
+    for i, c in enumerate(voice_clips or []):
+        if "path" not in c or "start" not in c:
+            raise invalid(f"voice_clips[{i}] needs 'path' and 'start'")
+        voice_paths.append((safe_path(c["path"], must_exist=True, argument=f"voice_clips.{i}.path"), float(c["start"])))
+    cue_list = []
+    for i, c in enumerate((cues or [])[:400]):
+        try:
+            cue_list.append((str(c["tag"]), float(c["start"]), float(c.get("gain", 0.7))))
+        except (KeyError, TypeError, ValueError) as exc:
+            raise invalid(f"cues[{i}] needs tag and start") from exc
+    await ctx.report_progress(0.1, 1.0, "mixing")
+    ff = ffmpeg_exe()
+
+    def build() -> dict[str, Any]:
+        voice = [(sa.decode(p, ff).mean(axis=1), s) for p, s in voice_paths]
+        picked = sa.pick_music(library, music_mood, seed)
+        bed = sa.music_bed(picked[0], duration, ff) if picked else None
+        effects, used = [], set()
+        for i, (tag, start, gain) in enumerate(cue_list):
+            data, src = sa.sfx_audio(library, tag, ff, seed=i + seed)
+            effects.append((data, start, gain, sa.pan_for(i, start)))
+            used.add(src or f"synth:{tag}")
+        mixed = sa.mix_stereo(duration, voice=voice, music=bed, effects=effects)
+        pre = out.with_name(out.stem + ".premix.wav")
+        try:
+            sa.write_stereo(pre, mixed)
+            info = loudness.normalise(pre, out, lufs, channels=2)
+        finally:
+            pre.unlink(missing_ok=True)
+        info["after"] = loudness.measure(out)
+        info["music"] = {"asset": picked[1], "file": picked[0].name} if picked else None
+        info["effects"] = len(effects)
+        info["sources"] = sorted(used)
+        return info
+
+    info = await anyio.to_thread.run_sync(build)
+    return envelope({"path": str(out), "music": info["music"]}, VERSION,
+                    {"normalised": info["normalised"], "output": info["after"], "target_lufs": lufs,
+                     "effects": info["effects"], "sources": info["sources"][:40]}, path=str(out))
+
+
+@app.tool()
+@guard
 async def mix(ctx: Context, out_path: str, duration: float, voice_clips: list[dict[str, Any]] | None = None,
               music_path: str | None = None, target: str | float = "web", music_gain: float = 0.32,
               duck_gain: float = 0.12) -> dict[str, Any]:

@@ -80,6 +80,186 @@ assets:
     tags: [exterior, night]
     license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven HDRI 'Moonless Golf' (polyhaven.com)"}
 
+  # ── Shorts (kids): caption font, sound effects, music. Licences read on each page (2026-11-02). ──
+  # CC-BY entries carry their credit in `engine`; it ships in every film's LICENSES.json (docs/LICENSING.md).
+  - id: font-luckiest-guy
+    kind: font
+    source: url
+    url: https://github.com/google/fonts/raw/main/apache/luckiestguy/LuckiestGuy-Regular.ttf
+    size_bytes: 73320
+    sha256: cfbdd68a039f92df51cf3721506af6242e64594c6325fe0bedbeff3fe385d980
+    dest: fonts/LuckiestGuy-Regular.ttf
+    tags: [captions, display]
+    license: {class: permissive, spdx: Apache-2.0, engine: "Luckiest Guy by Astigmatic (Google Fonts)"}
+  - id: sfx-kenney-jingles
+    kind: sfx
+    source: url
+    url: https://opengameart.org/sites/default/files/jingleSounds_Kenney.zip
+    size_bytes: 1089319
+    sha256: be324b6cf26e35c95c2a344569a2470512819d0246cc81328bef3499de3682e5
+    archive: zip
+    dest: audio/sfx/kenney-jingles/
+    tags: [jingle, stinger]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Kenney 'Music Jingles' (opengameart.org/content/85-short-music-jingles)"}
+  - id: sfx-kenney-ui-sfx
+    kind: sfx
+    source: url
+    url: https://opengameart.org/sites/default/files/UI_SFX_Set.zip
+    size_bytes: 1425902
+    sha256: 66026b9e39859b85964dbb3ee7a2d1fc46a6a406bb3e97c8b0defee0e25fb369
+    archive: zip
+    dest: audio/sfx/kenney-ui-sfx/
+    tags: [click, pop, switch]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Kenney 'UI SFX' (opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks)"}
+  - id: sfx-kenney-interface
+    kind: sfx
+    source: url
+    url: https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip
+    size_bytes: 834536
+    sha256: f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232
+    archive: zip
+    dest: audio/sfx/kenney-interface/
+    tags: [pop, ding, error, confirm]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Kenney 'Interface Sounds' (opengameart.org/content/interface-sounds)"}
+  - id: sfx-kenney-rpg
+    kind: sfx
+    source: url
+    url: https://opengameart.org/sites/default/files/RPGsounds_Kenney.zip
+    size_bytes: 690952
+    sha256: 3ae398ad63e293f9c450bda22d5d81c3af69c74df66fc1400f33c012c0bbc231
+    archive: zip
+    dest: audio/sfx/kenney-rpg/
+    tags: [footsteps, cloth, door, coins]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Kenney 'RPG sound effects' (opengameart.org/content/50-rpg-sound-effects)"}
+  - id: sfx-random-sfx-18
+    kind: sfx
+    source: url
+    url: https://opengameart.org/sites/default/files/sound_effects.zip
+    size_bytes: 1832683
+    sha256: 4b5e71b3378a5b46359e0099d0cf52b7e16c56fb7254aabdc9f7592f86b4a8cd
+    archive: zip
+    dest: audio/sfx/random-sfx-18/
+    tags: [whoosh, game]
+    license: {class: permissive, spdx: CC0-1.0, engine: "bart, '18 random video game sound effects' (opengameart.org)"}
+  - id: sfx-boing
+    kind: sfx
+    source: url
+    url: https://opengameart.org/sites/default/files/boing.ogg
+    size_bytes: 71835
+    sha256: b8e00cd266e48ab75fd00564bc743a7427fdd927126ca07624b913e4327ea496
+    dest: audio/sfx/boing/boing.ogg
+    tags: [boing]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Aeva, 'Boing' (opengameart.org/content/boing)"}
+  - id: sfx-boings-bing1
+    kind: sfx
+    source: url
+    url: https://opengameart.org/sites/default/files/bing_01_0.mp3
+    size_bytes: 6076
+    sha256: c09d39344940ff552c87f95b712313536be922c6d4c1ac8abb6ecf3ad049caff
+    dest: audio/sfx/boings/bing_01.mp3
+    tags: [boing, bounce]
+    license: {class: permissive, spdx: CC0-1.0, engine: "EZduzziteh, 'Boings' (opengameart.org)"}
+  - id: sfx-boings-bung1
+    kind: sfx
+    source: url
+    url: https://opengameart.org/sites/default/files/bung_01.mp3
+    size_bytes: 7224
+    sha256: a2ed9251698dfa9d7ec9952117095da7c0bfd13b3b0ef456382581f711b2ee7f
+    dest: audio/sfx/boings/bung_01.mp3
+    tags: [boing, bounce]
+    license: {class: permissive, spdx: CC0-1.0, engine: "EZduzziteh, 'Boings' (opengameart.org)"}
+  - id: sfx-silly-bloop
+    kind: sfx
+    source: url
+    url: https://opengameart.org/sites/default/files/bloop.mp3
+    size_bytes: 4902
+    sha256: 186737bca0bab79b3477fb21fd0d37c77490dae755707351aaccb144df14febf
+    dest: audio/sfx/silly/bloop.mp3
+    tags: [pop, silly]
+    license: {class: permissive, spdx: CC0-1.0, engine: "EZduzziteh, 'Silly sound effects' (opengameart.org)"}
+  - id: sfx-silly-blung
+    kind: sfx
+    source: url
+    url: https://opengameart.org/sites/default/files/blung_0.mp3
+    size_bytes: 4695
+    sha256: 310f46f96358f9103fa6940906f2bd9ec3519efd57f9bc9b0280d6c1010a3c4a
+    dest: audio/sfx/silly/blung.mp3
+    tags: [silly, boing]
+    license: {class: permissive, spdx: CC0-1.0, engine: "EZduzziteh, 'Silly sound effects' (opengameart.org)"}
+  - id: sfx-air-whoosh
+    kind: sfx
+    source: url
+    url: https://opengameart.org/sites/default/files/whoosh2_0.wav
+    size_bytes: 925662
+    sha256: d3fbff5bb78b289af16b2dfa29083f07ef83b0cbaff4514c48dfda16d082b468
+    dest: audio/sfx/whoosh/whoosh2.wav
+    tags: [whoosh]
+    license: {class: permissive, spdx: CC0-1.0, engine: "pyranostudios, 'Air whoosh' (opengameart.org)"}
+  - id: sfx-crowd-cheering
+    kind: sfx
+    source: url
+    url: https://opengameart.org/sites/default/files/gregor_quendel_-_free_crowd_cheering_sounds_-_mp3.zip
+    size_bytes: 19559168
+    sha256: 4438762aceadab7bf8c89acaa5009611eefbfcdb2adda78e9c1ee0b2eaffc874
+    archive: zip
+    dest: audio/sfx/cheering/
+    tags: [cheer, crowd]
+    license: {class: permissive, spdx: CC-BY-4.0, engine: "Gregor Quendel, 'Free Crowd Cheering Sounds' (opengameart.org) - CREDIT REQUIRED"}
+  - id: music-childrens-march
+    kind: music
+    source: url
+    url: https://opengameart.org/sites/default/files/Children%27s%20March%20Theme.mp3
+    size_bytes: 2562218
+    sha256: 5f3948419dc9b9f15ead808fa2d5da901efd1b806f4369fcd60f45c0501e07fc
+    dest: audio/music/childrens_march.mp3
+    tags: [upbeat, playful]
+    license: {class: permissive, spdx: CC0-1.0, engine: "CleytonKauffman, 'Children's March Theme' (opengameart.org)"}
+  - id: music-feel-good-island
+    kind: music
+    source: url
+    url: https://opengameart.org/sites/default/files/island_0.ogg
+    size_bytes: 1648129
+    sha256: e8e5a246faa95cdb7bb86fa7c62edfc4636749cabe83d158f43bd62c366cdc9d
+    dest: audio/music/feel_good_island.ogg
+    tags: [calm, upbeat]
+    license: {class: permissive, spdx: CC0-1.0, engine: "HaelDB, 'Feel Good Island' (opengameart.org)"}
+  - id: music-curious-critters
+    kind: music
+    source: url
+    url: https://opengameart.org/sites/default/files/Curious%20Critters%20%28Extended%20Version%29%201.mp3
+    size_bytes: 8680072
+    sha256: f9b62b22db0a4ede471433ab592ddbb4cc2739a0816566424ad7f6821b7ac07a
+    dest: audio/music/curious_critters.mp3
+    tags: [mysterious, playful]
+    license: {class: permissive, spdx: CC-BY-3.0, engine: "Matthew Pablo, 'Curious Critters' (opengameart.org) - CREDIT REQUIRED"}
+  - id: music-caketown
+    kind: music
+    source: url
+    url: https://opengameart.org/sites/default/files/Caketown%201.mp3
+    size_bytes: 4270231
+    sha256: 2de6f79842e2a276c66154ad15cea8e9fa3c229c100f4a388169e599b68da715
+    dest: audio/music/caketown.mp3
+    tags: [playful, calm]
+    license: {class: permissive, spdx: CC-BY-3.0, engine: "Matthew Pablo, 'Caketown (Cute/Playful)' (opengameart.org) - CREDIT REQUIRED"}
+  - id: music-spensierata-polka
+    kind: music
+    source: url
+    url: https://opengameart.org/sites/default/files/Bruno_Belotti_-_La_Spensierata__Polka_Loop.ogg
+    size_bytes: 6629566
+    sha256: d33bf53a91500d24d8572c31de84b5e46205d071028a72be3352be6e36d0b1f9
+    dest: audio/music/la_spensierata_polka.ogg
+    tags: [upbeat, playful]
+    license: {class: permissive, spdx: CC-BY-3.0, engine: "Bruno Belotti, 'La Spensierata (Polka Loop)' (opengameart.org) - CREDIT REQUIRED"}
+  - id: music-circus-dilemma
+    kind: music
+    source: url
+    url: https://opengameart.org/sites/default/files/Circus%20Dilemma.mp3
+    size_bytes: 3403134
+    sha256: bb125bf874467cdb979c61b121c416d14bbd3a9fe33e2963a2e4ca585a41ae13
+    dest: audio/music/circus_dilemma.mp3
+    tags: [dramatic, playful]
+    license: {class: permissive, spdx: CC-BY-3.0, engine: "Matthew Pablo, 'Circus Dilemma' (opengameart.org) - CREDIT REQUIRED"}
+
   # ── Characters & motion (Quaternius, CC0; itch.io offers only an interactive "name your price" page) ──
   - id: quaternius-universal-base-characters-standard
     kind: character_kit
