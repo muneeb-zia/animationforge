@@ -115,3 +115,23 @@ to the built-in template, and a warning says why. A film is always made.
   verification status in `ARCHITECTURE.md`).
 * **UNVERIFIED:** a real Claude story. It needs your API key. The first run will show the real quality, speed and cost.
   Please review that film critically. The review notes in `story_v1_review.json` are the place to start tuning.
+
+## 6. Director mode: Claude directs from a chat, with no API key
+
+The API is billed separately from a Claude subscription. Until the product needs Claude to run unattended, the same
+directing can happen in a Claude Code session: you give the brief, and Claude drives the pipeline gate by gate with
+`scripts/director.py`, while every MCP server does the work locally and for free:
+
+| Step | Command | Which server does the work |
+|---|---|---|
+| Start, run to the story gate | `director.py new "brief" --seconds 30` | orchestrator |
+| Storyboard written to the director's brief, then the story review | `director.py check story.json` | (offline) |
+| Put the storyboard in and run on | `director.py story <pid> story.json` | forge-comfy (concepts), forge-blender |
+| Look at the characters / scenes / preview / final | `director.py look <pid> [what]` | (files) |
+| Check single shots with today's code | `director.py stills <pid> 3,4` | forge-motion (plan + foot QC), forge-blender (stills) |
+| Pick a character option, approve, reject with notes | `select` / `approve` / `reject` | orchestrator |
+
+The important part is `look` and `stills` at the preview gate. Every serious flaw this project has had (a missing bowl,
+a sinking car, cropped close-ups) was visible only in the frames, and catching it here costs seconds instead of a
+25-minute final render. Example: the first close-ups cropped the characters' heads (our cartoon heads are large); a
+`stills` check found it and the distances were corrected before any other film used them.
