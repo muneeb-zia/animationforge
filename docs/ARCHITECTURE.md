@@ -421,6 +421,19 @@ LICENSES.json), estimated cost per story recorded in `models_used` and `story/st
 the API process only: MCP servers get an allow-listed environment (`mcp_provider.server_environment`). Tests force
 `CLAUDE_ENABLED=false` (tests/conftest.py) and use a fake client; switched off, the provider never opens a socket.
 
+## MVP 2: kit characters and director mode (2026-11-02)
+
+Plain-language walkthrough: `docs/GUIDE_MVP2.md`.
+
+    STORY_MODE=director   story step = template placeholder; the director's storyboard comes in at the story gate
+                          (scripts/director.py); object models matched by name; Ollama not enabled; ComfyUI off-path
+    FORGE_SKELETON=kit    rig.PROFILE: our 21 bones with the Quaternius kit's proportions (rig.KIT_SKELETON); the
+                          kinematics, foot contacts, clip library (assets_library/motion_kit) and framing follow it;
+                          the gateway forwards the resolved profile to every MCP server (and Blender inherits it)
+    jobs._cast (kit)      driver armature (invisible, ours) + kit body (kit.py: Quaternius base + outfit + hair,
+                          tinted, our accessories, face shape keys) baked by kitdrive.py from the same foot-locked
+                          poses; kitdrive.bake_face plays the lip-sync / emotion / blink tracks on the kit face
+
 ## Vehicle locations (2026-10-30)
 
 The road plan is location-independent; `forge_blender_runtime/locations.py` dresses it from data (`LOOKS`): `city`
@@ -519,6 +532,8 @@ not shown in the Godot previs (it draws mannequins).
 | `forge-llm` MCP server (§10) | Still not built | Phase 3 is images; the story model still runs through the in-process Ollama provider. |
 | Zero-cost providers only (rule C1) | One opt-in paid provider: Claude for `story.generate` (`CLAUDE_ENABLED=false` by default) | The owner asked for it (2026-11-01): the 4B local model is the quality ceiling of the films. Every MCP server stays free/local; the free install is unchanged and still works with no key. |
 | Story model via an MCP server (`forge-llm`, §10) | Claude runs in-process like Ollama (`forge_gateway/providers/claude.py`) | It is one HTTPS call per pass and needs the API key, which MCP servers must never receive. |
+| Characters from CC0 kits (Quaternius/Kenney) (§6.7, §8) | MVP 2: Quaternius Universal Base Characters + Modular Outfits (free Standard tiers, CC0, manual inbox download) driven from our skeleton; the toy humanoid stays the default profile and the fallback | Driving the kit from our skeleton kept clips, foot lock, business and QC; only the body changed. The free tiers limit variety (2 bodies, 2 outfits). |
+| Characters retarget per render | Two clip libraries, one per skeleton profile, each retargeted once | A clip retargeted for the toy's 0.53 m legs would slide on the kit's 0.885 m legs. |
 | "Train" the story model on our films | In-context: a Director prompt written from our engine's limits + one rendered example + an automatic review/revision loop | Fine-tuning is not something we can do for Claude; the prompt, schema and review are versioned code and can be improved per film. |
 | anthropic SDK 2.3.0 (latest) | `anthropic==1.11.0`, `jiter==0.17.0` | The dependency rule: no release younger than 30 days (2.3.0 and jiter 0.18.0 were 9 days old). 1.11.0 has structured outputs, adaptive thinking, effort and `fallbacks: "default"` (checked in the installed package). |
 | Servers in `forge_servers/` standalone | They import `core.*` / `services.audio` / `services.render.ffmpeg` | Shared Tier-0 libraries, same distribution; "standalone" means independently runnable, not dependency-free. |
