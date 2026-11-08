@@ -157,6 +157,36 @@ Library terms (not one of the allowed licences). FreePD closed in 2025.
   espeak-ng is GPL-3.0-or-later. Isolated in the forge-audio process, but replace it before a commercial launch.
 * This is an engineering control, **not legal advice**.
 
+## Our own art (toy characters)
+
+The toy characters, their painted faces, the stickers, the poses and the playground are all drawn or modelled by our own
+code (`forge_blender_runtime/toon.py`, `services/render/face_atlas.py`, `services/render/stickers.py`,
+`forge_blender_runtime/acting.py`), so they carry no third-party licence. Set props are KayKit by Kay Lousberg (CC0, licence
+file read on 2026-11-02, credit welcome but not required). whisper.cpp and its speech model (MIT) are a checking tool and
+put nothing into a film. The series name and characters
+(`config/series/`) have **not** had a trademark search. Do that before selling them.
+
+OpenMontage (AGPL-3.0) was read for ideas. None of its code or files are in this project, and none may be added: the AGPL
+would oblige us to publish our source.
+
+## Acting voices and scene sound
+
+**Chatterbox** by Resemble AI is MIT, code and weights (read on the Hugging Face model card on 2026-11-03). It runs as its own
+process from `tools/voice`, with its own Python packages, so none of them load into ours. Every clip it makes carries Resemble's
+inaudible PerTh watermark. Each character's reference clip is made from our own Kokoro voices (Apache-2.0), so no real
+person's voice is cloned.
+
+**Ambience recordings** are the CC0 set in `config/assets.yaml` (`amb-*`), from `abetusk/noixer`, whose licence file is CC0-1.0 and
+whose README says each was chosen as CC0 on Freesound. I relied on that statement and did not check each Freesound page.
+A film's `LICENSES.json` lists the ones it used. Room tone, fridge, simmer, clock, wind and every comic effect are synthesised
+in our own code and carry no third-party licence.
+
+## Cars you install yourself
+
+`assets_library/cars/` is not part of the repository or the shipped asset list. A model there stays under its own licence, and its
+`car.json` credit goes into each film's `LICENSES.json`. Those fields are copied as written and nothing checks them, so the
+gate does not vouch for them. A CC-BY model still needs its credit shown, and no model licence covers a carmaker's or a show's rights.
+
 ## Adding a provider
 
 Declare the licence on the class — an undeclared licence is `unknown` and the provider will not enable:

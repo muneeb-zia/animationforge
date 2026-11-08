@@ -77,7 +77,7 @@ class Settings(BaseSettings):
     story_mode: Literal["llm", "director"] = "llm"
     # Which characters animate (MVP 2): toy = the MVP's procedural humanoid; kit = the Quaternius kit characters
     # (scripts/fetch_assets.py installs the free packs from assets/inbox); auto = kit when installed.
-    forge_skeleton: Literal["toy", "kit", "auto"] = "toy"
+    forge_skeleton: Literal["toy", "kit", "toon", "auto"] = "toy"
 
     # ── Claude (opt-in, paid) ────────────────────────
     # The story writer on Anthropic's API. Off by default: the free install never spends money. Turn it on with

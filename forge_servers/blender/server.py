@@ -28,6 +28,7 @@ from mcp.server.mcpserver import Context
 from core.blender import find_blender
 from core.hardware import worker_tier
 from forge_blender_runtime import RUNTIME_VERSION
+from forge_blender_runtime.rig import PROFILE
 from forge_servers.blender import assets, sheets
 from forge_servers.blender.runner import run_job
 from forge_servers.blender.schemas import EnvironmentSpec, Identity, ShotSpec, Style, VehicleSpec
@@ -54,6 +55,10 @@ def version() -> str:
 
 VERSION = version()
 app = make_server("forge-blender", VERSION, "Headless Blender 3D: characters, sets, shots (Eevee).")
+if PROFILE == "toon":  # the painted faces are generated, not downloaded (Blender's Python has no Pillow)
+    from services.render.face_atlas import ensure_atlases
+
+    ensure_atlases(assets.library_root())
 
 
 def _resolution(resolution: list[int]) -> tuple[int, int]:
@@ -66,7 +71,8 @@ def _resolution(resolution: list[int]) -> tuple[int, int]:
 
 
 def _hdri_asset(env: dict) -> dict | None:
-    return assets.pick_hdri(env.get("template", "generic"), env.get("time_of_day", "day"))
+    template = "home" if (env.get("set") or {}).get("walls") else env.get("template", "generic")  # lit like a room
+    return assets.pick_hdri(template, env.get("time_of_day", "day"))
 
 
 def _hdri(env: dict) -> str | None:
@@ -75,9 +81,12 @@ def _hdri(env: dict) -> str | None:
 
 
 def _with_models(env: dict) -> dict:
-    """The runtime environment with the story-object models resolved to installed files (``model_paths``)."""
+    """The runtime environment with the story-object models resolved to installed files (``model_paths``), and a
+    composed set's library props resolved through the index (a request can never name a file itself)."""
     if env.get("models"):
         env["model_paths"], _ = assets.model_paths(env["models"])
+    if env.get("set"):
+        assets.resolve_set(env["set"])
     return env
 
 
@@ -85,7 +94,7 @@ def _assets_used(env: dict) -> list[dict]:
     """Bill of materials for LICENSES.json: every library asset that went into the pixels."""
     pick = _hdri_asset(env)
     used = [{"id": pick["id"], "license": pick["license"]}] if pick else []
-    return used + assets.model_paths(env.get("models") or {})[1]
+    return used + assets.model_paths(env.get("models") or {})[1] + assets.set_assets(env.get("set"))
 
 
 async def _progress(ctx: Context | None, span: tuple[float, float], label: str):
@@ -171,6 +180,13 @@ async def render_vehicle_shot(ctx: Context, vehicle: VehicleSpec, out_path: str,
     out = safe_path(out_path, argument="out_path")
     size = _resolution(resolution or [1280, 720])
     spec = vehicle.runtime()
+    car_credit: list[dict[str, Any]] = []
+    for slot, path_key in (("car_model", "car_model_path"), ("rival_model", "rival_model_path")):
+        if spec.get(slot):
+            spec[path_key], car_cfg = assets.car_model(spec[slot])
+            car_credit.append({"id": f"car-{spec[slot]}", "license": {
+                "class": "permissive", "spdx": car_cfg.get("license", "unknown"), "engine": f"{car_cfg.get('title', spec[slot])} by "
+                f"{car_cfg.get('author', 'unknown')} ({car_cfg.get('url', 'no source recorded')})"}})
     tmp = Path(tempfile.mkdtemp(prefix="forge-vehicle-"))
     try:
         hdri = assets.pick_hdri("street", spec["time_of_day"])
@@ -198,7 +214,7 @@ async def render_vehicle_shot(ctx: Context, vehicle: VehicleSpec, out_path: str,
                    "skid_marks": vinfo.get("skid_marks"), "cameras": vinfo.get("cameras"), "quality": quality}
         return envelope({"path": str(out)}, VERSION, metrics, path=str(out), duration=duration,
                         frames=result["frames"], engine="blender-eevee",
-                        assets_used=[{"id": hdri["id"], "license": hdri["license"]}] if hdri else [])
+                        assets_used=[*([{"id": hdri["id"], "license": hdri["license"]}] if hdri else []), *car_credit])
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

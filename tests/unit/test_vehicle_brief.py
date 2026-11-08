@@ -73,7 +73,7 @@ def test_the_same_words_always_give_the_same_shot_and_different_words_a_differen
     assert a.seed != c.seed
 
 
-@pytest.mark.parametrize(("asked", "got"), [(1, MIN_SECONDS), (2.5, MIN_SECONDS), (45, MAX_SECONDS), (600, MAX_SECONDS)])
+@pytest.mark.parametrize(("asked", "got"), [(1, MIN_SECONDS), (2.5, MIN_SECONDS), (200, MAX_SECONDS), (600, MAX_SECONDS)])
 def test_a_length_outside_the_supported_range_is_changed_and_the_user_is_told(asked, got):
     b = parse("a car drifting", duration_s=asked)
     assert b.duration_s == got and any("was changed" in n for n in b.notes)
@@ -98,7 +98,7 @@ def test_every_parsed_brief_is_a_valid_vehicle_spec():
 
 
 @pytest.mark.parametrize("bad", [
-    {"duration_s": 1}, {"duration_s": 31}, {"color": "red"}, {"body": "tank"}, {"corners": 9}, {"speed": 400},
+    {"duration_s": 1}, {"duration_s": 121}, {"color": "red"}, {"body": "tank"}, {"corners": 9}, {"speed": 400},
     {"camera": "satellite"}, {"time_of_day": "noon"}, {"unknown": 1}, {"seed": -1}, {"drift_angle_deg": 90},
 ])
 def test_the_server_rejects_what_it_cannot_render(bad):

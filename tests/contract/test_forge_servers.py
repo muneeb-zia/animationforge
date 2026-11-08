@@ -161,7 +161,7 @@ async def test_synthesize_writes_a_44k_mono_wav_with_correct_metadata(audio, wor
     (art,) = out["_artifacts"]
     assert art["mime"] == "audio/wav" and art["size"] > 10_000
     assert art["sha256"] == hashlib.sha256(Path(out["path"]).read_bytes()).hexdigest()
-    assert out["provider_version"].startswith("0.1.0+kokoro")
+    assert out["provider_version"].startswith("0.3.0+kokoro")
 
 
 @needs_kokoro

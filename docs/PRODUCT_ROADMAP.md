@@ -85,6 +85,20 @@ resume, versioned checksummed artifacts, provider audit log, API-key auth, web U
 | 2D renderer: draw the new food/kitchen props | The 2D fallback has the kitchen set but draws only the old prop list |
 | Toon look at night: wall lighting blooms into white patches | Existing in every interior set (seen in cafe and kitchen) |
 
+### From the kids' cartoons pass
+
+| Item | Why |
+|---|---|
+| Better child voices: try Chatterbox or F5-TTS (MIT) on 4 GB | Today they are pitched-up adult voices |
+| More sets as data (classroom, beach, shop, zoo) | Seven exist; each new one is a JSON file |
+| Custom story props as data: an egg that hatches, a score card that flips | Sets can be composed, but objects that change during a shot still need code. This is the last big gap against a hand-written script |
+| Camera that follows a running character, over-the-shoulder with a real foreground | Today wide shots hold the whole move |
+| Kenney CC0 prop packs (fetched by hand: the site refuses automated downloads) | Would widen the prop choice further |
+| A persistent spill or mess between shots | A puddle disappears after the shot it falls in, which limits slapstick |
+| Re-voice and re-caption into other languages without a re-render | Captions and stickers are already separate from the render |
+| Reference-video analysis as a pipeline step | OpenMontage's best idea; we did this by hand |
+| Test `gentle` pacing with real children and real analytics | The pace is a judgement call, not a measured result |
+
 ## Known limitations
 - 2D "storybook" looks are stylised cut-outs; 3D looks (default for "pixar/3D cartoon/toon/clay") are rendered in Blender
   with generated characters. They are clean and consistent, not film-studio quality: faces are simple, there is no cloth

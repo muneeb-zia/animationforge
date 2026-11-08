@@ -24,4 +24,6 @@ Layout
 # 0.6.0: story objects as real CC0 library models (open vocabulary), park bushes split, more floor spots.
 # 0.6.1: the story's main object centre stage; characters carry the story's own small objects; car locations.
 # 0.6.2: rooms at night are lamp-lit (warm key/fill, practical over the story objects, cool rim).
-RUNTIME_VERSION = "0.8.0"
+# 0.9.0: toy characters with painted faces (toon profile), cartoon key poses, whole-body squash and stretch.
+# 0.10.0: composed sets (compose), comedy moves (dash, spin, flip, tip), child's-eye camera.
+RUNTIME_VERSION = "0.15.0"

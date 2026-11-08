@@ -15,6 +15,20 @@ from forge_blender_runtime import rig
 from forge_blender_runtime.animate import Baker
 from forge_blender_runtime.framing import SENSOR_MM, fit_marks, framed, horizontal_fov, life  # noqa: F401
 
+REVERSE_RIM = 0.3  # how much of the rim lights is left when the camera looks back from their side
+
+
+def _reverse_angle_lights(keys: list[dict], marks: dict[str, tuple], scales: dict[str, float] | None, fps: float, baker: Baker) -> None:
+    """The lighting goes round with the camera: on a reverse angle the rims (behind the set) would light the faces
+    head-on, cold and pale, and a child's skin would change colour at the cut. The key and fill become the rims then."""
+    lights = [o for o in (bpy.data.objects.get("rim"), bpy.data.objects.get("rim2")) if o is not None and o.type == "LIGHT"]
+    for k in keys if lights else ():
+        pos, aim = k["pos"], rig.target_point(k["look_at"], marks, scales)
+        dx, dy = aim[0] - pos[0], aim[1] - pos[1]
+        reverse = min(1.0, max(0.0, -dy / max(1e-6, (dx * dx + dy * dy) ** 0.5) / 0.5))
+        for o in lights:
+            baker.add(o.data, "energy", 0, 1 + k["t"] * fps, float(o.data.energy) * (1.0 - reverse * (1.0 - REVERSE_RIM)))
+
 
 def build_camera(scene: bpy.types.Scene, cam_ir: dict, marks: dict[str, tuple], *, fps: float, frames: int,
                  width: int, height: int, collection: bpy.types.Collection, baker: Baker, style: str,
@@ -48,6 +62,8 @@ def build_camera(scene: bpy.types.Scene, cam_ir: dict, marks: dict[str, tuple], 
                 baker.add(data, "dof.aperture_fstop", 0, f, 1.8 if ln >= 50 else 2.8 if ln >= 40 else 5.6)
         baker.vector(cam, "location", f, k["pos"])
         baker.vector(target, "location", f, rig.target_point(k["look_at"], marks, scales))
+    if style == "vinyl_toy":
+        _reverse_angle_lights(keys, marks, scales, fps, baker)
     rig_kind = cam_ir.get("rig", "static")
     for i in range(frames):  # life layer on the target, so framing drifts without the camera sliding
         baker.vector(target, "delta_location", 1 + i, life(rig_kind, i / fps, seed))

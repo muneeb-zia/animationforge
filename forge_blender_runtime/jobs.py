@@ -22,14 +22,17 @@ import bpy
 
 from forge_blender_runtime import RUNTIME_VERSION, footlock, kitdrive, motion, rig, styles
 from forge_blender_runtime.animate import Baker, bake_character, pose_static
-from forge_blender_runtime.build import new_collection, reset_scene, trs
+from forge_blender_runtime.build import PartMesh, new_collection, reset_scene, trs
 from forge_blender_runtime.camera import build_camera
 from forge_blender_runtime.cast import framing_marks, make_actor, marks_of, scales_of
+from forge_blender_runtime.contactplan import touch_plan
+from forge_blender_runtime.gags import stage_gags
 from forge_blender_runtime.stagecraft import stage_objects
 from forge_blender_runtime.characters import build_character, yaw_matrix
 from forge_blender_runtime.environments import (Kit, build_environment, build_held, build_held_model, holdable,
                                                 set_layout)
 from forge_blender_runtime.ingest import job_ingest_motion
+from forge_blender_runtime.toon import set_static_face
 from forge_blender_runtime.kit import build_kit_character
 from forge_blender_runtime.kitplan import CLIPS as KIT_CLIPS
 from forge_blender_runtime.kitplan import kit_installed, plan_kit
@@ -99,6 +102,13 @@ def _cast(spec: dict, scene: bpy.types.Scene, style: str, frames: int, fps: floa
     info = {"accessories_unmapped": {}}
     poses, holds = {}, {}
     handled = {o["name"] for o in spec.get("objects", [])}
+    toon_cast = rig.PROFILE == "toon"
+    solved: dict[str, Any] = {}
+    if toon_cast:  # everyone's motion first: hands reach for each other, and nobody can be finished alone
+        solved, contact = contact_plan(spec, fps, frames)
+        info["contact"] = {"cleared": contact.cleared_frames, "unreached": contact.unreached}
+        for line in contact.unreached:
+            print(f"[forge] {spec.get('id')}: {line}")
     for a in spec.get("actors", []):
         cid = a["character"]
         ident = spec["characters"][cid]
@@ -116,7 +126,7 @@ def _cast(spec: dict, scene: bpy.types.Scene, style: str, frames: int, fps: floa
         if not a.get("holds") and not (a.get("business") or {}).get("object") in handled:
             info.setdefault("held", {})[cid] = _give_prop(spec, a, r, style, col)
         actor = make_actor(spec, a, duration=frames / fps, kind=r.kind)
-        poses[cid] = footlock.track(actor, fps=fps, frames=frames)
+        poses[cid] = solved[cid] if cid in solved else footlock.track(actor, fps=fps, frames=frames)
         holds[cid] = a.get("holds", [])
         bake_character(baker, r, actor, frames=frames, fps=fps, lines=own, emotion=a.get("emotion", "neutral"),
                        poses=poses[cid])
@@ -129,7 +139,14 @@ def _cast(spec: dict, scene: bpy.types.Scene, style: str, frames: int, fps: floa
     if spec.get("objects"):
         info["objects"] = stage_objects(spec, poses=poses, scales=scales_of(spec), holds=holds, style=style,
                                         collection=col, baker=baker, fps=fps, frames=frames)
+    if spec.get("gags") or spec.get("weather"):
+        info["gags"] = stage_gags(spec, poses=poses, scales=scales_of(spec), style=style, collection=col, baker=baker,
+                                  fps=fps, frames=frames)
     return {"marks": marks, **info}
+
+
+def contact_plan(spec: dict, fps: float, frames: int) -> tuple[dict[str, Any], Any]:
+    return touch_plan(spec, fps, frames)
 
 
 def _library() -> Path:
@@ -208,7 +225,7 @@ def build_shot(job: dict) -> tuple[bpy.types.Scene, int, dict]:
     styles.configure_render(scene, style=style, quality=job.get("quality", "final"), width=width, height=height,
                             fps=fps)
     if style == "vinyl_toy":
-        styles.toy_compositor(scene)
+        styles.toy_compositor(scene, night=env.get("time_of_day") == "night")
     info = {"frames": frames, "fps": fps, "width": width, "height": height, "style": style,
             "environment": env_info, "accessories_unmapped": cast["accessories_unmapped"],
             "build_seconds": round(time.perf_counter() - t0, 3)}
@@ -223,7 +240,12 @@ def _render_scene(job: dict, scene: bpy.types.Scene, frames: int, info: dict) ->
         os.makedirs(os.path.dirname(job["blend_path"]), exist_ok=True)
         bpy.ops.wm.save_as_mainfile(filepath=job["blend_path"], copy=True)
     t0 = time.perf_counter()
-    if job.get("still_path"):
+    if job.get("still_times"):  # several moments of one shot from one build: seconds instead of minutes
+        for t, path in job["still_times"]:
+            scene.frame_set(min(frames, 1 + int(round(float(t) * info["fps"]))))
+            _render_still(scene, path)
+        info["still_paths"] = [p for _, p in job["still_times"]]
+    elif job.get("still_path"):
         t = float(job.get("t", 0.0))
         scene.frame_set(min(frames, 1 + int(round(t * info["fps"]))))
         _render_still(scene, job["still_path"])
@@ -324,6 +346,100 @@ def job_expressions(job: dict) -> dict:
     return {"paths": out}
 
 
+def job_casting(job: dict) -> dict:
+    """The series' casting sheet material: a line-up, then front / three-quarter / side views and close-ups of each
+    character's expressions. Stills go to ``out_dir``; ``scripts/casting.py`` lays them out."""
+    style = job.get("style", "vinyl_toy")
+    idents = job["identities"]
+    scene = _fresh(style)
+    col = new_collection("cast")
+    spacing = float(job.get("spacing", 1.45))
+    rigs = []
+    for i, ident in enumerate(idents):
+        r = build_character(dict(ident), style, col)
+        x = (i - (len(idents) - 1) / 2) * spacing
+        actor = motion.Actor(id=r.id, mark=(x, 0.0, 0.0), kind=r.kind, seed=int(ident.get("seed", 0)),
+                             scale=rig.body_scale(ident))
+        pose_static(r, actor, 1.0, "happy")
+        rigs.append((r, x, ident))
+    _studio(scene, job.get("backdrop", "#FFD166"), style,
+            {"lens_mm": 42, "keys": [{"t": 0, "pos": (0.0, -8.0, 1.3), "look_at": "set.center"}]}, 1600, 800)
+    cam, target = scene.camera, bpy.data.objects["cam_target"]
+    for o in list(new_collection("backdrop_probe").objects):
+        bpy.data.objects.remove(o)
+    for coll in bpy.data.collections:
+        if coll.name.startswith("set"):
+            for o in coll.objects:
+                if o.type == "MESH":
+                    o.hide_render = True
+    world = bpy.data.worlds.new("casting")
+    world.use_nodes = True
+    world.node_tree.nodes["Background"].inputs[0].default_value = (0.5, 0.82, 1.0, 1.0)
+    world.node_tree.nodes["Background"].inputs[1].default_value = 1.7
+    scene.world = world
+    floor = PartMesh()
+    floor.box((80.0, 80.0, 0.02), trs((0, 0, -0.01)), styles.material(style, "stone", "#FFD86B"))
+    floor.to_object("casting_floor", col)
+    cam.animation_data_clear()
+    cam.data.animation_data_clear()
+    target.animation_data_clear()
+    cam.data.dof.use_dof = False
+    out = Path(job["out_dir"])
+    out.mkdir(parents=True, exist_ok=True)
+    if job.get("poses"):  # the pose library on one character: hide the others, one still per pose
+        r, x, ident = rigs[0]
+        for other, _, _ in rigs[1:]:
+            other.body.hide_render = True
+        h = rig.HEIGHT * rig.body_scale(ident)
+        scene.render.resolution_x, scene.render.resolution_y = 300, 400
+        cam.data.lens = 50
+        cam.location = (x + 0.45, -max(2.4, h * 2.8), h * 0.62)
+        target.location = (x, 0.0, h * 0.55)
+        target.delta_location = (0.0, 0.0, 0.0)
+        scene.frame_set(1)
+        out = Path(job["out_dir"])
+        out.mkdir(parents=True, exist_ok=True)
+        files = {}
+        for name in job["poses"]:
+            actor = motion.Actor(id=r.id, mark=(x, 0.0, 0.0), kind=r.kind, seed=int(ident.get("seed", 0)),
+                                 scale=rig.body_scale(ident), acting=[{"t": 0.0, "pose": name, "speed": "snappy"}])
+            pose_static(r, actor, 1.5, "happy")
+            scene.frame_set(1)
+            files[name] = str(out / f"pose_{name}.png")
+            _render_still(scene, files[name])
+        return {"files": files}
+    width = (len(idents) * spacing + 1.0)
+    cam.location = (0.0, -width * 1.45, 1.05)
+    target.location = (0.0, 0.0, 0.82)
+    target.delta_location = (0.0, 0.0, 0.0)
+    scene.frame_set(1)
+    _render_still(scene, str(out / "lineup.png"))
+    files = {"lineup": str(out / "lineup.png")}
+    for r, x, ident in rigs:
+        h = rig.HEIGHT * rig.body_scale(ident)
+        scene.render.resolution_x, scene.render.resolution_y = 480, 640
+        for view, yaw in (("front", 0.0), ("three_quarter", 38.0), ("side", 90.0), ("back", 180.0)):
+            r.armature.rotation_euler = yaw_matrix(yaw).to_euler()
+            cam.data.lens = 50
+            cam.location = (x, -max(2.2, h * 2.55), h * 0.56)
+            target.location = (x, 0.0, h * 0.52)
+            scene.frame_set(1)
+            files[f"{r.id}_{view}"] = str(out / f"{r.id}_{view}.png")
+            _render_still(scene, files[f"{r.id}_{view}"])
+        r.armature.rotation_euler = yaw_matrix(0.0).to_euler()
+        scene.render.resolution_x, scene.render.resolution_y = 360, 360
+        for emotion in job.get("expressions", []):
+            set_static_face(r, emotion)
+            cam.data.lens = 62
+            cam.location = (x, -max(1.2, h * 1.35), h * 0.84)
+            target.location = (x, 0.0, h * 0.8)
+            scene.frame_set(1)
+            files[f"{r.id}_{emotion}"] = str(out / f"{r.id}_{emotion}.png")
+            _render_still(scene, files[f"{r.id}_{emotion}"])
+        set_static_face(r, "happy")
+    return {"files": files}
+
+
 def job_environment_layout(job: dict) -> dict:
     _fresh("pixar_like")
     return set_layout(job["environment"], new_collection("set"))
@@ -379,7 +495,7 @@ def job_character(job: dict) -> dict:
 
 HANDLERS = {"shot": job_shot, "concept_sheet": job_concept_sheet, "expressions": job_expressions,
             "environment": job_environment, "environment_layout": job_environment_layout, "vehicle": job_vehicle,
-            "character": job_character, "ingest_motion": job_ingest_motion}
+            "character": job_character, "casting": job_casting, "ingest_motion": job_ingest_motion}
 
 
 def run(job: dict) -> dict:

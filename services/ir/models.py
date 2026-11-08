@@ -21,7 +21,8 @@ Slug = Annotated[str, StringConstraints(pattern=r"^[a-z0-9][a-z0-9_\-]*$", max_l
 Uri = Annotated[str, StringConstraints(pattern=r"^(asset|motion|s3)://\S+$")]
 MotionUri = Annotated[str, StringConstraints(pattern=r"^motion://\S+$")]
 HexColor = Annotated[str, StringConstraints(pattern=r"^#[0-9A-Fa-f]{6}$")]
-Target = Annotated[str, StringConstraints(pattern=r"^([a-z0-9][a-z0-9_\-]*\.(head|body|feet)|set\.center)$")]
+Target = Annotated[str, StringConstraints(
+    pattern=r"^([a-z0-9][a-z0-9_\-]*\.(head|body|feet)|set\.(center|high)|at:-?[\d.]+,-?[\d.]+,-?[\d.]+)$")]
 Transition = Annotated[str, StringConstraints(pattern=r"^(cut|(dissolve|fade|wipe):\d+(\.\d+)?)$")]
 Vec3 = tuple[float, float, float]
 
@@ -127,6 +128,7 @@ class Environment(IRModel):
     lighting_preset: str = "neutral_day"
     props: list[Prop] = Field(default_factory=list)
     set_bounds: tuple[Vec3, Vec3] | None = None
+    set: dict[str, Any] | None = None  # a composed set, all in data (forge_blender_runtime.compose)
 
 
 # ── audio ───────────────────────────────────────────────
@@ -159,6 +161,7 @@ class CameraKey(IRModel):
     look_at: Target
     lens_mm: float | None = Field(None, gt=0)  # a cut to another lens (Shorts); None = the camera's lens
     frame: list[Slug] | None = None            # who this key must fit; None = the camera's frame
+    free: bool | None = None                   # a planned move: never re-fitted to the actors
 
 
 class DepthOfField(IRModel):
@@ -206,7 +209,14 @@ class PropTrack(IRModel):
     t: float = Field(0.0, ge=0)
 
 
-Track = Annotated[ClipTrack | GazeTrack | EmotionTrack | PropTrack, Field(discriminator="type")]
+class ActingTrack(IRModel):
+    """Cartoon key poses authored for this shot (``forge_blender_runtime.acting``)."""
+
+    type: Literal["acting"] = "acting"
+    beats: list[dict[str, Any]] = Field(default_factory=list)
+
+
+Track = Annotated[ClipTrack | GazeTrack | EmotionTrack | PropTrack | ActingTrack, Field(discriminator="type")]
 
 
 class Actor(IRModel):
@@ -255,6 +265,8 @@ class Shot(IRModel):
     dialogue: list[DialogueLine] = Field(default_factory=list)
     transitions: Transitions = Field(default_factory=Transitions)
     render: RenderSpec = Field(default_factory=RenderSpec)
+    gags: list[dict[str, Any]] = Field(default_factory=list)  # props that change during a gag (gagplan)
+    weather: str = ""
 
 
 # ── root ────────────────────────────────────────────────

@@ -1,0 +1,693 @@
+{
+ "series": "mimi_and_biscuit",
+ "cast": [
+  "mimi",
+  "leo",
+  "biscuit"
+ ],
+ "title": "The Red Ball",
+ "logline": "Mimi loves her red ball so much she will not let go, until she sees her friend Leo all alone and finds out that sharing makes it twice the fun.",
+ "lesson": "Sharing: when we share, the fun gets bigger. Feeling named out loud: lonely.",
+ "music": {
+  "mood": "playful",
+  "tempo": 112
+ },
+ "scenes": [
+  {
+   "id": "park",
+   "name": "Sunny playground",
+   "description": "A bright sunny park with a slide and a swing",
+   "set": "playground",
+   "time_of_day": "day",
+   "props": [
+    "ball"
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "scene_id": "park",
+   "duration": 4.6,
+   "shot": "wide",
+   "subject": "",
+   "angle": "eye",
+   "camera": "push_in",
+   "one_take": true,
+   "caption": "Mimi's best ball!",
+   "beat": "Mimi bounces with joy in the sunny park while Biscuit wags beside her",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "position": "center",
+     "action": "idle",
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.3,
+       "pose": null,
+       "face": "excited",
+       "hop": 0.3,
+       "speed": "snappy"
+      },
+      {
+       "t": 1.4,
+       "pose": null,
+       "hop": 0.22,
+       "speed": "snappy"
+      },
+      {
+       "t": 2.4,
+       "pose": null,
+       "hop": 0.26,
+       "face": "laugh",
+       "speed": "snappy"
+      }
+     ],
+     "mark": [
+      -0.32,
+      0.0
+     ],
+     "business": "hold",
+     "object": "ball"
+    },
+    {
+     "character_id": "biscuit",
+     "position": "right",
+     "action": "idle",
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.2,
+       "pose": "dance_a",
+       "face": "laugh",
+       "loop": "dance"
+      }
+     ],
+     "mark": [
+      0.48,
+      -0.15
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "This is Mimi. And this is her very best ball!"
+    }
+   ],
+   "fx": [
+    {
+     "at": 1.0,
+     "kind": "sparkle",
+     "on": "mimi",
+     "dx": 0.12,
+     "dy": -0.03,
+     "dur": 1.6
+    }
+   ],
+   "sfx": [
+    {
+     "at": 0.3,
+     "tag": "boing",
+     "gain": 0.5
+    },
+    {
+     "at": 1.4,
+     "tag": "boing",
+     "gain": 0.45
+    },
+    {
+     "at": 2.4,
+     "tag": "boing",
+     "gain": 0.45
+    }
+   ]
+  },
+  {
+   "scene_id": "park",
+   "duration": 3.6,
+   "shot": "medium",
+   "subject": "mimi",
+   "angle": "eye",
+   "camera": "push_in",
+   "one_take": true,
+   "caption": "Mine, mine, mine!",
+   "beat": "Mimi hugs the ball tight with love eyes",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "position": "center",
+     "action": "idle",
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.15,
+       "pose": null,
+       "face": "love",
+       "loop": "sway"
+      }
+     ],
+     "mark": [
+      -0.32,
+      0.0
+     ],
+     "business": "hold",
+     "object": "ball"
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "Mine, mine, mine!"
+    }
+   ],
+   "fx": [
+    {
+     "at": 0.3,
+     "kind": "hearts_burst",
+     "x": 0.5,
+     "y": 0.84,
+     "dur": 1.8
+    },
+    {
+     "at": 1.6,
+     "kind": "heart",
+     "x": 0.84,
+     "y": 0.42,
+     "dur": 1.7
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "scene_id": "park",
+   "duration": 5.0,
+   "shot": "two_shot",
+   "subject": "",
+   "angle": "eye",
+   "camera": "static",
+   "one_take": true,
+   "caption": "Leo is all alone",
+   "beat": "Leo walks slowly in, head down and sad. Mimi stops and looks at him",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "position": "left",
+     "action": "idle",
+     "emotion": "surprised",
+     "acting": [
+      {
+       "t": 1.2,
+       "pose": null,
+       "face": "surprised",
+       "speed": "snappy"
+      },
+      {
+       "t": 3.2,
+       "pose": null,
+       "face": "worried"
+      }
+     ],
+     "mark": [
+      -0.5,
+      0.0
+     ]
+    },
+    {
+     "character_id": "leo",
+     "position": "right",
+     "action": "walk_in",
+     "emotion": "sad",
+     "acting": [
+      {
+       "t": 0.0,
+       "pose": null,
+       "face": "sad"
+      },
+      {
+       "t": 2.6,
+       "pose": "sad_droop",
+       "face": "gloomy",
+       "speed": "slow"
+      }
+     ],
+     "mark": [
+      0.5,
+      0.0
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "But then, Mimi saw Leo. All alone. Leo felt lonely."
+    }
+   ],
+   "fx": [
+    {
+     "at": 3.1,
+     "kind": "thought",
+     "on": "leo",
+     "icon": "ball",
+     "dx": 0.16,
+     "dy": -0.04,
+     "dur": 1.7
+    }
+   ],
+   "sfx": [
+    {
+     "at": 2.8,
+     "tag": "slide_down",
+     "gain": 0.35
+    }
+   ]
+  },
+  {
+   "scene_id": "park",
+   "duration": 2.8,
+   "shot": "close_up",
+   "subject": "leo",
+   "angle": "eye",
+   "camera": "push_in",
+   "one_take": true,
+   "caption": "",
+   "beat": "Leo shyly asks if he can play",
+   "characters": [
+    {
+     "character_id": "leo",
+     "position": "right",
+     "action": "idle",
+     "emotion": "sad",
+     "acting": [
+      {
+       "t": 0.1,
+       "pose": "tummy",
+       "face": "embarrassed",
+       "speed": "slow"
+      }
+     ],
+     "mark": [
+      0.5,
+      0.0
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "leo",
+     "text": "Um... can I play too?"
+    }
+   ],
+   "fx": [],
+   "sfx": []
+  },
+  {
+   "scene_id": "park",
+   "duration": 5.6,
+   "shot": "close_up",
+   "subject": "mimi",
+   "angle": "eye",
+   "camera": "push_in",
+   "one_take": true,
+   "caption": "What would YOU do?",
+   "beat": "Mimi looks at the ball, then at Leo, and thinks hard. The film pauses for the child watching to answer",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "position": "left",
+     "action": "idle",
+     "emotion": "thinking",
+     "acting": [
+      {
+       "t": 0.1,
+       "pose": null,
+       "face": "thinking"
+      },
+      {
+       "t": 2.6,
+       "pose": null,
+       "face": "worried"
+      },
+      {
+       "t": 4.3,
+       "pose": null,
+       "face": "surprised",
+       "speed": "snappy"
+      }
+     ],
+     "mark": [
+      -0.5,
+      0.0
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "Hmm. What would you do?"
+    }
+   ],
+   "fx": [
+    {
+     "at": 0.4,
+     "kind": "question",
+     "x": 0.86,
+     "y": 0.3,
+     "dur": 3.6,
+     "scale": 1.1
+    },
+    {
+     "at": 4.3,
+     "kind": "idea",
+     "x": 0.86,
+     "y": 0.3,
+     "dur": 1.4,
+     "scale": 1.1
+    }
+   ],
+   "sfx": [
+    {
+     "at": 0.5,
+     "tag": "drumroll",
+     "gain": 0.25
+    },
+    {
+     "at": 4.3,
+     "tag": "ding",
+     "gain": 0.7
+    }
+   ]
+  },
+  {
+   "scene_id": "park",
+   "duration": 4.6,
+   "shot": "two_shot",
+   "subject": "",
+   "angle": "eye",
+   "camera": "static",
+   "one_take": true,
+   "caption": "Sharing is caring!",
+   "beat": "Mimi walks over and gives the ball to Leo. Leo cannot believe it",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "position": "left",
+     "action": "idle",
+     "emotion": "happy",
+     "business": "give",
+     "object": "ball",
+     "to": "leo",
+     "acting": [
+      {
+       "t": 0.1,
+       "pose": null,
+       "face": "happy"
+      },
+      {
+       "t": 2.6,
+       "pose": null,
+       "face": "excited"
+      }
+     ],
+     "mark": [
+      -0.5,
+      0.0
+     ]
+    },
+    {
+     "character_id": "leo",
+     "position": "right",
+     "action": "idle",
+     "emotion": "surprised",
+     "acting": [
+      {
+       "t": 0.1,
+       "pose": null,
+       "face": "sad"
+      },
+      {
+       "t": 2.2,
+       "pose": null,
+       "face": "starstruck",
+       "speed": "snappy"
+      }
+     ],
+     "mark": [
+      0.5,
+      0.0
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "Here, Leo! Let's play together!"
+    }
+   ],
+   "fx": [
+    {
+     "at": 2.4,
+     "kind": "stars_burst",
+     "on": "leo",
+     "dx": 0.0,
+     "dy": 0.0,
+     "dur": 1.6
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "scene_id": "park",
+   "duration": 5.2,
+   "shot": "wide",
+   "subject": "",
+   "angle": "low",
+   "camera": "pull_out",
+   "one_take": true,
+   "caption": "Twice the fun!",
+   "beat": "Mimi, Leo and Biscuit jump for joy together",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "position": "left",
+     "action": "idle",
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.2,
+       "pose": "cheer",
+       "face": "laugh",
+       "hop": 0.42,
+       "speed": "snappy"
+      },
+      {
+       "t": 1.45,
+       "pose": "cheer",
+       "hop": 0.42,
+       "speed": "snappy"
+      },
+      {
+       "t": 2.7,
+       "pose": "cheer",
+       "hop": 0.5,
+       "speed": "snappy"
+      }
+     ],
+     "mark": [
+      -0.62,
+      0.0
+     ]
+    },
+    {
+     "character_id": "leo",
+     "position": "center",
+     "action": "idle",
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.4,
+       "pose": null,
+       "face": "laugh",
+       "hop": 0.46,
+       "speed": "snappy"
+      },
+      {
+       "t": 1.65,
+       "pose": null,
+       "hop": 0.46,
+       "speed": "snappy"
+      },
+      {
+       "t": 2.9,
+       "pose": null,
+       "hop": 0.5,
+       "speed": "snappy"
+      }
+     ],
+     "mark": [
+      0.62,
+      0.0
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "position": "right",
+     "action": "idle",
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.1,
+       "pose": "dance_a",
+       "face": "laugh",
+       "loop": "dance"
+      }
+     ],
+     "mark": [
+      0.0,
+      -0.45
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "And guess what? Sharing made it twice the fun!"
+    }
+   ],
+   "fx": [
+    {
+     "at": 0.1,
+     "kind": "confetti",
+     "dur": 5.0
+    },
+    {
+     "at": 1.3,
+     "kind": "counter",
+     "text": "+1 FRIEND!",
+     "x": 0.5,
+     "y": 0.27,
+     "dur": 2.4,
+     "scale": 1.3
+    }
+   ],
+   "sfx": [
+    {
+     "at": 0.2,
+     "tag": "boing",
+     "gain": 0.45
+    },
+    {
+     "at": 1.45,
+     "tag": "boing",
+     "gain": 0.45
+    },
+    {
+     "at": 2.7,
+     "tag": "boing",
+     "gain": 0.5
+    }
+   ]
+  },
+  {
+   "scene_id": "park",
+   "duration": 4.8,
+   "shot": "two_shot",
+   "subject": "",
+   "angle": "eye",
+   "camera": "push_in",
+   "one_take": true,
+   "caption": "Can YOU share today?",
+   "beat": "Mimi and Leo wave at the child watching, Biscuit barks happily",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "position": "left",
+     "action": "idle",
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.2,
+       "pose": "wave",
+       "face": "happy",
+       "loop": "wave",
+       "mirror": false
+      }
+     ],
+     "mark": [
+      -0.62,
+      0.0
+     ],
+     "look": "camera"
+    },
+    {
+     "character_id": "leo",
+     "position": "right",
+     "action": "idle",
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.3,
+       "pose": null,
+       "face": "grin",
+       "loop": "bounce"
+      }
+     ],
+     "mark": [
+      0.62,
+      0.0
+     ],
+     "look": "camera"
+    },
+    {
+     "character_id": "biscuit",
+     "position": "center",
+     "action": "idle",
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 2.6,
+       "pose": "cheer_small",
+       "face": "laugh",
+       "hop": 0.16,
+       "speed": "snappy"
+      }
+     ],
+     "mark": [
+      0.0,
+      -0.3
+     ],
+     "look": "camera"
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "Can you share something today?"
+    },
+    {
+     "character_id": "biscuit",
+     "text": "Woof!"
+    }
+   ],
+   "fx": [
+    {
+     "at": 0.5,
+     "kind": "hearts_burst",
+     "x": 0.5,
+     "y": 0.5,
+     "dur": 2.0
+    },
+    {
+     "at": 2.6,
+     "kind": "word",
+     "text": "WOOF!",
+     "on": "biscuit",
+     "dx": 0.0,
+     "dy": -0.1,
+     "dur": 1.3
+    }
+   ],
+   "sfx": []
+  }
+ ]
+}

@@ -1,0 +1,5270 @@
+{
+ "series": "mimi_and_biscuit",
+ "cast": [
+  "mimi",
+  "papa",
+  "biscuit",
+  "leo",
+  "nana"
+ ],
+ "title": "Goodnight, Little Star",
+ "logline": "A tiny star falls into Mimi's garden, and she promises to get it home. Papa's arms are not high enough, a quilt toss ends in Biscuit's tummy, and at the top of the hill, the hardest part: to send it home, Mimi has to let go of the string.",
+ "lesson": "Sometimes loving something means letting it go, and it is okay to feel sad when you do. Feeling named out loud: sad. A small thing to try tonight: wink at a star. Format: try, fail, try again, and a quiet climax.",
+ "music": {
+  "mood": "lullaby_soft",
+  "tempo": 76
+ },
+ "scenes": [
+  {
+   "id": "garden",
+   "name": "Mimi's garden at night",
+   "description": "A cosy garden at night, a cottage with warm windows, fairy lights, a heart of stars above",
+   "set": "star_garden",
+   "time_of_day": "night",
+   "auto_props": false,
+   "add": [
+    {
+     "kit": "flowers",
+     "at": [
+      2.25,
+      0.1
+     ],
+     "opts": {
+      "spread": 0.45,
+      "n": 9
+     }
+    }
+   ]
+  },
+  {
+   "id": "hill",
+   "name": "The top of the hill",
+   "description": "A hilltop under the whole night sky, the village lights far below",
+   "set": "star_hill",
+   "time_of_day": "night",
+   "auto_props": false
+  },
+  {
+   "id": "home",
+   "name": "The doorstep",
+   "description": "The cottage doorstep on another night",
+   "set": "star_garden",
+   "time_of_day": "night",
+   "auto_props": false
+  }
+ ],
+ "shots": [
+  {
+   "scene_id": "garden",
+   "duration": 8.0,
+   "caption": "Goodnight, Little Star",
+   "caption_dur": 6.6,
+   "beat": "Night. We come down from a heart of stars with one star missing, onto Mimi and Biscuit, seen from behind, looking up",
+   "weather": "fireflies",
+   "music": {
+    "mood": "lullaby_soft"
+   },
+   "setups": [
+    {
+     "at": 0.0,
+     "pos": [
+      0.35,
+      -5.2,
+      0.5
+     ],
+     "to_pos": [
+      -0.5,
+      -3.5,
+      0.5
+     ],
+     "aim": [
+      -0.6,
+      26.0,
+      13.5
+     ],
+     "to_aim": [
+      -0.55,
+      2.0,
+      2.75
+     ],
+     "lens": 24,
+     "to_lens": 21,
+     "ease": "smooth"
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.42,
+      0.0
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "yaw_dur": 0.01,
+       "yaw": 180,
+       "look": [
+        -0.6,
+        26.0,
+        13.5
+       ],
+       "speed": "snappy"
+      },
+      {
+       "t": 4.8,
+       "pose": "point_up",
+       "mirror": false,
+       "speed": "normal"
+      },
+      {
+       "t": 7.0,
+       "pose": null
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      -1.12,
+      0.12
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "yaw_dur": 0.01,
+       "yaw": 180,
+       "look": [
+        -0.6,
+        26.0,
+        13.5
+       ],
+       "speed": "snappy"
+      },
+      {
+       "t": 5.6,
+       "hop": 0.08
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "constellation",
+     "x": -0.6,
+     "y": 26.0,
+     "z": 13.5,
+     "size": 6.2,
+     "n": 13,
+     "missing": 2,
+     "star": 0.5
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "One night, Mimi and Biscuit were counting the stars.",
+     "emotion": "gentle",
+     "at": 0.9
+    },
+    {
+     "character_id": "mimi",
+     "text": "One... two... three...",
+     "emotion": "happy",
+     "at": 4.9
+    }
+   ],
+   "sfx": [
+    {
+     "at": 0.4,
+     "tag": "harp_up",
+     "gain": 0.22
+    }
+   ]
+  },
+  {
+   "scene_id": "garden",
+   "duration": 7.4,
+   "caption": "",
+   "beat": "Reverse on Mimi's face looking up. She sees it: a heart. And a hole. Then one tiny light comes loose and falls",
+   "weather": "fireflies",
+   "music": {
+    "mood": "lullaby_soft"
+   },
+   "setups": [
+    {
+     "at": 0.0,
+     "pos": [
+      -0.22,
+      1.3,
+      0.62
+     ],
+     "to_pos": [
+      -0.26,
+      1.12,
+      0.64
+     ],
+     "aim": [
+      -0.3964,
+      0.1533,
+      0.9552
+     ],
+     "lens": 40,
+     "to_aim": [
+      -0.3984,
+      0.1513,
+      0.9514
+     ]
+    },
+    {
+     "at": 2.7,
+     "pos": [
+      0.72,
+      -2.7,
+      0.22
+     ],
+     "to_pos": [
+      0.72,
+      -2.45,
+      0.22
+     ],
+     "aim": [
+      -0.4,
+      26.0,
+      12.2
+     ],
+     "lens": 36,
+     "to_lens": 38
+    },
+    {
+     "at": 5.3,
+     "pos": [
+      -0.22,
+      1.3,
+      0.62
+     ],
+     "to_pos": [
+      -0.22,
+      1.25,
+      0.62
+     ],
+     "aim": [
+      -0.3964,
+      0.1533,
+      0.9552
+     ],
+     "lens": 40,
+     "to_aim": [
+      -0.3957,
+      0.1521,
+      0.9538
+     ]
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.42,
+      0.0
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "yaw_dur": 0.01,
+       "yaw": 180,
+       "look": [
+        -0.6,
+        26.0,
+        13.5
+       ],
+       "face": "happy"
+      },
+      {
+       "t": 0.5,
+       "face": "excited",
+       "pose": "gasp",
+       "speed": "normal"
+      },
+      {
+       "t": 2.6,
+       "face": "thinking",
+       "pose": null
+      },
+      {
+       "t": 5.3,
+       "face": "shocked",
+       "look": [
+        1.42,
+        -0.28,
+        0.2
+       ],
+       "speed": "snappy",
+       "hop": 0.09
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      -1.12,
+      0.12
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "yaw_dur": 0.01,
+       "yaw": 180,
+       "look": [
+        -0.6,
+        26.0,
+        13.5
+       ]
+      },
+      {
+       "t": 5.3,
+       "face": "shocked",
+       "hop": 0.16,
+       "speed": "snappy",
+       "look": [
+        1.42,
+        -0.28,
+        0.2
+       ]
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "constellation",
+     "x": -0.6,
+     "y": 26.0,
+     "z": 13.5,
+     "size": 6.2,
+     "n": 13,
+     "missing": 2,
+     "star": 0.5
+    },
+    {
+     "kind": "comet",
+     "name": "fall",
+     "at": 4.45,
+     "dur": 1.5,
+     "from": [
+      2.8559356967597873,
+      26.0,
+      18.091200953724602
+     ],
+     "to": [
+      1.42,
+      -0.28,
+      0.2
+     ],
+     "size": 0.13,
+     "tail": 14,
+     "lag": 0.03,
+     "ease": "linear"
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "Look, Biscuit! A heart!",
+     "emotion": "excited",
+     "at": 0.65
+    },
+    {
+     "character_id": "narrator",
+     "text": "A heart of stars, with one star missing.",
+     "emotion": "gentle",
+     "at": 2.8
+    }
+   ],
+   "sfx": [
+    {
+     "at": 4.45,
+     "tag": "slide_down",
+     "gain": 0.32
+    },
+    {
+     "at": 5.2,
+     "tag": "whoosh",
+     "gain": 0.6
+    }
+   ]
+  },
+  {
+   "scene_id": "garden",
+   "duration": 6.6,
+   "caption": "",
+   "beat": "The light drops into the flowers, plink. Mimi spins round. She and Biscuit tiptoe over, and the glow rises on their faces",
+   "weather": "fireflies",
+   "music": {
+    "mood": "curious",
+    "level": 0.9
+   },
+   "setups": [
+    {
+     "at": 0.0,
+     "pos": [
+      0.35,
+      -3.2,
+      0.55
+     ],
+     "aim": [
+      0.55,
+      0.2,
+      0.72
+     ],
+     "lens": 26
+    },
+    {
+     "at": 3.5,
+     "pos": [
+      1.2,
+      -1.6,
+      0.42
+     ],
+     "to_pos": [
+      1.18,
+      -1.35,
+      0.42
+     ],
+     "aim": [
+      0.82,
+      -0.05,
+      0.74
+     ],
+     "to_aim": [
+      0.82,
+      -0.05,
+      0.72
+     ],
+     "lens": 40
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.42,
+      0.0
+     ],
+     "emotion": "surprised",
+     "acting": [
+      {
+       "t": -1.0,
+       "yaw_dur": 0.01,
+       "yaw": 180,
+       "look": [
+        -0.6,
+        26.0,
+        13.5
+       ],
+       "face": "shocked"
+      },
+      {
+       "t": 0.55,
+       "yaw": 30,
+       "hop": 0.15,
+       "speed": "snappy",
+       "look": [
+        1.42,
+        -0.28,
+        0.16
+       ],
+       "pose": "shock",
+       "face": "shocked"
+      },
+      {
+       "t": 1.65,
+       "to": [
+        0.72,
+        0.06
+       ],
+       "dur": 1.85,
+       "gait": "walk",
+       "pose": "tiptoe",
+       "face": "surprised"
+      },
+      {
+       "t": 3.65,
+       "pose": "tiptoe",
+       "face": "surprised",
+       "yaw": 62
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      -1.12,
+      0.12
+     ],
+     "emotion": "surprised",
+     "acting": [
+      {
+       "t": -1.0,
+       "yaw_dur": 0.01,
+       "yaw": 180,
+       "look": [
+        -0.6,
+        26.0,
+        13.5
+       ],
+       "face": "shocked"
+      },
+      {
+       "t": 0.65,
+       "yaw": 30,
+       "hop": 0.2,
+       "speed": "snappy",
+       "look": [
+        1.42,
+        -0.28,
+        0.16
+       ]
+      },
+      {
+       "t": 1.85,
+       "to": [
+        0.28,
+        -0.72
+       ],
+       "dur": 1.9,
+       "gait": "walk",
+       "pose": "sneak",
+       "face": "surprised"
+      },
+      {
+       "t": 3.85,
+       "pose": null,
+       "face": "surprised",
+       "yaw": 70
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "pip",
+     "shape": "pip",
+     "size": 0.135,
+     "color": "#FFD966",
+     "finish": "glow",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        1.42,
+        -0.28,
+        0.16
+       ],
+       "free": true,
+       "scale": 0.0,
+       "glow": 0.0,
+       "light": 0.0
+      },
+      {
+       "t": 0.42,
+       "pos": [
+        1.42,
+        -0.28,
+        0.16
+       ],
+       "scale": 0.0,
+       "glow": 0.0,
+       "light": 0.0
+      },
+      {
+       "t": 0.5,
+       "pos": [
+        1.42,
+        -0.28,
+        0.16
+       ],
+       "scale": 1.0,
+       "glow": 2.2,
+       "light": 1.5,
+       "ease": "snap"
+      },
+      {
+       "t": 1.4,
+       "pos": [
+        1.42,
+        -0.28,
+        0.16
+       ],
+       "glow": 1.1,
+       "light": 0.9
+      }
+     ],
+     "faces": [
+      {
+       "t": 0,
+       "face": "knocked_out"
+      }
+     ],
+     "light": {
+      "power": 13.0,
+      "color": "#FFE3A0",
+      "soft": 0.12
+     }
+    },
+    {
+     "kind": "burst",
+     "at": 0.45,
+     "x": 1.42,
+     "y": -0.28,
+     "z": 0.2,
+     "n": 16,
+     "speed": 1.6,
+     "size": 0.022,
+     "colors": [
+      "#FFE9A8",
+      "#FFFFFF"
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "What... was that?",
+     "emotion": "afraid",
+     "at": 1.9
+    }
+   ],
+   "sfx": [
+    {
+     "at": 0.45,
+     "tag": "sparkle",
+     "gain": 0.6
+    },
+    {
+     "at": 0.5,
+     "tag": "plink",
+     "gain": 0.8
+    },
+    {
+     "at": 1.8,
+     "tag": "tiptoe",
+     "gain": 0.32
+    }
+   ]
+  },
+  {
+   "scene_id": "garden",
+   "duration": 8.6,
+   "caption": "",
+   "beat": "A tiny dizzy star in the flowers opens its eyes and hides. Mimi crouches and holds out one open hand, very slowly. It hops: once, twice, and into her palm",
+   "weather": "fireflies",
+   "music": {
+    "mood": "tender"
+   },
+   "setups": [
+    {
+     "at": 0.0,
+     "pos": [
+      1.33,
+      -1.42,
+      0.2
+     ],
+     "to_pos": [
+      1.36,
+      -1.27,
+      0.2
+     ],
+     "aim": [
+      1.47,
+      -0.29,
+      0.2
+     ],
+     "lens": 54
+    },
+    {
+     "at": 2.5,
+     "pos": [
+      1.6,
+      -1.55,
+      0.46
+     ],
+     "to_pos": [
+      1.55,
+      -1.45,
+      0.44
+     ],
+     "aim": [
+      1.0,
+      0.0,
+      0.46
+     ],
+     "lens": 38
+    },
+    {
+     "at": 5.4,
+     "pos": [
+      1.5,
+      -1.6,
+      0.52
+     ],
+     "to_pos": [
+      1.44,
+      -1.48,
+      0.54
+     ],
+     "aim": [
+      0.76,
+      -0.26,
+      0.56
+     ],
+     "lens": 40
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      0.72,
+      0.06
+     ],
+     "emotion": "surprised",
+     "acting": [
+      {
+       "t": -1.0,
+       "yaw": 62,
+       "yaw_dur": 0.01,
+       "pose": "tiptoe",
+       "look": [
+        1.42,
+        -0.28,
+        0.16
+       ],
+       "face": "surprised"
+      },
+      {
+       "t": 2.5,
+       "pose": "squat",
+       "speed": "slow",
+       "face": "happy",
+       "look": "prop:pip"
+      },
+      {
+       "t": 3.3,
+       "reach": {
+        "R": {
+         "rel": [
+          -0.36,
+          -0.4,
+          0.74
+         ],
+         "shape": "open"
+        }
+       },
+       "reach_dur": 1.1,
+       "speed": "slow"
+      },
+      {
+       "t": 6.2,
+       "face": "excited"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.28,
+      -0.72
+     ],
+     "emotion": "surprised",
+     "acting": [
+      {
+       "t": -1.0,
+       "yaw": 70,
+       "yaw_dur": 0.01,
+       "look": "prop:pip"
+      },
+      {
+       "t": 6.3,
+       "hop": 0.12,
+       "face": "excited"
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "pip",
+     "shape": "pip",
+     "size": 0.135,
+     "color": "#FFD966",
+     "finish": "glow",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        1.42,
+        -0.28,
+        0.16
+       ],
+       "free": true,
+       "scale": 1.0,
+       "glow": 1.0,
+       "light": 0.85
+      },
+      {
+       "t": 1.25,
+       "pos": [
+        1.52,
+        -0.22000000000000003,
+        0.12
+       ],
+       "ease": "fast",
+       "scale": 0.92
+      },
+      {
+       "t": 4.0,
+       "pos": [
+        1.52,
+        -0.22000000000000003,
+        0.12
+       ],
+       "ease": "smooth"
+      },
+      {
+       "t": 4.5,
+       "pos": [
+        1.34,
+        -0.24,
+        0.14
+       ],
+       "arc": 0.14,
+       "scale": 1.0
+      },
+      {
+       "t": 4.95,
+       "pos": [
+        1.22,
+        -0.19,
+        0.14
+       ],
+       "arc": 0.12
+      },
+      {
+       "t": 5.6,
+       "pos": [
+        0,
+        0,
+        0.095
+       ],
+       "on": "mimi",
+       "hand": "R",
+       "arc": 0.14,
+       "glow": 1.4,
+       "light": 1.25,
+       "ease": "smooth"
+      }
+     ],
+     "faces": [
+      {
+       "t": 0,
+       "face": "knocked_out"
+      },
+      {
+       "t": 0.8,
+       "face": "dizzy"
+      },
+      {
+       "t": 1.25,
+       "face": "scared"
+      },
+      {
+       "t": 3.9,
+       "face": "surprised"
+      },
+      {
+       "t": 5.6,
+       "face": "happy"
+      }
+     ],
+     "light": {
+      "power": 13.0,
+      "color": "#FFE3A0",
+      "soft": 0.12
+     }
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "It's okay. Don't be scared.",
+     "emotion": "gentle",
+     "at": 3.5
+    }
+   ],
+   "sfx": [
+    {
+     "at": 0.9,
+     "tag": "pip_question",
+     "gain": 0.5
+    },
+    {
+     "at": 1.25,
+     "tag": "zip",
+     "gain": 0.28
+    },
+    {
+     "at": 4.3,
+     "tag": "pip_hop",
+     "gain": 0.45
+    },
+    {
+     "at": 4.8,
+     "tag": "pip_hop",
+     "gain": 0.5
+    },
+    {
+     "at": 5.5,
+     "tag": "pip_hop",
+     "gain": 0.55
+    },
+    {
+     "at": 5.72,
+     "tag": "pip_happy",
+     "gain": 0.55
+    }
+   ]
+  },
+  {
+   "scene_id": "garden",
+   "duration": 10.5,
+   "caption": "",
+   "beat": "Mimi stands with the star cupped in both hands, her face lit gold. She asks. The star's light sinks. It looks up at the hole in the heart. Mimi understands, and holds it to her heart",
+   "weather": "fireflies",
+   "music": {
+    "mood": "tender"
+   },
+   "setups": [
+    {
+     "at": 0.0,
+     "pos": [
+      0.46,
+      -1.45,
+      0.78
+     ],
+     "to_pos": [
+      0.48,
+      -1.28,
+      0.8
+     ],
+     "aim": [
+      0.6505,
+      -0.1944,
+      0.7627
+     ],
+     "lens": 42,
+     "to_aim": [
+      0.6493,
+      -0.1963,
+      0.7661
+     ]
+    },
+    {
+     "at": 3.5,
+     "pos": [
+      1.22,
+      -1.82,
+      0.62
+     ],
+     "to_pos": [
+      1.17,
+      -1.7,
+      0.63
+     ],
+     "aim": [
+      0.72,
+      -0.14,
+      0.8
+     ],
+     "lens": 46
+    },
+    {
+     "at": 5.0,
+     "pos": [
+      -0.25,
+      -3.3,
+      0.3
+     ],
+     "aim": [
+      -0.5,
+      26.0,
+      11.8
+     ],
+     "lens": 34
+    },
+    {
+     "at": 6.4,
+     "pos": [
+      0.42,
+      -1.5,
+      0.74
+     ],
+     "to_pos": [
+      0.48,
+      -1.3,
+      0.78
+     ],
+     "aim": [
+      0.6472,
+      -0.189,
+      0.7575
+     ],
+     "lens": 40,
+     "to_aim": [
+      0.6501,
+      -0.1944,
+      0.763
+     ]
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      0.72,
+      0.06
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "yaw": -8,
+       "yaw_dur": 0.01,
+       "reach": "cup",
+       "reach_dur": 0.01,
+       "look": "prop:pip",
+       "face": "excited"
+      },
+      {
+       "t": 0.5,
+       "face": "happy"
+      },
+      {
+       "t": 3.4,
+       "face": "worried"
+      },
+      {
+       "t": 5.0,
+       "look": [
+        -0.6,
+        26.0,
+        13.5
+       ],
+       "face": "thinking"
+      },
+      {
+       "t": 6.4,
+       "look": "prop:pip",
+       "face": "excited",
+       "speed": "snappy"
+      },
+      {
+       "t": 8.4,
+       "reach": "clutch",
+       "reach_dur": 0.5,
+       "face": "smile",
+       "look": null,
+       "speed": "slow"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      -0.05,
+      -0.5
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "yaw": 50,
+       "yaw_dur": 0.01,
+       "look": "prop:pip"
+      },
+      {
+       "t": 8.6,
+       "hop": 0.1,
+       "face": "love"
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "constellation",
+     "x": -0.6,
+     "y": 26.0,
+     "z": 13.5,
+     "size": 6.2,
+     "n": 13,
+     "missing": 2,
+     "star": 0.5
+    },
+    {
+     "kind": "prop",
+     "name": "pip",
+     "shape": "pip",
+     "size": 0.135,
+     "color": "#FFD966",
+     "finish": "glow",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0,
+        0.05,
+        0.1
+       ],
+       "on": "mimi",
+       "hand": "B",
+       "glow": 1.35,
+       "light": 0.5
+      },
+      {
+       "t": 3.4,
+       "pos": [
+        0,
+        0.05,
+        0.1
+       ],
+       "glow": 0.55,
+       "light": 0.25
+      },
+      {
+       "t": 4.0,
+       "pos": [
+        0,
+        0.08,
+        0.14
+       ],
+       "rot": [
+        -28,
+        0,
+        0
+       ],
+       "ease": "smooth"
+      },
+      {
+       "t": 6.4,
+       "pos": [
+        0,
+        0.08,
+        0.14
+       ],
+       "rot": [
+        -28,
+        0,
+        0
+       ],
+       "glow": 0.65,
+       "light": 0.3
+      },
+      {
+       "t": 7.0,
+       "pos": [
+        0,
+        0.06,
+        0.1
+       ],
+       "rot": [
+        0,
+        0,
+        0
+       ],
+       "glow": 1.3,
+       "light": 0.5
+      },
+      {
+       "t": 8.4,
+       "pos": [
+        0,
+        0.06,
+        0.1
+       ]
+      },
+      {
+       "t": 9.0,
+       "pos": [
+        0,
+        0.04,
+        0.06
+       ],
+       "glow": 1.6,
+       "light": 0.62
+      }
+     ],
+     "faces": [
+      {
+       "t": 0,
+       "face": "happy"
+      },
+      {
+       "t": 3.4,
+       "face": "sad"
+      },
+      {
+       "t": 6.6,
+       "face": "surprised"
+      },
+      {
+       "t": 7.4,
+       "face": "excited"
+      },
+      {
+       "t": 8.7,
+       "face": "love"
+      }
+     ],
+     "light": {
+      "power": 13.0,
+      "color": "#FFE3A0",
+      "soft": 0.12
+     },
+     "on_face": true
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "Hello, little star. Are you lost?",
+     "emotion": "gentle",
+     "at": 0.5
+    },
+    {
+     "character_id": "mimi",
+     "text": "You fell from up there! You want to go home!",
+     "emotion": "excited",
+     "at": 5.6
+    },
+    {
+     "character_id": "mimi",
+     "text": "I'll get you home. I promise.",
+     "emotion": "gentle",
+     "at": 8.2
+    }
+   ],
+   "fx": [
+    {
+     "at": 9.0,
+     "kind": "hearts_burst",
+     "x": 0.5,
+     "y": 0.72,
+     "dur": 1.3
+    }
+   ],
+   "sfx": [
+    {
+     "at": 3.5,
+     "tag": "pip_sad",
+     "gain": 0.55
+    },
+    {
+     "at": 7.4,
+     "tag": "pip_happy",
+     "gain": 0.6
+    },
+    {
+     "at": 9.0,
+     "tag": "sparkle",
+     "gain": 0.35
+    }
+   ]
+  },
+  {
+   "scene_id": "garden",
+   "duration": 9.7,
+   "caption": "Higher!",
+   "caption_at": 3.75,
+   "caption_dur": 1.75,
+   "beat": "Papa comes out in the dark, sees the star, and lifts Mimi as high as he can. She holds the star up. So far to go. The star jumps, and bonks down on Papa's head",
+   "weather": "fireflies",
+   "music": {
+    "mood": "playful"
+   },
+   "setups": [
+    {
+     "at": 0.0,
+     "pos": [
+      0.35,
+      -3.3,
+      0.8
+     ],
+     "aim": [
+      0.2,
+      0.1,
+      0.95
+     ],
+     "lens": 30
+    },
+    {
+     "at": 3.6,
+     "pos": [
+      1.9,
+      -2.2,
+      0.36
+     ],
+     "to_pos": [
+      1.82,
+      -2.05,
+      0.34
+     ],
+     "aim": [
+      0.42,
+      0.14,
+      1.36
+     ],
+     "to_aim": [
+      0.42,
+      0.14,
+      1.56
+     ],
+     "lens": 30
+    },
+    {
+     "at": 7.75,
+     "pos": [
+      0.55,
+      -1.75,
+      1.3
+     ],
+     "to_pos": [
+      0.52,
+      -1.6,
+      1.32
+     ],
+     "aim": [
+      0.1,
+      0.04,
+      1.6
+     ],
+     "lens": 42
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "papa",
+     "mark": [
+      -2.05,
+      0.75
+     ],
+     "emotion": "surprised",
+     "acting": [
+      {
+       "t": 0.15,
+       "to": [
+        -0.42,
+        0.2
+       ],
+       "dur": 1.3,
+       "gait": "walk",
+       "face": "sleepy",
+       "look": "mimi"
+      },
+      {
+       "t": 1.5,
+       "pose": "shock",
+       "face": "shocked",
+       "speed": "snappy",
+       "hop": 0.09
+      },
+      {
+       "t": 3.0,
+       "to": [
+        0.1,
+        0.06
+       ],
+       "dur": 0.42,
+       "gait": "walk",
+       "yaw": 90,
+       "pose": null
+      },
+      {
+       "t": 3.3,
+       "face": "excited",
+       "reach": {
+        "L": {
+         "to": "mimi.back_low",
+         "off": [
+          0,
+          0.07,
+          0
+         ]
+        },
+        "R": {
+         "to": "mimi.back_low",
+         "off": [
+          0,
+          -0.07,
+          0
+         ]
+        }
+       },
+       "reach_dur": 0.28,
+       "speed": "snappy",
+       "look": "mimi",
+       "touching": [
+        [
+         "papa",
+         "mimi"
+        ]
+       ]
+      },
+      {
+       "t": 7.75,
+       "face": "dizzy",
+       "squash": 0.82,
+       "speed": "snappy",
+       "look": "camera"
+      }
+     ]
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      0.72,
+      0.06
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": -1.0,
+       "yaw": -45,
+       "yaw_dur": 0.01,
+       "reach": {
+        "R": {
+         "rel": [
+          -0.36,
+          -0.3,
+          0.82
+         ],
+         "shape": "open"
+        }
+       },
+       "reach_dur": 0.01,
+       "look": "papa",
+       "face": "excited"
+      },
+      {
+       "t": 2.72,
+       "yaw": 72,
+       "yaw_dur": 0.3,
+       "look": [
+        1.2,
+        -0.6,
+        5.0
+       ],
+       "face": "excited",
+       "rise": 0.74,
+       "dur": 0.5,
+       "speed": "snappy",
+       "reach": {
+        "R": {
+         "rel": [
+          -0.5,
+          -0.1,
+          1.3
+         ],
+         "shape": "open"
+        }
+       },
+       "reach_dur": 0.5
+      },
+      {
+       "t": 5.1,
+       "face": "worried"
+      },
+      {
+       "t": 7.85,
+       "look": [
+        1.0,
+        -1.2,
+        1.6
+       ],
+       "face": "laugh",
+       "reach": {
+        "R": {
+         "rel": [
+          -0.42,
+          -0.26,
+          1.0
+         ],
+         "shape": "open"
+        }
+       },
+       "reach_dur": 0.3
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "pip",
+     "shape": "pip",
+     "size": 0.135,
+     "color": "#FFD966",
+     "finish": "glow",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0,
+        0,
+        0.11
+       ],
+       "on": "mimi",
+       "hand": "R",
+       "glow": 1.3,
+       "light": 1.1
+      },
+      {
+       "t": 5.95,
+       "pos": [
+        0,
+        0,
+        0.11
+       ]
+      },
+      {
+       "t": 6.75,
+       "pos": [
+        -0.1,
+        0,
+        0.75
+       ],
+       "ease": "fast",
+       "scale": 1.1
+      },
+      {
+       "t": 7.75,
+       "pos": [
+        0.0,
+        0.0,
+        0.2
+       ],
+       "on": "papa",
+       "hand": "",
+       "ease": "smooth",
+       "scale": 1.0
+      },
+      {
+       "t": 9.7,
+       "pos": [
+        0.0,
+        0.0,
+        0.2
+       ]
+      }
+     ],
+     "faces": [
+      {
+       "t": 0,
+       "face": "happy"
+      },
+      {
+       "t": 5.8,
+       "face": "determined"
+      },
+      {
+       "t": 6.75,
+       "face": "scared"
+      },
+      {
+       "t": 7.8,
+       "face": "dizzy"
+      }
+     ],
+     "light": {
+      "power": 13.0,
+      "color": "#FFE3A0",
+      "soft": 0.12
+     }
+    },
+    {
+     "kind": "constellation",
+     "x": -0.6,
+     "y": 26.0,
+     "z": 13.5,
+     "size": 6.2,
+     "n": 13,
+     "missing": 2,
+     "star": 0.5
+    },
+    {
+     "kind": "burst",
+     "at": 7.75,
+     "x": 0.02,
+     "y": 0.06,
+     "z": 1.95,
+     "n": 12,
+     "speed": 1.5,
+     "size": 0.025,
+     "colors": [
+      "#FFE9A8",
+      "#FFFFFF"
+     ],
+     "finish": "glow",
+     "life": 0.85
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "papa",
+     "text": "A real star?!",
+     "emotion": "surprised",
+     "at": 1.65
+    },
+    {
+     "character_id": "mimi",
+     "text": "Papa, lift me up! Higher!",
+     "emotion": "excited",
+     "at": 2.75
+    },
+    {
+     "character_id": "narrator",
+     "text": "But the sky was much, much higher.",
+     "emotion": "gentle",
+     "at": 5.0
+    }
+   ],
+   "fx": [
+    {
+     "at": 7.75,
+     "kind": "word",
+     "text": "BONK!",
+     "x": 0.5,
+     "y": 0.84,
+     "dur": 1.0,
+     "scale": 1.3
+    },
+    {
+     "at": 7.85,
+     "kind": "stars_burst",
+     "on": "papa",
+     "dur": 1.3
+    }
+   ],
+   "sfx": [
+    {
+     "at": 2.72,
+     "tag": "boing",
+     "gain": 0.3
+    },
+    {
+     "at": 5.9,
+     "tag": "pip_hop",
+     "gain": 0.55
+    },
+    {
+     "at": 7.72,
+     "tag": "bonk",
+     "gain": 0.7
+    }
+   ]
+  },
+  {
+   "scene_id": "garden",
+   "duration": 8.0,
+   "caption": "One... two... THREE!",
+   "caption_at": 2.45,
+   "caption_dur": 3.75,
+   "beat": "Leo and Nana have come with a quilt. Four pairs of hands hold the corners, the star on the middle. Everyone counts, and they toss it, higher each time, and THREE sends it clean out of sight",
+   "weather": "fireflies",
+   "music": {
+    "mood": "playful",
+    "level": 0.9
+   },
+   "setups": [
+    {
+     "at": 0.0,
+     "pos": [
+      0.0,
+      -3.0,
+      2.85
+     ],
+     "to_pos": [
+      0.0,
+      -2.75,
+      2.7
+     ],
+     "aim": [
+      0.0,
+      0.5,
+      0.82
+     ],
+     "lens": 28
+    },
+    {
+     "at": 3.9,
+     "pos": [
+      -0.55,
+      -2.75,
+      0.98
+     ],
+     "aim": [
+      0.0,
+      0.42,
+      1.42
+     ],
+     "to_aim": [
+      0.0,
+      0.42,
+      1.9
+     ],
+     "lens": 22
+    },
+    {
+     "at": 6.0,
+     "pos": [
+      -1.45,
+      -1.6,
+      0.34
+     ],
+     "to_pos": [
+      -1.5,
+      -1.55,
+      0.3
+     ],
+     "aim": [
+      0.0,
+      0.42,
+      1.55
+     ],
+     "to_aim": [
+      0.0,
+      0.42,
+      2.9
+     ],
+     "lens": 21,
+     "ease": "out"
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.92,
+      0.1
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": -1.0,
+       "yaw": 65,
+       "yaw_dur": 0.01,
+       "reach": {
+        "R": {
+         "to": "prop:quilt.0",
+         "off": [
+          0,
+          -0.045,
+          0
+         ]
+        },
+        "L": {
+         "to": "prop:quilt.0",
+         "off": [
+          0,
+          0.045,
+          0
+         ]
+        }
+       },
+       "reach_dur": 0.01,
+       "look": "prop:pip",
+       "face": "excited"
+      },
+      {
+       "t": 2.9,
+       "hop": 0.09
+      },
+      {
+       "t": 4.1,
+       "hop": 0.1
+      },
+      {
+       "t": 5.6,
+       "hop": 0.13,
+       "face": "starstruck"
+      }
+     ]
+    },
+    {
+     "character_id": "leo",
+     "mark": [
+      0.91,
+      0.13
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": -1.0,
+       "yaw": -65,
+       "yaw_dur": 0.01,
+       "reach": {
+        "R": {
+         "to": "prop:quilt.1",
+         "off": [
+          0,
+          0.045,
+          0
+         ]
+        },
+        "L": {
+         "to": "prop:quilt.1",
+         "off": [
+          0,
+          -0.045,
+          0
+         ]
+        }
+       },
+       "reach_dur": 0.01,
+       "look": "prop:pip",
+       "face": "excited"
+      },
+      {
+       "t": 2.9,
+       "hop": 0.08
+      },
+      {
+       "t": 4.1,
+       "hop": 0.1
+      },
+      {
+       "t": 5.6,
+       "hop": 0.13,
+       "face": "starstruck"
+      }
+     ]
+    },
+    {
+     "character_id": "nana",
+     "mark": [
+      -0.98,
+      1.14
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": -1.0,
+       "yaw": 60,
+       "yaw_dur": 0.01,
+       "reach": {
+        "R": {
+         "to": "prop:quilt.2",
+         "off": [
+          0,
+          -0.045,
+          0
+         ]
+        },
+        "L": {
+         "to": "prop:quilt.2",
+         "off": [
+          0,
+          0.045,
+          0
+         ]
+        }
+       },
+       "reach_dur": 0.01,
+       "look": "prop:pip",
+       "face": "happy",
+       "pose": "brace"
+      }
+     ]
+    },
+    {
+     "character_id": "papa",
+     "mark": [
+      1.03,
+      1.18
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": -1.0,
+       "yaw": -60,
+       "yaw_dur": 0.01,
+       "reach": {
+        "R": {
+         "to": "prop:quilt.3",
+         "off": [
+          0,
+          0.045,
+          0
+         ]
+        },
+        "L": {
+         "to": "prop:quilt.3",
+         "off": [
+          0,
+          -0.045,
+          0
+         ]
+        }
+       },
+       "reach_dur": 0.01,
+       "look": "prop:pip",
+       "face": "excited",
+       "pose": "brace"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      1.72,
+      -0.72
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": -1.0,
+       "yaw": -20,
+       "yaw_dur": 0.01,
+       "look": "prop:pip",
+       "face": "excited"
+      },
+      {
+       "t": 2.9,
+       "hop": 0.12
+      },
+      {
+       "t": 4.1,
+       "hop": 0.16
+      },
+      {
+       "t": 5.75,
+       "to": [
+        0.0,
+        -1.05
+       ],
+       "dur": 0.9,
+       "face": "starstruck"
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "blanket",
+     "name": "quilt",
+     "x": 0.0,
+     "y": 0.42,
+     "z": 0.74,
+     "w": 1.5,
+     "d": 1.05,
+     "color": "#EC4899",
+     "color2": "#FDE68A",
+     "cargo_r": 0.12,
+     "tosses": [
+      {
+       "at": 2.9,
+       "h": 0.75
+      },
+      {
+       "at": 4.1,
+       "h": 1.15
+      },
+      {
+       "at": 5.6,
+       "h": 5.2,
+       "flight": 5.0
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "pip",
+     "shape": "pip",
+     "size": 0.135,
+     "color": "#FFD966",
+     "finish": "glow",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0,
+        0,
+        0.0
+       ],
+       "follow": "quilt.cargo",
+       "glow": 1.4,
+       "light": 1.5
+      },
+      {
+       "t": 5.6,
+       "pos": [
+        0,
+        0,
+        0.0
+       ]
+      },
+      {
+       "t": 8.0,
+       "pos": [
+        0,
+        0,
+        0
+       ],
+       "scale": 0.7
+      }
+     ],
+     "faces": [
+      {
+       "t": 0,
+       "face": "happy"
+      },
+      {
+       "t": 2.9,
+       "face": "excited"
+      },
+      {
+       "t": 4.1,
+       "face": "starstruck"
+      },
+      {
+       "t": 5.9,
+       "face": "shocked"
+      }
+     ],
+     "light": {
+      "power": 13.0,
+      "color": "#FFE3A0",
+      "soft": 0.12
+     }
+    },
+    {
+     "kind": "prop",
+     "name": "soft_fill",
+     "shape": "ball",
+     "size": 0.001,
+     "color": "#FFD9B8",
+     "finish": "cloth",
+     "light": {
+      "power": 26.0,
+      "color": "#FFD9B8",
+      "soft": 0.9
+     },
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -1.1,
+        -1.2,
+        0.2
+       ],
+       "free": true,
+       "light": 0.0
+      },
+      {
+       "t": 5.95,
+       "pos": [
+        -1.1,
+        -1.2,
+        0.2
+       ],
+       "light": 0.0
+      },
+      {
+       "t": 6.0,
+       "pos": [
+        -1.1,
+        -1.2,
+        0.2
+       ],
+       "light": 1.0
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "Everybody, hold on tight!",
+     "emotion": "excited",
+     "at": 0.4
+    },
+    {
+     "character_id": "mimi",
+     "text": "One!",
+     "emotion": "excited",
+     "at": 2.5
+    },
+    {
+     "character_id": "leo",
+     "text": "Two!",
+     "emotion": "excited",
+     "at": 3.72
+    },
+    {
+     "character_id": "mimi",
+     "text": "Three!",
+     "emotion": "shout",
+     "at": 5.2
+    }
+   ],
+   "sfx": [
+    {
+     "at": 2.9,
+     "tag": "boing",
+     "gain": 0.5
+    },
+    {
+     "at": 2.95,
+     "tag": "pip_hop",
+     "gain": 0.4
+    },
+    {
+     "at": 4.1,
+     "tag": "boing",
+     "gain": 0.6
+    },
+    {
+     "at": 4.15,
+     "tag": "pip_hop",
+     "gain": 0.45
+    },
+    {
+     "at": 5.6,
+     "tag": "boing",
+     "gain": 0.75
+    },
+    {
+     "at": 5.65,
+     "tag": "slide_up",
+     "gain": 0.5
+    },
+    {
+     "at": 7.2,
+     "tag": "pip_question",
+     "gain": 0.3
+    }
+   ]
+  },
+  {
+   "scene_id": "garden",
+   "duration": 10.2,
+   "caption": "",
+   "beat": "Everyone looks up. Nothing. Then a tiny light comes down and down, and straight into Biscuit's open mouth. Gulp. Silence. His nose lights up. Hic! Light bursts out of him. Ah... ah... CHOO!",
+   "weather": "fireflies",
+   "music": {
+    "mood": "playful",
+    "level": 0.0
+   },
+   "setups": [
+    {
+     "at": 0.0,
+     "pos": [
+      0.0,
+      -2.55,
+      0.42
+     ],
+     "aim": [
+      0.0,
+      -1.0,
+      1.05
+     ],
+     "to_aim": [
+      0.0,
+      -1.0,
+      0.72
+     ],
+     "lens": 28,
+     "ease": "in"
+    },
+    {
+     "at": 1.95,
+     "pos": [
+      0.14,
+      -2.05,
+      0.62
+     ],
+     "to_pos": [
+      0.12,
+      -1.95,
+      0.63
+     ],
+     "aim": [
+      0.0214,
+      -1.2029,
+      0.6708
+     ],
+     "lens": 39,
+     "to_aim": [
+      0.0205,
+      -1.2035,
+      0.6715
+     ]
+    },
+    {
+     "at": 4.1,
+     "pos": [
+      -0.25,
+      -2.6,
+      0.62
+     ],
+     "aim": [
+      -0.42,
+      -0.72,
+      0.68
+     ],
+     "lens": 30
+    },
+    {
+     "at": 5.25,
+     "pos": [
+      0.12,
+      -2.05,
+      0.6
+     ],
+     "to_pos": [
+      0.07,
+      -1.75,
+      0.64
+     ],
+     "aim": [
+      0.0016,
+      -1.2046,
+      0.693
+     ],
+     "lens": 39,
+     "ease": "smooth",
+     "to_aim": [
+      -0.0,
+      -1.2054,
+      0.6945
+     ]
+    },
+    {
+     "at": 6.98,
+     "pos": [
+      -0.42,
+      -3.3,
+      0.6
+     ],
+     "to_pos": [
+      -0.42,
+      -3.1,
+      0.58
+     ],
+     "aim": [
+      -0.42,
+      -0.72,
+      0.72
+     ],
+     "lens": 30
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.0,
+      -1.05
+     ],
+     "emotion": "surprised",
+     "acting": [
+      {
+       "t": -1.0,
+       "look": [
+        0.0,
+        -1.05,
+        4.0
+       ],
+       "face": "shocked"
+      },
+      {
+       "t": 1.05,
+       "face": "yum",
+       "squash": 0.78,
+       "speed": "snappy",
+       "look": "camera"
+      },
+      {
+       "t": 1.95,
+       "face": "embarrassed"
+      },
+      {
+       "t": 2.6,
+       "hop": 0.09,
+       "face": "shocked",
+       "speed": "snappy"
+      },
+      {
+       "t": 3.1,
+       "face": "embarrassed"
+      },
+      {
+       "t": 3.75,
+       "hop": 0.11,
+       "face": "shocked",
+       "speed": "snappy"
+      },
+      {
+       "t": 4.2,
+       "face": "embarrassed"
+      },
+      {
+       "t": 5.3,
+       "face": "surprised",
+       "pose": "tummy",
+       "look": [
+        0.0,
+        -2.0,
+        1.5
+       ]
+      },
+      {
+       "t": 6.35,
+       "face": "asleep",
+       "look": [
+        0.0,
+        -2.0,
+        2.4
+       ]
+      },
+      {
+       "t": 7.0,
+       "face": "shocked",
+       "yaw": -48,
+       "yaw_dur": 0.12,
+       "squash": 0.68,
+       "speed": "snappy",
+       "hop": 0.12,
+       "look": "mimi"
+      },
+      {
+       "t": 8.1,
+       "face": "laugh",
+       "pose": "cheer",
+       "loop": "bounce"
+      }
+     ]
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      -1.0,
+      -0.42
+     ],
+     "emotion": "surprised",
+     "acting": [
+      {
+       "t": -1.0,
+       "yaw": 50,
+       "yaw_dur": 0.01,
+       "look": [
+        0.0,
+        -0.9,
+        3.8
+       ],
+       "face": "surprised",
+       "reach": {
+        "R": "chest",
+        "L": "chest"
+       },
+       "reach_dur": 0.01
+      },
+      {
+       "t": 1.1,
+       "look": "biscuit",
+       "face": "shocked",
+       "speed": "snappy",
+       "hop": 0.06
+      },
+      {
+       "t": 4.15,
+       "pose": "point",
+       "reach": {
+        "R": null,
+        "L": null
+       },
+       "reach_dur": 0.25,
+       "face": "shocked"
+      },
+      {
+       "t": 6.2,
+       "pose": null,
+       "reach": "cup",
+       "reach_dur": 0.4,
+       "face": "shocked"
+      },
+      {
+       "t": 7.6,
+       "face": "laugh",
+       "look": "prop:pip"
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "pip",
+     "shape": "pip",
+     "size": 0.135,
+     "color": "#FFD966",
+     "finish": "glow",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.0,
+        -1.23,
+        5.0
+       ],
+       "free": true,
+       "scale": 0.9,
+       "glow": 1.8,
+       "light": 1.5
+      },
+      {
+       "t": 1.05,
+       "pos": [
+        0.0,
+        -1.23,
+        0.7
+       ],
+       "ease": "linear",
+       "scale": 0.5
+      },
+      {
+       "t": 1.09,
+       "pos": [
+        0.0,
+        -1.23,
+        0.7
+       ],
+       "scale": 0.0,
+       "glow": 0.0,
+       "light": 0.0
+      },
+      {
+       "t": 7.0,
+       "pos": [
+        0.0,
+        -1.23,
+        0.7
+       ],
+       "scale": 0.0,
+       "glow": 0.0,
+       "light": 0.0
+      },
+      {
+       "t": 7.03,
+       "pos": [
+        -0.25,
+        -1.38,
+        0.74
+       ],
+       "scale": 1.0,
+       "glow": 1.3,
+       "light": 0.6
+      },
+      {
+       "t": 7.55,
+       "pos": [
+        0,
+        0,
+        0.11
+       ],
+       "on": "mimi",
+       "hand": "B",
+       "arc": 0.26,
+       "ease": "smooth"
+      },
+      {
+       "t": 8.2,
+       "pos": [
+        0,
+        0,
+        0.11
+       ],
+       "glow": 1.3,
+       "light": 0.5
+      }
+     ],
+     "faces": [
+      {
+       "t": 0,
+       "face": "scared"
+      },
+      {
+       "t": 7.05,
+       "face": "shocked"
+      },
+      {
+       "t": 7.6,
+       "face": "dizzy"
+      }
+     ],
+     "light": {
+      "power": 13.0,
+      "color": "#FFE3A0",
+      "soft": 0.12
+     },
+     "through": [
+      "biscuit"
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "nose_glow",
+     "shape": "ball",
+     "size": 0.017,
+     "color": "#FFC766",
+     "finish": "glow_dim",
+     "on": "biscuit",
+     "bone": "head",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.0,
+        -0.3,
+        1.255
+       ]
+      }
+     ],
+     "until": 99.0,
+     "light": {
+      "power": 0.3,
+      "color": "#FFE3A0",
+      "soft": 0.03
+     }
+    },
+    {
+     "kind": "prop",
+     "name": "hic_flash",
+     "shape": "ball",
+     "size": 0.028,
+     "color": "#FFE2A0",
+     "finish": "glow_dim",
+     "on": "biscuit",
+     "bone": "head",
+     "light": {
+      "power": 1.3,
+      "color": "#FFE3A0",
+      "soft": 0.04
+     },
+     "keys": [
+      {
+       "t": 2.58,
+       "pos": [
+        0.0,
+        -0.3,
+        1.17
+       ],
+       "scale": 0.0,
+       "light": 0.0
+      },
+      {
+       "t": 2.62,
+       "pos": [
+        0.0,
+        -0.3,
+        1.17
+       ],
+       "scale": 1.0,
+       "light": 0.8
+      },
+      {
+       "t": 2.95,
+       "pos": [
+        0.0,
+        -0.3,
+        1.17
+       ],
+       "scale": 0.0,
+       "light": 0.0
+      },
+      {
+       "t": 3.73,
+       "pos": [
+        0.0,
+        -0.3,
+        1.17
+       ],
+       "scale": 0.0,
+       "light": 0.0
+      },
+      {
+       "t": 3.77,
+       "pos": [
+        0.0,
+        -0.3,
+        1.17
+       ],
+       "scale": 1.15,
+       "light": 1.0
+      },
+      {
+       "t": 4.15,
+       "pos": [
+        0.0,
+        -0.3,
+        1.17
+       ],
+       "scale": 0.0,
+       "light": 0.0
+      },
+      {
+       "t": 7.0,
+       "pos": [
+        0.0,
+        -0.3,
+        1.17
+       ],
+       "scale": 0.0,
+       "light": 0.0
+      },
+      {
+       "t": 7.04,
+       "pos": [
+        0.0,
+        -0.3,
+        1.17
+       ],
+       "scale": 1.3,
+       "light": 1.0
+      },
+      {
+       "t": 7.5,
+       "pos": [
+        0.0,
+        -0.3,
+        1.17
+       ],
+       "scale": 0.0,
+       "light": 0.0
+      }
+     ]
+    },
+    {
+     "kind": "burst",
+     "at": 2.62,
+     "x": 0.0,
+     "y": -1.2,
+     "z": 0.72,
+     "n": 9,
+     "speed": 1.1,
+     "size": 0.011,
+     "colors": [
+      "#FFE9A8",
+      "#FFFFFF"
+     ],
+     "finish": "glow",
+     "life": 0.85
+    },
+    {
+     "kind": "burst",
+     "at": 3.77,
+     "x": 0.0,
+     "y": -1.2,
+     "z": 0.8,
+     "n": 11,
+     "speed": 1.3,
+     "size": 0.012,
+     "colors": [
+      "#FFE9A8",
+      "#FFFFFF"
+     ],
+     "finish": "glow",
+     "life": 0.85
+    },
+    {
+     "kind": "burst",
+     "at": 7.04,
+     "x": -0.15,
+     "y": -1.2,
+     "z": 0.72,
+     "n": 24,
+     "speed": 2.4,
+     "size": 0.024,
+     "colors": [
+      "#FFE9A8",
+      "#FFFFFF",
+      "#FFD966"
+     ],
+     "finish": "glow",
+     "life": 0.85
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "Biscuit! Did you eat the star?!",
+     "emotion": "shout",
+     "at": 4.2
+    },
+    {
+     "character_id": "biscuit",
+     "text": "Ah... ah...",
+     "emotion": "excited",
+     "at": 5.85
+    }
+   ],
+   "fx": [
+    {
+     "at": 1.06,
+     "kind": "word",
+     "text": "GULP!",
+     "x": 0.5,
+     "y": 0.16,
+     "dur": 0.9,
+     "scale": 1.2
+    },
+    {
+     "at": 7.0,
+     "kind": "word",
+     "text": "ACHOO!",
+     "x": 0.5,
+     "y": 0.2,
+     "dur": 0.85,
+     "scale": 1.25
+    },
+    {
+     "at": 7.02,
+     "kind": "punch",
+     "dur": 0.4,
+     "scale": 1.08
+    },
+    {
+     "at": 7.03,
+     "kind": "shake",
+     "dur": 0.4
+    }
+   ],
+   "sfx": [
+    {
+     "at": 0.2,
+     "tag": "slide_down",
+     "gain": 0.32
+    },
+    {
+     "at": 1.04,
+     "tag": "gulp",
+     "gain": 0.85
+    },
+    {
+     "at": 2.6,
+     "tag": "hiccup",
+     "gain": 0.8
+    },
+    {
+     "at": 2.62,
+     "tag": "pip_hop",
+     "gain": 0.3
+    },
+    {
+     "at": 3.75,
+     "tag": "hiccup",
+     "gain": 0.85
+    },
+    {
+     "at": 3.77,
+     "tag": "pip_hop",
+     "gain": 0.35
+    },
+    {
+     "at": 7.0,
+     "tag": "sneeze",
+     "gain": 0.95
+    },
+    {
+     "at": 7.04,
+     "tag": "boing",
+     "gain": 0.4
+    },
+    {
+     "at": 7.6,
+     "tag": "pip_happy",
+     "gain": 0.4
+    }
+   ]
+  },
+  {
+   "scene_id": "garden",
+   "duration": 8.0,
+   "caption": "Balloons go up!",
+   "caption_at": 5.55,
+   "caption_dur": 2.4,
+   "beat": "Mimi slumps: it is too high, she promised. A long small silence. Then shy Leo comes in holding one balloon on a string, and lets it tug at his hand. Everyone looks at it. Up. Mimi's whole face changes",
+   "weather": "fireflies",
+   "music": {
+    "mood": "tender"
+   },
+   "setups": [
+    {
+     "at": 0.0,
+     "pos": [
+      -0.5,
+      -1.66,
+      0.72
+     ],
+     "to_pos": [
+      -0.48,
+      -1.42,
+      0.74
+     ],
+     "aim": [
+      -0.3405,
+      -0.189,
+      0.8086
+     ],
+     "lens": 40,
+     "to_aim": [
+      -0.3413,
+      -0.1891,
+      0.8093
+     ]
+    },
+    {
+     "at": 3.15,
+     "pos": [
+      0.47,
+      -2.95,
+      0.52
+     ],
+     "to_pos": [
+      0.47,
+      -2.75,
+      0.52
+     ],
+     "aim": [
+      0.47,
+      -0.1,
+      1.02
+     ],
+     "lens": 26
+    },
+    {
+     "at": 5.7,
+     "size": "close_up",
+     "subject": "mimi",
+     "move": "crash",
+     "amount": 0.35
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.32,
+      0.0
+     ],
+     "emotion": "sad",
+     "acting": [
+      {
+       "t": -1.0,
+       "yaw": 10,
+       "yaw_dur": 0.01,
+       "reach": "cup",
+       "reach_dur": 0.01,
+       "look": "prop:pip",
+       "face": "sad"
+      },
+      {
+       "t": 3.3,
+       "look": "leo",
+       "face": "pout"
+      },
+      {
+       "t": 4.55,
+       "look": "prop:leos.0",
+       "face": "thinking"
+      },
+      {
+       "t": 5.75,
+       "look": "camera",
+       "face": "starstruck",
+       "speed": "snappy"
+      }
+     ]
+    },
+    {
+     "character_id": "leo",
+     "mark": [
+      2.2,
+      0.05
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 2.9,
+       "to": [
+        1.0,
+        -0.08
+       ],
+       "dur": 1.2,
+       "gait": "walk",
+       "look": "mimi",
+       "face": "embarrassed",
+       "reach": {
+        "L": {
+         "rel": [
+          0.42,
+          -0.2,
+          1.0
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.01
+      },
+      {
+       "t": 4.2,
+       "yaw": -22,
+       "face": "happy"
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "pip",
+     "shape": "pip",
+     "size": 0.135,
+     "color": "#FFD966",
+     "finish": "glow",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0,
+        0,
+        0.11
+       ],
+       "on": "mimi",
+       "hand": "B",
+       "glow": 0.6,
+       "light": 0.3
+      },
+      {
+       "t": 5.75,
+       "pos": [
+        0,
+        0,
+        0.11
+       ],
+       "glow": 0.75,
+       "light": 0.35
+      },
+      {
+       "t": 6.0,
+       "pos": [
+        0,
+        0,
+        0.1
+       ],
+       "glow": 1.5,
+       "light": 0.6,
+       "ease": "snap"
+      }
+     ],
+     "faces": [
+      {
+       "t": 0,
+       "face": "sad"
+      },
+      {
+       "t": 5.8,
+       "face": "excited"
+      }
+     ],
+     "light": {
+      "power": 13.0,
+      "color": "#FFE3A0",
+      "soft": 0.12
+     }
+    },
+    {
+     "kind": "tether",
+     "name": "leos",
+     "on": "leo",
+     "hand": "L",
+     "cord": 0.72,
+     "avoid": [
+      "leo",
+      "mimi"
+     ],
+     "head_clear": 0.5,
+     "from_t": 2.8,
+     "balloons": [
+      {
+       "color": "#EF4444",
+       "size": 0.2,
+       "len": 0.0
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "It's too high. And I promised.",
+     "emotion": "sad",
+     "at": 0.5
+    },
+    {
+     "character_id": "leo",
+     "text": "Um... this goes up.",
+     "emotion": "gentle",
+     "at": 4.2
+    }
+   ],
+   "sfx": [
+    {
+     "at": 5.75,
+     "tag": "sparkle",
+     "gain": 0.5
+    },
+    {
+     "at": 6.0,
+     "tag": "pip_happy",
+     "gain": 0.55
+    }
+   ]
+  },
+  {
+   "scene_id": "hill",
+   "duration": 9.2,
+   "caption": "",
+   "beat": "Wide and low: the top of the hill against the whole night sky. A small line of friends comes over it towards us, Mimi holding Papa's hand on one side and a bunch of balloons on the other, the star in a little basket under them",
+   "weather": "fireflies",
+   "music": {
+    "mood": "lullaby",
+    "level": 0.8
+   },
+   "setups": [
+    {
+     "at": 0.0,
+     "pos": [
+      -0.2,
+      -6.4,
+      0.34
+     ],
+     "to_pos": [
+      -0.25,
+      -5.2,
+      0.34
+     ],
+     "aim": [
+      0.1,
+      3.0,
+      2.6
+     ],
+     "to_aim": [
+      -0.2,
+      1.0,
+      1.65
+     ],
+     "lens": 24,
+     "to_lens": 26
+    },
+    {
+     "at": 5.2,
+     "pos": [
+      0.75,
+      -2.9,
+      0.42
+     ],
+     "to_pos": [
+      0.7,
+      -2.8,
+      0.38
+     ],
+     "aim": [
+      -0.4,
+      0.4,
+      1.0
+     ],
+     "lens": 30
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.1,
+      5.6
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "reach": {
+        "R": "papa.hand.L",
+        "L": {
+         "rel": [
+          0.52,
+          -0.16,
+          1.0
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.01,
+       "look": "prop:pip",
+       "face": "smile"
+      },
+      {
+       "t": 0.1,
+       "to": [
+        -0.1,
+        0.05
+       ],
+       "dur": 8.8,
+       "gait": "walk"
+      }
+     ]
+    },
+    {
+     "character_id": "papa",
+     "mark": [
+      -1.02,
+      5.7
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "reach": {
+        "L": "mimi.hand.R"
+       },
+       "reach_dur": 0.01,
+       "look": "mimi",
+       "face": "happy"
+      },
+      {
+       "t": 0.1,
+       "to": [
+        -1.02,
+        0.15
+       ],
+       "dur": 8.8,
+       "gait": "walk"
+      }
+     ]
+    },
+    {
+     "character_id": "leo",
+     "mark": [
+      -2.1,
+      6.3
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.1,
+       "to": [
+        -2.1,
+        0.75
+       ],
+       "dur": 8.8,
+       "gait": "walk",
+       "face": "smile"
+      }
+     ]
+    },
+    {
+     "character_id": "nana",
+     "mark": [
+      -3.0,
+      6.6
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.1,
+       "to": [
+        -3.0,
+        1.05
+       ],
+       "dur": 8.8,
+       "gait": "walk",
+       "face": "smile"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      1.2,
+      4.7
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.1,
+       "to": [
+        1.2,
+        -0.85
+       ],
+       "dur": 8.8,
+       "gait": "walk",
+       "face": "excited",
+       "look": "prop:bunch"
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "constellation",
+     "x": -0.6,
+     "y": 26.0,
+     "z": 13.5,
+     "size": 6.2,
+     "n": 13,
+     "missing": 2,
+     "star": 0.5
+    },
+    {
+     "kind": "tether",
+     "name": "bunch",
+     "on": "mimi",
+     "hand": "L",
+     "cord": 0.62,
+     "avoid": [
+      "mimi",
+      "papa"
+     ],
+     "head_clear": 0.5,
+     "lift": 5.0,
+     "string": "#FFF8E1",
+     "cargo": {
+      "shape": "basket",
+      "size": 0.1,
+      "color": "#C08A52",
+      "weight": 1.0
+     },
+     "balloons": [
+      {
+       "color": "#EF4444",
+       "size": 0.17,
+       "len": 0.38,
+       "dir": [
+        0.34,
+        -0.1
+       ]
+      },
+      {
+       "color": "#3B82F6",
+       "size": 0.17,
+       "len": 0.43,
+       "dir": [
+        0.12,
+        0.28
+       ]
+      },
+      {
+       "color": "#FACC15",
+       "size": 0.17,
+       "len": 0.48,
+       "dir": [
+        0.42,
+        0.18
+       ]
+      },
+      {
+       "color": "#22C55E",
+       "size": 0.17,
+       "len": 0.53,
+       "dir": [
+        0.06,
+        -0.3
+       ]
+      },
+      {
+       "color": "#EC4899",
+       "size": 0.17,
+       "len": 0.5800000000000001,
+       "dir": [
+        0.5,
+        -0.32
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "pip",
+     "shape": "pip",
+     "size": 0.135,
+     "color": "#FFD966",
+     "finish": "glow",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0,
+        0,
+        0.1
+       ],
+       "follow": "bunch.cargo",
+       "scale": 0.62,
+       "glow": 1.3,
+       "light": 1.1
+      }
+     ],
+     "faces": [
+      {
+       "t": 0,
+       "face": "happy"
+      }
+     ],
+     "light": {
+      "power": 13.0,
+      "color": "#FFE3A0",
+      "soft": 0.12
+     }
+    },
+    {
+     "kind": "prop",
+     "name": "nose_glow",
+     "shape": "ball",
+     "size": 0.017,
+     "color": "#FFC766",
+     "finish": "glow_dim",
+     "on": "biscuit",
+     "bone": "head",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.0,
+        -0.3,
+        1.255
+       ]
+      }
+     ],
+     "until": 99.0,
+     "light": {
+      "power": 0.3,
+      "color": "#FFE3A0",
+      "soft": 0.03
+     }
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "They climbed to the top of the hill, the closest place to the sky.",
+     "emotion": "gentle",
+     "at": 0.8
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "scene_id": "hill",
+   "duration": 9.4,
+   "caption": "",
+   "beat": "At the top. The balloons tug. Pip, in the basket, looks down at Mimi. The narrator says what she has to do. Close on her fist, tight round the string. Her face: no",
+   "weather": "fireflies",
+   "music": {
+    "mood": "tender",
+    "level": 0.7
+   },
+   "setups": [
+    {
+     "at": 0.0,
+     "pos": [
+      0.3,
+      -3.1,
+      0.5
+     ],
+     "to_pos": [
+      0.3,
+      -2.75,
+      0.52
+     ],
+     "aim": [
+      0.38,
+      0.0,
+      1.3
+     ],
+     "lens": 28
+    },
+    {
+     "at": 3.9,
+     "pos": [
+      0.68,
+      -1.12,
+      0.6
+     ],
+     "to_pos": [
+      0.66,
+      -1.04,
+      0.61
+     ],
+     "aim": [
+      0.14,
+      -0.12,
+      0.86
+     ],
+     "lens": 52
+    },
+    {
+     "at": 5.2,
+     "pos": [
+      0.42,
+      -1.38,
+      0.74
+     ],
+     "to_pos": [
+      0.38,
+      -1.22,
+      0.76
+     ],
+     "aim": [
+      -0.04,
+      0.0,
+      0.96
+     ],
+     "lens": 42
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.1,
+      0.0
+     ],
+     "emotion": "sad",
+     "acting": [
+      {
+       "t": -1.0,
+       "reach": {
+        "L": {
+         "rel": [
+          0.52,
+          -0.16,
+          1.0
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.01,
+       "look": "prop:pip",
+       "face": "happy"
+      },
+      {
+       "t": 3.5,
+       "face": "worried"
+      },
+      {
+       "t": 5.1,
+       "face": "crying",
+       "look": "prop:pip",
+       "loop": "shake_no"
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "tether",
+     "name": "bunch",
+     "on": "mimi",
+     "hand": "L",
+     "cord": 0.62,
+     "avoid": [
+      "mimi",
+      "papa"
+     ],
+     "head_clear": 0.5,
+     "lift": 5.0,
+     "string": "#FFF8E1",
+     "cargo": {
+      "shape": "basket",
+      "size": 0.1,
+      "color": "#C08A52",
+      "weight": 1.0
+     },
+     "balloons": [
+      {
+       "color": "#EF4444",
+       "size": 0.17,
+       "len": 0.38,
+       "dir": [
+        0.34,
+        -0.1
+       ]
+      },
+      {
+       "color": "#3B82F6",
+       "size": 0.17,
+       "len": 0.43,
+       "dir": [
+        0.12,
+        0.28
+       ]
+      },
+      {
+       "color": "#FACC15",
+       "size": 0.17,
+       "len": 0.48,
+       "dir": [
+        0.42,
+        0.18
+       ]
+      },
+      {
+       "color": "#22C55E",
+       "size": 0.17,
+       "len": 0.53,
+       "dir": [
+        0.06,
+        -0.3
+       ]
+      },
+      {
+       "color": "#EC4899",
+       "size": 0.17,
+       "len": 0.5800000000000001,
+       "dir": [
+        0.5,
+        -0.32
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "pip",
+     "shape": "pip",
+     "size": 0.135,
+     "color": "#FFD966",
+     "finish": "glow",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0,
+        0,
+        0.1
+       ],
+       "follow": "bunch.cargo",
+       "scale": 0.62,
+       "glow": 1.3,
+       "light": 1.25
+      }
+     ],
+     "faces": [
+      {
+       "t": 0,
+       "face": "happy"
+      },
+      {
+       "t": 4.2,
+       "face": "sad"
+      }
+     ],
+     "light": {
+      "power": 13.0,
+      "color": "#FFE3A0",
+      "soft": 0.12
+     }
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "Now, all Mimi had to do... was let go.",
+     "emotion": "gentle",
+     "at": 1.6
+    },
+    {
+     "character_id": "mimi",
+     "text": "But if I let go, you'll be gone.",
+     "emotion": "crying",
+     "at": 5.4
+    }
+   ],
+   "sfx": [
+    {
+     "at": 2.2,
+     "tag": "pip_question",
+     "gain": 0.42
+    },
+    {
+     "at": 7.8,
+     "tag": "pip_sad",
+     "gain": 0.42
+    }
+   ]
+  },
+  {
+   "scene_id": "hill",
+   "duration": 11.0,
+   "caption": "Balloon breath",
+   "caption_at": 3.05,
+   "caption_dur": 7.9,
+   "beat": "Papa kneels beside her, his arm round her shoulders, and says it's okay. They breathe together, big and slow, and as she breathes out her shoulders come down",
+   "weather": "fireflies",
+   "music": {
+    "mood": "tender",
+    "level": 0.55
+   },
+   "setups": [
+    {
+     "at": 0.0,
+     "pos": [
+      -0.58,
+      -2.75,
+      0.62
+     ],
+     "to_pos": [
+      -0.58,
+      -2.4,
+      0.64
+     ],
+     "aim": [
+      -0.52,
+      0.0,
+      0.84
+     ],
+     "lens": 32
+    },
+    {
+     "at": 6.0,
+     "pos": [
+      -0.15,
+      -1.45,
+      0.66
+     ],
+     "to_pos": [
+      -0.2,
+      -1.2,
+      0.68
+     ],
+     "aim": [
+      -0.324,
+      -0.1887,
+      0.921
+     ],
+     "lens": 40,
+     "to_aim": [
+      -0.327,
+      -0.1837,
+      0.9171
+     ]
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.1,
+      0.0
+     ],
+     "emotion": "sad",
+     "acting": [
+      {
+       "t": -1.0,
+       "reach": {
+        "L": {
+         "rel": [
+          0.52,
+          -0.16,
+          1.0
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.01,
+       "look": [
+        -1.05,
+        -1.5,
+        1.05
+       ],
+       "face": "crying"
+      },
+      {
+       "t": 2.6,
+       "face": "sad"
+      },
+      {
+       "t": 5.8,
+       "look": "camera",
+       "face": "thinking",
+       "pose": "open_arms",
+       "speed": "slow"
+      },
+      {
+       "t": 7.5,
+       "face": "smile",
+       "pose": "tummy",
+       "speed": "slow"
+      }
+     ]
+    },
+    {
+     "character_id": "papa",
+     "mark": [
+      -1.02,
+      0.08
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "pose": "squat",
+       "reach": {
+        "L": "mimi.side.R"
+       },
+       "reach_dur": 0.01,
+       "look": "mimi",
+       "face": "worried",
+       "touching": [
+        [
+         "papa",
+         "mimi"
+        ]
+       ]
+      },
+      {
+       "t": 2.3,
+       "face": "smile"
+      },
+      {
+       "t": 5.8,
+       "look": "camera",
+       "face": "happy",
+       "reach": {
+        "R": "tummy"
+       },
+       "reach_dur": 0.8
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "tether",
+     "name": "bunch",
+     "on": "mimi",
+     "hand": "L",
+     "cord": 0.62,
+     "avoid": [
+      "mimi",
+      "papa"
+     ],
+     "head_clear": 0.5,
+     "lift": 5.0,
+     "string": "#FFF8E1",
+     "cargo": {
+      "shape": "basket",
+      "size": 0.1,
+      "color": "#C08A52",
+      "weight": 1.0
+     },
+     "balloons": [
+      {
+       "color": "#EF4444",
+       "size": 0.17,
+       "len": 0.38,
+       "dir": [
+        0.34,
+        -0.1
+       ]
+      },
+      {
+       "color": "#3B82F6",
+       "size": 0.17,
+       "len": 0.43,
+       "dir": [
+        0.12,
+        0.28
+       ]
+      },
+      {
+       "color": "#FACC15",
+       "size": 0.17,
+       "len": 0.48,
+       "dir": [
+        0.42,
+        0.18
+       ]
+      },
+      {
+       "color": "#22C55E",
+       "size": 0.17,
+       "len": 0.53,
+       "dir": [
+        0.06,
+        -0.3
+       ]
+      },
+      {
+       "color": "#EC4899",
+       "size": 0.17,
+       "len": 0.5800000000000001,
+       "dir": [
+        0.5,
+        -0.32
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "pip",
+     "shape": "pip",
+     "size": 0.135,
+     "color": "#FFD966",
+     "finish": "glow",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0,
+        0,
+        0.1
+       ],
+       "follow": "bunch.cargo",
+       "scale": 0.62,
+       "glow": 1.2,
+       "light": 1.1
+      }
+     ],
+     "faces": [
+      {
+       "t": 0,
+       "face": "sad"
+      },
+      {
+       "t": 7.6,
+       "face": "smile"
+      }
+     ],
+     "light": {
+      "power": 13.0,
+      "color": "#FFE3A0",
+      "soft": 0.12
+     }
+    },
+    {
+     "kind": "prop",
+     "name": "soft_fill",
+     "shape": "ball",
+     "size": 0.001,
+     "color": "#FFD9B8",
+     "finish": "cloth",
+     "light": {
+      "power": 34.0,
+      "color": "#FFD9B8",
+      "soft": 0.9
+     },
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -0.62,
+        -1.5,
+        1.05
+       ],
+       "free": true
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "papa",
+     "text": "It's okay to feel sad, Mimi.",
+     "emotion": "gentle",
+     "at": 0.5
+    },
+    {
+     "character_id": "papa",
+     "text": "Let's do... a balloon breath.",
+     "emotion": "gentle",
+     "at": 3.0
+    },
+    {
+     "character_id": "narrator",
+     "text": "Breathe in, like a big balloon...",
+     "emotion": "whisper",
+     "at": 5.3
+    },
+    {
+     "character_id": "narrator",
+     "text": "And blow it out, slowly.",
+     "emotion": "whisper",
+     "at": 8.0
+    }
+   ],
+   "sfx": [
+    {
+     "at": 5.3,
+     "tag": "harp_up",
+     "gain": 0.22
+    }
+   ]
+  },
+  {
+   "scene_id": "hill",
+   "duration": 8.6,
+   "caption": "",
+   "beat": "Close on her fist. It opens, finger by finger. The string slides out of her palm and rises away. Her hand stays open. The music is gone. Then her face, wet, and a very small smile",
+   "weather": "fireflies",
+   "music": {
+    "mood": "tender",
+    "level": 0.0
+   },
+   "setups": [
+    {
+     "at": 0.0,
+     "pos": [
+      0.68,
+      -1.12,
+      0.6
+     ],
+     "to_pos": [
+      0.66,
+      -1.04,
+      0.61
+     ],
+     "aim": [
+      0.14,
+      -0.12,
+      0.86
+     ],
+     "lens": 52
+    },
+    {
+     "at": 3.15,
+     "pos": [
+      0.46,
+      -1.05,
+      0.42
+     ],
+     "aim": [
+      0.17,
+      -0.13,
+      0.9
+     ],
+     "to_aim": [
+      0.2,
+      -0.13,
+      2.3
+     ],
+     "lens": 40,
+     "ease": "smooth"
+    },
+    {
+     "at": 5.4,
+     "pos": [
+      0.32,
+      -1.32,
+      0.74
+     ],
+     "to_pos": [
+      0.28,
+      -1.16,
+      0.76
+     ],
+     "aim": [
+      -0.0107,
+      -0.1403,
+      0.9545
+     ],
+     "lens": 42,
+     "to_aim": [
+      -0.0103,
+      -0.1395,
+      0.9535
+     ]
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.1,
+      0.0
+     ],
+     "emotion": "sad",
+     "acting": [
+      {
+       "t": -1.0,
+       "reach": {
+        "L": {
+         "rel": [
+          0.52,
+          -0.16,
+          1.0
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.01,
+       "look": "prop:pip",
+       "face": "sad"
+      },
+      {
+       "t": 1.7,
+       "reach": {
+        "L": {
+         "rel": [
+          0.52,
+          -0.16,
+          1.0
+         ],
+         "shape": "open"
+        }
+       },
+       "reach_dur": 0.3
+      },
+      {
+       "t": 3.0,
+       "look": [
+        0.2,
+        -0.1,
+        4.0
+       ]
+      },
+      {
+       "t": 5.4,
+       "face": "relieved"
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "tether",
+     "name": "bunch",
+     "on": "mimi",
+     "hand": "L",
+     "cord": 0.62,
+     "avoid": [
+      "mimi",
+      "papa"
+     ],
+     "head_clear": 0.5,
+     "lift": 5.0,
+     "string": "#FFF8E1",
+     "cargo": {
+      "shape": "basket",
+      "size": 0.1,
+      "color": "#C08A52",
+      "weight": 1.0
+     },
+     "balloons": [
+      {
+       "color": "#EF4444",
+       "size": 0.17,
+       "len": 0.38,
+       "dir": [
+        0.34,
+        -0.1
+       ]
+      },
+      {
+       "color": "#3B82F6",
+       "size": 0.17,
+       "len": 0.43,
+       "dir": [
+        0.12,
+        0.28
+       ]
+      },
+      {
+       "color": "#FACC15",
+       "size": 0.17,
+       "len": 0.48,
+       "dir": [
+        0.42,
+        0.18
+       ]
+      },
+      {
+       "color": "#22C55E",
+       "size": 0.17,
+       "len": 0.53,
+       "dir": [
+        0.06,
+        -0.3
+       ]
+      },
+      {
+       "color": "#EC4899",
+       "size": 0.17,
+       "len": 0.5800000000000001,
+       "dir": [
+        0.5,
+        -0.32
+       ]
+      }
+     ],
+     "release": 1.85
+    },
+    {
+     "kind": "prop",
+     "name": "pip",
+     "shape": "pip",
+     "size": 0.135,
+     "color": "#FFD966",
+     "finish": "glow",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0,
+        0,
+        0.1
+       ],
+       "follow": "bunch.cargo",
+       "scale": 0.62,
+       "glow": 1.2,
+       "light": 1.1
+      }
+     ],
+     "faces": [
+      {
+       "t": 0,
+       "face": "sad"
+      },
+      {
+       "t": 2.6,
+       "face": "happy"
+      }
+     ],
+     "light": {
+      "power": 13.0,
+      "color": "#FFE3A0",
+      "soft": 0.12
+     }
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "Goodbye, little star.",
+     "emotion": "whisper",
+     "at": 5.9
+    }
+   ],
+   "sfx": [
+    {
+     "at": 1.8,
+     "tag": "pip_question",
+     "gain": 0.28
+    },
+    {
+     "at": 3.3,
+     "tag": "harp_up",
+     "gain": 0.2
+    }
+   ]
+  },
+  {
+   "scene_id": "hill",
+   "duration": 8.4,
+   "caption": "",
+   "beat": "From below: the balloons small against the sky. Far up, the little light leaves them and climbs by itself, and slides into the gap. A beat. Then the lines of the heart light, star by star, and the light of it falls on the hill",
+   "weather": "fireflies",
+   "music": {
+    "mood": "tender",
+    "level": 0.5
+   },
+   "setups": [
+    {
+     "at": 0.0,
+     "pos": [
+      0.72,
+      -2.7,
+      0.22
+     ],
+     "to_pos": [
+      0.72,
+      -2.35,
+      0.22
+     ],
+     "aim": [
+      -0.4,
+      26.0,
+      12.2
+     ],
+     "lens": 36,
+     "to_lens": 40
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.1,
+      0.0
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "yaw_dur": 0.01,
+       "yaw": 180,
+       "look": [
+        -0.6,
+        26.0,
+        13.5
+       ],
+       "pose": "reach_forward"
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "constellation",
+     "x": -0.6,
+     "y": 26.0,
+     "z": 13.5,
+     "size": 6.2,
+     "n": 13,
+     "missing": 2,
+     "star": 0.5,
+     "complete_at": 3.3
+    },
+    {
+     "kind": "comet",
+     "name": "rise",
+     "at": 0.9,
+     "dur": 2.4,
+     "from": [
+      1.6559356967597874,
+      26.0,
+      2.5
+     ],
+     "to": [
+      2.8559356967597873,
+      26.0,
+      18.091200953724602
+     ],
+     "size": 0.16,
+     "tail": 18,
+     "lag": 0.04,
+     "ease": "smooth",
+     "arc": 0.6
+    },
+    {
+     "kind": "prop",
+     "name": "sky_glow",
+     "shape": "ball",
+     "size": 0.01,
+     "color": "#FFE9A8",
+     "finish": "cloth",
+     "light": {
+      "power": 1500.0,
+      "color": "#FFD9A0",
+      "soft": 3.0
+     },
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        1.0,
+        7.5,
+        9.0
+       ],
+       "light": 0.0
+      },
+      {
+       "t": 3.0,
+       "pos": [
+        1.0,
+        7.5,
+        9.0
+       ],
+       "light": 0.0
+      },
+      {
+       "t": 4.0,
+       "pos": [
+        1.0,
+        7.5,
+        9.0
+       ],
+       "light": 1.0,
+       "ease": "smooth"
+      }
+     ]
+    }
+   ],
+   "dialogue": [],
+   "sfx": [
+    {
+     "at": 0.9,
+     "tag": "slide_up",
+     "gain": 0.28
+    },
+    {
+     "at": 3.3,
+     "tag": "chime_big",
+     "gain": 0.8
+    },
+    {
+     "at": 3.45,
+     "tag": "sparkle",
+     "gain": 0.5
+    }
+   ]
+  },
+  {
+   "scene_id": "hill",
+   "duration": 8.8,
+   "caption": "",
+   "beat": "From the sky's side, looking down at them: every face turned up in gold light. Tears and a real smile on Mimi. Sparkles drift down like slow snow. Biscuit's nose twinkles back",
+   "weather": "gold_snow",
+   "music": {
+    "mood": "lullaby_grand"
+   },
+   "setups": [
+    {
+     "at": 0.0,
+     "pos": [
+      0.62,
+      5.3,
+      0.62
+     ],
+     "to_pos": [
+      0.36,
+      4.92,
+      0.68
+     ],
+     "aim": [
+      0.22,
+      0.0,
+      1.1
+     ],
+     "lens": 26,
+     "ease": "smooth"
+    },
+    {
+     "at": 4.7,
+     "pos": [
+      -0.32,
+      1.1,
+      0.68
+     ],
+     "to_pos": [
+      -0.26,
+      0.98,
+      0.7
+     ],
+     "aim": [
+      -0.1299,
+      0.1493,
+      0.9479
+     ],
+     "lens": 40,
+     "to_aim": [
+      -0.1245,
+      0.1499,
+      0.9456
+     ]
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.1,
+      0.0
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "yaw_dur": 0.01,
+       "yaw": 180,
+       "look": [
+        -0.6,
+        26.0,
+        13.5
+       ],
+       "face": "starstruck",
+       "pose": "gasp"
+      },
+      {
+       "t": 4.7,
+       "face": "laugh",
+       "pose": "cheer",
+       "hop": 0.11
+      }
+     ]
+    },
+    {
+     "character_id": "papa",
+     "mark": [
+      -1.1,
+      0.14
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "yaw_dur": 0.01,
+       "yaw": 180,
+       "look": [
+        -0.6,
+        26.0,
+        13.5
+       ],
+       "face": "excited"
+      },
+      {
+       "t": 4.7,
+       "pose": "open_arms",
+       "face": "laugh"
+      }
+     ]
+    },
+    {
+     "character_id": "leo",
+     "mark": [
+      0.85,
+      0.15
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "yaw_dur": 0.01,
+       "yaw": 180,
+       "look": [
+        -0.6,
+        26.0,
+        13.5
+       ],
+       "face": "starstruck"
+      },
+      {
+       "t": 4.7,
+       "pose": "cheer",
+       "face": "laugh",
+       "hop": 0.12
+      }
+     ]
+    },
+    {
+     "character_id": "nana",
+     "mark": [
+      1.62,
+      0.42
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "yaw_dur": 0.01,
+       "yaw": 180,
+       "look": [
+        -0.6,
+        26.0,
+        13.5
+       ],
+       "face": "happy",
+       "pose": "clap_shut"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.4,
+      0.75
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "yaw_dur": 0.01,
+       "yaw": 180,
+       "look": [
+        -0.6,
+        26.0,
+        13.5
+       ],
+       "face": "excited"
+      },
+      {
+       "t": 4.7,
+       "hop": 0.14,
+       "face": "laugh"
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "nose_glow",
+     "shape": "ball",
+     "size": 0.017,
+     "color": "#FFC766",
+     "finish": "glow_dim",
+     "on": "biscuit",
+     "bone": "head",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.0,
+        -0.3,
+        1.255
+       ]
+      }
+     ],
+     "until": 99.0,
+     "light": {
+      "power": 0.3,
+      "color": "#FFE3A0",
+      "soft": 0.03
+     }
+    },
+    {
+     "kind": "prop",
+     "name": "sky_glow",
+     "shape": "ball",
+     "size": 0.01,
+     "color": "#FFE9A8",
+     "finish": "cloth",
+     "light": {
+      "power": 1500.0,
+      "color": "#FFD9A0",
+      "soft": 3.0
+     },
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        1.0,
+        7.5,
+        9.0
+       ],
+       "light": 1.0
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "And the heart in the sky was whole again.",
+     "emotion": "gentle",
+     "at": 0.9
+    },
+    {
+     "character_id": "mimi",
+     "text": "You're home!",
+     "emotion": "excited",
+     "at": 5.0
+    }
+   ],
+   "sfx": [
+    {
+     "at": 5.0,
+     "tag": "sparkle",
+     "gain": 0.4
+    }
+   ]
+  },
+  {
+   "scene_id": "home",
+   "duration": 10.0,
+   "caption": "",
+   "beat": "Another night, on the doorstep at home. Papa's hand on Mimi's shoulder. She looks up and blinks, twice. Far above, one star in the heart opens its eyes, and blinks twice back",
+   "weather": "fireflies",
+   "music": {
+    "mood": "lullaby"
+   },
+   "setups": [
+    {
+     "at": 0.0,
+     "pos": [
+      -0.22,
+      -2.3,
+      0.62
+     ],
+     "to_pos": [
+      -0.28,
+      -1.9,
+      0.64
+     ],
+     "aim": [
+      -0.5,
+      1.85,
+      1.06
+     ],
+     "lens": 30
+    },
+    {
+     "at": 4.0,
+     "pos": [
+      -0.24,
+      2.86,
+      0.74
+     ],
+     "aim": [
+      -0.3563,
+      2.1038,
+      0.9561
+     ],
+     "lens": 40,
+     "to_aim": [
+      -0.3563,
+      2.1038,
+      0.9561
+     ]
+    },
+    {
+     "at": 6.45,
+     "pos": [
+      0.2559356967597872,
+      19.4,
+      13.691200953724602
+     ],
+     "to_pos": [
+      0.3559356967597873,
+      19.8,
+      13.891200953724603
+     ],
+     "aim": [
+      2.8559356967597873,
+      26.0,
+      18.091200953724602
+     ],
+     "lens": 42
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.38,
+      1.95
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "yaw_dur": 0.01,
+       "yaw": 180,
+       "look": [
+        -0.6,
+        26.0,
+        13.5
+       ],
+       "face": "happy"
+      },
+      {
+       "t": 4.65,
+       "face": "asleep",
+       "speed": "snappy"
+      },
+      {
+       "t": 4.82,
+       "face": "happy"
+      },
+      {
+       "t": 5.1,
+       "face": "asleep"
+      },
+      {
+       "t": 5.27,
+       "face": "happy"
+      }
+     ]
+    },
+    {
+     "character_id": "papa",
+     "mark": [
+      -1.24,
+      2.05
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "yaw_dur": 0.01,
+       "yaw": 180,
+       "look": [
+        -0.6,
+        26.0,
+        13.5
+       ],
+       "face": "smile",
+       "reach": {
+        "R": "mimi.side.L"
+       },
+       "reach_dur": 0.01,
+       "touching": [
+        [
+         "papa",
+         "mimi"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "soft_fill",
+     "shape": "ball",
+     "size": 0.001,
+     "color": "#FFD9B8",
+     "finish": "cloth",
+     "light": {
+      "power": 11.0,
+      "color": "#FFD9B8",
+      "soft": 0.6
+     },
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -0.2,
+        2.72,
+        0.42
+       ],
+       "free": true,
+       "light": 0.0
+      },
+      {
+       "t": 3.95,
+       "pos": [
+        -0.2,
+        2.72,
+        0.42
+       ],
+       "light": 0.0
+      },
+      {
+       "t": 4.0,
+       "pos": [
+        -0.2,
+        2.72,
+        0.42
+       ],
+       "light": 1.0
+      },
+      {
+       "t": 6.4,
+       "pos": [
+        -0.2,
+        2.72,
+        0.42
+       ],
+       "light": 1.0
+      },
+      {
+       "t": 6.45,
+       "pos": [
+        -0.2,
+        2.72,
+        0.42
+       ],
+       "light": 0.0
+      }
+     ]
+    },
+    {
+     "kind": "constellation",
+     "x": -0.6,
+     "y": 26.0,
+     "z": 13.5,
+     "size": 6.2,
+     "n": 13,
+     "missing": 2,
+     "star": 0.5,
+     "complete_at": -2.0
+    },
+    {
+     "kind": "prop",
+     "name": "pip",
+     "shape": "pip",
+     "size": 0.135,
+     "color": "#FFD966",
+     "finish": "glow",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        2.8559356967597873,
+        25.9,
+        18.091200953724602
+       ],
+       "free": true,
+       "rot": [
+        33,
+        0,
+        -21
+       ],
+       "scale": 6.0,
+       "glow": 2.0,
+       "light": 0.0
+      }
+     ],
+     "faces": [
+      {
+       "t": 0,
+       "face": "happy"
+      },
+      {
+       "t": 7.25,
+       "face": "asleep"
+      },
+      {
+       "t": 7.45,
+       "face": "happy"
+      },
+      {
+       "t": 7.72,
+       "face": "asleep"
+      },
+      {
+       "t": 7.92,
+       "face": "happy"
+      }
+     ],
+     "light": null,
+     "from_t": 6.2
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "And now, every night, just before bed, Mimi looks up, and blinks twice.",
+     "emotion": "gentle",
+     "at": 0.5
+    }
+   ],
+   "sfx": [
+    {
+     "at": 7.3,
+     "tag": "pip_hop",
+     "gain": 0.5
+    },
+    {
+     "at": 7.78,
+     "tag": "pip_hop",
+     "gain": 0.55
+    },
+    {
+     "at": 8.2,
+     "tag": "pip_happy",
+     "gain": 0.6
+    }
+   ]
+  },
+  {
+   "scene_id": "home",
+   "duration": 7.7,
+   "caption": "",
+   "beat": "Mimi turns to us: can you wink at a star tonight? She shows how. A real pause for the child. Biscuit tries, and shuts both eyes. His nose lights up. Hic! They fall about laughing",
+   "weather": "fireflies",
+   "music": {
+    "mood": "lullaby"
+   },
+   "setups": [
+    {
+     "at": 0.0,
+     "pos": [
+      -0.42,
+      -1.05,
+      0.72
+     ],
+     "to_pos": [
+      -0.42,
+      -0.86,
+      0.74
+     ],
+     "aim": [
+      -0.42,
+      1.0,
+      0.98
+     ],
+     "lens": 36
+    },
+    {
+     "at": 4.4,
+     "pos": [
+      0.05,
+      -1.75,
+      0.5
+     ],
+     "aim": [
+      0.0,
+      1.05,
+      0.72
+     ],
+     "lens": 40,
+     "to_lens": 44
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.42,
+      1.0
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "look": "camera",
+       "face": "happy"
+      },
+      {
+       "t": 2.65,
+       "face": "wink",
+       "hop": 0.06,
+       "speed": "snappy"
+      },
+      {
+       "t": 3.55,
+       "face": "excited"
+      },
+      {
+       "t": 4.55,
+       "look": "biscuit",
+       "face": "excited"
+      },
+      {
+       "t": 6.2,
+       "pose": "laugh_bend",
+       "loop": "laugh",
+       "face": "laugh"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.45,
+      0.9
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "yaw": -18,
+       "yaw_dur": 0.01,
+       "look": "camera",
+       "face": "excited"
+      },
+      {
+       "t": 4.6,
+       "face": "asleep",
+       "squash": 0.9,
+       "speed": "snappy"
+      },
+      {
+       "t": 6.0,
+       "face": "shocked",
+       "hop": 0.24,
+       "speed": "snappy"
+      },
+      {
+       "t": 6.6,
+       "face": "laugh",
+       "pose": "cheer",
+       "loop": "bounce"
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "nose_glow",
+     "shape": "ball",
+     "size": 0.017,
+     "color": "#FFC766",
+     "finish": "glow_dim",
+     "on": "biscuit",
+     "bone": "head",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.0,
+        -0.3,
+        1.255
+       ]
+      }
+     ],
+     "until": 99.0,
+     "light": {
+      "power": 0.3,
+      "color": "#FFE3A0",
+      "soft": 0.03
+     }
+    },
+    {
+     "kind": "prop",
+     "name": "hic_flash",
+     "shape": "ball",
+     "size": 0.028,
+     "color": "#FFE2A0",
+     "finish": "glow_dim",
+     "on": "biscuit",
+     "bone": "head",
+     "light": {
+      "power": 1.3,
+      "color": "#FFE3A0",
+      "soft": 0.04
+     },
+     "keys": [
+      {
+       "t": 5.98,
+       "pos": [
+        0.0,
+        -0.3,
+        1.17
+       ],
+       "scale": 0.0,
+       "light": 0.0
+      },
+      {
+       "t": 6.02,
+       "pos": [
+        0.0,
+        -0.3,
+        1.17
+       ],
+       "scale": 1.1,
+       "light": 0.8
+      },
+      {
+       "t": 6.4,
+       "pos": [
+        0.0,
+        -0.3,
+        1.17
+       ],
+       "scale": 0.0,
+       "light": 0.0
+      }
+     ]
+    },
+    {
+     "kind": "burst",
+     "at": 6.02,
+     "x": 0.45,
+     "y": 0.72,
+     "z": 0.72,
+     "n": 10,
+     "speed": 1.3,
+     "size": 0.012,
+     "colors": [
+      "#FFE9A8",
+      "#FFFFFF"
+     ],
+     "finish": "glow",
+     "life": 0.85
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "Can you wink at a star tonight?",
+     "emotion": "happy",
+     "at": 0.6
+    }
+   ],
+   "fx": [
+    {
+     "at": 6.02,
+     "kind": "word",
+     "text": "HIC!",
+     "x": 0.55,
+     "y": 0.2,
+     "dur": 0.9,
+     "scale": 1.2
+    }
+   ],
+   "sfx": [
+    {
+     "at": 3.0,
+     "tag": "pip_happy",
+     "gain": 0.3
+    },
+    {
+     "at": 5.98,
+     "tag": "hiccup",
+     "gain": 0.85
+    },
+    {
+     "at": 6.0,
+     "tag": "pip_hop",
+     "gain": 0.35
+    }
+   ]
+  },
+  {
+   "scene_id": "home",
+   "duration": 6.0,
+   "caption": "Goodnight!",
+   "caption_at": 0.9,
+   "caption_dur": 3.4,
+   "beat": "The heart in the sky, whole, over the sleeping garden. The windows are warm. The star that came home blinks once, and the picture goes down to black",
+   "weather": "fireflies",
+   "music": {
+    "mood": "lullaby_soft",
+    "level": 0.8
+   },
+   "setups": [
+    {
+     "at": 0.0,
+     "pos": [
+      0.9,
+      -4.3,
+      0.3
+     ],
+     "to_pos": [
+      0.9,
+      -3.9,
+      0.3
+     ],
+     "aim": [
+      -0.45,
+      26.0,
+      10.9
+     ],
+     "lens": 33,
+     "to_lens": 34,
+     "ease": "smooth"
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      0.9,
+      -8.5
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "yaw_dur": 0.01,
+       "yaw": 180,
+       "look": [
+        -0.6,
+        26.0,
+        13.5
+       ]
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "constellation",
+     "x": -0.6,
+     "y": 26.0,
+     "z": 13.5,
+     "size": 6.2,
+     "n": 13,
+     "missing": 2,
+     "star": 0.5,
+     "complete_at": -2.0
+    },
+    {
+     "kind": "prop",
+     "name": "pip",
+     "shape": "pip",
+     "size": 0.135,
+     "color": "#FFD966",
+     "finish": "glow",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        2.8559356967597873,
+        25.9,
+        18.091200953724602
+       ],
+       "free": true,
+       "rot": [
+        31,
+        0,
+        -4
+       ],
+       "scale": 7.0,
+       "glow": 1.6,
+       "light": 0.0
+      }
+     ],
+     "faces": [
+      {
+       "t": 0,
+       "face": "happy"
+      },
+      {
+       "t": 3.1,
+       "face": "asleep"
+      },
+      {
+       "t": 3.32,
+       "face": "happy"
+      }
+     ],
+     "light": null
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "Goodnight, little star.",
+     "emotion": "gentle",
+     "at": 0.7
+    }
+   ],
+   "fx": [
+    {
+     "at": 4.5,
+     "kind": "fade",
+     "dur": 1.5
+    }
+   ],
+   "sfx": [
+    {
+     "at": 3.15,
+     "tag": "pip_hop",
+     "gain": 0.3
+    }
+   ]
+  }
+ ]
+}

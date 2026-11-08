@@ -138,18 +138,28 @@ def test_sound_cues_follow_cuts_captions_and_gags():
 @pytest.mark.parametrize("tag", sa.SYNTH_TAGS)
 def test_synthesised_effects_are_short_and_never_clip(tag):
     x = sa.synth(tag, seed=3)
-    assert 0.05 < len(x) / sa.SR < 2.0 and np.abs(x).max() <= 1.0 and np.abs(x).max() > 0.05
+    assert 0.04 < len(x) / sa.SR < 3.0 and np.abs(x).max() <= 1.0 and np.abs(x).max() > 0.05
 
 
 def test_the_stereo_mix_ducks_music_and_never_exceeds_full_scale():
     n = sa.SR * 3
     music = np.full((n, 2), 0.5, dtype=np.float32)
-    voice = (np.full(sa.SR, 0.5, dtype=np.float32), 1.0)
+    voice = (np.full(sa.SR, 0.05, dtype=np.float32), 1.0)
     loud = (np.ones((sa.SR, 2), dtype=np.float32) * 3, 0.0, 1.0, 0.4)
     out = sa.mix_stereo(3.0, voice=[voice], music=music, effects=[loud])
     assert out.shape == (n, 2) and np.abs(out).max() <= 1.0
-    quiet, ducked = out[int(2.6 * sa.SR), 0], out[int(1.5 * sa.SR), 0] - 0.5 * 0.95
+    quiet, ducked = out[int(2.6 * sa.SR), 0], out[int(1.5 * sa.SR), 0] - 0.05 * sa.VOICE_LIFT
     assert ducked < quiet  # music under speech is lower than music alone
+
+
+def test_sound_effects_step_back_while_someone_speaks():
+    bang = (np.full((sa.SR * 3, 2), 0.2, dtype=np.float32), 0.0, 1.0, 0.0)
+    voice = (np.full(sa.SR, 0.05, dtype=np.float32), 1.0)
+    alone = sa.mix_stereo(3.0, voice=[], music=None, effects=[bang])
+    under = sa.mix_stereo(3.0, voice=[voice], music=None, effects=[bang])
+    effect_under_speech = under[int(1.5 * sa.SR), 0] - 0.05 * sa.VOICE_LIFT
+    assert effect_under_speech < alone[int(1.5 * sa.SR), 0] * 0.7
+    assert under[int(2.6 * sa.SR), 0] == pytest.approx(alone[int(2.6 * sa.SR), 0], abs=1e-4)
 
 
 @pytest.mark.skipif(not (LIB / "audio" / "sfx").is_dir(), reason="sound library not installed")

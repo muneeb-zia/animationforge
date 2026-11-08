@@ -19,6 +19,7 @@ from __future__ import annotations
 import bpy
 
 from forge_blender_runtime.colors import adjust, hex_to_linear
+from forge_blender_runtime.rig import PROFILE
 
 _CACHE: dict[tuple, bpy.types.Material] = {}
 
@@ -32,6 +33,8 @@ QUALITY = {
 }
 
 MOUTH = "#5B1F27"
+TOON_VIEW = "Standard:-1.25"
+TOON_SAMPLES = 16  # flat bright toys need no more; measured against 24 at full size: no visible difference, a third faster
 
 
 def reset_cache() -> None:
@@ -112,8 +115,15 @@ def material(style: str, kind: str, color: str) -> bpy.types.Material:
     elif style == "vinyl_toy" and kind not in ("glass", "eye", "iris", "mouth", "metal"):
         vinyl = {"skin": 0.42, "hair": 0.38, "cloth": 0.45, "rubber": 0.5, "wood": 0.5, "stone": 0.6,
                  "foliage": 0.5}.get(kind, 0.35)
-        mat = _principled(name, adjust(color, sat=1.25), Roughness=vinyl, **{"Coat Weight": 0.25,
-                                                                            "Coat Roughness": 0.2})
+        if PROFILE == "toon" and kind == "hair":  # a glossy dome mirrored the sky and read as a bald patch
+            vinyl = 0.62
+        # the toy characters' finish (Standard view) keeps colours as they are; AgX needs the lift to look saturated
+        lift = 1.0 if PROFILE == "toon" else 1.04 if kind == "skin" else 1.25
+        coat = 0.0 if PROFILE == "toon" and kind in ("hair", "stone", "wood", "foliage") else 0.25
+        if PROFILE == "toon" and kind in ("stone", "wood"):
+            vinyl = 0.85
+        mat = _principled(name, adjust(color, sat=lift), Roughness=vinyl,
+                          **{"Coat Weight": coat, "Coat Roughness": 0.2})
     else:
         clay = style == "clay"
         c = adjust(color, light=1.05, sat=0.6) if clay else color
@@ -141,19 +151,20 @@ def material(style: str, kind: str, color: str) -> bpy.types.Material:
     return mat
 
 
-def toy_compositor(scene: bpy.types.Scene) -> bool:
-    """The vinyl_toy finish: soft bloom on highlights and a saturation lift. Best effort (False = rendered without)."""
+def toy_compositor(scene: bpy.types.Scene, *, night: bool = False) -> bool:
+    """The vinyl_toy finish: soft bloom on highlights and a saturation lift. At night what glows must really glow: a lower
+    threshold and a wider, stronger bloom. Best effort (False = rendered without)."""
     try:
         ng = bpy.data.node_groups.new("toy_look", "CompositorNodeTree")
         ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
         rl = ng.nodes.new("CompositorNodeRLayers")
         glare = ng.nodes.new("CompositorNodeGlare")
         glare.inputs["Type"].default_value = "Bloom"
-        glare.inputs["Threshold"].default_value = 0.9
-        glare.inputs["Strength"].default_value = 0.35
-        glare.inputs["Size"].default_value = 0.6
+        glare.inputs["Threshold"].default_value = 0.55 if night else 0.9
+        glare.inputs["Strength"].default_value = 0.42 if night else 0.14 if PROFILE == "toon" else 0.35
+        glare.inputs["Size"].default_value = 0.78 if night else 0.6
         sat = ng.nodes.new("CompositorNodeHueSat")
-        sat.inputs["Saturation"].default_value = 1.12
+        sat.inputs["Saturation"].default_value = 1.0 if PROFILE == "toon" else 1.12
         out = ng.nodes.new("NodeGroupOutput")
         ng.links.new(rl.outputs["Image"], glare.inputs["Image"])
         ng.links.new(glare.outputs["Image"], sat.inputs["Image"])
@@ -219,6 +230,22 @@ def configure_render(scene: bpy.types.Scene, *, style: str, quality: str, width:
         vs.look = "AgX - Punchy" if style in ("pixar_like", "vinyl_toy") else "AgX - Base Contrast"
     if style == "vinyl_toy":  # fast action reads as motion, not as a strobe of sharp poses
         r.use_motion_blur = True
-        r.motion_blur_shutter = 0.4
+        r.motion_blur_shutter = 0.2 if PROFILE == "toon" else 0.4  # a face must not smear on every hop
     vs.exposure = 0.0
     vs.gamma = 1.0
+    if style == "vinyl_toy" and PROFILE == "toon":  # candy colours stay candy: no filmic desaturation of bright reds
+        import os
+
+        view, _, exposure = os.environ.get("FORGE_TOON_VIEW", TOON_VIEW).partition(":")
+        vs.view_transform = view
+        vs.look = "None"
+        vs.exposure = float(exposure or 0.0)
+        options = getattr(ee, "ray_tracing_options", None)
+        if options is not None and hasattr(options, "trace_max_roughness"):
+            options.trace_max_roughness = 0.12
+        if hasattr(ee, "use_fast_gi"):  # at grazing angles it speckled the vinyl skin and cloth; soft lights do the job
+            ee.use_fast_gi = False
+        # few shadow rays left a sparkle of grain on vinyl: side-by-side tests showed these values remove it
+        if hasattr(ee, "shadow_ray_count"):
+            ee.shadow_ray_count, ee.shadow_step_count = 3, 10
+        ee.taa_render_samples = min(ee.taa_render_samples, TOON_SAMPLES)

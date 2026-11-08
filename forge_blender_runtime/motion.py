@@ -31,8 +31,8 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import Any
 
-from forge_blender_runtime import clips
-from forge_blender_runtime.rig import EYE_HEIGHT, LEG_LENGTH, SCALE
+from forge_blender_runtime import acting, clips
+from forge_blender_runtime.rig import EYE_HEIGHT, LEG_LENGTH, PROFILE, SCALE
 
 Euler = tuple[float, float, float]
 
@@ -42,6 +42,7 @@ WALK_SPEED = 1.15     # m/s, a relaxed cartoon walk
 ENTRY_DISTANCE = 3.4  # how far off-mark a walk-in starts
 CHEAT_YAW = 32.0      # two characters "facing" each other still open up towards the camera
 TRAVEL_YAW = 68.0     # a walk-in is mostly in profile but opened up so we still see the face
+TOON_MAX_YAW = 50.0   # a painted face stops reading past this: toy characters stay open to the camera
 PATH_DT = 1 / 120     # integration step of a library walk-in's path (s)
 
 
@@ -63,6 +64,7 @@ class Actor:
     # (start, end, hand "L"/"R", two-handed): the arm(s) hold an object in front of the body over [start, end]
     holds: list[tuple[float, float, str, bool]] = field(default_factory=list)
     start: tuple[float, float, float] | None = None  # procedural walk from here onto the mark (library: ``travel``)
+    acting: list[dict[str, Any]] = field(default_factory=list)  # cartoon key poses on top of the body (``acting``)
 
 
 @dataclass
@@ -71,6 +73,9 @@ class Pose:
     yaw: float
     joints: dict[str, Euler]
     hips_offset: tuple[float, float, float]
+    squash: tuple[float, float, float] = (1.0, 1.0, 1.0)  # whole-body squash and stretch (``acting``)
+    pitch: float = 0.0  # whole-body somersault / topple in degrees, + = forwards (``acting``)
+    hands: tuple[str, str] = ("relax", "relax")  # which hand shape (L, R) the toy shows (``touch``)
 
 
 # ── easing helpers ──────────────────────────────────────
@@ -277,6 +282,9 @@ def _idle(j: dict[str, Euler], t: float, actor: Actor, amount: float) -> float:
 # of a box/bowl. Measured with ``kinematics`` (palm of hand.R at (-0.29, -0.40, 0.83) for the one-handed hold).
 HOLD_ONE = {"upper_arm": (-30.0, 14.0, 0.0), "forearm": (-70.0, -10.0, 0.0), "hand": (-5.0, 0.0, 0.0)}
 HOLD_TWO = {"upper_arm": (-41.0, 26.0, -8.0), "forearm": (-55.0, -27.0, 15.0), "hand": (-7.0, -9.0, 1.0)}
+if PROFILE == "toon":  # palms 0.18 either side of the middle, in front of the belly: they touch what they hold
+    HOLD_TWO = {"upper_arm": (-30.0, 14.0, -8.0), "forearm": (-82.0, -50.0, 15.0), "hand": (-7.0, -9.0, 1.0)}
+    HOLD_ONE = {"upper_arm": (-46.0, 8.0, 0.0), "forearm": (-72.0, -30.0, 0.0), "hand": (-5.0, 0.0, 0.0)}  # under the chin, in shot
 HOLD_RAMP = 0.35  # s: the arm comes up to the hold (and lets go) over this long
 
 
@@ -345,6 +353,8 @@ def gaze_angles(actor: Actor, body_loc: tuple[float, float, float], body_yaw: fl
     dist = math.hypot(actor.gaze[0] - eye[0], actor.gaze[1] - eye[1]) or 1.0
     pitch = -math.degrees(math.atan2(actor.gaze[2] - eye[2], dist))  # +X tips the face down
     head_yaw = max(-45.0, min(45.0, yaw * 0.6))
+    if PROFILE == "toon":  # the eyes do the rest of the looking
+        head_yaw = max(-TOON_MAX_YAW - body_yaw, min(TOON_MAX_YAW - body_yaw, head_yaw))
     head_pitch = max(-20.0, min(20.0, pitch * 0.6))
     eye_yaw = max(-22.0, min(22.0, yaw - head_yaw))
     eye_pitch = max(-12.0, min(12.0, pitch - head_pitch))
@@ -435,9 +445,22 @@ def _library_pose(actor: Actor, t: float) -> Pose:
     return Pose(location=loc, yaw=yaw, joints=j, hips_offset=hips)
 
 
+def _arms_free(actor: Actor, t: float) -> dict[str, float]:
+    """Per side, 0 while the arm is busy with a story object (a hold, or a grab / give clip playing)."""
+    free = {s: 1.0 - hold_weight(actor, t, s) for s in ("L", "R")}
+    biz = (actor.motion or {}).get("business")
+    if biz:
+        w = window(t, float(biz["start"]), float(biz["start"]) + float(biz.get("length", 1.0)), 0.2)
+        free = {s: v * (1.0 - w) for s, v in free.items()}
+    return free
+
+
 def pose_at(actor: Actor, t: float) -> Pose:
-    if actor.motion:
-        return _library_pose(actor, t)
+    base = _library_pose(actor, t) if actor.motion else _procedural_pose(actor, t)
+    return acting.apply(base, actor.acting, t, arm_free=_arms_free(actor, t), scale=actor.scale) if actor.acting else base
+
+
+def _procedural_pose(actor: Actor, t: float) -> Pose:
     j: dict[str, Euler] = {}
     x, y, z = actor.mark
     yaw = actor.facing_yaw

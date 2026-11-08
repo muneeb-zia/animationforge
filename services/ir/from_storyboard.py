@@ -79,6 +79,7 @@ FRAMING = {
     "medium": (40.0, 2.2, "body"),             # waist-up, head in the upper third
     "close_up": (50.0, 1.85, "head"),          # head and shoulders: reactions, decisions, emotion
     "over_shoulder": (40.0, None, "head"),     # past the listener's shoulder onto the subject's face
+    "extreme_close_up": (60.0, 1.2, "head"),   # just the eyes and the mouth: the big reaction
 }
 if PROFILE == "kit":  # MVP 2's kit characters have human proportions (head ~0.25 m): human framing distances
     WIDE_DIST = 5.0  # 6 m left the kit's human-sized characters small in the first MVP 2 film
@@ -158,7 +159,7 @@ def _framed_camera(sb_shot: Shot, marks: Mapping[str, tuple[float, float]],
     return cam
 
 
-GIVE_GAP = 0.95     # m between a giver and the one receiving: both arms meet halfway
+GIVE_GAP = 0.8 if PROFILE == "toon" else 0.95  # m between a giver and the one receiving: both arms meet halfway
 GRAB_PULL = 0.45    # a character fetching something walks this share of the way towards the centre ...
 GRAB_DEPTH = 0.35   # ... and a little upstage, so we see them reach for it
 CROSS_FROM, CROSS_TO = 1.4, 0.4  # a carrier crosses from beyond its slot to near the centre before a drop/throw
@@ -189,7 +190,7 @@ def _block(sb_shot: Shot, xs: list[float], last: dict[str, tuple[float, float]],
             out[cid]["facing"] = p.to
             out[p.to]["face"] = "full"
             out[p.to]["facing"] = cid
-            if out[cid]["start"] is None:
+            if out[cid]["start"] is None and not p.mark:  # a mark says where they stand: no invented walk-in
                 out[cid]["start"] = (rx + side * (GIVE_GAP + 1.3), ry + 0.2)
         elif p.business == "grab":
             out[cid]["mark"] = (x * (1 - GRAB_PULL), GRAB_DEPTH)
@@ -210,19 +211,35 @@ def _enters(sb_shot: Shot, cid: str) -> bool:
     return any(p.character_id == cid and p.action in ("walk_in", "run_in") for p in sb_shot.characters)
 
 
-SHORTS_MARK_X = {"left": -0.75, "center": 0.0, "right": 0.75}  # 9:16 is narrow: stand closer together
+# 9:16 is narrow: stand closer together (the toy characters most of all: a child's arm span is under a metre)
+SHORTS_MARK_X = ({"left": -0.56, "center": 0.0, "right": 0.56} if PROFILE == "toon"
+                 else {"left": -0.75, "center": 0.0, "right": 0.75})
 
 
 def _shorts_camera(sb_shot: Shot, marks: Mapping[str, tuple[float, float]], heights: Mapping[str, float],
                    statures: Mapping[str, float], lines: list[dict[str, Any]], *, first: bool,
-                   counter: list[int]) -> dict[str, Any]:
+                   counter: list[int], pace: str = "") -> dict[str, Any]:
+    from services.ir.camera_moves import apply_move, marks_during, plan_setups
     from services.ir.shorts import plan_cuts, segment_keys
 
     ends = {i: ln["t"] + estimate_speech_seconds(ln["text"]) for i, ln in enumerate(lines)}
-    segs = plan_cuts(sb_shot, first=first, lines=lines, line_end=ends, counter=counter)
+    ids = [p.character_id for p in sb_shot.characters]
+    segs = plan_setups(sb_shot.setups, sb_shot.duration, ids) if sb_shot.setups else []
+    if not segs:
+        segs = plan_cuts(sb_shot, first=first, lines=lines, line_end=ends, counter=counter, pace=pace)
+    beats = {p.character_id: p.acting for p in sb_shot.characters}
     keys: list[dict[str, Any]] = []
+    runs = any(b.get("to") for acting in beats.values() for b in acting)
     for seg in segs:
-        keys += segment_keys(seg, marks, heights, statures, kit=PROFILE == "kit", size=(720, 1280))
+        follow = getattr(seg, "follow", "") if getattr(seg, "move", "") == "follow" else ""
+        # a following camera frames its runner, not the whole of the run: that is what makes the world rush past
+        local = {follow: marks[follow]} if follow in marks else marks
+        if sb_shot.setups and not follow:  # a set-up frames people where they are during it, not where the shot began
+            local = marks_during(seg, ids, marks, beats)
+            if runs and not getattr(seg, "move", ""):  # "papa.head" would aim at his starting mark: use the explicit point
+                seg.move = "hold"  # type: ignore[attr-defined]
+        plain = segment_keys(seg, local, heights, statures, kit=PROFILE == "kit", size=(720, 1280))
+        keys += apply_move(seg, plain, local, beats, statures)
     return {"lens_mm": keys[0]["lens_mm"], "rig": "dolly", "keys": keys,
             "cuts": [{"t0": s.t0, "t1": s.t1, "size": s.size, "subject": s.subject, "angle": s.angle, "why": s.why}
                      for s in segs]}
@@ -231,7 +248,8 @@ def _shorts_camera(sb_shot: Shot, marks: Mapping[str, tuple[float, float]], heig
 def _shot(sb_shot: Shot, index: int, start: float,
           last: dict[str, tuple[float, float]] | None = None,
           heights: Mapping[str, float] | None = None, *, shorts: bool = False,
-          statures: Mapping[str, float] | None = None, counter: list[int] | None = None) -> dict[str, Any]:
+          statures: Mapping[str, float] | None = None, counter: list[int] | None = None,
+          pace: str = "") -> dict[str, Any]:
     actors = sb_shot.characters
     ids = [p.character_id for p in actors]
     look_at = f"{ids[0]}.head" if len(ids) == 1 else "set.center"
@@ -246,7 +264,8 @@ def _shot(sb_shot: Shot, index: int, start: float,
         order = sorted(range(len(xs)), key=lambda i: (xs[i], i))
         for rank, i in enumerate(order):
             xs[i] = (rank - (len(xs) - 1) / 2) * MARK_SPACING
-    known = {} if last is None else {c: v for c, v in last.items() if c in ids and not _enters(sb_shot, c)}
+    known = {} if last is None else {c: v for c, v in last.items() if c in ids and not _enters(sb_shot, c)
+                                     and not next(p for p in actors if p.character_id == c).mark}
     ys = [0.0] * len(xs)
     if known:  # screen direction: whoever is already in the scene stays where they were (no swapping sides)
         for i, p in enumerate(actors):
@@ -260,10 +279,19 @@ def _shot(sb_shot: Shot, index: int, start: float,
                                                    abs(x - xs[i])))
             xs[i] = free[0]
             taken.append(xs[i])
+    for i, p in enumerate(actors):  # the director's own blocking wins over every rule above
+        if len(p.mark) == 2:
+            xs[i], ys[i] = p.mark[0], p.mark[1]
     blocking = _block(sb_shot, xs, known, ys)
     if shorts:
-        camera = _shorts_camera(sb_shot, {c: b["mark"] for c, b in blocking.items()}, heights or {},
-                                statures or {}, lines, first=index == 0, counter=counter if counter is not None else [0])
+        framed = {c: b["mark"] for c, b in blocking.items()}
+        for p in actors:  # the same points the renderer fits (cast.framing_marks), or the camera aims at the start
+            for i, beat in enumerate(p.acting):
+                if beat.get("to"):
+                    framed[f"{p.character_id}~to{i}"] = (float(beat["to"][0]), float(beat["to"][1]))
+        camera = _shorts_camera(sb_shot, framed, heights or {},
+                                statures or {}, lines, first=index == 0,
+                                counter=counter if counter is not None else [0], pace=pace)
     elif sb_shot.shot or sb_shot.angle:
         camera = _framed_camera(sb_shot, {c: b["mark"] for c, b in blocking.items()}, heights or {})
     else:  # the classic framing, unchanged since the MVP (goldens; storyboards that name no framing)
@@ -278,7 +306,7 @@ def _shot(sb_shot: Shot, index: int, start: float,
             {"type": "clip", "clip": ACTION_CLIPS[p.action], "t": 0, "blend": 0.3},
             {"type": "emotion", "value": p.emotion, "t": 0, "intensity": 0.8},
         ]
-        if others:  # two-shots: characters look at each other, which reads as a conversation
+        if others and p.look != "camera":  # two-shots: characters look at each other, which reads as a conversation
             target = b.get("facing") if b.get("facing") in others else others[0]
             tracks.append({"type": "gaze", "target": f"{target}.head", "t": 0})
         held = {o for o, who in sb_shot.holding.items() if who == p.character_id}
@@ -287,8 +315,11 @@ def _shot(sb_shot: Shot, index: int, start: float,
                            "holding": p.object in held, **({"to": p.to} if p.business == "give" and p.to else {})})
         for o in sorted(held - {p.object}):  # carried along from an earlier shot
             tracks.append({"type": "prop", "object": o, "do": "hold", "t": 0, "holding": True})
+        if p.acting:
+            tracks.append({"type": "acting", "beats": p.acting})
         actor: dict[str, Any] = {"character": p.character_id, "mark": [round(b["mark"][0], 3), round(b["mark"][1], 3), 0],
-                                 "facing": b.get("facing") or (others[0] if others else "camera"), "tracks": tracks}
+                                 "facing": "camera" if p.look == "camera" else b.get("facing") or (others[0] if others else "camera"),
+                                 "tracks": tracks}
         if b.get("start") is not None:
             actor["start"] = [round(b["start"][0], 3), round(b["start"][1], 3), 0]
         ir_actors.append(actor)
@@ -298,6 +329,8 @@ def _shot(sb_shot: Shot, index: int, start: float,
         "duration_s": sb_shot.duration, "beat": sb_shot.beat, "caption": sb_shot.caption,
         "camera": camera, "actors": ir_actors, "dialogue": lines,
         "transitions": {"in": "cut", "out": "cut"},
+        **({"gags": sb_shot.gags} if sb_shot.gags else {}),
+        **({"weather": sb_shot.weather} if sb_shot.weather else {}),
     }
 
 
@@ -352,6 +385,7 @@ def storyboard_to_ir(
     environments = [{
         "id": s.id, "template": s.environment, "time_of_day": s.time_of_day,
         "lighting_preset": LIGHTING[s.time_of_day], "props": [{"tag": p} for p in s.props],
+        **({"set": s.set} if s.set else {}),
     } for s in sb.scenes]
 
     heights = eye_heights(sb)
@@ -362,14 +396,18 @@ def storyboard_to_ir(
     where: dict[str, dict[str, tuple[float, float]]] = {}  # scene -> character -> where they last stood
     for i, sh in enumerate(sb.shots):
         doc = _shot(sh, i, t, where.get(sh.scene_id, {}), heights, shorts=shorts, statures=statures,
-                    counter=counter)
+                    counter=counter, pace=sb.style_guide.pace)
         for a in doc["actors"]:
             where.setdefault(sh.scene_id, {})[a["character"]] = (a["mark"][0], a["mark"][1])
+        for p in sh.characters:
+            dashes = [b["to"] for b in p.acting if b.get("to")]
+            if dashes:
+                where.setdefault(sh.scene_id, {})[p.character_id] = (float(dashes[-1][0]), float(dashes[-1][1]))
         shots.append(doc)
         t += sh.duration
     # A dissolve marks a change of location; cuts everywhere else.
     for prev, nxt in zip(shots, shots[1:], strict=False):
-        if prev["environment"] != nxt["environment"]:
+        if prev["environment"] != nxt["environment"] and not shorts:  # Shorts whip between places (services.render.overlays)
             prev["transitions"]["out"] = "dissolve:0.4"
             nxt["transitions"]["in"] = "dissolve:0.4"
 

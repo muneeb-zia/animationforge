@@ -1,0 +1,1021 @@
+{
+ "series": "mimi_and_biscuit",
+ "cast": [
+  "mimi",
+  "papa",
+  "biscuit"
+ ],
+ "title": "Not Yet!",
+ "logline": "Mimi dreams of doing a super flip, falls flat in real life, and learns from Papa that 'I can't' just means 'not yet'.",
+ "lesson": "Keep trying: 'I can't do it' becomes 'I can't do it YET'. Feeling named out loud: sad. Format: imagination vs reality.",
+ "music": {
+  "mood": "upbeat",
+  "tempo": 118
+ },
+ "scenes": [
+  {
+   "id": "room",
+   "name": "Mimi's bedroom",
+   "description": "Mimi's sunny bedroom",
+   "set": "bedroom",
+   "time_of_day": "day"
+  },
+  {
+   "id": "dream",
+   "name": "The Star Show",
+   "description": "A huge dream stage with a rainbow screen and a cheering crowd",
+   "set": "talent_stage",
+   "time_of_day": "day"
+  },
+  {
+   "id": "park",
+   "name": "The playground",
+   "description": "The real playground",
+   "set": "playground",
+   "time_of_day": "day"
+  }
+ ],
+ "shots": [
+  {
+   "scene_id": "room",
+   "duration": 3.8,
+   "shot": "wide",
+   "angle": "",
+   "camera": "push_in",
+   "one_take": true,
+   "caption": "Mimi's big dream",
+   "beat": "Mimi stands in her bedroom dreaming, eyes shining",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      0.0,
+      0.0
+     ],
+     "action": "idle",
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.2,
+       "pose": "think",
+       "face": "thinking",
+       "speed": "slow"
+      },
+      {
+       "t": 1.9,
+       "pose": "reach_up",
+       "face": "starstruck",
+       "speed": "snappy",
+       "hop": 0.14
+      }
+     ],
+     "look": "camera"
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "Mimi had a big, big dream."
+    }
+   ],
+   "fx": [
+    {
+     "at": 0.6,
+     "kind": "thought",
+     "on": "mimi",
+     "icon": "star",
+     "dx": 0.2,
+     "dy": 0.02,
+     "dur": 2.6
+    }
+   ],
+   "sfx": [
+    {
+     "at": 1.9,
+     "tag": "sparkle",
+     "gain": 0.5
+    }
+   ]
+  },
+  {
+   "scene_id": "dream",
+   "duration": 5.2,
+   "shot": "wide",
+   "angle": "",
+   "camera": "static",
+   "one_take": true,
+   "caption": "Imagination",
+   "beat": "On a giant stage Mimi sprints, leaps and does a perfect flip while the crowd goes wild",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.5,
+      -0.1
+     ],
+     "action": "idle",
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.3,
+       "pose": null,
+       "face": "determined",
+       "to": [
+        0.28,
+        -0.1
+       ],
+       "dur": 0.75
+      },
+      {
+       "t": 1.1,
+       "pose": "tuck",
+       "face": "excited",
+       "hop": 1.0,
+       "flip": 1,
+       "speed": "snappy"
+      },
+      {
+       "t": 2.35,
+       "pose": "ta_daa",
+       "face": "laugh",
+       "speed": "snappy",
+       "squash": 0.78
+      },
+      {
+       "t": 3.3,
+       "pose": "cheer",
+       "loop": "bounce"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "In her dream, she did a super flip!"
+    }
+   ],
+   "fx": [
+    {
+     "at": 0.3,
+     "kind": "speed_lines",
+     "x": 0.5,
+     "y": 0.6,
+     "dur": 0.85
+    },
+    {
+     "at": 2.35,
+     "kind": "punch",
+     "dur": 0.7,
+     "scale": 1.1
+    },
+    {
+     "at": 2.35,
+     "kind": "dust",
+     "on": "mimi",
+     "part": "feet",
+     "dx": 0.0,
+     "dy": 0.0,
+     "dur": 0.8
+    },
+    {
+     "at": 2.4,
+     "kind": "confetti",
+     "dur": 2.7
+    },
+    {
+     "at": 2.5,
+     "kind": "counter",
+     "text": "10/10!",
+     "x": 0.5,
+     "y": 0.3,
+     "dur": 2.4,
+     "scale": 1.5
+    }
+   ],
+   "sfx": [
+    {
+     "at": 1.1,
+     "tag": "whoosh",
+     "gain": 0.6
+    },
+    {
+     "at": 2.35,
+     "tag": "thump",
+     "gain": 0.6
+    },
+    {
+     "at": 2.45,
+     "tag": "cheer",
+     "gain": 0.8
+    }
+   ]
+  },
+  {
+   "scene_id": "dream",
+   "duration": 2.4,
+   "shot": "close_up",
+   "subject": "mimi",
+   "angle": "low",
+   "camera": "push_in",
+   "one_take": true,
+   "caption": "Imagination",
+   "beat": "Mimi beams like a superstar",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      0.28,
+      -0.1
+     ],
+     "action": "idle",
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.05,
+       "pose": "proud",
+       "face": "starstruck"
+      }
+     ],
+     "look": "camera"
+    }
+   ],
+   "dialogue": [],
+   "fx": [
+    {
+     "at": 0.2,
+     "kind": "stars_burst",
+     "x": 0.5,
+     "y": 0.5,
+     "dur": 1.9
+    }
+   ],
+   "sfx": [
+    {
+     "at": 0.2,
+     "tag": "sparkle",
+     "gain": 0.6
+    }
+   ]
+  },
+  {
+   "scene_id": "park",
+   "duration": 5.4,
+   "shot": "wide",
+   "angle": "",
+   "camera": "static",
+   "one_take": true,
+   "caption": "Reality...",
+   "beat": "In the real playground Mimi sprints and leaps, but flops flat on her tummy while Papa and Biscuit watch",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -1.1,
+      0.0
+     ],
+     "action": "idle",
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.0,
+       "pose": null,
+       "face": "determined"
+      },
+      {
+       "t": 1.6,
+       "pose": null,
+       "face": "excited",
+       "to": [
+        -0.62,
+        0.0
+       ],
+       "dur": 0.7
+      },
+      {
+       "t": 2.3,
+       "pose": "reach_forward",
+       "face": "shocked",
+       "hop": 0.22,
+       "speed": "snappy"
+      },
+      {
+       "t": 2.72,
+       "pose": "reach_forward",
+       "face": "knocked_out",
+       "tip": 86,
+       "turn": 78,
+       "speed": "snappy"
+      }
+     ]
+    },
+    {
+     "character_id": "papa",
+     "mark": [
+      1.3,
+      0.45
+     ],
+     "action": "idle",
+     "emotion": "surprised",
+     "acting": [
+      {
+       "t": 0.2,
+       "pose": "clap_open",
+       "face": "happy",
+       "loop": "clap"
+      },
+      {
+       "t": 3.1,
+       "pose": "gasp",
+       "face": "shocked",
+       "speed": "snappy"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      1.0,
+      -0.15
+     ],
+     "action": "idle",
+     "emotion": "afraid",
+     "acting": [
+      {
+       "t": 3.1,
+       "pose": "cover_eyes",
+       "face": "scared",
+       "speed": "snappy",
+       "hop": 0.1
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "But in real life..."
+    }
+   ],
+   "fx": [
+    {
+     "at": 1.6,
+     "kind": "speed_lines",
+     "x": 0.5,
+     "y": 0.6,
+     "dur": 0.75
+    },
+    {
+     "at": 3.04,
+     "kind": "impact",
+     "on": "mimi",
+     "part": "feet",
+     "dx": 0.17,
+     "dy": -0.02,
+     "dur": 0.55,
+     "scale": 1.5
+    },
+    {
+     "at": 3.04,
+     "kind": "shake",
+     "dur": 0.45
+    },
+    {
+     "at": 3.04,
+     "kind": "dust",
+     "on": "mimi",
+     "part": "feet",
+     "dx": 0.17,
+     "dy": 0.0,
+     "dur": 0.9
+    },
+    {
+     "at": 3.15,
+     "kind": "word",
+     "text": "OOF!",
+     "x": 0.5,
+     "y": 0.42,
+     "dur": 1.6,
+     "scale": 1.5
+    }
+   ],
+   "sfx": [
+    {
+     "at": 2.3,
+     "tag": "slide_up",
+     "gain": 0.5
+    },
+    {
+     "at": 2.8,
+     "tag": "slide_down",
+     "gain": 0.6
+    },
+    {
+     "at": 3.04,
+     "tag": "thump",
+     "gain": 0.8
+    }
+   ]
+  },
+  {
+   "scene_id": "park",
+   "duration": 4.0,
+   "shot": "close_up",
+   "subject": "mimi",
+   "angle": "eye",
+   "camera": "push_in",
+   "one_take": true,
+   "caption": "",
+   "beat": "Mimi sits up with tears rolling, and says she can't do it",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.62,
+      0.0
+     ],
+     "action": "idle",
+     "emotion": "sad",
+     "acting": [
+      {
+       "t": 0.0,
+       "pose": "cry",
+       "face": "sad",
+       "loop": "sob"
+      },
+      {
+       "t": 0.8,
+       "pose": "cry",
+       "face": "crying",
+       "loop": "sob"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "Mimi felt so sad."
+    },
+    {
+     "character_id": "mimi",
+     "text": "I can't do it!"
+    }
+   ],
+   "fx": [],
+   "sfx": []
+  },
+  {
+   "scene_id": "park",
+   "duration": 5.0,
+   "shot": "two_shot",
+   "angle": "",
+   "camera": "push_in",
+   "one_take": true,
+   "caption": "Not yet!",
+   "beat": "Papa kneels down kindly and tells Mimi she can't do it yet",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.6,
+      0.0
+     ],
+     "action": "idle",
+     "emotion": "sad",
+     "acting": [
+      {
+       "t": 0.0,
+       "pose": "sad_droop",
+       "face": "pout"
+      },
+      {
+       "t": 3.2,
+       "pose": null,
+       "face": "surprised",
+       "speed": "snappy"
+      }
+     ]
+    },
+    {
+     "character_id": "papa",
+     "mark": [
+      0.7,
+      0.05
+     ],
+     "action": "idle",
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.3,
+       "pose": "squat",
+       "face": "happy",
+       "speed": "slow"
+      },
+      {
+       "t": 1.8,
+       "pose": "squat_point",
+       "face": "wink",
+       "speed": "snappy"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "papa",
+     "text": "You can't do it... yet! Try again!"
+    }
+   ],
+   "fx": [
+    {
+     "at": 2.0,
+     "kind": "word",
+     "text": "YET!",
+     "x": 0.6,
+     "y": 0.3,
+     "dur": 1.9,
+     "scale": 1.3
+    }
+   ],
+   "sfx": [
+    {
+     "at": 2.0,
+     "tag": "ding",
+     "gain": 0.6
+    }
+   ]
+  },
+  {
+   "scene_id": "park",
+   "duration": 4.0,
+   "shot": "wide",
+   "angle": "",
+   "camera": "static",
+   "one_take": true,
+   "caption": "Try two...",
+   "beat": "Mimi tries again, leaps higher, and lands flat on her back",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -1.1,
+      0.0
+     ],
+     "action": "idle",
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.2,
+       "pose": null,
+       "face": "determined",
+       "to": [
+        -0.62,
+        0.0
+       ],
+       "dur": 0.7
+      },
+      {
+       "t": 0.9,
+       "pose": "jump_star",
+       "face": "excited",
+       "hop": 0.55,
+       "speed": "snappy"
+      },
+      {
+       "t": 1.55,
+       "pose": "fall_back",
+       "face": "dizzy",
+       "tip": -84,
+       "turn": -70,
+       "speed": "snappy"
+      }
+     ]
+    },
+    {
+     "character_id": "papa",
+     "mark": [
+      1.3,
+      0.45
+     ],
+     "action": "idle",
+     "emotion": "worried",
+     "acting": [
+      {
+       "t": 1.9,
+       "pose": "shrug",
+       "face": "worried",
+       "speed": "snappy"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      1.0,
+      -0.15
+     ],
+     "action": "idle",
+     "emotion": "neutral",
+     "acting": [
+      {
+       "t": 1.9,
+       "pose": "scratch_head",
+       "face": "confused",
+       "speed": "snappy"
+      }
+     ]
+    }
+   ],
+   "dialogue": [],
+   "fx": [
+    {
+     "at": 0.2,
+     "kind": "speed_lines",
+     "x": 0.5,
+     "y": 0.6,
+     "dur": 0.7
+    },
+    {
+     "at": 1.87,
+     "kind": "impact",
+     "on": "mimi",
+     "part": "feet",
+     "dx": -0.14,
+     "dy": -0.02,
+     "dur": 0.5,
+     "scale": 1.2
+    },
+    {
+     "at": 1.87,
+     "kind": "shake",
+     "dur": 0.4
+    },
+    {
+     "at": 1.95,
+     "kind": "word",
+     "text": "OOPS!",
+     "x": 0.5,
+     "y": 0.42,
+     "dur": 1.5,
+     "scale": 1.4
+    }
+   ],
+   "sfx": [
+    {
+     "at": 0.9,
+     "tag": "boing",
+     "gain": 0.6
+    },
+    {
+     "at": 1.87,
+     "tag": "thump",
+     "gain": 0.7
+    }
+   ]
+  },
+  {
+   "scene_id": "park",
+   "duration": 5.6,
+   "shot": "wide",
+   "angle": "",
+   "camera": "static",
+   "one_take": true,
+   "caption": "Try three...",
+   "beat": "Mimi takes a deep breath, sprints, leaps, flips and lands it! Papa and Biscuit explode with joy",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -1.1,
+      0.0
+     ],
+     "action": "idle",
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.0,
+       "pose": null,
+       "face": "determined"
+      },
+      {
+       "t": 0.8,
+       "pose": null,
+       "face": "determined",
+       "to": [
+        -0.5,
+        0.0
+       ],
+       "dur": 0.7
+      },
+      {
+       "t": 1.5,
+       "pose": "tuck",
+       "face": "excited",
+       "hop": 1.0,
+       "flip": 1,
+       "speed": "snappy"
+      },
+      {
+       "t": 2.75,
+       "pose": "ta_daa",
+       "face": "laugh",
+       "speed": "snappy",
+       "squash": 0.76
+      },
+      {
+       "t": 3.6,
+       "pose": "cheer",
+       "hop": 0.3
+      }
+     ]
+    },
+    {
+     "character_id": "papa",
+     "mark": [
+      1.3,
+      0.45
+     ],
+     "action": "idle",
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.2,
+       "pose": "gasp",
+       "face": "worried"
+      },
+      {
+       "t": 2.95,
+       "pose": "cheer",
+       "face": "excited",
+       "hop": 0.25,
+       "speed": "snappy"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      1.0,
+      -0.15
+     ],
+     "action": "idle",
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 2.95,
+       "pose": "cheer",
+       "face": "love",
+       "hop": 0.3,
+       "speed": "snappy",
+       "loop": "bounce"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "She did it!"
+    }
+   ],
+   "fx": [
+    {
+     "at": 0.8,
+     "kind": "speed_lines",
+     "x": 0.5,
+     "y": 0.6,
+     "dur": 0.7
+    },
+    {
+     "at": 2.75,
+     "kind": "punch",
+     "dur": 0.7
+    },
+    {
+     "at": 2.8,
+     "kind": "stars_burst",
+     "on": "mimi",
+     "dx": 0.0,
+     "dy": 0.0,
+     "dur": 1.9
+    },
+    {
+     "at": 2.85,
+     "kind": "confetti",
+     "dur": 2.7
+    }
+   ],
+   "sfx": [
+    {
+     "at": 1.5,
+     "tag": "whoosh",
+     "gain": 0.6
+    },
+    {
+     "at": 2.75,
+     "tag": "thump",
+     "gain": 0.5
+    },
+    {
+     "at": 2.9,
+     "tag": "cheer",
+     "gain": 0.8
+    }
+   ]
+  },
+  {
+   "scene_id": "park",
+   "duration": 3.8,
+   "shot": "two_shot",
+   "angle": "",
+   "camera": "static",
+   "one_take": true,
+   "caption": "Biscuit too?!",
+   "beat": "Biscuit does a perfect flip on his very first try. Mimi's jaw drops",
+   "characters": [
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.45,
+      -0.1
+     ],
+     "action": "idle",
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.4,
+       "pose": "tuck",
+       "face": "grin",
+       "hop": 0.9,
+       "flip": 1,
+       "speed": "snappy"
+      },
+      {
+       "t": 1.55,
+       "pose": "ta_daa",
+       "face": "grin",
+       "speed": "snappy",
+       "squash": 0.76
+      }
+     ],
+     "look": "camera"
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.55,
+      0.0
+     ],
+     "action": "idle",
+     "emotion": "surprised",
+     "acting": [
+      {
+       "t": 0.1,
+       "pose": null,
+       "face": "happy"
+      },
+      {
+       "t": 1.65,
+       "pose": "shock",
+       "face": "shocked",
+       "speed": "snappy",
+       "hop": 0.1
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "biscuit",
+     "text": "Woof!"
+    }
+   ],
+   "fx": [
+    {
+     "at": 1.6,
+     "kind": "word",
+     "text": "WOOF!",
+     "x": 0.68,
+     "y": 0.42,
+     "dur": 1.6,
+     "scale": 1.3
+    },
+    {
+     "at": 1.7,
+     "kind": "exclaim",
+     "x": 0.24,
+     "y": 0.4,
+     "dur": 1.5,
+     "scale": 1.0
+    }
+   ],
+   "sfx": [
+    {
+     "at": 0.4,
+     "tag": "whoosh",
+     "gain": 0.5
+    },
+    {
+     "at": 1.55,
+     "tag": "boing",
+     "gain": 0.6
+    }
+   ]
+  },
+  {
+   "scene_id": "park",
+   "duration": 5.2,
+   "shot": "wide",
+   "angle": "",
+   "camera": "push_in",
+   "one_take": true,
+   "caption": "Say: not yet!",
+   "beat": "Mimi hugs Papa, then turns and waves to the child watching",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.72,
+      0.0
+     ],
+     "action": "idle",
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.2,
+       "pose": "open_arms",
+       "face": "happy"
+      },
+      {
+       "t": 2.5,
+       "pose": "wave",
+       "face": "excited",
+       "loop": "wave",
+       "speed": "snappy"
+      }
+     ],
+     "look": "camera"
+    },
+    {
+     "character_id": "papa",
+     "mark": [
+      0.72,
+      0.1
+     ],
+     "action": "idle",
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.2,
+       "pose": "open_arms",
+       "face": "happy"
+      }
+     ],
+     "look": "camera"
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.0,
+      -0.4
+     ],
+     "action": "idle",
+     "emotion": "happy",
+     "look": "camera",
+     "acting": [
+      {
+       "t": 0.3,
+       "pose": null,
+       "face": "laugh",
+       "hop": 0.2,
+       "speed": "snappy"
+      },
+      {
+       "t": 2.6,
+       "pose": null,
+       "hop": 0.2,
+       "speed": "snappy"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "Can't do it? Say, not yet. And try again!"
+    }
+   ],
+   "fx": [
+    {
+     "at": 0.4,
+     "kind": "hearts_burst",
+     "x": 0.5,
+     "y": 0.55,
+     "dur": 2.0
+    }
+   ],
+   "sfx": []
+  }
+ ]
+}

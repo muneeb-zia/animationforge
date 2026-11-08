@@ -21,6 +21,12 @@ class Baker:
 
     def __init__(self) -> None:
         self._tracks: dict[tuple[int, str, int], tuple[bpy.types.ID, list[float], list[float]]] = {}
+        self._stepped: set[tuple[int, str, int]] = set()
+
+    def step(self, id_data: bpy.types.ID, path: str, index: int, frame: float, value: float) -> None:
+        """A key that holds until the next one, with no in-between: motion blur's sub-frames never see a blend."""
+        self.add(id_data, path, index, frame, value)
+        self._stepped.add((id_data.as_pointer(), path, index))
 
     def add(self, id_data: bpy.types.ID, path: str, index: int, frame: float, value: float) -> None:
         key = (id_data.as_pointer(), path, index)
@@ -35,7 +41,8 @@ class Baker:
             self.add(id_data, path, i, frame, float(v))
 
     def write(self) -> None:
-        for id_data, path, index, frames, values in ((v[0], k[1], k[2], v[1], v[2]) for k, v in self._tracks.items()):
+        for key, id_data, path, index, frames, values in ((k, v[0], k[1], k[2], v[1], v[2])
+                                                          for k, v in self._tracks.items()):
             ad = id_data.animation_data or id_data.animation_data_create()
             if ad.action is None:
                 ad.action = bpy.data.actions.new(f"{id_data.name}_action")
@@ -43,8 +50,11 @@ class Baker:
             kp = fc.keyframe_points
             kp.add(len(frames))
             kp.foreach_set("co", [x for pair in zip(frames, values, strict=True) for x in pair])
+            if key in self._stepped:
+                kp.foreach_set("interpolation", [0] * len(frames))  # CONSTANT
             fc.update()
         self._tracks.clear()
+        self._stepped.clear()
 
 
 def _local_rotation(rest: Matrix, euler_deg) -> Quaternion:
@@ -69,6 +79,7 @@ def bake_character(baker: Baker, rig: CharacterRig, actor: motion.Actor, *, fram
     blinks = motion.blink_times(actor.seed, actor.duration + 1)
     _, (brow_raise, brow_tilt) = face.emotion_targets(emotion)
     previous: dict[str, Quaternion] = {}
+    toon = hasattr(rig, "face_tree")
     if rig.kind == "robot":
         brow_raise *= 0.6
     if poses is None:  # the same track the foot-slide QC measures (and the story objects follow)
@@ -78,7 +89,10 @@ def bake_character(baker: Baker, rig: CharacterRig, actor: motion.Actor, *, fram
         f = frame_start + i
         pose = poses[i]
         baker.vector(arm, "location", f, pose.location)
-        baker.vector(arm, "rotation_euler", f, (0.0, 0.0, math.radians(pose.yaw)))
+        if toon:
+            baker.vector(arm, "scale", f, (actor.scale * pose.squash[0], actor.scale * pose.squash[1],
+                                           actor.scale * pose.squash[2]))
+        baker.vector(arm, "rotation_euler", f, (math.radians(pose.pitch), 0.0, math.radians(pose.yaw)))
         baker.vector(arm, 'pose.bones["hips"].location', f, _local_vector(rests["hips"], pose.hips_offset))
         speaking = any(ln["start"] <= t <= ln["end"] for ln in lines)
         joints = dict(pose.joints)
@@ -100,6 +114,28 @@ def bake_character(baker: Baker, rig: CharacterRig, actor: motion.Actor, *, fram
                 q.negate()
             previous[name] = q
             baker.vector(arm, f'pose.bones["{name}"].rotation_quaternion', f, q)
+    if toon:  # which of the four hands shows: stepped, like the face. Written only when a hand changes
+        from forge_blender_runtime.rig import HAND_SHAPE_NAMES
+
+        shown = None
+        for i in range(frames):
+            hands = poses[i].hands
+            if hands == shown:
+                continue
+            shown = hands
+            for n, side in enumerate(("L", "R")):
+                for shape in HAND_SHAPE_NAMES:
+                    value = 1.0 if hands[n] == shape else 0.0
+                    for axis in range(3):
+                        baker.step(arm, f'pose.bones["h_{shape}.{side}"].scale', axis, frame_start + i, value)
+    if toon:  # the painted face is the only face: the hidden lip-sync mesh needs no keys
+        from forge_blender_runtime import toonface
+        from forge_blender_runtime.toon import bake_face
+
+        angles = [(p.joints.get("eye.L", (0.0, 0.0, 0.0))[2], p.joints.get("eye.L", (0.0, 0.0, 0.0))[0]) for p in poses]
+        bake_face(baker, rig, toonface.frames_track(frames, fps, emotion=emotion, beats=actor.acting, lines=lines,
+                                                    blinks=blinks, eye_angles=angles, seed=actor.seed), frame_start)
+        return
     keys = rig.mouth.data.shape_keys
     track = face.mouth_track(frames, fps, lines, emotion, actor.seed)
     for shape, values in track.items():
@@ -114,6 +150,9 @@ def pose_static(rig: CharacterRig, actor: motion.Actor, t: float, emotion: str) 
     rig.armature.location = pose.location
     rig.armature.rotation_euler = (0.0, 0.0, math.radians(pose.yaw))
     pbs = rig.armature.pose.bones
+    for pb in pbs:  # a pose names only the joints it moves: nothing may linger from the previous still
+        pb.rotation_quaternion = (1.0, 0.0, 0.0, 0.0)
+        pb.location = (0.0, 0.0, 0.0)
     pbs["hips"].location = _local_vector(rests["hips"], pose.hips_offset)
     base, (brow_raise, brow_tilt) = face.emotion_targets(emotion)
     joints = dict(pose.joints)
@@ -126,3 +165,7 @@ def pose_static(rig: CharacterRig, actor: motion.Actor, t: float, emotion: str) 
             pbs[name].rotation_quaternion = _local_rotation(rests[name], euler)
     for shape in face.SHAPES:
         rig.mouth.data.shape_keys.key_blocks[shape].value = base.get(shape, 0.0)
+    if hasattr(rig, "face_tree"):
+        from forge_blender_runtime.toon import set_static_face
+
+        set_static_face(rig, emotion)

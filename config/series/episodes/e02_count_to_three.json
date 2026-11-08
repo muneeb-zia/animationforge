@@ -1,0 +1,598 @@
+{
+ "series": "mimi_and_biscuit",
+ "cast": [
+  "mimi",
+  "tobi",
+  "mama"
+ ],
+ "title": "Count to Three",
+ "logline": "Tobi takes the last cookie and Mimi gets very, very angry, until Mama shows her how to breathe and count to three, and the two of them share.",
+ "lesson": "Big feelings are okay: breathe and count to three. Feeling named out loud: angry. Also counting to three.",
+ "music": {
+  "mood": "playful",
+  "tempo": 104
+ },
+ "scenes": [
+  {
+   "id": "kitchen",
+   "name": "Sunny kitchen",
+   "description": "A bright family kitchen",
+   "set": "toy_kitchen",
+   "time_of_day": "day",
+   "props": [
+    "cookie"
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "scene_id": "kitchen",
+   "duration": 4.4,
+   "shot": "wide",
+   "subject": "",
+   "angle": "eye",
+   "camera": "push_in",
+   "one_take": true,
+   "caption": "One cookie left!",
+   "beat": "Mimi spots the last cookie and hops with joy. Tobi stands nearby",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.5,
+      0.0
+     ],
+     "action": "idle",
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.3,
+       "pose": "cheer_small",
+       "face": "excited",
+       "hop": 0.26,
+       "speed": "snappy"
+      },
+      {
+       "t": 1.5,
+       "pose": "point",
+       "face": "starstruck",
+       "speed": "snappy",
+       "turn": 18
+      }
+     ]
+    },
+    {
+     "character_id": "tobi",
+     "mark": [
+      0.5,
+      0.0
+     ],
+     "action": "idle",
+     "emotion": "neutral",
+     "acting": [
+      {
+       "t": 0.3,
+       "pose": "think",
+       "face": "thinking",
+       "speed": "slow"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "One cookie left! And Mimi really wanted it."
+    }
+   ],
+   "fx": [
+    {
+     "at": 1.2,
+     "kind": "thought",
+     "on": "mimi",
+     "icon": "cookie",
+     "dx": 0.18,
+     "dy": -0.03,
+     "dur": 2.6
+    }
+   ],
+   "sfx": [
+    {
+     "at": 0.3,
+     "tag": "boing",
+     "gain": 0.45
+    }
+   ]
+  },
+  {
+   "scene_id": "kitchen",
+   "duration": 3.0,
+   "shot": "medium",
+   "subject": "tobi",
+   "angle": "eye",
+   "camera": "push_in",
+   "one_take": true,
+   "caption": "",
+   "beat": "Tobi holds up the cookie, happy",
+   "characters": [
+    {
+     "character_id": "tobi",
+     "mark": [
+      0.5,
+      0.0
+     ],
+     "action": "idle",
+     "emotion": "happy",
+     "business": "hold",
+     "object": "cookie",
+     "acting": [
+      {
+       "t": 0.15,
+       "pose": null,
+       "face": "yum"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "tobi",
+     "text": "Ooh, a cookie! Mine!"
+    }
+   ],
+   "fx": [],
+   "sfx": []
+  },
+  {
+   "scene_id": "kitchen",
+   "duration": 4.6,
+   "shot": "close_up",
+   "subject": "mimi",
+   "angle": "eye",
+   "camera": "push_in",
+   "one_take": true,
+   "caption": "Uh-oh! A big feeling!",
+   "beat": "Mimi goes from shocked to very angry and stomps",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.5,
+      0.0
+     ],
+     "action": "idle",
+     "emotion": "angry",
+     "acting": [
+      {
+       "t": 0.0,
+       "pose": null,
+       "face": "shocked"
+      },
+      {
+       "t": 0.9,
+       "pose": "angry_fists",
+       "face": "angry",
+       "speed": "snappy",
+       "squash": 0.84,
+       "loop": "tremble"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "Hey! That's not fair!"
+    },
+    {
+     "character_id": "narrator",
+     "text": "Mimi felt angry. So, so angry!"
+    }
+   ],
+   "fx": [
+    {
+     "at": 1.0,
+     "kind": "word",
+     "text": "GRRR!",
+     "x": 0.5,
+     "y": 0.86,
+     "dur": 1.8,
+     "scale": 1.2
+    }
+   ],
+   "sfx": [
+    {
+     "at": 0.9,
+     "tag": "thump",
+     "gain": 0.6
+    }
+   ]
+  },
+  {
+   "scene_id": "kitchen",
+   "duration": 3.8,
+   "shot": "two_shot",
+   "subject": "",
+   "angle": "eye",
+   "camera": "static",
+   "one_take": true,
+   "caption": "",
+   "beat": "Mama walks in and opens her arms kindly",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.55,
+      0.0
+     ],
+     "action": "idle",
+     "emotion": "angry",
+     "acting": [
+      {
+       "t": 0.1,
+       "pose": "arms_crossed",
+       "face": "cross",
+       "speed": "snappy"
+      },
+      {
+       "t": 2.4,
+       "pose": "arms_crossed",
+       "face": "worried"
+      }
+     ]
+    },
+    {
+     "character_id": "mama",
+     "mark": [
+      0.55,
+      0.0
+     ],
+     "action": "walk_in",
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 2.2,
+       "pose": "open_arms",
+       "face": "smile",
+       "speed": "slow"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mama",
+     "text": "Deep breath, little one. Count with me."
+    }
+   ],
+   "fx": [],
+   "sfx": []
+  },
+  {
+   "scene_id": "kitchen",
+   "duration": 8.2,
+   "shot": "close_up",
+   "subject": "mimi",
+   "angle": "eye",
+   "camera": "push_in",
+   "one_take": true,
+   "caption": "Count with Mimi!",
+   "beat": "Mimi takes three big breaths, and with each number her face gets calmer",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.55,
+      0.0
+     ],
+     "action": "idle",
+     "emotion": "angry",
+     "acting": [
+      {
+       "t": 0.0,
+       "pose": null,
+       "face": "cross"
+      },
+      {
+       "t": 1.7,
+       "pose": null,
+       "face": "pout",
+       "squash": 1.08
+      },
+      {
+       "t": 3.6,
+       "pose": null,
+       "face": "relieved",
+       "squash": 1.08
+      },
+      {
+       "t": 5.5,
+       "pose": null,
+       "face": "smile",
+       "squash": 1.08
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "Breathe in. One. Breathe out. Two. Big breath. Three."
+    }
+   ],
+   "fx": [
+    {
+     "at": 1.7,
+     "kind": "counter",
+     "text": "1",
+     "x": 0.5,
+     "y": 0.72,
+     "dur": 1.8,
+     "scale": 2.6
+    },
+    {
+     "at": 3.6,
+     "kind": "counter",
+     "text": "2",
+     "x": 0.5,
+     "y": 0.72,
+     "dur": 1.8,
+     "scale": 2.6
+    },
+    {
+     "at": 5.5,
+     "kind": "counter",
+     "text": "3",
+     "x": 0.5,
+     "y": 0.72,
+     "dur": 2.4,
+     "scale": 2.6
+    },
+    {
+     "at": 6.0,
+     "kind": "sparkle",
+     "x": 0.84,
+     "y": 0.34,
+     "dur": 1.8
+    }
+   ],
+   "sfx": [
+    {
+     "at": 1.7,
+     "tag": "ding",
+     "gain": 0.5
+    },
+    {
+     "at": 3.6,
+     "tag": "ding",
+     "gain": 0.55
+    },
+    {
+     "at": 5.5,
+     "tag": "ding",
+     "gain": 0.6
+    }
+   ]
+  },
+  {
+   "scene_id": "kitchen",
+   "duration": 3.6,
+   "shot": "medium",
+   "subject": "mimi",
+   "angle": "eye",
+   "camera": "static",
+   "one_take": true,
+   "caption": "Use your words",
+   "beat": "Calm now, Mimi speaks kindly to Tobi",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.55,
+      0.0
+     ],
+     "action": "idle",
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.1,
+       "pose": "explain",
+       "face": "happy",
+       "speed": "normal"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "Tobi, I felt angry. Can we share?"
+    }
+   ],
+   "fx": [],
+   "sfx": []
+  },
+  {
+   "scene_id": "kitchen",
+   "duration": 4.6,
+   "shot": "two_shot",
+   "subject": "",
+   "angle": "eye",
+   "camera": "static",
+   "one_take": true,
+   "caption": "Sharing is caring!",
+   "beat": "Tobi gives Mimi the cookie. Mimi lights up",
+   "characters": [
+    {
+     "character_id": "tobi",
+     "mark": [
+      0.55,
+      0.0
+     ],
+     "action": "idle",
+     "emotion": "happy",
+     "business": "give",
+     "object": "cookie",
+     "to": "mimi",
+     "acting": [
+      {
+       "t": 0.1,
+       "pose": null,
+       "face": "embarrassed"
+      },
+      {
+       "t": 2.4,
+       "pose": null,
+       "face": "happy"
+      }
+     ]
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.55,
+      0.0
+     ],
+     "action": "idle",
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.1,
+       "pose": null,
+       "face": "surprised"
+      },
+      {
+       "t": 2.4,
+       "pose": null,
+       "face": "love",
+       "speed": "snappy"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "tobi",
+     "text": "Sorry, Mimi. Here, for you!"
+    }
+   ],
+   "fx": [
+    {
+     "at": 2.5,
+     "kind": "hearts_burst",
+     "on": "mimi",
+     "dx": 0.0,
+     "dy": 0.02,
+     "dur": 1.8
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "scene_id": "kitchen",
+   "duration": 5.4,
+   "shot": "wide",
+   "subject": "",
+   "angle": "eye",
+   "camera": "pull_out",
+   "one_take": true,
+   "caption": "Count to three!",
+   "beat": "Mimi, Tobi and Mama cheer together in the kitchen",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.66,
+      0.0
+     ],
+     "action": "idle",
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.2,
+       "pose": null,
+       "face": "laugh",
+       "hop": 0.32,
+       "speed": "snappy"
+      },
+      {
+       "t": 1.5,
+       "pose": null,
+       "hop": 0.32,
+       "speed": "snappy"
+      }
+     ],
+     "look": "camera"
+    },
+    {
+     "character_id": "mama",
+     "mark": [
+      0.0,
+      0.3
+     ],
+     "action": "idle",
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.3,
+       "pose": "ta_daa",
+       "face": "laugh",
+       "speed": "normal"
+      }
+     ],
+     "look": "camera"
+    },
+    {
+     "character_id": "tobi",
+     "mark": [
+      0.66,
+      0.0
+     ],
+     "action": "idle",
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.4,
+       "pose": "cheer",
+       "face": "excited",
+       "hop": 0.3,
+       "speed": "snappy"
+      },
+      {
+       "t": 1.7,
+       "pose": "cheer",
+       "hop": 0.3,
+       "speed": "snappy"
+      }
+     ],
+     "look": "camera"
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "Big feelings are okay. Just breathe, and count to three!"
+    }
+   ],
+   "fx": [
+    {
+     "at": 0.2,
+     "kind": "confetti",
+     "dur": 5.0
+    }
+   ],
+   "sfx": [
+    {
+     "at": 0.2,
+     "tag": "boing",
+     "gain": 0.4
+    },
+    {
+     "at": 1.5,
+     "tag": "boing",
+     "gain": 0.4
+    }
+   ]
+  }
+ ]
+}

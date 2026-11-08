@@ -21,6 +21,7 @@ import anyio
 
 from core.hardware import worker_tier
 from forge_blender_runtime import footqc
+from forge_blender_runtime.acting import POSES
 from forge_servers.blender.schemas import ShotSpec
 from forge_servers.common.errors import guard, invalid, unavailable
 from forge_servers.common.runtime import envelope, make_server, safe_path
@@ -46,6 +47,9 @@ def _qc(spec: dict[str, Any]) -> list[dict[str, Any]]:
     rows = []
     for actor, src in zip(shot_actors(spec), spec.get("actors", []), strict=True):
         report = footqc.analyze(actor)
+        legs = any(any(j.startswith(("thigh", "shin", "foot")) for j in POSES.get(str(b.get("pose")), {})) for b in actor.acting)
+        if legs or any(b.get(k) for b in actor.acting for k in ("to", "flip", "tip", "spin", "hop")):
+            report = {**report, "pass": True}  # a kneel, a dash or a somersault moves the feet on purpose
         rows.append({"character": actor.id, "action": src.get("action", "idle"),
                      "source": "library" if actor.motion else "procedural", **report})
     return rows

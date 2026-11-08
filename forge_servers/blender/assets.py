@@ -70,6 +70,54 @@ def model_paths(models: dict[str, str]) -> tuple[dict[str, dict[str, Any]], list
     return out, used
 
 
+def resolve_set(spec: dict[str, Any]) -> None:
+    """Give each library prop of a composed set its file and pack, from the index only. An unknown name is a clear
+    error with suggestions, never a silently empty room."""
+    import difflib
+
+    from forge_servers.common.errors import invalid
+    from services.assets.props import load_index
+
+    root = library_root()
+    index = load_index(root)
+    for item in spec.get("items") or []:
+        name = item.get("prop")
+        if not name:
+            continue
+        entry = index.get(name)
+        if entry is None:
+            near = difflib.get_close_matches(name, list(index), n=4)
+            raise invalid(f"unknown set prop {name!r}" + (f"; did you mean {', '.join(near)}?" if near else ""))
+        item["gltf"] = str(root / entry["gltf"])
+        item["pack"] = entry["pack"]
+
+
+def set_assets(spec: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """Licence rows for the prop packs a composed set used."""
+    if not spec:
+        return []
+    packs = {str(i.get("pack")) for i in spec.get("items") or [] if i.get("pack")}
+    rows = {a["id"]: a for a in manifest().get("assets", [])}
+    return [{"id": rows[f"kaykit-{p}-bits"]["id"], "license": rows[f"kaykit-{p}-bits"]["license"]}
+            for p in sorted(packs) if f"kaykit-{p}-bits" in rows]
+
+
+def car_model(name: str) -> tuple[str, dict[str, Any]]:
+    """(the model file, its ``car.json``) of a car installed under ``assets_library/cars/<name>/``, found by name only, so
+    a story can never point the renderer at a file anywhere else on the machine."""
+    from forge_servers.common.errors import invalid
+
+    folder = library_root() / "cars" / name
+    if not folder.is_dir():
+        raise invalid(f"no car called {name!r}: put its files in {folder}")
+    for pattern in ("*.glb", "*.gltf", "*.fbx", "*.obj"):
+        found = sorted(folder.rglob(pattern))
+        if found:
+            cfg = folder / "car.json"
+            return str(found[0]), json.loads(cfg.read_text(encoding="utf-8")) if cfg.is_file() else {}
+    raise invalid(f"no .glb, .gltf, .fbx or .obj model in {folder}")
+
+
 def pick_hdri(template: str, time_of_day: str) -> dict[str, Any] | None:
     """Best installed HDRI for a set: interior vs exterior first, then time of day."""
     want = "interior" if template in INTERIOR else "exterior"

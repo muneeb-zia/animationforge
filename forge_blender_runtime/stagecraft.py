@@ -21,6 +21,7 @@ from forge_blender_runtime.build import PartMesh, trs
 from forge_blender_runtime.environments import Kit, _import_model, build_held
 from forge_blender_runtime.motion import Pose, smoothstep
 from forge_blender_runtime.propwords import classify
+from forge_blender_runtime.rig import PROFILE
 
 # An object is shown at a size the audience can read: a coin at true size is a pixel. Longest side, metres.
 ONE_HAND = (0.16, 0.42)
@@ -81,12 +82,16 @@ def build_object(kit: Kit, name: str, model: Mapping[str, Any] | None, accent: s
     side = max(hi - lo) or 0.2
     low, high = TWO_HANDS if two else ONE_HAND
     s = min(high, max(low, side)) / side
+    if PROFILE == "toon":
+        s *= 0.72 if two else 1.35  # a ball fits between short arms; a cookie is a hero: cartoon-big, so a phone shows it
     wrapper = bpy.data.objects.new(f"obj_{name}"[:60], None)
     kit.col.objects.link(wrapper)
     centre = (lo + hi) / 2
     root.parent = wrapper
     root.location = root.location - centre
     wrapper.scale = (s, s, s)
+    if PROFILE == "toon" and not model and classify(name) == "cookie":  # the round side faces the child: edge-on it is a plank
+        root.rotation_euler = (math.radians(80), 0.0, 0.0)
     for o in meshes:  # carried story objects are not set dressing: no footprint, no collision box
         if o in kit.objects:
             kit.objects.remove(o)

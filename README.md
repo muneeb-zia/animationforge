@@ -56,6 +56,20 @@ The status chips at the top-left of the UI show what is active:
 | **Voice: sapi / say / espeak** | Local text-to-speech engine in use. |
 | **Renderer / FFmpeg** | Must be green. (FFmpeg is bundled automatically.) |
 
+## Kids' cartoons with our own characters
+
+The newest way to work: Claude directs in a Claude Code session and the film comes out in one command.
+
+```
+.venv\Scripts\python.exe scripts\make_episode.py config\series\episodes\e01_the_red_ball.json
+```
+
+You get a vertical cartoon for ages 3 to 7, with our own toy characters, a painted face that changes with every feeling,
+pose-to-pose acting, a narrator, stickers and music. The film, a contact sheet and a report go to `../episodes/`. Your
+app on port 8000 is not touched. Learn how it works in `docs/GUIDE_KIDS_CARTOONS.md`. The research behind the tool
+choices is in `docs/RESEARCH_TOOLS_AND_MCPS.md`. In a Claude Code session, the `make-cartoon` skill runs it all from a
+brief.
+
 ## Any object a story names
 
 Story objects are real 3D models: the planner searches the free CC0 library of Poly Haven (521 models: furniture,

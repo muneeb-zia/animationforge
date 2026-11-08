@@ -1,0 +1,189 @@
+{
+ "ambience": "garden",
+ "mood": {
+  "key": 1.0,
+  "fill": 0.8,
+  "rim": 1.9,
+  "sun": 0.7,
+  "key_color": "#BFD0FF",
+  "fill_color": "#FFC9A6",
+  "rim_color": "#A8C8FF"
+ },
+ "floor": {
+  "pattern": "none"
+ },
+ "items": [
+  {
+   "kit": "stars",
+   "opts": {
+    "y": 30.0,
+    "n": 240
+   }
+  },
+  {
+   "kit": "stars",
+   "opts": {
+    "y": -38.0,
+    "n": 150
+   }
+  },
+  {
+   "kit": "moon",
+   "at": [
+    -16.5,
+    30.0
+   ],
+   "opts": {
+    "z": 23.0,
+    "size": 2.2
+   }
+  },
+  {
+   "kit": "hilltop",
+   "opts": {
+    "flat": 6.5,
+    "color": "#2C6647"
+   }
+  },
+  {
+   "kit": "hills",
+   "at": [
+    0.0,
+    0.0
+   ],
+   "z": -12.0,
+   "opts": {
+    "y": 44.0,
+    "colors": [
+     "#16304E",
+     "#183656",
+     "#132A45"
+    ]
+   }
+  },
+  {
+   "kit": "village",
+   "at": [
+    -3.0,
+    26.0
+   ],
+   "opts": {
+    "n": 34,
+    "spread": 11.0,
+    "z": -7.6
+   }
+  },
+  {
+   "kit": "tree_big",
+   "at": [
+    6.2,
+    2.4
+   ],
+   "scale": 1.05
+  },
+  {
+   "kit": "tree_big",
+   "at": [
+    -4.6,
+    -3.4
+   ],
+   "scale": 1.15,
+   "opts": {
+    "color": "#1A4F36"
+   }
+  },
+  {
+   "kit": "tree_big",
+   "at": [
+    4.1,
+    -4.2
+   ],
+   "scale": 1.25,
+   "opts": {
+    "color": "#184A33"
+   }
+  },
+  {
+   "kit": "fence",
+   "at": [
+    -3.2,
+    1.4
+   ],
+   "opts": {
+    "length": 3.4
+   }
+  },
+  {
+   "kit": "flowers",
+   "at": [
+    1.6,
+    1.2
+   ],
+   "opts": {
+    "spread": 1.2,
+    "n": 14
+   }
+  },
+  {
+   "kit": "flowers",
+   "at": [
+    -1.5,
+    -1.9
+   ],
+   "opts": {
+    "spread": 1.3,
+    "n": 14
+   }
+  },
+  {
+   "kit": "flowers",
+   "at": [
+    1.9,
+    -1.4
+   ],
+   "opts": {
+    "spread": 0.9,
+    "n": 10
+   }
+  },
+  {
+   "kit": "bush",
+   "at": [
+    -3.8,
+    0.95
+   ],
+   "scale": 0.7
+  },
+  {
+   "kit": "bush",
+   "at": [
+    2.6,
+    -2.5
+   ],
+   "scale": 0.8
+  },
+  {
+   "kit": "rock",
+   "at": [
+    1.55,
+    0.72
+   ],
+   "scale": 0.4
+  },
+  {
+   "kit": "rock",
+   "at": [
+    -2.45,
+    -1.15
+   ],
+   "scale": 0.5
+  },
+  {
+   "kit": "tufts",
+   "opts": {
+    "radius": 6.5,
+    "n": 170
+   }
+  }
+ ]
+}

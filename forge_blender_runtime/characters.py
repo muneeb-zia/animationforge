@@ -23,7 +23,7 @@ from forge_blender_runtime import styles
 from forge_blender_runtime.build import PartMesh, trs
 from forge_blender_runtime.colors import adjust, luminance
 from forge_blender_runtime.face import SHAPES
-from forge_blender_runtime.rig import HEAD_CENTER, HEAD_GAIN, HEAD_RADIUS, SCALE, SKELETON, body_scale
+from forge_blender_runtime.rig import HEAD_CENTER, HEAD_GAIN, HEAD_RADIUS, PROFILE, SCALE, SKELETON, TOON_EXTRA_BONES, body_scale
 
 HC = Vector(HEAD_CENTER)
 ACCESSORY_WORDS = ("hat", "cap", "glasses", "tie", "bow", "scarf", "apron", "backpack", "headphone", "crown",
@@ -53,7 +53,7 @@ def _armature(name: str, collection: bpy.types.Collection) -> bpy.types.Object:
     view_layer.objects.active = obj
     obj.select_set(True)
     bpy.ops.object.mode_set(mode="EDIT")
-    for bname, parent, head, tail in SKELETON:
+    for bname, parent, head, tail in (SKELETON + TOON_EXTRA_BONES if PROFILE == "toon" else SKELETON):
         eb = data.edit_bones.new(bname)
         eb.head, eb.tail = head, tail
         eb.roll = 0.0
@@ -368,6 +368,12 @@ def build_character(ident: dict, style: str, collection: bpy.types.Collection, *
     gain = HEAD_GAIN.get(str(ident.get("age", "adult")), 1.0) if kind == "human" else 1.0
     if gain != 1.0:  # constant: the head bone is never scale-keyed (only the eyes, for blinks)
         arm.pose.bones["head"].scale = (gain, gain, gain)
+    if PROFILE == "toon":  # the toy body and painted face; a hidden mouth keeps the lip-sync bake uniform
+        from forge_blender_runtime.toon import build_toon
+
+        hidden = _mouth(ident, style, "human", collection, arm)
+        hidden.hide_render = hidden.hide_viewport = True
+        return build_toon({**ident, "kind": kind}, style, collection, arm, hidden)  # type: ignore[return-value]
     pm = PartMesh()
     {"robot": _robot, "creature": _creature}.get(kind, _human)(pm, ident, style)
     _face(pm, ident, style, kind)

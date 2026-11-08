@@ -82,6 +82,40 @@ assets:
 
   # ── Shorts (kids): caption font, sound effects, music. Licences read on each page (2026-11-02). ──
   # CC-BY entries carry their credit in `engine`; it ships in every film's LICENSES.json (docs/LICENSING.md).
+  # ── Toy-style props (KayKit by Kay Lousberg, CC0; LICENSE.txt read on 2026-11-02; pinned to the commit) ──
+  - id: kaykit-furniture-bits
+    kind: prop
+    source: url
+    url: https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/archive/96d5930a8dbdb363409bbc2d3341718b00e17c9c.zip
+    size_bytes: 683587
+    sha256: 84be044ad8aa6d7b2e5e6e01ce6f2cc97133c07c04f9de7d98dc2677a0234242
+    archive: zip
+    dest: props/kaykit-furniture
+    tags: [toy, props, furniture]
+    license: {class: permissive, spdx: CC0-1.0, engine: "KayKit Furniture Bits 1.0 by Kay Lousberg (kaylousberg.com)"}
+
+  - id: kaykit-restaurant-bits
+    kind: prop
+    source: url
+    url: https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0/archive/153c8a7535b48237854cb54ff6890679f8c574d1.zip
+    size_bytes: 3174057
+    sha256: 5d2ebd136bfe116b78d5e931e0ceb14391fac3dee29e561d962b5fff90101d0a
+    archive: zip
+    dest: props/kaykit-restaurant
+    tags: [toy, props, restaurant]
+    license: {class: permissive, spdx: CC0-1.0, engine: "KayKit Restaurant Bits 1.0 by Kay Lousberg (kaylousberg.com)"}
+
+  - id: kaykit-city-bits
+    kind: prop
+    source: url
+    url: https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/archive/63976910ca04d16f0fc531b9c614244be8128713.zip
+    size_bytes: 974356
+    sha256: dc101668e104968509740fcad1ed2a12f6123e1a75185f050abeef76dbefd151
+    archive: zip
+    dest: props/kaykit-city
+    tags: [toy, props, city]
+    license: {class: permissive, spdx: CC0-1.0, engine: "KayKit City-Builder Bits 1.0 by Kay Lousberg (kaylousberg.com)"}
+
   - id: font-luckiest-guy
     kind: font
     source: url
@@ -141,6 +175,196 @@ assets:
     dest: audio/sfx/random-sfx-18/
     tags: [whoosh, game]
     license: {class: permissive, spdx: CC0-1.0, engine: "bart, '18 random video game sound effects' (opengameart.org)"}
+  - id: tex-asphalt-track-diff
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_track/asphalt_track_diff_1k.jpg
+    size_bytes: 858925
+    md5: 92e0682878c39430e521cce235ac1f75
+    dest: textures/asphalt_track/diff.jpg
+    tags: [texture, road]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'asphalt_track' (polyhaven.com)"}
+  - id: tex-asphalt-track-nor-gl
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_track/asphalt_track_nor_gl_1k.jpg
+    size_bytes: 832851
+    md5: d61d8e22e24ea0e44873b9c9c97d4e0c
+    dest: textures/asphalt_track/nor_gl.jpg
+    tags: [texture, road]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'asphalt_track' (polyhaven.com)"}
+  - id: tex-asphalt-track-rough
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_track/asphalt_track_rough_1k.jpg
+    size_bytes: 459197
+    md5: c57f7b3a42ebfaf58e44c0ccc83326c3
+    dest: textures/asphalt_track/rough.jpg
+    tags: [texture, road]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'asphalt_track' (polyhaven.com)"}
+  - id: tex-concrete-wall-004-diff
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_004/concrete_wall_004_diff_1k.jpg
+    size_bytes: 531968
+    md5: 49abd471d18a8526908d8ac9176278d8
+    dest: textures/concrete_wall_004/diff.jpg
+    tags: [texture, road]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'concrete_wall_004' (polyhaven.com)"}
+  - id: tex-concrete-wall-004-nor-gl
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_004/concrete_wall_004_nor_gl_1k.jpg
+    size_bytes: 993350
+    md5: aabe52218b302ea0a12990da25ed60ed
+    dest: textures/concrete_wall_004/nor_gl.jpg
+    tags: [texture, road]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'concrete_wall_004' (polyhaven.com)"}
+  - id: tex-concrete-wall-004-rough
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_004/concrete_wall_004_rough_1k.jpg
+    size_bytes: 233170
+    md5: 261d0c0023bfb1a930ff3c0f0df4a941
+    dest: textures/concrete_wall_004/rough.jpg
+    tags: [texture, road]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'concrete_wall_004' (polyhaven.com)"}
+  - id: tex-forest-leaves-04-diff
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_leaves_04/forest_leaves_04_diff_1k.jpg
+    size_bytes: 423500
+    md5: 4ab1368d2d0d7fee652caa5f71f706bf
+    dest: textures/forest_leaves_04/diff.jpg
+    tags: [texture, nature]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'forest_leaves_04' (polyhaven.com)"}
+  - id: tex-forest-leaves-04-nor-gl
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_leaves_04/forest_leaves_04_nor_gl_1k.jpg
+    size_bytes: 581919
+    md5: ca21a728629bf25d9dcbe327e0f005db
+    dest: textures/forest_leaves_04/nor_gl.jpg
+    tags: [texture, nature]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'forest_leaves_04' (polyhaven.com)"}
+  - id: tex-forest-leaves-04-rough
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_leaves_04/forest_leaves_04_rough_1k.jpg
+    size_bytes: 333423
+    md5: 60a2f7467861802b99c55480f8ac0801
+    dest: textures/forest_leaves_04/rough.jpg
+    tags: [texture, nature]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'forest_leaves_04' (polyhaven.com)"}
+  - id: tex-rock-face-03-diff
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face_03/rock_face_03_diff_1k.jpg
+    size_bytes: 927082
+    md5: e4c34abb1aad5befe12754fad507147a
+    dest: textures/rock_face_03/diff.jpg
+    tags: [texture, nature]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'rock_face_03' (polyhaven.com)"}
+  - id: tex-rock-face-03-nor-gl
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face_03/rock_face_03_nor_gl_1k.jpg
+    size_bytes: 1146788
+    md5: cbd30858439ece391480c5e67e09de89
+    dest: textures/rock_face_03/nor_gl.jpg
+    tags: [texture, nature]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'rock_face_03' (polyhaven.com)"}
+  - id: tex-rock-face-03-rough
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face_03/rock_face_03_rough_1k.jpg
+    size_bytes: 638904
+    md5: bbb2c7dafde3f81808fa7404d4527a56
+    dest: textures/rock_face_03/rough.jpg
+    tags: [texture, nature]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'rock_face_03' (polyhaven.com)"}
+  # Scene ambience: real recordings, all CC0 (repo licence CC0-1.0, each from Freesound under CC0, pinned to one commit)
+  - id: amb-birds
+    kind: sfx
+    source: url
+    url: https://raw.githubusercontent.com/abetusk/noixer/24919a4b33e3604516482832d983e2b1770ef402/assets/517042__sonidosreales245__forestday-bw-66.mp3
+    size_bytes: 2406154
+    sha256: b147334eaa7c34accb11ca08d91fff2a2ba4420c805069ce730f6c47af0f41ff
+    dest: audio/ambience/birds.mp3
+    tags: [ambience, birds, outdoors]
+    license: {class: permissive, spdx: CC0-1.0, engine: "sonidosreales245, forest day (freesound.org/s/517042), via abetusk/noixer"}
+  - id: amb-waves
+    kind: sfx
+    source: url
+    url: https://raw.githubusercontent.com/abetusk/noixer/24919a4b33e3604516482832d983e2b1770ef402/assets/450755__florianreichelt__waves-of-hawaii.mp3
+    size_bytes: 1486482
+    sha256: 6390b9995b07e8fc429aeead69527841e4b3220b5714cc466ee444fc14f3e0e6
+    dest: audio/ambience/waves.mp3
+    tags: [ambience, sea, beach]
+    license: {class: permissive, spdx: CC0-1.0, engine: "florianreichelt, waves of Hawaii (freesound.org/s/450755), via abetusk/noixer"}
+  - id: amb-night
+    kind: sfx
+    source: url
+    url: https://raw.githubusercontent.com/abetusk/noixer/24919a4b33e3604516482832d983e2b1770ef402/assets/32655__greysound__frogsandcrickets-excerptb-jma-24bit-48k.mp3
+    size_bytes: 1298925
+    sha256: 5207305fe1c5235e5be4244505253db563756edb519ca3e8f27da74996dbea0e
+    dest: audio/ambience/night.mp3
+    tags: [ambience, night, crickets, frogs]
+    license: {class: permissive, spdx: CC0-1.0, engine: "greysound, frogs and crickets (freesound.org/s/32655), via abetusk/noixer"}
+  - id: amb-city
+    kind: sfx
+    source: url
+    url: https://raw.githubusercontent.com/abetusk/noixer/24919a4b33e3604516482832d983e2b1770ef402/assets/448378__keng-wai-chane-chick-te__city-brussels-street-morning.mp3
+    size_bytes: 10998884
+    sha256: 972a03505d9da50d3dd907f04aeaafc5e8c730c39a1b07b966d100014732eea4
+    dest: audio/ambience/city.mp3
+    tags: [ambience, street, city, traffic]
+    license: {class: permissive, spdx: CC0-1.0, engine: "keng-wai-chane-chick-te, Brussels street morning (freesound.org/s/448378), via abetusk/noixer"}
+  - id: amb-crowd
+    kind: sfx
+    source: url
+    url: https://raw.githubusercontent.com/abetusk/noixer/24919a4b33e3604516482832d983e2b1770ef402/assets/394290__epicwizard__bar-crowd-in-belgrade.mp3
+    size_bytes: 962202
+    sha256: 2f2c91b2586833d3bfd404fc6c9c48c4f72717ed0eee279f994df34526ac9dd3
+    dest: audio/ambience/crowd.mp3
+    tags: [ambience, crowd, murmur]
+    license: {class: permissive, spdx: CC0-1.0, engine: "epicwizard, crowd (freesound.org/s/394290), via abetusk/noixer"}
+  - id: amb-rain
+    kind: sfx
+    source: url
+    url: https://raw.githubusercontent.com/abetusk/noixer/24919a4b33e3604516482832d983e2b1770ef402/assets/156049__ali-k__spring-night-rain2-evosmos-salonika-03-15-15-05.mp3
+    size_bytes: 7893420
+    sha256: 9c87df5307924ebf325216d06ada9db5d67ffe6d4790d7a555dcb377a3b3cabf
+    dest: audio/ambience/rain.mp3
+    tags: [ambience, rain, weather]
+    license: {class: permissive, spdx: CC0-1.0, engine: "ali@k, spring night rain (freesound.org/s/156049), via abetusk/noixer"}
+  - id: amb-campfire
+    kind: sfx
+    source: url
+    url: https://raw.githubusercontent.com/abetusk/noixer/24919a4b33e3604516482832d983e2b1770ef402/assets/433783__cagancelik__campfire.mp3
+    size_bytes: 864621
+    sha256: 2d14e4c647600fa6ed63a31412c38e911ad4f97ae4a72360275d29e3aaf00180
+    dest: audio/ambience/campfire.mp3
+    tags: [ambience, fire, camp]
+    license: {class: permissive, spdx: CC0-1.0, engine: "cagancelik, campfire (freesound.org/s/433783), via abetusk/noixer"}
+  - id: amb-stream
+    kind: sfx
+    source: url
+    url: https://raw.githubusercontent.com/abetusk/noixer/24919a4b33e3604516482832d983e2b1770ef402/assets/155940__ali-k__small-waterfall-pentalofos-salonika-21-33-30-04.mp3
+    size_bytes: 4011418
+    sha256: aa5e9f0bb634d1d9f474f10f1a5693050669a16ac13434c08c888e036ac49656
+    dest: audio/ambience/stream.mp3
+    tags: [ambience, water, stream]
+    license: {class: permissive, spdx: CC0-1.0, engine: "ali@k, small waterfall (freesound.org/s/155940), via abetusk/noixer"}
+  - id: amb-chimes
+    kind: sfx
+    source: url
+    url: https://raw.githubusercontent.com/abetusk/noixer/24919a4b33e3604516482832d983e2b1770ef402/assets/525052__smand__wind-chime-small.mp3
+    size_bytes: 428781
+    sha256: 2eae972007f93d7466bc38d80bc0da822fb595fd0b8e7a26fc42e58f4b4377e1
+    dest: audio/ambience/chimes.mp3
+    tags: [ambience, chimes, garden]
+    license: {class: permissive, spdx: CC0-1.0, engine: "smand, small wind chime (freesound.org/s/525052), via abetusk/noixer"}
   - id: sfx-boing
     kind: sfx
     source: url

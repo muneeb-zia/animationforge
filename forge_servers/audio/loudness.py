@@ -74,3 +74,17 @@ def normalise(src: Path, dst: Path, target: float, channels: int = 1) -> dict[st
     run_ffmpeg(["-i", str(src), "-af", second_pass_filter(target, m), "-ar", str(OUTPUT_RATE), "-ac", str(channels),
                 "-sample_fmt", "s16", str(dst)])
     return {"normalised": True, "input_lufs": m["input_i"], "input_true_peak": m["input_tp"], "target_lufs": target}
+
+
+CEILING = 0.74  # about -2.6 dB: leaves room for the AAC encoder's overshoot, so a film never clips on a phone speaker
+
+
+def limit(path: Path, ffmpeg: str) -> None:
+    """A brick-wall limiter over a finished mix, in place: the loudness target says how loud on average, not how high
+    the peaks are, and a pile-up of sound effects at one moment reached full scale."""
+    import subprocess
+
+    tmp = path.with_name(path.stem + ".limited.wav")
+    subprocess.run([ffmpeg, "-loglevel", "error", "-y", "-i", str(path), "-af",
+                    f"alimiter=limit={CEILING}:attack=1:release=80:level=false", "-ar", str(OUTPUT_RATE), str(tmp)], check=True)
+    tmp.replace(path)

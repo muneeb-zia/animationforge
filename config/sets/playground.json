@@ -1,0 +1,81 @@
+{
+ "floor": {
+  "pattern": "grass"
+ },
+ "items": [
+  {
+   "kit": "playground"
+  },
+  {
+   "kit": "clouds"
+  },
+  {
+   "kit": "flower_bed"
+  },
+  {
+   "kit": "tree",
+   "at": [
+    -2.2,
+    4.2
+   ],
+   "scale": 1.15
+  },
+  {
+   "kit": "tree",
+   "at": [
+    2.6,
+    5.0
+   ],
+   "scale": 1.3
+  },
+  {
+   "kit": "tree",
+   "at": [
+    -5.0,
+    6.5
+   ],
+   "scale": 1.5
+  },
+  {
+   "kit": "tree",
+   "at": [
+    6.0,
+    7.0
+   ],
+   "scale": 1.6
+  },
+  {
+   "kit": "bench",
+   "at": [
+    0.2,
+    2.6
+   ]
+  },
+  {
+   "shape": "ball",
+   "size": [
+    60.0
+   ],
+   "at": [
+    -34.0,
+    95.0
+   ],
+   "z": -116.0,
+   "color": "#86D277",
+   "finish": "foliage"
+  },
+  {
+   "shape": "ball",
+   "size": [
+    46.0
+   ],
+   "at": [
+    34.0,
+    90.0
+   ],
+   "z": -86.0,
+   "color": "#79C96A",
+   "finish": "foliage"
+  }
+ ]
+}

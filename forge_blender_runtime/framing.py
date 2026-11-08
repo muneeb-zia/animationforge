@@ -15,7 +15,7 @@ from forge_blender_runtime import rig
 from forge_blender_runtime.motion import _noise, smoothstep
 
 SENSOR_MM = 36.0
-MARGIN_M = 0.55  # horizontal breathing room around the outermost actor
+MARGIN_M = 0.36 if rig.PROFILE == "toon" else 0.55  # horizontal breathing room around the outermost actor
 MIN_CAMERA_Z = 0.25  # a camera below this sees the underside of the floor (found as blank frames in the first Short)
 
 
@@ -43,6 +43,9 @@ def fit_marks(keys: Sequence[Mapping[str, Any]], marks: Mapping[str, k.Vec], len
         return [dict(key) for key in keys]
     out = []
     for key in keys:
+        if key.get("free"):  # a camera move was fitted when it was planned: it goes exactly where it says
+            out.append(dict(key))
+            continue
         # A Shorts cut names its own subject and frames where they ARE, letting them walk into the shot: fitting their
         # start mark too pulled a 2-second close-up back by metres (and, from a low angle, under the floor).
         fit = ({n: m for n, m in framed(marks, key["frame"]).items() if "~" not in n} or marks) if key.get("frame")             else marks
@@ -55,7 +58,11 @@ def fit_marks(keys: Sequence[Mapping[str, Any]], marks: Mapping[str, k.Vec], len
         view = k.sub(pos, target)
         dist = k.norm(view) or 1.0
         need = (half + abs(target[0] - cx)) / tan
-        if need > dist:
+        if key["look_at"] == "set.high":  # aiming above the group: the group itself is nearer than the aim point
+            ground = math.hypot(view[0], view[1]) or 1.0
+            if need > ground:
+                pos = (target[0] + view[0] * need / ground, target[1] + view[1] * need / ground, pos[2])
+        elif need > dist:
             pos = k.add(target, k.scale(view, need / dist))
         if pos[2] < MIN_CAMERA_Z:  # pulled back along a downward axis: stay above the floor, keep the distance
             pos = (pos[0], pos[1], MIN_CAMERA_Z)

@@ -1,0 +1,153 @@
+{
+ "floor": {
+  "pattern": "wood",
+  "color": "#E8A35F"
+ },
+ "walls": {
+  "color": "#BDE3FF",
+  "trim": "#FFFFFF",
+  "y": 2.5
+ },
+ "items": [
+  {
+   "prop": "rug_oval_A",
+   "at": [
+    0.0,
+    0.1
+   ],
+   "scale": 1.5,
+   "z": -0.07
+  },
+  {
+   "prop": "bed_single_A",
+   "at": [
+    -1.65,
+    1.5
+   ],
+   "rot": 0,
+   "scale": 1.15
+  },
+  {
+   "prop": "pillow_A",
+   "at": [
+    -1.65,
+    2.1
+   ],
+   "z": 0.55,
+   "scale": 1.1
+  },
+  {
+   "prop": "cabinet_small_decorated",
+   "at": [
+    -0.55,
+    2.15
+   ],
+   "scale": 1.0
+  },
+  {
+   "prop": "shelf_B_large_decorated",
+   "at": [
+    1.5,
+    2.2
+   ],
+   "scale": 1.0
+  },
+  {
+   "prop": "chair_stool",
+   "at": [
+    1.65,
+    0.9
+   ],
+   "scale": 1.0
+  },
+  {
+   "prop": "cactus_medium_A",
+   "at": [
+    0.6,
+    2.2
+   ],
+   "scale": 0.7
+  },
+  {
+   "prop": "pictureframe_large_A",
+   "at": [
+    -1.65,
+    2.46
+   ],
+   "z": 1.25,
+   "scale": 0.9
+  },
+  {
+   "prop": "pictureframe_medium",
+   "at": [
+    0.55,
+    2.46
+   ],
+   "z": 1.25,
+   "scale": 1.0
+  },
+  {
+   "kit": "window",
+   "at": [
+    -0.5,
+    2.46
+   ],
+   "z": 1.75,
+   "size": [
+    1.1,
+    0.9
+   ],
+   "color": "#CFEFFF"
+  },
+  {
+   "shape": "ball",
+   "size": 0.1,
+   "at": [
+    1.1,
+    0.9
+   ],
+   "color": "#FFD23F",
+   "finish": "glossy"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.16,
+    0.16,
+    0.16
+   ],
+   "at": [
+    -0.95,
+    0.75
+   ],
+   "color": "#FF5A8A"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.14,
+    0.14,
+    0.14
+   ],
+   "at": [
+    -0.78,
+    0.9
+   ],
+   "color": "#3A86FF"
+  },
+  {
+   "shape": "box",
+   "size": [
+    0.12,
+    0.12,
+    0.12
+   ],
+   "at": [
+    -0.86,
+    0.8
+   ],
+   "z": 0.16,
+   "color": "#7BD651"
+  }
+ ]
+}

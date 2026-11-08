@@ -1,0 +1,228 @@
+{
+ "ambience": "forest",
+ "floor": {
+  "pattern": "grass"
+ },
+ "items": [
+  {
+   "kit": "hills",
+   "opts": {
+    "y": 20.0,
+    "colors": [
+     "#3F9B4D",
+     "#4FAB57",
+     "#37894A"
+    ]
+   }
+  },
+  {
+   "kit": "clouds"
+  },
+  {
+   "kit": "path",
+   "at": [
+    0.0,
+    0.5
+   ],
+   "opts": {
+    "length": 44.0,
+    "width": 1.6,
+    "color": "#D9BC85"
+   }
+  },
+  {
+   "kit": "pine",
+   "at": [
+    -2.2,
+    3.4
+   ],
+   "scale": 1.8
+  },
+  {
+   "kit": "pine",
+   "at": [
+    2.3,
+    3.1
+   ],
+   "scale": 2.0,
+   "opts": {
+    "color": "#2A9D57"
+   }
+  },
+  {
+   "kit": "pine",
+   "at": [
+    -4.6,
+    3.0
+   ],
+   "scale": 2.2,
+   "opts": {
+    "color": "#1B7A43"
+   }
+  },
+  {
+   "kit": "pine",
+   "at": [
+    4.9,
+    4.0
+   ],
+   "scale": 2.3,
+   "opts": {
+    "color": "#1F8A4C"
+   }
+  },
+  {
+   "kit": "pine",
+   "at": [
+    0.2,
+    5.6
+   ],
+   "scale": 2.6,
+   "opts": {
+    "color": "#177040"
+   }
+  },
+  {
+   "kit": "pine",
+   "at": [
+    -7.4,
+    4.2
+   ],
+   "scale": 2.4,
+   "opts": {
+    "color": "#2A9D57"
+   }
+  },
+  {
+   "kit": "pine",
+   "at": [
+    7.5,
+    3.4
+   ],
+   "scale": 2.2,
+   "opts": {
+    "color": "#1B7A43"
+   }
+  },
+  {
+   "kit": "tree",
+   "at": [
+    -1.0,
+    7.5
+   ],
+   "scale": 1.7
+  },
+  {
+   "kit": "tree",
+   "at": [
+    3.6,
+    7.0
+   ],
+   "scale": 1.9
+  },
+  {
+   "kit": "bush",
+   "at": [
+    -1.3,
+    2.0
+   ],
+   "scale": 1.05,
+   "opts": {
+    "berries": "#EF4444"
+   }
+  },
+  {
+   "kit": "bush",
+   "at": [
+    1.2,
+    2.25
+   ],
+   "scale": 1.2,
+   "opts": {
+    "color": "#2F9E55"
+   }
+  },
+  {
+   "kit": "bush",
+   "at": [
+    3.5,
+    1.8
+   ],
+   "scale": 1.0,
+   "opts": {
+    "berries": "#3B82F6"
+   }
+  },
+  {
+   "kit": "bush",
+   "at": [
+    -3.6,
+    1.85
+   ],
+   "scale": 1.15,
+   "opts": {
+    "color": "#35A85E"
+   }
+  },
+  {
+   "kit": "mushroom",
+   "at": [
+    -0.85,
+    1.45
+   ],
+   "scale": 1.3
+  },
+  {
+   "kit": "mushroom",
+   "at": [
+    -0.45,
+    1.75
+   ],
+   "scale": 0.85,
+   "opts": {
+    "color": "#F97316"
+   }
+  },
+  {
+   "kit": "mushroom",
+   "at": [
+    1.8,
+    1.45
+   ],
+   "scale": 1.05,
+   "opts": {
+    "color": "#A855F7"
+   }
+  },
+  {
+   "kit": "rock",
+   "at": [
+    2.3,
+    1.55
+   ],
+   "scale": 0.75
+  },
+  {
+   "kit": "flowers",
+   "at": [
+    -2.1,
+    1.2
+   ],
+   "opts": {
+    "spread": 1.6,
+    "n": 16
+   }
+  },
+  {
+   "kit": "flowers",
+   "at": [
+    2.8,
+    0.95
+   ],
+   "opts": {
+    "spread": 1.3,
+    "n": 14
+   }
+  }
+ ]
+}

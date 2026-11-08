@@ -16,11 +16,12 @@ from pydantic import BaseModel, Field
 from core.errors import ValidationError
 from services.motion.vocabulary import ACTION_WORDS, match_action
 
+MAX_SHOTS = 24
 Kind = Literal["robot", "human", "creature"]
 Voice = Literal["male", "female", "neutral"]
 Accent = Literal["american", "british"]
 Environment = Literal[
-    "cafe", "office", "street", "home", "kitchen", "park", "space", "lab", "city", "generic"
+    "cafe", "office", "street", "home", "kitchen", "park", "space", "lab", "city", "generic", "custom"
 ]
 TimeOfDay = Literal["morning", "day", "evening", "night"]
 Action = Literal[*ACTION_WORDS]  # type: ignore[valid-type]  # the Director vocabulary (services.motion)
@@ -28,17 +29,17 @@ Emotion = Literal["happy", "neutral", "surprised", "sad", "excited", "angry", "a
 CameraMove = Literal["static", "push_in", "pull_out", "pan_left", "pan_right"]
 Position = Literal["left", "center", "right"]
 # Shot grammar (services.ir.from_storyboard._camera): "" keeps the classic full-figure framing of every shot.
-ShotSize = Literal["", "wide", "medium", "close_up", "two_shot", "over_shoulder"]
+ShotSize = Literal["", "wide", "medium", "close_up", "two_shot", "over_shoulder", "extreme_close_up"]
 Angle = Literal["", "eye", "low", "high"]
 
 KINDS = ("robot", "human", "creature")
-ENVIRONMENTS = ("cafe", "office", "street", "home", "kitchen", "park", "space", "lab", "city", "generic")
+ENVIRONMENTS = ("cafe", "office", "street", "home", "kitchen", "park", "space", "lab", "city", "generic", "custom")
 TIMES = ("morning", "day", "evening", "night")
 ACTIONS = ACTION_WORDS
 EMOTIONS = ("happy", "neutral", "surprised", "sad", "excited", "angry", "afraid", "thinking")  # the 3D face's set
 CAMERAS = ("static", "push_in", "pull_out", "pan_left", "pan_right")
 POSITIONS = ("left", "center", "right")
-SHOT_SIZES = ("wide", "medium", "close_up", "two_shot", "over_shoulder")
+SHOT_SIZES = ("wide", "medium", "close_up", "two_shot", "over_shoulder", "extreme_close_up")
 ANGLES = ("eye", "low", "high")
 VOICES = ("male", "female", "neutral")
 ACCENTS = ("american", "british")
@@ -71,6 +72,8 @@ class Character(BaseModel):
     accessories: list[str] = Field(default_factory=list)
     age: str = ""     # child|teen|adult|elder, or a number; "" = read from the description (services.story.people)
     build: str = ""   # slim|average|heavy; "" = read from the description
+    design: dict[str, Any] = Field(default_factory=dict)  # toy characters: head, hair, outfit, voice (series bible)
+    offscreen: bool = False  # a voice with no body: the narrator
 
 
 class Scene(BaseModel):
@@ -80,6 +83,9 @@ class Scene(BaseModel):
     environment: Environment = "generic"
     time_of_day: TimeOfDay = "day"
     props: list[str] = Field(default_factory=list)
+    set: dict[str, Any] = Field(default_factory=dict)  # a composed set (forge_blender_runtime.compose): "custom" scenes
+    ambience: str = ""  # the sound of the place (services.audio.ambience.PLACES); a named set brings its own
+    auto_props: bool = True  # False: the director placed everything; nothing is added because a beat happens to name it
 
 
 class Placement(BaseModel):
@@ -91,11 +97,16 @@ class Placement(BaseModel):
     business: str = ""
     object: str = ""
     to: str = ""            # give: the character who receives it
+    acting: list[dict[str, Any]] = Field(default_factory=list)  # cartoon key poses (forge_blender_runtime.acting)
+    mark: list[float] = Field(default_factory=list)  # [x, y]: exactly where to stand (the director's blocking)
+    look: str = ""  # "camera": talks to the child watching; "" = looks at whoever else is in the shot
 
 
 class DialogueLine(BaseModel):
     character_id: str
     text: str
+    emotion: str = ""  # how it is said (services.audio.delivery); "" = what the speaker feels in this shot
+    at: float | None = None  # seconds into the shot, so a gasp lands on the gag; None = after the line before it
 
 
 class Shot(BaseModel):
@@ -112,13 +123,22 @@ class Shot(BaseModel):
     characters: list[Placement] = Field(default_factory=list)
     dialogue: list[DialogueLine] = Field(default_factory=list)
     caption: str = ""
+    caption_at: float = 0.0   # when the caption comes up, seconds into the shot
+    caption_dur: float = 0.0  # how long it stays; 0 = to the end of the shot
     holding: dict[str, str] = Field(default_factory=dict)  # object -> who holds it as the shot starts
+    fx: list[dict[str, Any]] = Field(default_factory=list)  # stickers, words, confetti (services.render.overlays)
+    setups: list[dict[str, Any]] = Field(default_factory=list)  # camera set-ups over one action (services.ir.camera_moves)
+    gags: list[dict[str, Any]] = Field(default_factory=list)  # props that change during a gag (forge_blender_runtime.gagplan)
+    weather: str = ""  # rain, snow, leaves, petals, fireflies, bubbles (forge_blender_runtime.gagplan)
+    ambience: list[str] = Field(default_factory=list)  # extra background sound for this stretch: ["rain"]
+    music: dict[str, Any] = Field(default_factory=dict)  # {"mood": "tender", "level": 0.5} from here on, for this shot
 
 
 class StyleGuide(BaseModel):
     style: str = "friendly 3D-cartoon look"
     mood: str = "warm"
     palette: list[str] = Field(default_factory=list)
+    pace: str = ""  # "gentle": longer cuts for ages 3-7 (services.ir.shorts); "" = the fast Shorts rhythm
 
 
 class MusicSpec(BaseModel):
@@ -210,7 +230,9 @@ def coerce_storyboard(
     # characters
     chars: list[Character] = []
     seen: set[str] = set()
-    for i, c in enumerate(_list(raw.get("characters"))[:4]):
+    cast = _list(raw.get("characters"))
+    limit = 8 if any(isinstance(c, dict) and (c.get("design") or c.get("offscreen")) for c in cast) else 4  # a series
+    for i, c in enumerate(cast[:limit]):
         c = _dict(c)
         name = str(c.get("name") or f"Character {i + 1}").strip()
         cid = _slug(c.get("id") or name, f"char_{i + 1}")
@@ -238,6 +260,8 @@ def coerce_storyboard(
                 accessories=_str_list(c.get("accessories"))[:4],
                 age=str(c.get("age") or "")[:12],
                 build=str(c.get("build") or "")[:12],
+                design=_dict(c.get("design")),
+                offscreen=bool(c.get("offscreen", False)),
             )
         )
     if not chars:
@@ -246,7 +270,7 @@ def coerce_storyboard(
     # scenes
     scenes: list[Scene] = []
     sseen: set[str] = set()
-    for i, s in enumerate(_list(raw.get("scenes"))[:5]):
+    for i, s in enumerate(_list(raw.get("scenes"))[:8]):
         s = _dict(s)
         name = str(s.get("name") or f"Scene {i + 1}").strip()
         sid = _slug(s.get("id") or name, f"scene_{i + 1}")
@@ -258,21 +282,25 @@ def coerce_storyboard(
                 id=sid,
                 name=name[:60],
                 description=str(s.get("description") or "")[:400],
-                environment=scene_environment(
+                environment="custom" if _dict(s.get("set")) else scene_environment(
                     s.get("environment"), name, str(s.get("description") or ""), brief_text),  # type: ignore[arg-type]
                 time_of_day=_enum(s.get("time_of_day"), TIMES, "day"),  # type: ignore[arg-type]
                 props=_str_list(s.get("props"))[:6],
+                set=_dict(s.get("set")),
+                ambience=str(s.get("ambience") or "")[:24],
+                auto_props=s.get("auto_props") is not False,
             )
         )
     if not scenes:
         raise ValidationError("Story has no scenes")
 
     char_ids = [c.id for c in chars]
+    offscreen = {c.id for c in chars if c.offscreen}
     scene_ids = [s.id for s in scenes]
 
     # shots
     shots: list[Shot] = []
-    for i, sh in enumerate(_list(raw.get("shots"))[:16]):
+    for i, sh in enumerate(_list(raw.get("shots"))[:MAX_SHOTS]):
         sh = _dict(sh)
         scene_id = str(sh.get("scene_id") or sh.get("scene") or "")
         scene_id = scene_id if scene_id in scene_ids else _slug(scene_id, "")
@@ -297,6 +325,9 @@ def coerce_storyboard(
                     business=do if obj else "",
                     object=obj if do else "",
                     to=_slug(p.get("to") or p.get("gives_to") or "", "") if do == "give" else "",
+                    acting=[b for b in _list(p.get("acting"))[:40] if isinstance(b, dict) and "t" in b],
+                    mark=[float(v) for v in _list(p.get("mark"))[:2]] if len(_list(p.get("mark"))) >= 2 else [],
+                    look="camera" if p.get("look") == "camera" else "",
                 )
             )
         lines: list[DialogueLine] = []
@@ -307,14 +338,17 @@ def coerce_storyboard(
             if cid not in char_ids:
                 cid = placements[0].character_id if placements else char_ids[0]
             if text:
-                lines.append(DialogueLine(character_id=cid, text=text[:220]))
-                if not any(x.character_id == cid for x in placements):
+                at = d.get("at")
+                lines.append(DialogueLine(character_id=cid, text=text[:220], emotion=str(d.get("emotion") or "")[:24],
+                                          at=float(at) if isinstance(at, int | float) else None))
+                if cid not in offscreen and not any(x.character_id == cid for x in placements):
                     placements.append(Placement(character_id=cid))
         if not placements:
             placements.append(Placement(character_id=char_ids[i % len(char_ids)]))
         spread_positions(placements)
         beat = str(sh.get("beat") or sh.get("description") or "")[:200]
-        acts_from_beat(beat, placements, {c.id: c.name for c in chars})
+        if not any(p.acting for p in placements):  # a director's performance is never second-guessed from the text
+            acts_from_beat(beat, placements, {c.id: c.name for c in chars})
         # a speaking character should look like they are talking
         speakers = {d.character_id for d in lines}
         for p in placements:
@@ -333,11 +367,19 @@ def coerce_storyboard(
                 **_framing(sh, placements),
                 one_take=bool(sh.get("one_take", False)),
                 sfx=[{"at": float(c.get("at", 0)), "tag": str(c["tag"])[:24], "gain": float(c.get("gain", 0.7))}
-                     for c in _list(sh.get("sfx"))[:12] if isinstance(c, dict) and c.get("tag")],
+                     for c in _list(sh.get("sfx"))[:24] if isinstance(c, dict) and c.get("tag")],
                 beat=beat,
                 characters=placements,
                 dialogue=lines,
                 caption=str(sh.get("caption") or "")[:120],
+                caption_at=max(0.0, float(sh.get("caption_at") or 0.0)),
+                caption_dur=max(0.0, float(sh.get("caption_dur") or 0.0)),
+                fx=[f for f in _list(sh.get("fx"))[:16] if isinstance(f, dict) and f.get("kind")],
+                setups=[c for c in _list(sh.get("setups"))[:12] if isinstance(c, dict)],
+                gags=[g for g in _list(sh.get("gags"))[:8] if isinstance(g, dict) and g.get("kind")],
+                weather=str(sh.get("weather") or "")[:16],
+                ambience=_str_list(sh.get("ambience"))[:3],
+                music=_dict(sh.get("music")),
             )
         )
     if not shots:
@@ -371,6 +413,7 @@ def coerce_storyboard(
             style=str(guide.get("style") or "friendly 3D-cartoon look")[:120],
             mood=str(guide.get("mood") or "warm")[:60],
             palette=brand or [c.colors.primary for c in chars],
+            pace=str(guide.get("pace") or "")[:12],
         ),
         music=MusicSpec(
             mood=_enum(music.get("mood"), ("upbeat", "calm", "dramatic", "playful", "mysterious"), "upbeat"),  # type: ignore[arg-type]
@@ -449,6 +492,8 @@ def derive_scene_props(scenes: list[Scene], shots: list[Shot]) -> None:
     from forge_blender_runtime.propwords import classify, mentioned
 
     for sc in scenes:
+        if not sc.auto_props:
+            continue
         text = " ".join([sc.name, sc.description] + [
             f"{sh.beat} " + " ".join(d.text for d in sh.dialogue) for sh in shots if sh.scene_id == sc.id])
         have = {classify(pr) for pr in sc.props} - {None}
@@ -507,7 +552,7 @@ def derive_business(chars: list[Character], scenes: list[Scene], shots: list[Sho
             own = None
             if p.business and p.object and handleable(p.object, worn):  # never "holds" its own hoodie
                 own = {"do": p.business, "object": p.object, **({"to": p.to} if p.to else {})}
-                if p.business == "hold":
+                if p.business == "hold" and p.object not in props_of.get(sh.scene_id, []):
                     own = None  # carrying is the inventory's job; a model's "hold" was noise ("asks for money")
             beat = found.get(p.character_id)
             # the beat is what the audience must see: it wins over a model field that says less ("hold" vs "give")
@@ -573,7 +618,7 @@ def stage_entrances(shots: list[Shot]) -> None:
     seen: set[str] = set()
     for sh in shots:
         for pl in sh.characters:
-            if pl.character_id not in seen and pl.action in GENERIC_ENTRY:
+            if pl.character_id not in seen and pl.action in GENERIC_ENTRY and not pl.acting:
                 pl.action = "walk_in"  # type: ignore[assignment]
             seen.add(pl.character_id)
 

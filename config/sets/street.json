@@ -1,0 +1,132 @@
+{
+ "floor": {
+  "pattern": "plain",
+  "color": "#A89A82"
+ },
+ "items": [
+  {
+   "shape": "box",
+   "size": [
+    60.0,
+    7.0,
+    0.03
+   ],
+   "at": [
+    0.0,
+    5.5
+   ],
+   "color": "#6F7BA3"
+  },
+  {
+   "shape": "box",
+   "size": [
+    2.0,
+    0.18,
+    0.012
+   ],
+   "at": [
+    -5.0,
+    5.5
+   ],
+   "z": 0.03,
+   "color": "#FFFFFF"
+  },
+  {
+   "shape": "box",
+   "size": [
+    2.0,
+    0.18,
+    0.012
+   ],
+   "at": [
+    0.0,
+    5.5
+   ],
+   "z": 0.03,
+   "color": "#FFFFFF"
+  },
+  {
+   "shape": "box",
+   "size": [
+    2.0,
+    0.18,
+    0.012
+   ],
+   "at": [
+    5.0,
+    5.5
+   ],
+   "z": 0.03,
+   "color": "#FFFFFF"
+  },
+  {
+   "prop": "building_C",
+   "at": [
+    -9.0,
+    13.5
+   ],
+   "scale": 1.0
+  },
+  {
+   "prop": "building_F",
+   "at": [
+    0.0,
+    13.5
+   ],
+   "scale": 1.0
+  },
+  {
+   "prop": "building_H",
+   "at": [
+    9.0,
+    13.5
+   ],
+   "scale": 1.0
+  },
+  {
+   "prop": "car_taxi",
+   "at": [
+    -2.8,
+    4.2
+   ],
+   "rot": 90,
+   "scale": 1.0
+  },
+  {
+   "prop": "car_hatchback",
+   "at": [
+    3.8,
+    6.6
+   ],
+   "rot": -90,
+   "scale": 1.0
+  },
+  {
+   "prop": "streetlight",
+   "at": [
+    2.4,
+    1.7
+   ],
+   "scale": 0.8
+  },
+  {
+   "prop": "firehydrant",
+   "at": [
+    -1.8,
+    1.4
+   ],
+   "scale": 1.0
+  },
+  {
+   "kit": "tree",
+   "at": [
+    -3.8,
+    1.8
+   ],
+   "scale": 0.8
+  },
+  {
+   "kit": "clouds"
+  }
+ ]
+}

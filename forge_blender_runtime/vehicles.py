@@ -241,10 +241,15 @@ def build_car(col: bpy.types.Collection, style: str, spec: dict, lit: float) -> 
 
 
 def bake_car(rig: CarRig, frames: list[vm.CarFrame], baker: Baker, start_frame: int = 1) -> None:
+    chassis = getattr(rig, "chassis", None)
     for i, f in enumerate(frames):
         fr = start_frame + i
         baker.vector(rig.root, "location", fr, (f.pos[0], f.pos[1], f.pos[2]))
-        baker.vector(rig.root, "rotation_euler", fr, (f.roll, f.pitch, f.yaw))
+        if chassis is not None and f.physical:  # the wheels stay on the road plane; the body rolls and dives over them
+            baker.vector(rig.root, "rotation_euler", fr, (f.ground_roll, f.ground_pitch, f.yaw))
+            baker.vector(chassis, "rotation_euler", fr, (f.body_roll, f.body_pitch, 0.0))
+        else:
+            baker.vector(rig.root, "rotation_euler", fr, (f.roll, f.pitch, f.yaw))
         for name in ("fl", "fr"):
             baker.add(rig.front[name], "rotation_euler", 2, fr, f.steer)
         for name, wheel in rig.wheels.items():
@@ -298,7 +303,8 @@ def _buckets(road: vm.Road, stride: int = 4) -> dict:
     return out
 
 
-def build_mountain_road(col: bpy.types.Collection, style: str, plan: vm.VehiclePlan, tod: str, seed: int) -> dict:
+def build_mountain_road(col: bpy.types.Collection, style: str, plan: vm.VehiclePlan, tod: str, seed: int,
+                        rails: tuple[int, ...] = (1, -1), pines: int = 420) -> dict:
     road = plan.road
     m = lambda k, c: styles.material(style, k, c)  # noqa: E731
     dim = {"night": 0.45, "evening": 0.85}.get(tod, 1.0)
@@ -322,7 +328,7 @@ def build_mountain_road(col: bpy.types.Collection, style: str, plan: vm.VehicleP
     # guard rail on both outer edges, with posts
     rail, post = m("metal", adjust("#B5B9BF", light=dim)), m("metal", adjust("#6C6F75", light=dim))
     rp = PartMesh()
-    for side in (1, -1):
+    for side in rails:
         off = side * (half + 1.7)
         step = 8
         pts = [road.at(s) for s in (i * vm.ROAD_STEP * step for i in range(int(road.length / (vm.ROAD_STEP * step)) - 1))]
@@ -376,7 +382,7 @@ def build_mountain_road(col: bpy.types.Collection, style: str, plan: vm.VehicleP
     treep = PartMesh()
     count = 0
     for _ in range(2600):
-        if count >= 420:
+        if count >= pines:
             break
         x, y = rng.uniform(xs + 10, xe - 10), rng.uniform(ys + 10, ye - 10)
         h, d = terrain_height(road, buckets, x, y, seed_f)
@@ -411,6 +417,40 @@ def build_mountain_road(col: bpy.types.Collection, style: str, plan: vm.VehicleP
 # ── smoke, skid marks ──────────────────────────────────
 
 
+def _noise_image() -> bpy.types.Image:
+    """A small tiling picture of soft noise (no numpy in the shader, no noise nodes evaluated per layer of smoke)."""
+    size = 128
+    rng = random.Random("smoke-noise")
+    img = bpy.data.images.new("smoke_noise", size, size, alpha=False, float_buffer=False)
+    img.colorspace_settings.name = "Non-Color"
+    layers = []
+    for cycles, weight in ((3, 0.5), (6, 0.27), (12, 0.15), (24, 0.08)):
+        grid = [[rng.random() for _ in range(cycles)] for _ in range(cycles)]
+        layers.append((cycles, weight, grid))
+    pixels = [0.0] * (size * size * 4)
+
+    def smooth(u: float) -> float:
+        return u * u * (3 - 2 * u)
+
+    for y in range(size):
+        for x in range(size):
+            v = 0.0
+            for cycles, weight, grid in layers:
+                fx, fy = x / size * cycles, y / size * cycles
+                ix, iy = int(fx), int(fy)
+                ux, uy = smooth(fx - ix), smooth(fy - iy)
+                a = grid[iy % cycles][ix % cycles]
+                b = grid[iy % cycles][(ix + 1) % cycles]
+                c = grid[(iy + 1) % cycles][ix % cycles]
+                d = grid[(iy + 1) % cycles][(ix + 1) % cycles]
+                v += weight * (a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy)
+            i = (y * size + x) * 4
+            pixels[i:i + 4] = (v, v, v, 1.0)
+    img.pixels.foreach_set(pixels)
+    img.pack()
+    return img
+
+
 def build_smoke(col: bpy.types.Collection, style: str, plan: vm.VehiclePlan, fps: int, baker: Baker, tod: str) -> int:
     puffs = plan.puffs
     if not puffs:
@@ -420,10 +460,57 @@ def build_smoke(col: bpy.types.Collection, style: str, plan: vm.VehiclePlan, fps
     nt = mat.node_tree
     bsdf = nt.nodes["Principled BSDF"]
     info = nt.nodes.new("ShaderNodeObjectInfo")
-    shade = {"night": 0.35, "evening": 0.8}.get(tod, 0.95)
-    bsdf.inputs["Base Color"].default_value = (shade, shade, shade * 1.02, 1.0)
-    bsdf.inputs["Roughness"].default_value = 1.0
-    nt.links.new(info.outputs["Alpha"], bsdf.inputs["Alpha"])
+    shade = {"night": 0.24, "evening": 0.8}.get(tod, 0.95)
+    # a puff fades to nothing towards its edge: smoke has no outline, and a sphere with one reads as a glass plate
+    facing = nt.nodes.new("ShaderNodeLayerWeight")
+    facing.inputs["Blend"].default_value = 0.5
+    centre = nt.nodes.new("ShaderNodeMath")
+    centre.operation = "SUBTRACT"
+    centre.inputs[0].default_value = 1.0
+    nt.links.new(facing.outputs["Facing"], centre.inputs[1])
+    soft = nt.nodes.new("ShaderNodeMath")
+    soft.operation = "POWER"
+    soft.inputs[1].default_value = 2.6
+    nt.links.new(centre.outputs[0], soft.inputs[0])
+    both = nt.nodes.new("ShaderNodeMath")
+    both.operation = "MULTIPLY"
+    nt.links.new(info.outputs["Alpha"], both.inputs[0])
+    nt.links.new(soft.outputs[0], both.inputs[1])
+    # torn up by noise, different in every puff: a smooth ball of smoke reads as a balloon. A small picture of noise: this runs for every layer of smoke on every pixel
+    coord = nt.nodes.new("ShaderNodeTexCoord")
+    shift = nt.nodes.new("ShaderNodeVectorMath")
+    shift.operation = "ADD"
+    nt.links.new(coord.outputs["Object"], shift.inputs[0])
+    nt.links.new(info.outputs["Random"], shift.inputs[1])
+    tear = nt.nodes.new("ShaderNodeTexImage")
+    tear.image = _noise_image()
+    nt.links.new(shift.outputs["Vector"], tear.inputs["Vector"])
+    wisps = nt.nodes.new("ShaderNodeMapRange")
+    wisps.inputs["From Min"].default_value, wisps.inputs["From Max"].default_value = 0.3, 0.7
+    nt.links.new(tear.outputs["Color"], wisps.inputs["Value"])
+    torn = nt.nodes.new("ShaderNodeMath")
+    torn.operation = "MULTIPLY"
+    nt.links.new(both.outputs[0], torn.inputs[0])
+    nt.links.new(wisps.outputs["Result"], torn.inputs[1])
+    # it thins out as it nears the lens: a camera inside a cloud sees haze, not a wall
+    view = nt.nodes.new("ShaderNodeCameraData")
+    near = nt.nodes.new("ShaderNodeMapRange")
+    near.inputs["From Min"].default_value, near.inputs["From Max"].default_value = 1.2, 6.0
+    nt.links.new(view.outputs["View Distance"], near.inputs["Value"])
+    faded = nt.nodes.new("ShaderNodeMath")
+    faded.operation = "MULTIPLY"
+    nt.links.new(torn.outputs[0], faded.inputs[0])
+    nt.links.new(near.outputs["Result"], faded.inputs[1])
+    # lit, but with none of a full surface's cost
+    matte = nt.nodes.new("ShaderNodeBsdfDiffuse")
+    matte.inputs["Color"].default_value = (shade, shade, shade * 1.02, 1.0)
+    clear = nt.nodes.new("ShaderNodeBsdfTransparent")
+    mixed = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(faded.outputs[0], mixed.inputs[0])
+    nt.links.new(clear.outputs[0], mixed.inputs[1])
+    nt.links.new(matte.outputs[0], mixed.inputs[2])
+    nt.links.new(mixed.outputs[0], nt.nodes["Material Output"].inputs["Surface"])
+    nt.nodes.remove(bsdf)
     for attr, value in (("surface_render_method", "BLENDED"), ("blend_method", "BLEND"), ("use_backface_culling", False)):
         if hasattr(mat, attr):
             try:
@@ -432,7 +519,7 @@ def build_smoke(col: bpy.types.Collection, style: str, plan: vm.VehiclePlan, fps
                 pass
     mesh = bpy.data.meshes.new("puff")
     bm = bmesh.new()
-    bmesh.ops.create_icosphere(bm, subdivisions=3, radius=0.5)
+    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=0.5)
     bm.to_mesh(mesh)
     bm.free()
     mesh.materials.append(mat)
@@ -458,6 +545,10 @@ def build_smoke(col: bpy.types.Collection, style: str, plan: vm.VehiclePlan, fps
         baker.vector(obj, "location", f1 + 1, end)
         baker.add(obj, "color", 3, f1 + 1, 0.0)
         obj.color = (1, 1, 1, 0)
+        # a puff that is not on screen costs nothing: with hundreds of them, most of a frame's time is spent drawing what is not there
+        for frame, hidden in ((1, True), (f0 - 1, False), (f1 + 1, True)):
+            obj.hide_render = hidden
+            obj.keyframe_insert("hide_render", frame=frame)
     return len(puffs)
 
 
@@ -572,10 +663,10 @@ GRADE = {   # (lift, gamma, gain) tints per time of day: a teal-and-orange film 
     "evening": ((0.92, 0.96, 1.05), (1.0, 0.98, 0.97), (1.08, 0.98, 0.90)),
     "night": ((0.97, 0.99, 1.05), (1.0, 1.0, 1.0), (1.06, 1.0, 1.04)),
 }
-BLOOM = {"morning": (1.0, 0.5), "day": (1.2, 0.35), "evening": (0.75, 0.45), "night": (0.6, 0.9)}  # (threshold, strength)
+BLOOM = {"morning": (1.0, 0.5), "day": (1.2, 0.35), "evening": (0.75, 0.45), "night": (0.85, 0.6)}  # (threshold, strength)
 
 
-def build_compositor(scene: bpy.types.Scene, tod: str, quality: str) -> bool:
+def build_compositor(scene: bpy.types.Scene, tod: str, quality: str, *, grade_values: tuple | None = None, streaks: bool = False) -> bool:
     """Film look in the compositor: bloom on lights and bright smoke, a colour grade, a touch of lens dispersion.
     Best effort: a Blender build without this node API simply renders without it (returns False)."""
     try:
@@ -589,7 +680,7 @@ def build_compositor(scene: bpy.types.Scene, tod: str, quality: str) -> bool:
         glare.inputs["Size"].default_value = 0.7
         grade = ng.nodes.new("CompositorNodeColorBalance")
         grade.inputs["Type"].default_value = "Lift/Gamma/Gain"
-        lift, gamma, gain = GRADE[tod]
+        lift, gamma, gain = grade_values or GRADE[tod]
         for name, rgb in (("Lift", lift), ("Gamma", gamma), ("Gain", gain)):
             sock = [i for i in grade.inputs if i.name == name and i.type == "RGBA"][0]
             sock.default_value = (*rgb, 1.0)
@@ -599,7 +690,19 @@ def build_compositor(scene: bpy.types.Scene, tod: str, quality: str) -> bool:
         lens.inputs["Dispersion"].default_value = 0.014 if quality != "preview" else 0.0
         out = ng.nodes.new("NodeGroupOutput")
         ng.links.new(rl.outputs["Image"], glare.inputs["Image"])
-        ng.links.new(glare.outputs["Image"], grade.inputs["Image"])
+        into_grade = glare.outputs["Image"]
+        if streaks:  # the long horizontal flare a headlight throws across a film lens
+            flare = ng.nodes.new("CompositorNodeGlare")
+            flare.inputs["Type"].default_value = "Streaks"
+            flare.inputs["Threshold"].default_value = 8.0
+            flare.inputs["Strength"].default_value = 0.16
+            flare.inputs["Streaks"].default_value = 2
+            flare.inputs["Streaks Angle"].default_value = 0.0
+            flare.inputs["Iterations"].default_value = 4
+            flare.inputs["Fade"].default_value = 0.86
+            ng.links.new(glare.outputs["Image"], flare.inputs["Image"])
+            into_grade = flare.outputs["Image"]
+        ng.links.new(into_grade, grade.inputs["Image"])
         ng.links.new(grade.outputs["Image"], lens.inputs["Image"])
         ng.links.new(lens.outputs["Image"], out.inputs["Image"])
         scene.compositing_node_group = ng
@@ -631,11 +734,15 @@ def render_settings(scene: bpy.types.Scene, quality: str, tod: str = "day") -> N
 
 def build_vehicle_scene(scene: bpy.types.Scene, spec: dict, style: str, hdri: str | None, fps: int, quality: str) -> tuple[
         vm.VehiclePlan, dict]:
+    if spec.get("duel"):
+        from forge_blender_runtime.duel_scene import build_duel_scene
+
+        return build_duel_scene(scene, spec, style, hdri, fps, quality)
     tod = spec.get("time_of_day", "evening")
     plan = vm.plan_shot(vm.DriftSpec(duration=spec["duration_s"], fps=fps, mode=spec.get("mode", "drift"),
                                      speed=spec.get("speed"), drift_angle_deg=spec.get("drift_angle_deg", 34.0),
                                      corners=spec.get("corners", 2), hairpin=spec.get("hairpin", False),
-                                     seed=spec.get("seed", 0), slowmo=spec.get("slowmo", True)),
+                                     seed=spec.get("seed", 0), slowmo=spec.get("slowmo", True), physics=spec.get("physics", False)),
                         camera=spec.get("camera", "cinematic"))
     set_col, car_col, fx_col, cam_col = (new_collection(n) for n in ("scenery", "car", "effects", "cameras"))
     _world(scene, tod, hdri, False, style)
@@ -644,16 +751,30 @@ def build_vehicle_scene(scene: bpy.types.Scene, spec: dict, style: str, hdri: st
     location = spec.get("location") or "mountain"
     if location == "mountain":
         info = build_mountain_road(set_col, style, plan, tod, spec.get("seed", 0))
+    elif location == "touge":
+        from forge_blender_runtime import touge
+
+        info = build_mountain_road(set_col, style, plan, tod, spec.get("seed", 0), rails=(-1,), pines=0)
+        info.update(touge.dress(set_col, plan, tod, spec.get("seed", 0)))
     else:
         from forge_blender_runtime.locations import build_location
 
         info = build_location(set_col, style, plan, tod, spec.get("seed", 0), location)
     baker = Baker()
-    car = build_car(car_col, style, spec, lit)
+    if spec.get("car_model_path"):
+        from forge_blender_runtime.carimport import build_imported_car
+
+        car = build_imported_car(car_col, spec, lit, CarRig)
+    else:
+        car = build_car(car_col, style, spec, lit)
     bake_car(car, plan.frames, baker)
     info["puffs"] = build_smoke(fx_col, style, plan, fps, baker, tod)
     info["skid_marks"] = build_skid_marks(fx_col, style, plan.marks, fps, tod)
     build_lights(fx_col, scene, plan.frames, baker, tod, style)
+    if location == "touge" and tod == "night":
+        from forge_blender_runtime import touge
+
+        touge.dusk(scene)  # after the lights exist: it cools the sky and keeps the light on the leaves neutral
     info["cameras"] = build_cameras(cam_col, scene, plan, fps, baker, style, car.root)
     baker.write()
     frames = len(plan.frames)

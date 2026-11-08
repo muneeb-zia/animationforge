@@ -82,7 +82,7 @@ KIT_MARKER = Path("quaternius") / "universal-base-characters" / "Universal Base 
 
 def _resolve_profile() -> str:
     want = os.environ.get("FORGE_SKELETON", "toy").strip().lower()
-    if want in ("toy", "kit"):
+    if want in ("toy", "kit", "toon"):  # toon: the toy skeleton under the new toy bodies (``toon``)
         return want
     lib = Path(os.environ.get("ASSET_LIBRARY") or Path(__file__).resolve().parent.parent / "assets_library")
     return "kit" if (lib / KIT_MARKER).is_file() else "toy"
@@ -113,6 +113,17 @@ else:
 
 BONES = [b[0] for b in SKELETON]
 
+# The toy rig's own extra bones. Clips, QC and the foot lock never see them: only the toy's hands and hair hang on them.
+# A hand has four shapes, one bone each; the shape showing has scale 1, the others scale 0 (replacement animation, like the face).
+HAND_SHAPE_NAMES = ("relax", "open", "grip", "point")
+TOON_EXTRA_BONES: list[Bone] = [
+    *[(f"h_{shape}.{side}", f"hand.{side}", (s * 0.27, 0.0, 0.54), (s * 0.27, 0.0, 0.46))
+      for side, s in (("L", 1.0), ("R", -1.0)) for shape in HAND_SHAPE_NAMES],
+    ("sec.L", "head", (0.2, 0.0, 1.5), (0.2, 0.0, 1.62)),   # hair puffs, floppy ears
+    ("sec.R", "head", (-0.2, 0.0, 1.5), (-0.2, 0.0, 1.62)),
+    ("sec.S", "hips", (0.0, 0.0, 0.76), (0.0, 0.0, 0.66)),  # a skirt
+]
+
 # Body plans: one skeleton for everyone, so every clip works on every body — a child is the same rig at 2/3 of the
 # size (with a bigger head, see ``characters``), an elder slightly shorter and stooped. Motion code scales travel
 # speed by the same factor, so a child takes child-sized steps and its feet still stay planted.
@@ -127,6 +138,8 @@ def body_scale(ident: dict | None) -> float:
     """The armature object scale of a character (``SCALE`` for an average adult)."""
     ident = ident or {}
     if ident.get("kind", "human") != "human":
+        if PROFILE == "toon" and ident.get("kind") == "creature":  # a pet is pet-sized
+            return round(SCALE * STATURE.get(str(ident.get("age", "adult")), 1.0) * 0.8, 4)
         return SCALE
     s = STATURE.get(str(ident.get("age", "adult")), 1.0)
     if ident.get("gender") == "female" and ident.get("age", "adult") in ("adult", "elder", "teen"):
@@ -141,11 +154,21 @@ def bone(name: str) -> tuple[str, str | None, tuple[float, float, float], tuple[
     raise KeyError(name)
 
 
+HIGH_AIM = 1.5
+
+
 def target_point(target: str, marks: dict[str, tuple[float, float, float]],
                  scales: dict[str, float] | None = None) -> tuple[float, float, float]:
-    """World position of an IR look-at target (``<character>.<head|body|feet>`` or ``set.center``). *scales* gives
-    each character's body scale (a child's head is lower); absent ones are average adults."""
+    """World position of an IR look-at target (``<character>.<head|body|feet>``, ``set.center``, or an explicit point
+    ``at:x,y,z`` from a camera move). *scales* gives each character's body scale (a child's head is lower); absent ones
+    are average adults."""
     scales = scales or {}
+    if target.startswith("at:"):
+        x, y, z = target[3:].split(",")
+        return (float(x), float(y), float(z))
+    if target == "set.high":  # above the group's heads: in a tall frame the group sits low, the caption above it
+        x, y, z = target_point("set.center", marks, scales)
+        return (x, y, z * HIGH_AIM)
     if target == "set.center" or "." not in target:
         if not marks:
             return (0.0, 0.0, CHEST_HEIGHT)

@@ -227,3 +227,24 @@ models:
     executable: Godot_v4.7.2-stable_linux.x86_64
     min_tier: T1
     license: {class: permissive, spdx: MIT, engine: "Godot Engine 4.7.2 (MIT), run as a separate process"}
+
+  - id: whisper-cpp-b5127-windows
+    purpose: Voice QC (scripts/hear.py) - transcribes a finished film so the director can check every line was spoken correctly and on time. A QC tool only; nothing in a film comes from it. Standalone program, no Python dependencies.
+    url: https://github.com/ggml-org/whisper.cpp/releases/download/b5127/whisper-bin-x64.zip
+    sha256: f795b2292c7f4dc4caf73ff2cdbd5d7e2d1d3240099fb54a34fa2f7c0b126674
+    sha256_source: release-digest
+    size_bytes: 8573262
+    platform: windows
+    archive: zip
+    dest: whisper/
+    executable: Release/whisper-cli.exe
+    license: {class: permissive, spdx: MIT, engine: "whisper.cpp (ggml-org)"}
+
+  - id: whisper-base-en
+    purpose: Speech model for the voice QC (English, base size).
+    url: https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.en.bin
+    sha256: PENDING-FIRST-FETCH
+    sha256_source: first-fetch
+    size_bytes: 147964211
+    dest: whisper/ggml-base.en.bin
+    license: {class: permissive, spdx: MIT, engine: "OpenAI Whisper base.en weights, ggml conversion (ggerganov/whisper.cpp)"}

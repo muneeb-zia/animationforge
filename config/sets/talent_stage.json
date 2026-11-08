@@ -1,0 +1,146 @@
+{
+ "floor": {
+  "pattern": "shiny",
+  "color": "#5A3FA8"
+ },
+ "walls": {
+  "color": "#2E1F66",
+  "y": 3.2
+ },
+ "items": [
+  {
+   "shape": "box",
+   "size": [
+    5.4,
+    0.12,
+    2.6
+   ],
+   "at": [
+    0.0,
+    3.05
+   ],
+   "z": 1.75,
+   "finish": "rainbow"
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    0.06,
+    4.6
+   ],
+   "at": [
+    -2.8,
+    2.9
+   ],
+   "color": "#C9CFE8",
+   "finish": "metal"
+  },
+  {
+   "shape": "cylinder",
+   "size": [
+    0.06,
+    4.6
+   ],
+   "at": [
+    2.8,
+    2.9
+   ],
+   "color": "#C9CFE8",
+   "finish": "metal"
+  },
+  {
+   "shape": "box",
+   "size": [
+    5.8,
+    0.1,
+    0.1
+   ],
+   "at": [
+    0.0,
+    2.9
+   ],
+   "z": 4.5,
+   "color": "#C9CFE8",
+   "finish": "metal"
+  },
+  {
+   "text": "STAR SHOW",
+   "at": [
+    0.0,
+    2.92
+   ],
+   "z": 3.0,
+   "size": 0.42,
+   "color": "#FFFFFF",
+   "finish": "plastic",
+   "depth": 0.03
+  },
+  {
+   "shape": "cone",
+   "size": [
+    0.16,
+    0.26
+   ],
+   "at": [
+    -1.6,
+    2.6
+   ],
+   "z": 4.1,
+   "color": "#FFD23F",
+   "finish": "emit"
+  },
+  {
+   "shape": "cone",
+   "size": [
+    0.16,
+    0.26
+   ],
+   "at": [
+    1.6,
+    2.6
+   ],
+   "z": 4.1,
+   "color": "#FF7AB6",
+   "finish": "emit"
+  },
+  {
+   "light": {
+    "color": "#FFD9F0",
+    "power": 240,
+    "soft": 0.9
+   },
+   "at": [
+    -1.4,
+    -0.6
+   ],
+   "z": 3.4
+  },
+  {
+   "light": {
+    "color": "#C9E6FF",
+    "power": 240,
+    "soft": 0.9
+   },
+   "at": [
+    1.4,
+    -0.6
+   ],
+   "z": 3.4
+  },
+  {
+   "crowd": {
+    "rows": 3,
+    "cols": 14,
+    "at": [
+     0.0,
+     1.7
+    ],
+    "dx": 0.4,
+    "dy": 0.36,
+    "dz": 0.24,
+    "stand": "#3B2A7A",
+    "scale": 0.68
+   }
+  }
+ ]
+}

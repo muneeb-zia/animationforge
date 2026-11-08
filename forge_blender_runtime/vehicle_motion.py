@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import math
 import random
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 
 GRAVITY = 9.81
 WHEELBASE = 2.4
@@ -27,7 +27,7 @@ WHEEL_RADIUS = 0.31
 ROAD_STEP = 0.5            # m between centre-line samples
 ROAD_WIDTH = 7.4
 EASE = 10.0                # m over which curvature ramps in and out of a corner
-MAX_PUFFS = 420
+MAX_PUFFS = 760
 DRIFT_REF = math.radians(34.0)   # a slip angle at or beyond this counts as a full drift (drives smoke, marks, spin)
 
 SPEEDS = {"cruise": 14.0, "drift": 22.0, "race": 32.0}   # m/s
@@ -88,11 +88,26 @@ class Road:
 
 
 def build_road(*, lead: float, distance: float, tail: float, corners: int, seed: int, hairpin: bool = False,
-               descent: float = 0.05) -> Road:
+               descent: float = 0.05, sweep: float | None = None, feature: int | None = None, feature_turn: float = 0.0) -> Road:
     """A mountain road: *lead* m of straight before the car starts, then *distance* m holding *corners* corners
-    (alternating directions, sized to fit), then *tail* m of road after the car has passed."""
+    (alternating directions, sized to fit), then *tail* m of road after the car has passed. *sweep* is a corner radius in metres:
+    corners that real physics can hold a long drift through, with the straights filling whatever is left of *distance*."""
     rng = random.Random(f"road:{seed}")
-    corners = max(0, min(corners, 4))
+    corners = max(0, min(corners, 6 if sweep else 4))
+    if sweep and corners:
+        plan = [("straight", lead + 0.07 * distance, 0.0)]
+        direction = rng.choice((-1, 1))
+        arcs = [(sweep * rng.uniform(0.9, 1.15), math.radians(rng.uniform(80, 115))) for _ in range(corners)]
+        if feature is not None and feature < corners:  # one big corner the story needs room in
+            arcs[feature] = (sweep * 1.2, feature_turn)
+        gap = max(30.0, (distance * 0.93 - sum(r * a for r, a in arcs)) / max(1, corners))
+        for i, (radius, turn) in enumerate(arcs):
+            plan.append(("corner", radius, direction * turn))
+            direction = -direction
+            if i < corners - 1:
+                plan.append(("straight", gap, 0.0))
+        plan.append(("straight", gap + tail, 0.0))
+        return _lay_road(plan, descent, rng)
     lead_in, between, exit_run = 0.14 * distance, 0.12 * distance, 0.10 * distance
     if corners == 0:
         plan: list[tuple[str, float, float]] = [("straight", lead + distance + tail, 0.0)]
@@ -109,7 +124,11 @@ def build_road(*, lead: float, distance: float, tail: float, corners: int, seed:
             if i < corners - 1:
                 plan.append(("straight", between, 0.0))
         plan.append(("straight", exit_run + tail, 0.0))
-    # integrate curvature -> heading -> position
+    return _lay_road(plan, descent, rng)
+
+
+def _lay_road(plan: list[tuple[str, float, float]], descent: float, rng: random.Random) -> Road:
+    """Integrate curvature -> heading -> position."""
     s_list, xs, ys, zs, hs, ks = [0.0], [0.0], [0.0], [0.0], [0.0], [0.0]
     found: list[Corner] = []
     s = h = x = y = z = 0.0
@@ -159,6 +178,19 @@ class CarFrame:
     s: float
     tau: float = 0.0                       # car time (differs from film time t inside a slow-motion ramp)
     rate: float = 1.0                      # playback speed at this frame (1 = real time, 0.3 = slow motion)
+    # from the physics (vehicle_dynamics); zero for a scripted car
+    ground_roll: float = 0.0               # the road plane under the wheels, in the car's own axes
+    ground_pitch: float = 0.0
+    body_roll: float = 0.0                 # the body on its springs, over those wheels
+    body_pitch: float = 0.0
+    rpm: float = 0.0
+    gear: float = 0.0
+    throttle: float = 0.0
+    brake: float = 0.0
+    hand: float = 0.0
+    rear_slip: float = 0.0
+    shifting: float = 0.0
+    physical: float = 0.0
 
 
 @dataclass
@@ -172,6 +204,7 @@ class DriftSpec:
     hairpin: bool = False
     seed: int = 0
     slowmo: bool = True                    # a speed ramp to slow motion through the first corner's apex (drift only)
+    physics: bool = False                  # simulate tyres, gears and a driver (vehicle_dynamics) instead of scripting the slide
 
 
 def _flick(s: float, corner: Corner) -> float:
@@ -246,10 +279,13 @@ def _at(track: list[CarFrame], tau: float) -> CarFrame:
     def m(p: float, q: float) -> float:
         return p + (q - p) * u
 
-    return CarFrame(m(a.t, b.t), (m(a.pos[0], b.pos[0]), m(a.pos[1], b.pos[1]), m(a.pos[2], b.pos[2])),
-                    m(a.yaw, b.yaw), m(a.roll, b.roll), m(a.pitch, b.pitch), m(a.steer, b.steer),
-                    m(a.front_spin, b.front_spin), m(a.rear_spin, b.rear_spin), m(a.speed, b.speed),
-                    m(a.slip, b.slip), m(a.drift, b.drift), m(a.heading, b.heading), m(a.s, b.s), tau=tau)
+    values = {}
+    for field_ in fields(CarFrame):
+        pa, pb = getattr(a, field_.name), getattr(b, field_.name)
+        values[field_.name] = (tuple(m(x, y) for x, y in zip(pa, pb, strict=True)) if isinstance(pa, tuple)
+                               else pb if field_.name in ("gear", "shifting", "hand") else m(pa, pb))
+    values["tau"] = tau
+    return CarFrame(**values)
 
 
 @dataclass
@@ -294,8 +330,57 @@ def _film_times(duration: float, fps: int, warp: TimeWarp | None) -> list[tuple[
     return out
 
 
+PHYSICS_RADIUS = 45.0      # metres: long corners a real car can hold a slide through at 60-70 km/h
+CORNER_G = 0.74            # how hard the driver is willing to corner, in g
+
+
+def _plan_physical(spec: DriftSpec) -> tuple[Road, list[CarFrame], list[CarFrame], TimeWarp | None]:
+    """The car driven by real forces (vehicle_dynamics), turned into the frames everything else reads."""
+    from forge_blender_runtime import vehicle_dynamics as vd
+
+    road = build_road(lead=70.0, distance=20.0 * spec.duration, tail=110.0, corners=spec.corners, seed=spec.seed,
+                      sweep=PHYSICS_RADIUS)
+    max_slip = math.radians(spec.drift_angle_deg)
+
+    def want_speed(s: float) -> float:
+        best = vd.VMAX
+        for c in road.corners:
+            vc = math.sqrt(CORNER_G * GRAVITY * c.radius)
+            if s < c.s0:
+                best = min(best, math.sqrt(vc * vc + 2 * 6.5 * (c.s0 - s)))
+            elif s <= c.s1:
+                best = min(best, vc)
+        return best
+
+    states = vd.simulate(road, lambda s: slip_at(s, road, max_slip), lambda s: _line_offset(s, road), want_speed,
+                         spec.duration + 0.5, v0=22.0)
+    track: list[CarFrame] = []
+    for st in states:
+        x, y, z, h, _ = road.at(st.s)
+        grade = road.at(st.s + 1.0)[2] - z
+        off = st.yaw - h
+        course = st.yaw + math.atan2(st.vy, st.vx)
+        slip = (st.yaw - course + math.pi) % (2 * math.pi) - math.pi
+        ground_pitch = -math.atan(grade * math.cos(off))   # the road plane, whichever way the car points on it
+        ground_roll = math.atan(-grade * math.sin(off))
+        track.append(CarFrame(
+            t=st.t, pos=(st.x, st.y, z), yaw=st.yaw, roll=ground_roll + st.body_roll, pitch=ground_pitch + st.body_pitch,
+            steer=st.steer, front_spin=st.spin_f, rear_spin=st.spin_r, speed=math.hypot(st.vx, st.vy), slip=slip,
+            drift=min(1.0, abs(slip) / DRIFT_REF), heading=course, s=st.s, tau=st.t, ground_roll=ground_roll,
+            ground_pitch=ground_pitch, body_roll=st.body_roll, body_pitch=st.body_pitch, rpm=st.rpm, gear=float(st.gear + 1),
+            throttle=st.throttle, brake=st.brake, hand=float(st.hand), rear_slip=st.rear_slip, shifting=float(st.shifting), physical=1.0))
+    frames = []
+    for t, tau, rate in _film_times(spec.duration, spec.fps, None):
+        f = _at(track, tau)
+        f.t, f.rate = t, rate
+        frames.append(f)
+    return road, frames, track, None
+
+
 def plan_motion(spec: DriftSpec) -> tuple[Road, list[CarFrame], list[CarFrame], TimeWarp | None]:
     """(road, film frames, the car-time simulation, the speed ramp or None)."""
+    if spec.physics:
+        return _plan_physical(spec)
     v0 = spec.speed or SPEEDS.get(spec.mode, SPEEDS["drift"])
     drifting = spec.mode == "drift"
     # the speed ramp makes the film cover less road than real time would: plan the corners for the shorter run
@@ -347,8 +432,8 @@ class Puff:
 PUFFS_PER_SECOND = 22.0             # per sliding rear tyre at full drift
 
 
-def smoke(track: list[CarFrame], seed: int) -> list[Puff]:
-    """Tyre smoke from the car-time simulation, so it billows in slow motion exactly as it would in real time."""
+def smoke(track: list[CarFrame], seed: int, *, limit: int = MAX_PUFFS, rate: float = PUFFS_PER_SECOND, bulk: float = 1.0) -> list[Puff]:
+    """Tyre smoke from the car-time simulation, so it billows in slow motion exactly as it would in real time. A long film spends its *limit* on fewer, larger puffs (*rate*, *bulk*)."""
     rng = random.Random(f"smoke:{seed}")
     puffs: list[Puff] = []
     carry = {"rl": 0.0, "rr": 0.0}
@@ -359,17 +444,17 @@ def smoke(track: list[CarFrame], seed: int) -> list[Puff]:
         pts = wheel_points(f)
         vx, vy = math.cos(f.heading) * f.speed, math.sin(f.heading) * f.speed
         for wheel in ("rl", "rr"):
-            carry[wheel] += PUFFS_PER_SECOND * f.drift * dt
-            while carry[wheel] >= 1.0 and len(puffs) < MAX_PUFFS:
+            carry[wheel] += rate * f.drift * dt
+            while carry[wheel] >= 1.0 and len(puffs) < limit:
                 carry[wheel] -= 1.0
                 jx, jy = rng.uniform(-0.25, 0.25), rng.uniform(-0.25, 0.25)
                 puffs.append(Puff(
                     start=f.tau, life=rng.uniform(1.6, 2.8),
                     origin=(pts[wheel][0] + jx, pts[wheel][1] + jy, pts[wheel][2] + 0.2),
-                    velocity=(vx * 0.14 + rng.uniform(-0.8, 0.8), vy * 0.14 + rng.uniform(-0.8, 0.8),
-                              rng.uniform(0.35, 0.9)),
-                    size0=rng.uniform(0.3, 0.5), size1=rng.uniform(1.5, 2.6) * (0.7 + 0.4 * f.drift),
-                    alpha=rng.uniform(0.15, 0.27) * (0.5 + 0.5 * f.drift)))
+                    velocity=(vx * 0.14 + rng.uniform(-0.8, 0.8) * bulk, vy * 0.14 + rng.uniform(-0.8, 0.8) * bulk,
+                              rng.uniform(0.35, 0.9) * bulk),
+                    size0=rng.uniform(0.3, 0.5) * bulk, size1=rng.uniform(1.5, 2.6) * (0.7 + 0.4 * f.drift) * bulk,
+                    alpha=rng.uniform(0.3, 0.52) * (0.5 + 0.5 * f.drift) / bulk))
     return puffs
 
 
@@ -389,7 +474,9 @@ def skid_marks(frames: list[CarFrame], fps: int) -> list[tuple[int, tuple[float,
 
 # ── cameras ─────────────────────────────────────────────
 
-CAMERA_RIGS = ("roadside", "chase", "chase_low", "side_track", "rear_low", "front_low", "aerial", "orbit", "wheel")
+CAMERA_RIGS = ("roadside", "chase", "chase_low", "side_track", "rear_low", "front_low", "aerial", "orbit", "wheel", "road_level")
+TOUGE_CUT = (("front_low", 0.14), ("road_level", 0.13), ("wheel", 0.1), ("chase_low", 0.12), ("rear_low", 0.12),
+             ("road_level", 0.1), ("front_low", 0.1), ("wheel", 0.09), ("rear_low", 0.1))
 # Without a speed ramp (cruise, race, short shots) the cinematic cut is a fixed sequence of shares of the shot:
 CINEMATIC = (("roadside", 0.30), ("chase_low", 0.25), ("wheel", 0.20), ("front_low", 0.25))
 CAR_CLEARANCE = {"wheel": 1.2}      # rigs allowed closer than the default 2.3 m to the car's centre
@@ -432,6 +519,10 @@ def _rig_key(rig: str, f: CarFrame, frames: list[CarFrame], road: Road, first: i
                       (p[0] + fx * 2.0, p[1] + fy * 2.0, p[2] + 0.55), 24)
     if rig == "front_low":
         return CamKey((p[0] + fx * 8.0 + lx * sign * 1.7, p[1] + fy * 8.0 + ly * sign * 1.7, p[2] + 0.6), car_mid, 28)
+    if rig == "road_level":
+        # a hand's width above the asphalt, close, ahead of the rear wheel: the road streaks past and the car looms
+        return CamKey((p[0] - fx * 3.8 - lx * sign * 1.5, p[1] - fy * 3.8 - ly * sign * 1.5, p[2] + 0.2),
+                      (p[0] + fx * 0.6, p[1] + fy * 0.6, p[2] + 0.62), 22)
     if rig == "aerial":
         return CamKey((p[0] - fx * 12 + lx * sign * 5, p[1] - fy * 12 + ly * sign * 5, p[2] + 14.0), car_mid, 35)
     if rig == "side_track":
@@ -469,6 +560,12 @@ def _rig_names(frames: list[CarFrame], rig: str, warp: TimeWarp | None) -> list[
     """The rig used by each film frame: one named rig, or the cinematic cut sequence. With a speed ramp the orbit
     holds the whole slow motion, a fly-by leads into it and the wheel cam, the low chase and the low front follow."""
     n = len(frames)
+    if rig == "touge":  # every set-up stays on the carriageway: a pass has a wall on one side and a drop on the other
+        edges, acc = [], 0.0
+        for name, share in TOUGE_CUT:
+            acc += share
+            edges.append((name, acc))
+        return [next((nm for nm, e in edges if i / max(1, n - 1) <= e + 1e-9), edges[-1][0]) for i in range(n)]
     if rig != "cinematic":
         return [rig if rig in CAMERA_RIGS else "chase"] * n
     if warp is None:
@@ -500,6 +597,20 @@ def _rig_names(frames: list[CarFrame], rig: str, warp: TimeWarp | None) -> list[
     return names
 
 
+def _above_road(pos: tuple[float, float, float], road: Road, s: float, clear: float = 0.14) -> tuple[float, float, float]:
+    """A camera over the carriageway stays above it. Heights relative to the car go wrong on a grade: on a downhill pass, 4 m
+    behind the car is higher than the car, and a lens "20 cm off the road" was under it, filming the inside of the hill."""
+    best, height = 1e9, None
+    for k in range(-12, 13):
+        x, y, z, _, _ = road.at(max(0.0, min(road.length - 1, s + k)))
+        d = (x - pos[0]) ** 2 + (y - pos[1]) ** 2
+        if d < best:
+            best, height = d, z
+    if height is None or best > (road.width / 2 + 2.0) ** 2:
+        return pos
+    return (pos[0], pos[1], max(pos[2], height + clear))
+
+
 def plan_cameras(frames: list[CarFrame], road: Road, fps: int, *, rig: str = "cinematic", seed: int = 0,
                  warp: TimeWarp | None = None) -> tuple[list[CamKey], list[str]]:
     """One camera pose per frame (smoothed, with handheld shake that grows with speed) and each frame's rig."""
@@ -528,6 +639,7 @@ def plan_cameras(frames: list[CarFrame], road: Road, fps: int, *, rig: str = "ci
             else:
                 k = 1 - math.exp(-1 / fps / (0.4 if name == "aerial" else 0.12))
                 key = CamKey(_mix(prev.pos, ideal.pos, k), ideal.target, ideal.lens)  # aim is never lagged
+            key = CamKey(_above_road(key.pos, road, f.s), key.target, key.lens)
             prev = key
             near = {"wheel": 1.6, "chase_low": 1.3, "front_low": 1.2}.get(name, 1.0)
             amp = (0.012 * (f.speed / 20.0) + 0.02 * f.drift * (0.3 if name == "roadside" else 1.0)) * near * f.rate

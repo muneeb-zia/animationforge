@@ -100,7 +100,7 @@
       "name": "build_captions"
     },
     {
-      "description": "Burn kinetic captions into a film: big bold upper-case words in the top third that pop in (scale overshoot)\nand fade out with their beat \u2014 how a Short tells its story. ``captions``: ``[{\"text\", \"start\", \"end\"}]`` in\nseconds. The audio is copied unchanged.",
+      "description": "Burn kinetic captions into a film: big bold upper-case words in the top third that pop in (scale overshoot)\nand fade out with their beat \u2014 how a Short tells its story. ``captions``: ``[{\"text\", \"start\", \"end\"}]`` in\nseconds. ``overlays``: stickers, words and confetti (``services.render.stickers``). The audio is copied unchanged.",
       "input_schema": {
         "properties": {
           "captions": {
@@ -119,6 +119,22 @@
           "out_path": {
             "title": "Out Path",
             "type": "string"
+          },
+          "overlays": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Overlays"
           },
           "video": {
             "title": "Video",

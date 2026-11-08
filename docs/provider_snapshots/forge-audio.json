@@ -89,6 +89,40 @@
       "name": "list_voices"
     },
     {
+      "description": "Set a finished stereo mix to its loudness target (-14 LUFS for the web), with a limiter so it never clips.",
+      "input_schema": {
+        "properties": {
+          "in_path": {
+            "title": "In Path",
+            "type": "string"
+          },
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "default": "web",
+            "title": "Target"
+          }
+        },
+        "required": [
+          "in_path",
+          "out_path"
+        ],
+        "title": "masterArguments",
+        "type": "object"
+      },
+      "name": "master"
+    },
+    {
       "description": "Mix speech clips over music (music ducks under speech), then normalise to EBU R128.\n\n``target``: ``web`` (-14 LUFS), ``broadcast`` (-23 LUFS) or a number of LUFS.",
       "input_schema": {
         "properties": {
@@ -161,9 +195,25 @@
       "name": "mix"
     },
     {
-      "description": "A kids' Short soundtrack in STEREO: a real music bed from the free library chosen by mood (looped to length,\nducked under speech), sound effects on cue (``[{\"tag\", \"start\", \"gain\"}]``: pop, whoosh, boing, ding, cheer,\nfootsteps, jingle, sparkle, slide_up/down, drumroll, splash ...), voices in the middle; normalised to -14 LUFS.\nReturns the music track's asset id (its licence and credit go into the film's LICENSES.json).",
+      "description": "A kids' Short soundtrack in STEREO: a real music bed from the free library chosen by mood (looped to length,\nducked under speech), sound effects on cue (``[{\"tag\", \"start\", \"gain\"}]``: pop, whoosh, boing, ding, cheer,\nfootsteps, jingle, sparkle, slide_up/down, drumroll, splash, splat, crash, balloon_pop, sad_trombone, harp_up ...),\nvoices in the middle; normalised to -14 LUFS.\n\n``ambience`` (``[{\"t0\", \"t1\", \"place\", \"night\", \"extra\"}]``) lays each place's background sound under its shots.\n``music_plan`` (``[{\"t0\", \"t1\", \"mood\", \"level\"}]``) changes the music with the story; a voice clip's ``room`` gives\nit that room's acoustic. Returns the asset ids used (their licences and credits go into the film's LICENSES.json).",
       "input_schema": {
         "properties": {
+          "ambience": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ambience"
+          },
           "cues": {
             "anyOf": [
               {
@@ -188,6 +238,22 @@
             "default": "playful",
             "title": "Music Mood",
             "type": "string"
+          },
+          "music_plan": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Music Plan"
           },
           "out_path": {
             "title": "Out Path",
@@ -237,16 +303,56 @@
       "name": "mix_shorts"
     },
     {
-      "description": "Speak *text* into a 44.1 kHz mono WAV at *out_path*.\n\n``voice`` is male/female/neutral or a Kokoro voice id. ``slot``/``speaker`` make the choice stable per\ncharacter. ``rate`` (-10..10) is the MVP's speed knob; ``speed`` overrides it directly.",
+      "description": "Speak *text* into a 44.1 kHz mono WAV at *out_path*.\n\n``voice`` is male/female/neutral or a Kokoro voice id. ``slot``/``speaker`` make the choice stable per\ncharacter. ``rate`` (-10..10) is the MVP's speed knob; ``speed`` overrides it directly.\n\nThe acting voice: when ``character`` has a reference clip and Chatterbox is installed, the line is acted with\n``exaggeration`` (0-2: how dramatic), ``cfg_weight`` (lower = freer pacing) and ``temperature``; otherwise Kokoro says it.\nEither way ``post_speed``, ``pitch`` (semitones) and ``gain_db`` shape it after.",
       "input_schema": {
         "properties": {
+          "cfg_weight": {
+            "default": 0.5,
+            "title": "Cfg Weight",
+            "type": "number"
+          },
+          "character": {
+            "default": "",
+            "title": "Character",
+            "type": "string"
+          },
+          "emotion": {
+            "default": "",
+            "title": "Emotion",
+            "type": "string"
+          },
+          "exaggeration": {
+            "default": 0.5,
+            "title": "Exaggeration",
+            "type": "number"
+          },
+          "gain_db": {
+            "default": 0.0,
+            "title": "Gain Db",
+            "type": "number"
+          },
           "out_path": {
             "title": "Out Path",
             "type": "string"
           },
+          "pitch": {
+            "default": 0.0,
+            "title": "Pitch",
+            "type": "number"
+          },
+          "post_speed": {
+            "default": 1.0,
+            "title": "Post Speed",
+            "type": "number"
+          },
           "rate": {
             "default": 0,
             "title": "Rate",
+            "type": "integer"
+          },
+          "seed": {
+            "default": 7,
+            "title": "Seed",
             "type": "integer"
           },
           "slot": {
@@ -277,6 +383,11 @@
             ],
             "default": null,
             "title": "Speed"
+          },
+          "temperature": {
+            "default": 0.8,
+            "title": "Temperature",
+            "type": "number"
           },
           "text": {
             "title": "Text",

@@ -1,0 +1,162 @@
+{
+ "ambience": "street",
+ "floor": {
+  "pattern": "plain",
+  "color": "#A9926D"
+ },
+ "items": [
+  {
+   "kit": "bakery_front",
+   "at": [
+    -2.0,
+    3.6
+   ],
+   "opts": {
+    "color": "#FFD6A5",
+    "awning": "#EC4899"
+   }
+  },
+  {
+   "kit": "bakery_front",
+   "at": [
+    3.55,
+    3.9
+   ],
+   "opts": {
+    "color": "#BDE0FE",
+    "awning": "#22C55E"
+   }
+  },
+  {
+   "kit": "bakery_front",
+   "at": [
+    -7.6,
+    3.9
+   ],
+   "opts": {
+    "color": "#CAFFBF",
+    "awning": "#F97316"
+   }
+  },
+  {
+   "kit": "bakery_front",
+   "at": [
+    9.1,
+    3.6
+   ],
+   "opts": {
+    "color": "#FFC8DD",
+    "awning": "#3B82F6"
+   }
+  },
+  {
+   "text": "BAKERY",
+   "at": [
+    -2.0,
+    3.42
+   ],
+   "z": 3.5,
+   "size": 0.62,
+   "color": "#BE185D",
+   "depth": 0.04
+  },
+  {
+   "text": "TOYS",
+   "at": [
+    3.55,
+    3.72
+   ],
+   "z": 3.5,
+   "size": 0.62,
+   "color": "#15803D",
+   "depth": 0.04
+  },
+  {
+   "kit": "balloon_stall",
+   "at": [
+    1.15,
+    2.2
+   ]
+  },
+  {
+   "kit": "street_lamp",
+   "at": [
+    -3.6,
+    1.8
+   ]
+  },
+  {
+   "kit": "street_lamp",
+   "at": [
+    4.7,
+    1.9
+   ]
+  },
+  {
+   "kit": "plant",
+   "at": [
+    -0.65,
+    3.0
+   ],
+   "scale": 1.3
+  },
+  {
+   "kit": "plant",
+   "at": [
+    -3.3,
+    3.05
+   ],
+   "scale": 1.2
+  },
+  {
+   "kit": "bench",
+   "at": [
+    -1.55,
+    1.9
+   ]
+  },
+  {
+   "kit": "tree",
+   "at": [
+    6.4,
+    2.5
+   ],
+   "scale": 1.15
+  },
+  {
+   "kit": "tree",
+   "at": [
+    -5.6,
+    2.5
+   ],
+   "scale": 1.2
+  },
+  {
+   "kit": "clouds"
+  },
+  {
+   "prop": "firehydrant",
+   "at": [
+    2.75,
+    1.45
+   ],
+   "scale": 0.85
+  },
+  {
+   "prop": "car_taxi",
+   "at": [
+    -9.0,
+    1.3
+   ],
+   "rot": 90
+  },
+  {
+   "prop": "car_hatchback",
+   "at": [
+    10.0,
+    1.3
+   ],
+   "rot": 90
+  }
+ ]
+}

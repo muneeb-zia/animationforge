@@ -22,6 +22,7 @@ CUT_TARGET = 2.2            # seconds per cut (the reference Shorts cut every 1.
 CUT_MIN, CUT_MAX = 1.5, 3.0
 MAX_SEGMENT = 4.0           # QC: longer than this without one_take is flagged
 MIN_FILL = 0.30             # QC: the subject's height / frame height in every non-establishing cut
+CAPTION_BOTTOM = 0.22       # QC: captions reach this far down the frame (two lines); the eyes stay below it
 SENSOR_MM = 36.0
 GAGS = ("drop", "give", "throw", "grab")
 HERO_ACTIONS = ("celebrate", "jump", "dance", "wave")
@@ -29,10 +30,13 @@ HERO_ACTIONS = ("celebrate", "jump", "dance", "wave")
 # size -> (lens mm, visible height in subject body-heights, what the camera aims at)
 SIZES_TOY = {   # the toy humanoid: a big head (31 % of its height), short legs
     "close_up": (50.0, 0.50, "head"), "medium": (40.0, 0.78, "body"), "over_shoulder": (40.0, 0.80, "head"),
-    "two_shot": (32.0, 1.30, "body"), "wide": (24.0, 3.0, "body")}
+    "two_shot": (32.0, 1.30, "body"), "wide": (24.0, 2.5, "body"), "extreme_close_up": (60.0, 0.34, "head")}
+# the caption sits on top, so faces sit in the middle of the frame
+SIZES_TOON = {**SIZES_TOY, "medium": (40.0, 0.98, "head"), "close_up": (50.0, 0.56, "head"),
+              "extreme_close_up": (60.0, 0.34, "head")}
 SIZES_KIT = {   # human proportions (a head is ~14 % of the height)
     "close_up": (50.0, 0.32, "head"), "medium": (40.0, 0.58, "body"), "over_shoulder": (40.0, 0.62, "head"),
-    "two_shot": (32.0, 1.20, "body"), "wide": (24.0, 2.8, "body")}
+    "two_shot": (32.0, 1.20, "body"), "wide": (24.0, 2.8, "body"), "extreme_close_up": (60.0, 0.2, "head")}
 PATTERN = ("medium", "close_up", "medium", "two_shot", "close_up", "medium", "wide")  # ~50/30/20 over a film
 
 
@@ -55,16 +59,21 @@ def _snap(t: float) -> float:
     return round(t * FPS) / FPS
 
 
+GENTLE_TARGET, GENTLE_MIN = 3.4, 2.6  # ages 3-7: long enough to follow who is who and what just happened
+GENTLE_MAX_SEGMENT = 7.0
+
+
 def plan_cuts(shot: Any, *, first: bool, lines: Sequence[Mapping[str, Any]], line_end: Mapping[int, float],
-              counter: list[int]) -> list[Segment]:
+              counter: list[int], pace: str = "") -> list[Segment]:
     """Cover one storyboard shot with cuts. *lines*: the shot's dialogue with ``t`` (start) and ``character``;
     *line_end*: index -> end time; *counter*: running pattern index across the film (keeps the size mix even)."""
     d = float(shot.duration)
     ids = [p.character_id for p in shot.characters]
-    if getattr(shot, "one_take", False) or d < 2 * CUT_MIN or not ids:
+    cut_min, cut_target = (GENTLE_MIN, GENTLE_TARGET) if pace == "gentle" else (CUT_MIN, CUT_TARGET)
+    if getattr(shot, "one_take", False) or d < 2 * cut_min or not ids:
         n = 1
     else:
-        n = max(1, min(int(d / CUT_MIN), round(d / CUT_TARGET)))
+        n = max(1, min(int(d / cut_min), round(d / cut_target)))
     bounds = [_snap(d * i / n) for i in range(n + 1)]
     gag = next((p for p in shot.characters if p.business in GAGS and p.object), None)
     hero = next((p for p in shot.characters if p.action in HERO_ACTIONS), None)
@@ -125,9 +134,11 @@ def vertical_fov(lens_mm: float, width: int, height: int) -> float:
 def segment_keys(seg: Segment, marks: Mapping[str, tuple[float, float]], heights: Mapping[str, float],
                  statures: Mapping[str, float], *, kit: bool, size: tuple[int, int]) -> list[dict[str, Any]]:
     """Two camera keys (start, end) for one cut, each carrying its lens, aim and who must be in frame."""
-    lens, rel, aim = (SIZES_KIT if kit else SIZES_TOY)[seg.size]
+    from forge_blender_runtime.rig import PROFILE
+
+    lens, rel, aim = (SIZES_KIT if kit else SIZES_TOON if PROFILE == "toon" else SIZES_TOY)[seg.size]
     vfov = vertical_fov(lens, *size)
-    ids = list(marks)
+    ids = [c for c in marks if "~" not in c]
     if seg.subject and seg.subject in marks:
         sx, sy = marks[seg.subject]
         tall = statures.get(seg.subject, 1.75)
@@ -143,6 +154,9 @@ def segment_keys(seg: Segment, marks: Mapping[str, tuple[float, float]], heights
     visible = rel * tall
     dist = visible / 2 / math.tan(vfov / 2)
     z = target[2] + (0.05 if seg.size != "wide" else 0.25)
+    if PROFILE == "toon" and seg.size in ("wide", "two_shot") and not seg.angle:
+        z = tall * 0.42  # a child's-eye view: the floor shrinks and the empty lower half of the tall frame goes away
+        look = "set.high"
     if seg.angle == "low":
         z = max(0.45, target[2] * 0.5)
     elif seg.angle == "high":
@@ -169,6 +183,8 @@ def segment_keys(seg: Segment, marks: Mapping[str, tuple[float, float]], heights
     def at(f: float) -> tuple[float, float, float]:
         return tuple(round(t + (p - t) * f, 3) for p, t in zip(start, target, strict=True))  # type: ignore[return-value]
 
+    if PROFILE == "toon" and seg.size == "wide":
+        seg.push = max(seg.push, 0.94)
     end_t = max(seg.t0, seg.t1 - 1.0 / FPS)
     keys = []
     for t, f in ((seg.t0, 1.0), (end_t, seg.push)):
@@ -191,7 +207,7 @@ class ShortsReport:
 
 
 def qc_shorts(ir: Any, storyboard_shots: Sequence[Any], statures: Mapping[str, float], *,
-              size: tuple[int, int] = (720, 1280)) -> ShortsReport:
+              size: tuple[int, int] = (720, 1280), pace: str = "") -> ShortsReport:
     """The Shorts QC, measured on the IR the renderer will get: a hook caption in the first second, no cut over 4 s
     (unless one_take), and the subject filling at least 30 % of the frame height outside establishing wides — the
     camera is fitted exactly as the renderer fits it (``framing.fit_marks``) before the fill is measured."""
@@ -199,6 +215,7 @@ def qc_shorts(ir: Any, storyboard_shots: Sequence[Any], statures: Mapping[str, f
 
     rep = ShortsReport()
     lengths = []
+    longest = GENTLE_MAX_SEGMENT if pace == "gentle" else MAX_SEGMENT
     if not storyboard_shots or not str(getattr(storyboard_shots[0], "caption", "") or "").strip():
         rep.findings.append("No hook caption: the first shot needs a caption on screen within the first second.")
     for i, shot in enumerate(ir.shots):
@@ -212,16 +229,25 @@ def qc_shorts(ir: Any, storyboard_shots: Sequence[Any], statures: Mapping[str, f
         for c in cam.get("cuts") or []:
             dur = c["t1"] - c["t0"]
             lengths.append(dur)
-            if dur > MAX_SEGMENT + 1e-6 and not getattr(sb, "one_take", False):
-                rep.findings.append(f"Shot {i + 1}: a {dur:.1f} s cut (Shorts cut every 1.5-3 s; mark it one_take if "
+            if dur > longest + 1e-6 and not getattr(sb, "one_take", False):
+                rep.findings.append(f"Shot {i + 1}: a {dur:.1f} s cut (over {longest:.0f} s; mark it one_take if "
                                     "the hold is the joke).")
             if c["why"] == "establishing" or c["size"] == "wide":
                 continue
-            key = next((k for k in fitted if c["t0"] - 1e-6 <= k["t"] < c["t1"]), None)
-            if key is None:
+            inside = [k for k in fitted if c["t0"] - 1e-6 <= k["t"] < c["t1"]]
+            if not inside:
                 continue
+            key = inside[-1] if inside[-1].get("free") else inside[0]  # a move is judged where it arrives
             who = c["subject"] or max(marks, key=lambda m: statures.get(m, 0.0))
             target = rig.target_point(key["look_at"], dict(marks))
+            caption = str(getattr(sb, "caption", "") or "")
+            if caption and who in marks:  # the caption fills the top of the frame: the eyes must be below it
+                eye = (marks[who][0], marks[who][1], statures.get(who, 1.75) * rig.EYE_HEIGHT / rig.HEIGHT)
+                from services.render.overlays import project
+
+                _, y, front = project(eye, tuple(key["pos"]), target, float(key.get("lens_mm") or 35.0), *size)
+                if front and y < CAPTION_BOTTOM:
+                    rep.findings.append(f"Shot {i + 1}: the caption covers {who}'s eyes in the {c['size']}.")
             dist = math.dist(key["pos"], target)
             visible = 2 * dist * math.tan(vertical_fov(float(key.get("lens_mm") or 35.0), *size) / 2)
             fill = statures.get(who, 1.75) / max(1e-6, visible)

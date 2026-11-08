@@ -20,6 +20,7 @@ import bpy
 from mathutils import Vector
 
 from forge_blender_runtime import styles
+from forge_blender_runtime.rig import PROFILE
 from forge_blender_runtime.build import PartMesh, trs
 from forge_blender_runtime.colors import adjust, hex_to_linear
 from forge_blender_runtime.propwords import TABLETOP, classify
@@ -39,6 +40,20 @@ SUN = {"morning": (2.4, 18, "#FFD9A8"), "day": (3.4, 52, "#FFF6E8"), "evening": 
        "night": (0.15, 40, "#9FB6FF")}
 
 
+TOY_COLORS = {
+    # kitchen
+    "#CDB89A": "#FFD8A8", "#A89478": "#F4B57A", "#FBF1E1": "#FFF2B3", "#F3F7F6": "#E4FAFF", "#C9D2D0": "#A8E3EE",
+    "#7FA8A0": "#26C6B8", "#C89B6D": "#FFAF45",
+    # home
+    "#A9764E": "#E8A35F", "#F4D9C6": "#BDE3FF",
+    # park
+    "#D8C9A6": "#FFE7AE", "#4C9A43": "#45B84C", "#3D8040": "#2F9F52", "#447F3B": "#38A852", "#6FA36A": "#79C96A",
+    "#6B4A2F": "#9A6235", "#4F9A45": "#389A2E", "#7DBA5C": "#4CAB38",
+    # street
+    "#B9B6B0": "#F2E6CC", "#8F8C86": "#F0C987", "#3A3C40": "#6F7BA3", "#A8A49C": "#EADBBE",
+}
+
+
 class Kit:
     """Builds named objects from primitives with style-aware materials."""
 
@@ -52,8 +67,12 @@ class Kit:
         self.provides: set[str] = set()
         self.hero_table = False  # a prep table stands between the characters (story objects on it)
 
+    def c(self, color: str) -> str:
+        """The colour a surface really gets: the toy characters' sets are candy-bright (``TOY_COLORS``)."""
+        return TOY_COLORS.get(color.upper(), color) if self.style == "vinyl_toy" and PROFILE == "toon" else color
+
     def m(self, kind: str, color: str):
-        return styles.material(self.style, kind, color)
+        return styles.material(self.style, kind, self.c(color))
 
     def obj(self, name: str, build) -> bpy.types.Object:
         pm = PartMesh()
@@ -126,6 +145,83 @@ class Kit:
                                      pm.sphere(1.0 * s, trs((x, y, 2.7 * s)), g1, seg=20, rings=12),
                                      pm.sphere(0.7 * s, trs((x + 0.6 * s, y + 0.2, 2.3 * s)), g2, seg=16, rings=8),
                                      pm.sphere(0.65 * s, trs((x - 0.55 * s, y - 0.1, 2.4 * s)), g2, seg=16, rings=8)))
+
+    def clouds(self, rng: random.Random) -> None:
+        """Puffy white clouds far behind the set: a blue gradient alone reads as a backdrop."""
+        white = self.m("cloth", "#FFFFFF").copy()  # glows softly: a cloud is the brightest thing in the picture
+        bsdf = next(n for n in white.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        bsdf.inputs["Emission Color"].default_value = (1.0, 1.0, 1.0, 1.0)
+        bsdf.inputs["Emission Strength"].default_value = 1.7
+
+        def build(pm: PartMesh) -> None:
+            for _ in range(11):
+                x, y, z = rng.uniform(-42, 42), rng.uniform(46, 62), rng.uniform(9, 30)
+                s = rng.uniform(2.6, 5.2)
+                for dx, dz, r in ((0, 0, 1.0), (-1.1, -0.18, 0.72), (1.15, -0.2, 0.78), (0.45, 0.42, 0.72), (-0.55, 0.3, 0.6)):
+                    pm.sphere(r * s, trs((x + dx * s, y, z + dz * s), scale=(1.0, 0.7, 0.72)), white, seg=14, rings=8)
+
+        self.obj("clouds", build)
+
+    def flower_bed(self, rng: random.Random) -> None:
+        """Flowers behind the actors, and flat daisies in the grass in front. Nothing with height stands between the
+        camera and the actors: a close-up's camera is less than two metres away, and a flower there fills the lens."""
+        cols = ("#FF5A8A", "#FFD23F", "#FF7A45", "#C77DFF", "#FFFFFF")
+        stem = self.m("foliage", "#2FBF55")
+        centre = self.m("plastic", "#FFB703")
+
+        def build(pm: PartMesh) -> None:
+            for i in range(40):
+                x, y = rng.uniform(-4.2, 4.2), rng.uniform(0.9, 3.2)
+                s = rng.uniform(0.7, 1.15)
+                h = 0.15 * s
+                petal = self.m("plastic", cols[i % len(cols)])
+                pm.cylinder(0.012, 0.012, h, trs((x, y, h / 2)), stem, seg=6)
+                for k in range(5):
+                    a = k / 5 * 2 * math.pi
+                    pm.sphere(0.04 * s, trs((x + math.cos(a) * 0.048 * s, y + math.sin(a) * 0.03 * s, h)), petal, seg=8, rings=5)
+                pm.sphere(0.028 * s, trs((x, y - 0.006, h + 0.012)), centre, seg=8, rings=5)
+            flats = [self.m("plastic", c) for c in ("#FFFFFF", "#FFFFFF", "#FFD23F", "#FF8FB1")]
+            for i in range(130):
+                x, y = rng.uniform(-3.5, 3.5), rng.uniform(-3.8, 0.7)
+                r = rng.uniform(0.04, 0.07)
+                pm.cylinder(r, r, 0.008, trs((x, y, 0.006)), flats[i % len(flats)], seg=10)
+                pm.cylinder(r * 0.42, r * 0.42, 0.012, trs((x, y, 0.009)), centre, seg=8)
+            blades = [self.m("foliage", c) for c in ("#2FBF55", "#58D66D", "#23A84A")]
+            for i in range(230):  # low tufts: too short to reach a close-up's lens, enough to make the ground a place
+                x, y = rng.uniform(-4.0, 4.0), rng.uniform(-4.0, 1.0)
+                for k in range(3):
+                    h = rng.uniform(0.05, 0.1)
+                    pm.cylinder(0.018, 0.002, h, trs((x + (k - 1) * 0.022, y + rng.uniform(-0.01, 0.01), h / 2)),
+                                blades[(i + k) % 3], seg=5)
+
+        self.obj("flowers", build)
+
+    def playground(self) -> None:
+        """A slide and a swing in candy colours behind the acting area, so a park reads as a place children play."""
+        red, blue, yellow, steel = self.m("plastic", "#FF5A5F"), self.m("plastic", "#3A86FF"), self.m("plastic", "#FFD23F"), self.m("metal", "#D7DEE8")
+
+        def slide(pm, x=-3.9, y=3.3):
+            pm.box((1.0, 0.1, 2.2), trs((x, y + 0.8, 1.1)), blue, bevel=0.04)
+            for dx in (-0.35, 0.35):
+                pm.cylinder(0.05, 0.05, 2.2, trs((x + dx, y + 0.72, 1.1)), red, seg=12)
+            for z in (0.5, 1.0, 1.5):
+                pm.cylinder(0.035, 0.035, 0.7, trs((x, y + 0.72, z), rot=(0, 90, 0)), yellow, seg=10)
+            pm.box((0.85, 2.9, 0.08), trs((x, y - 0.55, 1.1), rot=(38, 0, 0)), yellow, bevel=0.03)
+            for dx in (-0.45, 0.45):
+                pm.box((0.08, 2.95, 0.2), trs((x + dx, y - 0.55, 1.17), rot=(38, 0, 0)), red, bevel=0.03)
+
+        def swing(pm, x=3.9, y=3.5):
+            for dx in (-1.4, 1.4):
+                for dy in (-0.5, 0.5):
+                    pm.cylinder(0.06, 0.06, 2.75, trs((x + dx, y + dy * 0.9, 1.33), rot=(dy * 20, 0, 0)), red, seg=12)
+            pm.cylinder(0.065, 0.065, 3.0, trs((x, y, 2.6), rot=(0, 90, 0)), blue, seg=14)
+            for sx in (-0.65, 0.65):
+                for dx in (-0.22, 0.22):
+                    pm.cylinder(0.012, 0.012, 2.0, trs((x + sx + dx, y, 1.6)), steel, seg=6)
+                pm.box((0.6, 0.26, 0.05), trs((x + sx, y, 0.6)), yellow, bevel=0.015)
+
+        self.obj("slide", slide)
+        self.obj("swing", swing)
 
     def bench(self, x: float, y: float) -> None:
         wood = self.m("wood", "#A0683F")
@@ -436,7 +532,7 @@ def _floor(kit: Kit, color: str, kind: str = "wood", planks: bool = False) -> No
         brick.inputs["Mortar"].default_value = hex_to_linear(adjust(color, light=0.55))
         nt.links.new(coord.outputs["Object"], brick.inputs["Vector"])
         nt.links.new(brick.outputs["Color"], bsdf.inputs["Base Color"])
-        bsdf.inputs["Roughness"].default_value = 0.45
+        bsdf.inputs["Roughness"].default_value = 0.85 if PROFILE == "toon" else 0.45
         if kit.style == "toon":
             mat = kit.m("wood", color)
     else:
@@ -462,7 +558,7 @@ def _world(scene: bpy.types.Scene, time_of_day: str, hdri: str | None, interior:
     out = nt.nodes.new("ShaderNodeOutputWorld")
     horizon, zenith = SKY[time_of_day]
     if style == "vinyl_toy" and time_of_day in ("morning", "day"):  # a saturated cartoon-blue sky
-        horizon, zenith = "#BFE6FF", "#2F8BEA"
+        horizon, zenith = ("#D4F1FF", "#4DB2FF") if PROFILE == "toon" else ("#BFE6FF", "#2F8BEA")
     # camera rays: stylised gradient sky
     coord = nt.nodes.new("ShaderNodeTexCoord")
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
@@ -475,7 +571,7 @@ def _world(scene: bpy.types.Scene, time_of_day: str, hdri: str | None, interior:
     nt.links.new(sep.outputs["Z"], ramp.inputs["Fac"])
     sky = nt.nodes.new("ShaderNodeBackground")
     nt.links.new(ramp.outputs["Color"], sky.inputs["Color"])
-    sky.inputs["Strength"].default_value = 1.0
+    sky.inputs["Strength"].default_value = 2.2 if style == "vinyl_toy" and PROFILE == "toon" else 1.0
     if time_of_day == "night":
         stars = nt.nodes.new("ShaderNodeTexVoronoi")
         stars.inputs["Scale"].default_value = 180.0
@@ -530,7 +626,9 @@ def _area(name: str, loc, target, color: str, power: float, size: float, collect
 NIGHT_INTERIOR = {"key": ("#FFC488", 620), "fill": ("#FFD9AE", 230), "practical": ("#FFB46B", 260)}
 
 
-def _lights(time_of_day: str, interior: bool, style: str, collection) -> None:
+def _lights(time_of_day: str, interior: bool, style: str, collection, mood: dict | None = None) -> None:
+    """*mood*: a set's own balance, ``{"key": 0.6, "fill": 0.4, "rim": 1.4, "sun": 0.5, "key_color": "#AFC4FF", "fill_color": ...}``."""
+    mood = mood or {}
     k = 1.25 if style == "toon" else 1.45 if style == "vinyl_toy" else 1.0  # kids' Shorts are high-key
     kc, kp = KEY[time_of_day]
     fc, fp = FILL[time_of_day]
@@ -541,14 +639,17 @@ def _lights(time_of_day: str, interior: bool, style: str, collection) -> None:
         _point("practical", (0.0, 1.1, 2.3), pc, pp * k, collection)
     if style == "vinyl_toy":  # a warm sunny key
         kc = adjust(kc, light=1.0, sat=1.2) if kc else kc
-    _area("key", (-3.4, -3.8, 4.4), (0, 0, 1.0), kc, kp * k, 3.0, collection)
-    _area("fill", (4.2, -3.2, 2.4), (0, 0, 1.0), fc, fp * k * (1.5 if style == "toon" else 1.0), 4.0, collection)
-    _area("rim", (2.2, 3.0, 3.6), (0, 0, 1.2), rc, rp, 1.6, collection)
-    _area("rim2", (-2.6, 2.8, 3.2), (0, 0, 1.2), rc, rp * 0.6, 1.4, collection)
+        if time_of_day == "night" and not interior:  # storybook night: the sky is dark, the faces are not
+            kc, kp, fc, fp = "#CFDAFF", kp * 3.2, "#FFC89A", fp * 4.5
+    kc, fc, rc = str(mood.get("key_color", kc)), str(mood.get("fill_color", fc)), str(mood.get("rim_color", rc))
+    _area("key", (-3.4, -3.8, 4.4), (0, 0, 1.0), kc, kp * k * float(mood.get("key", 1.0)), 3.0, collection)
+    _area("fill", (4.2, -3.2, 2.4), (0, 0, 1.0), fc, fp * k * (1.5 if style == "toon" else 1.0) * float(mood.get("fill", 1.0)), 4.0, collection)
+    _area("rim", (2.2, 3.0, 3.6), (0, 0, 1.2), rc, rp * float(mood.get("rim", 1.0)), 1.6, collection)
+    _area("rim2", (-2.6, 2.8, 3.2), (0, 0, 1.2), rc, rp * 0.6 * float(mood.get("rim", 1.0)), 1.4, collection)
     if not interior:
         strength, elevation, color = SUN[time_of_day]
         data = bpy.data.lights.new("sun", "SUN")
-        data.energy = strength
+        data.energy = strength * float(mood.get("sun", 1.0))
         data.color = hex_to_linear(color)[:3]
         data.angle = math.radians(3.0)
         sun = bpy.data.objects.new("sun", data)
@@ -662,6 +763,7 @@ def _tiles(kit: Kit, name: str, color: str, size: float, grout: str) -> bpy.type
     brick.inputs["Brick Width"].default_value = size
     brick.inputs["Row Height"].default_value = size
     brick.inputs["Mortar Size"].default_value = 0.006
+    color, grout = kit.c(color), kit.c(grout)
     brick.inputs["Color1"].default_value = hex_to_linear(color)
     brick.inputs["Color2"].default_value = hex_to_linear(adjust(color, light=0.93))
     brick.inputs["Mortar"].default_value = hex_to_linear(grout)
@@ -761,7 +863,9 @@ def _street(kit: Kit, tod: str, accent: str, rng: random.Random, tall: bool = Fa
 def _park(kit: Kit, tod: str, accent: str, rng: random.Random) -> None:
     grass = _grass(kit)
     kit.obj("ground", lambda pm: pm.box((80, 80, 0.1), trs((0, 0, -0.05)), grass))
-    kit.obj("path", lambda pm: pm.box((60, 2.6, 0.02), trs((0, -0.3, 0.0)), kit.m("stone", "#D8C9A6")))
+    toy = kit.style == "vinyl_toy" and PROFILE == "toon"
+    if not toy:
+        kit.obj("path", lambda pm: pm.box((60, 2.6, 0.02), trs((0, -0.3, 0.0)), kit.m("stone", "#D8C9A6")))
     for x, y, s in ((-4.5, 3.5, 1.2), (4.8, 4.2, 1.35), (-8.5, 7.0, 1.6), (0.8, 9.5, 1.8), (9.0, 8.5, 1.5),
                     (-13, 12, 2.0), (13, 13, 2.1)):
         kit.tree(x, y, s)
@@ -774,6 +878,10 @@ def _park(kit: Kit, tod: str, accent: str, rng: random.Random) -> None:
     hills = kit.m("foliage", "#6FA36A")
     kit.obj("hills", lambda pm: [pm.sphere(1.0, trs((x, 45, -6), scale=(28, 10, 14)), hills, seg=24, rings=12)
                                  for x in (-30, 10, 45)])
+    if toy:
+        kit.playground()
+        kit.clouds(rng)
+        kit.flower_bed(rng)
     flower_cols = ("#F25F5C", "#FFE066", "#F7A1C4", "#FFFFFF")
     kit.obj("flowers", lambda pm: [pm.sphere(0.06, trs((rng.uniform(-8, 8), rng.uniform(1.5, 4.5), 0.08)),
                                              kit.m("plastic", flower_cols[i % 4]), seg=8, rings=4) for i in range(60)])
@@ -789,9 +897,28 @@ def _grass(kit: Kit) -> bpy.types.Material:
     noise = nt.nodes.new("ShaderNodeTexNoise")
     noise.inputs["Scale"].default_value = 0.35
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].color = hex_to_linear("#4F9A45")
-    ramp.color_ramp.elements[1].color = hex_to_linear("#7DBA5C")
-    nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
+    ramp.color_ramp.elements[0].color = hex_to_linear(kit.c("#4F9A45"))
+    ramp.color_ramp.elements[1].color = hex_to_linear(kit.c("#7DBA5C"))
+    fac = noise.outputs["Fac"]
+    if kit.style == "vinyl_toy" and PROFILE == "toon":  # patches in metres, like a mown lawn, not a flat sheet
+        coords = nt.nodes.new("ShaderNodeTexCoord").outputs["Object"]
+        fine = nt.nodes.new("ShaderNodeTexNoise")
+        fine.inputs["Scale"].default_value = 7.0
+        nt.links.new(coords, noise.inputs["Vector"])
+        nt.links.new(coords, fine.inputs["Vector"])
+        noise.inputs["Scale"].default_value = 0.8
+        weak = nt.nodes.new("ShaderNodeMath")
+        weak.operation = "MULTIPLY"
+        weak.inputs[1].default_value = 0.4
+        nt.links.new(fine.outputs["Fac"], weak.inputs[0])
+        both = nt.nodes.new("ShaderNodeMath")
+        both.operation = "ADD"
+        nt.links.new(noise.outputs["Fac"], both.inputs[0])
+        nt.links.new(weak.outputs[0], both.inputs[1])
+        fac = both.outputs[0]
+        ramp.color_ramp.elements[0].position = 0.5
+        ramp.color_ramp.elements[1].position = 0.86
+    nt.links.new(fac, ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
     bsdf.inputs["Roughness"].default_value = 0.85
     return mat
@@ -1236,7 +1363,7 @@ def _feature_props(kit: Kit, props: list[str], accent: str, rng: random.Random,
 # The shell of a set — never an obstacle a character can walk into (and never outlined as a prop).
 # Scattered low cover (one mesh spread over the lawn): props may stand among it, so it claims no floor space.
 GROUND_COVER = ("flowers",)
-STRUCTURAL = ("floor", "ground", "back_wall", "side_walls", "backsplash", "road", "sidewalk", "far_walk", "hills", "cyclorama", "path")
+STRUCTURAL = ("floor", "ground", "stands", "spectator", "flowers", "clouds", "sign", "shape_box", "back_wall", "side_walls", "backsplash", "road", "sidewalk", "far_walk", "hills", "cyclorama", "path")
 
 
 def _obstacles(kit: Kit, obstacles: list[dict]) -> None:
@@ -1259,7 +1386,12 @@ def set_layout(env: dict, collection: bpy.types.Collection) -> dict:
     accent = env.get("accent") or "#FFD166"
     rng = random.Random(f"{template}:{env.get('id', '')}")
     kit = Kit("pixar_like", collection)
-    TEMPLATES[template](kit, tod, accent, rng)
+    if env.get("set"):
+        from forge_blender_runtime import compose
+
+        compose.build_set(kit, env["set"], tod, accent, rng)
+    else:
+        TEMPLATES[template](kit, tod, accent, rng)
     _placed, unmapped = _feature_props(kit, list(env.get("props") or []), accent, rng, env.get("model_paths"))
     _obstacles(kit, list(env.get("obstacles") or []))
     boxes = []
@@ -1280,12 +1412,19 @@ def build_environment(scene: bpy.types.Scene, env: dict, style: str, collection:
     accent = env.get("accent") or "#FFD166"
     rng = random.Random(f"{template}:{env.get('id', '')}")
     kit = Kit(style, collection)
-    TEMPLATES[template](kit, tod, accent, rng)
+    composed = env.get("set")
+    if composed:
+        from forge_blender_runtime import compose
+
+        compose.build_set(kit, composed, tod, accent, rng)
+        template = "custom"
+    else:
+        TEMPLATES[template](kit, tod, accent, rng)
     placed, unmapped = _feature_props(kit, list(env.get("props") or []), accent, rng, env.get("model_paths"))
     _obstacles(kit, list(env.get("obstacles") or []))
-    interior = template in INTERIOR
+    interior = bool(composed.get("walls")) if composed else template in INTERIOR
     _world(scene, tod, hdri, interior, style)
-    _lights(tod, interior, style, collection)
+    _lights(tod, interior, style, collection, (composed or {}).get("mood") if isinstance(composed, dict) else None)
     if style == "toon":
         for o in kit.objects:
             if o.name.split(".")[0] not in STRUCTURAL:

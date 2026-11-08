@@ -1,0 +1,2557 @@
+{
+ "series": "mimi_and_biscuit",
+ "cast": [
+  "mimi",
+  "papa",
+  "biscuit",
+  "nana",
+  "leo"
+ ],
+ "title": "The Runaway Balloon",
+ "logline": "The wind steals Mimi's big red balloon and she chases it across town, through Nana's bakery, the forest and the snow to the sea. When it is gone for good she feels so sad, until Papa teaches her the balloon breath.",
+ "lesson": "It is okay to feel sad, and a big slow balloon breath helps. Feeling named out loud: sad. Format: one long chase through many places, then a calm the child can copy.",
+ "music": {
+  "mood": "playful",
+  "tempo": 118
+ },
+ "scenes": [
+  {
+   "id": "town",
+   "name": "Town square",
+   "description": "A sunny town square with a bakery, a toy shop and a balloon stall",
+   "set": "town_square",
+   "time_of_day": "day"
+  },
+  {
+   "id": "bakery",
+   "name": "Nana's bakery",
+   "description": "Nana's bright bakery kitchen",
+   "set": "toy_kitchen",
+   "time_of_day": "day"
+  },
+  {
+   "id": "woods",
+   "name": "The forest",
+   "description": "A forest path between tall pines",
+   "set": "forest",
+   "time_of_day": "day",
+   "add": [
+    {
+     "kit": "tree",
+     "at": [
+      1.45,
+      1.35
+     ],
+     "scale": 1.3
+    }
+   ]
+  },
+  {
+   "id": "snow",
+   "name": "The snowy hill",
+   "description": "A snowy hill with pines and a snowman",
+   "set": "snow_hill",
+   "time_of_day": "day"
+  },
+  {
+   "id": "sea",
+   "name": "The beach",
+   "description": "A golden beach at sunset",
+   "set": "beach",
+   "time_of_day": "evening"
+  },
+  {
+   "id": "camp",
+   "name": "The night camp",
+   "description": "A campfire under the moon",
+   "set": "night_camp",
+   "time_of_day": "night"
+  }
+ ],
+ "shots": [
+  {
+   "scene_id": "town",
+   "duration": 5.6,
+   "caption": "The big red balloon",
+   "beat": "We sail down into the town square. Papa blows up a huge red balloon, puff by puff, while Mimi bounces",
+   "setups": [
+    {
+     "at": 0.0,
+     "size": "wide",
+     "move": "crane_down"
+    },
+    {
+     "at": 3.2,
+     "size": "two_shot",
+     "move": "push"
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "papa",
+     "mark": [
+      0.62,
+      0.15
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.5,
+       "pose": "eat",
+       "face": "happy",
+       "speed": "slow"
+      },
+      {
+       "t": 4.3,
+       "pose": "ta_daa",
+       "face": "grin",
+       "speed": "snappy",
+       "hop": 0.1
+      }
+     ]
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.62,
+      0.0
+     ],
+     "emotion": "excited",
+     "look": "camera",
+     "acting": [
+      {
+       "t": 0.3,
+       "pose": "clap_open",
+       "face": "excited",
+       "loop": "clap"
+      },
+      {
+       "t": 3.3,
+       "pose": "cheer",
+       "face": "starstruck",
+       "loop": "bounce",
+       "speed": "snappy"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      -1.45,
+      -0.25
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 1.0,
+       "pose": null,
+       "face": "excited",
+       "hop": 0.18,
+       "speed": "snappy"
+      },
+      {
+       "t": 2.2,
+       "pose": null,
+       "hop": 0.18,
+       "speed": "snappy"
+      },
+      {
+       "t": 3.4,
+       "pose": null,
+       "hop": 0.18,
+       "speed": "snappy"
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "balloon",
+     "shape": "balloon",
+     "size": 0.34,
+     "color": "#EF4444",
+     "finish": "glossy",
+     "on": "papa",
+     "from_t": 0.7,
+     "keys": [
+      {
+       "t": 0.7,
+       "pos": [
+        -0.38,
+        -0.3,
+        -0.12
+       ],
+       "scale": 0.15
+      },
+      {
+       "t": 1.35,
+       "pos": [
+        -0.42,
+        -0.3,
+        -0.1
+       ],
+       "scale": 0.42,
+       "ease": "snap"
+      },
+      {
+       "t": 2.1,
+       "pos": [
+        -0.46,
+        -0.3,
+        -0.06
+       ],
+       "scale": 0.68,
+       "ease": "snap"
+      },
+      {
+       "t": 2.85,
+       "pos": [
+        -0.5,
+        -0.3,
+        0.0
+       ],
+       "scale": 0.9,
+       "ease": "snap"
+      },
+      {
+       "t": 3.6,
+       "pos": [
+        -0.55,
+        -0.3,
+        0.1
+       ],
+       "scale": 1.15,
+       "ease": "snap"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "Papa blew up a big, big, red balloon!",
+     "emotion": "excited"
+    }
+   ],
+   "sfx": [
+    {
+     "at": 0.8,
+     "tag": "inflate",
+     "gain": 0.5
+    },
+    {
+     "at": 2.3,
+     "tag": "inflate",
+     "gain": 0.55
+    },
+    {
+     "at": 4.3,
+     "tag": "tada",
+     "gain": 0.5
+    }
+   ]
+  },
+  {
+   "scene_id": "town",
+   "duration": 2.8,
+   "caption": "",
+   "beat": "Mimi hugs the string, the balloon bobbing over her head, in love with it",
+   "setups": [
+    {
+     "at": 0.0,
+     "size": "medium",
+     "subject": "mimi",
+     "move": "whip"
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.3,
+      0.0
+     ],
+     "emotion": "excited",
+     "look": "camera",
+     "acting": [
+      {
+       "t": 0.0,
+       "pose": "reach_up",
+       "face": "love",
+       "speed": "snappy",
+       "hop": 0.16
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "balloon",
+     "shape": "balloon",
+     "size": 0.34,
+     "color": "#EF4444",
+     "finish": "glossy",
+     "on": "mimi",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.24,
+        -0.05,
+        0.38
+       ]
+      },
+      {
+       "t": 1.4,
+       "pos": [
+        0.3,
+        -0.05,
+        0.46
+       ]
+      },
+      {
+       "t": 2.8,
+       "pos": [
+        0.22,
+        -0.05,
+        0.4
+       ]
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "It's the best balloon ever!",
+     "emotion": "excited"
+    }
+   ],
+   "fx": [
+    {
+     "at": 0.4,
+     "kind": "hearts_burst",
+     "x": 0.5,
+     "y": 0.32,
+     "dur": 1.5
+    }
+   ],
+   "sfx": [
+    {
+     "at": 0.3,
+     "tag": "sparkle",
+     "gain": 0.5
+    }
+   ]
+  },
+  {
+   "scene_id": "town",
+   "duration": 4.0,
+   "caption": "Whoosh!",
+   "beat": "A gust of wind rips the balloon out of her hands and away. Mimi's face falls, in close-up",
+   "weather": "leaves",
+   "setups": [
+    {
+     "at": 0.0,
+     "size": "medium",
+     "subject": "mimi",
+     "move": "drift"
+    },
+    {
+     "at": 1.7,
+     "size": "close_up",
+     "subject": "mimi",
+     "move": "crash"
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.3,
+      0.0
+     ],
+     "emotion": "surprised",
+     "look": "camera",
+     "acting": [
+      {
+       "t": 0.0,
+       "pose": "reach_up",
+       "face": "happy"
+      },
+      {
+       "t": 0.8,
+       "pose": "reach_up",
+       "face": "shocked",
+       "hop": 0.3,
+       "speed": "snappy"
+      },
+      {
+       "t": 1.7,
+       "pose": "shock",
+       "face": "shocked",
+       "speed": "snappy",
+       "loop": "tremble"
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "balloon",
+     "shape": "balloon",
+     "size": 0.34,
+     "color": "#EF4444",
+     "finish": "glossy",
+     "on": "mimi",
+     "until": 1.7,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.24,
+        -0.05,
+        0.38
+       ]
+      },
+      {
+       "t": 0.72,
+       "pos": [
+        0.26,
+        -0.05,
+        0.42
+       ]
+      },
+      {
+       "t": 1.7,
+       "pos": [
+        2.3,
+        0.4,
+        2.5
+       ],
+       "ease": "fast",
+       "rot": [
+        0,
+        0,
+        -60
+       ]
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "No! My balloon!",
+     "emotion": "shout",
+     "at": 1.75
+    }
+   ],
+   "fx": [
+    {
+     "at": 0.72,
+     "kind": "speed_lines",
+     "x": 0.5,
+     "y": 0.55,
+     "dur": 0.8
+    },
+    {
+     "at": 1.7,
+     "kind": "exclaim",
+     "x": 0.74,
+     "y": 0.34,
+     "dur": 1.4,
+     "scale": 1.2
+    }
+   ],
+   "sfx": [
+    {
+     "at": 0.6,
+     "tag": "whoosh",
+     "gain": 0.8
+    },
+    {
+     "at": 0.75,
+     "tag": "zip",
+     "gain": 0.5
+    }
+   ]
+  },
+  {
+   "scene_id": "town",
+   "duration": 4.4,
+   "caption": "Come back!",
+   "beat": "The chase begins: the camera races across the square beside Mimi and Biscuit as the balloon sails ahead",
+   "setups": [
+    {
+     "at": 0.0,
+     "size": "wide",
+     "follow": "mimi",
+     "move": "follow",
+     "amount": 1.85
+    },
+    {
+     "at": 2.1,
+     "size": "medium",
+     "subject": "biscuit",
+     "follow": "biscuit",
+     "angle": "low",
+     "move": "follow"
+    },
+    {
+     "at": 3.3,
+     "size": "wide",
+     "follow": "mimi",
+     "move": "follow",
+     "amount": 1.85
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -2.4,
+      0.0
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.1,
+       "pose": null,
+       "face": "determined",
+       "to": [
+        6.0,
+        0.0
+       ],
+       "dur": 4.2
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      -3.3,
+      -0.2
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.3,
+       "pose": null,
+       "face": "grin",
+       "to": [
+        5.0,
+        -0.2
+       ],
+       "dur": 4.0
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "balloon",
+     "shape": "balloon",
+     "size": 0.34,
+     "color": "#EF4444",
+     "finish": "glossy",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.95,
+        0.15,
+        0.85
+       ]
+      },
+      {
+       "t": 2.2,
+       "pos": [
+        1.1,
+        0.15,
+        1.05
+       ]
+      },
+      {
+       "t": 4.4,
+       "pos": [
+        1.0,
+        0.15,
+        0.9
+       ]
+      }
+     ],
+     "on": "mimi"
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "Come back! Come back!",
+     "emotion": "shout",
+     "at": 0.3
+    },
+    {
+     "character_id": "biscuit",
+     "text": "Woof! Woof woof!",
+     "emotion": "excited",
+     "at": 2.2
+    }
+   ],
+   "fx": [
+    {
+     "at": 0.2,
+     "kind": "speed_lines",
+     "x": 0.5,
+     "y": 0.62,
+     "dur": 3.9
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "scene_id": "bakery",
+   "duration": 4.8,
+   "caption": "Oh no, the cakes!",
+   "beat": "The balloon floats through Nana's bakery. Mimi tears through, then Biscuit, who bumps a tall tower of cake boxes. It sways, and it falls",
+   "setups": [
+    {
+     "at": 0.0,
+     "size": "wide",
+     "follow": "mimi",
+     "move": "follow",
+     "amount": 1.5
+    },
+    {
+     "at": 2.1,
+     "size": "medium",
+     "subject": "biscuit",
+     "move": "push"
+    },
+    {
+     "at": 3.0,
+     "size": "wide",
+     "only": [
+      "biscuit",
+      "nana"
+     ],
+     "move": "crash",
+     "amount": 0.45
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "nana",
+     "mark": [
+      1.15,
+      0.2
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.1,
+       "pose": "think",
+       "face": "smile"
+      },
+      {
+       "t": 3.05,
+       "pose": "gasp",
+       "face": "shocked",
+       "speed": "snappy",
+       "hop": 0.08
+      }
+     ]
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      -1.9,
+      -0.1
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.1,
+       "pose": null,
+       "face": "determined",
+       "to": [
+        3.3,
+        -0.1
+       ],
+       "dur": 2.0
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      -2.6,
+      -0.3
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.5,
+       "pose": null,
+       "face": "grin",
+       "to": [
+        -0.45,
+        -0.1
+       ],
+       "dur": 1.6
+      },
+      {
+       "t": 2.2,
+       "pose": "gasp",
+       "face": "scared",
+       "speed": "snappy",
+       "squash": 0.8
+      },
+      {
+       "t": 3.05,
+       "pose": "cover_eyes",
+       "face": "embarrassed",
+       "speed": "snappy",
+       "hop": 0.14
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "balloon",
+     "shape": "balloon",
+     "size": 0.34,
+     "color": "#EF4444",
+     "finish": "glossy",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.8,
+        0.15,
+        0.75
+       ]
+      },
+      {
+       "t": 2.1,
+       "pos": [
+        1.0,
+        0.15,
+        0.95
+       ]
+      }
+     ],
+     "on": "mimi",
+     "until": 2.1
+    },
+    {
+     "kind": "tower",
+     "at": 3.0,
+     "x": 0.12,
+     "y": 0.42,
+     "n": 8,
+     "size": 0.27,
+     "wobble": 0.8,
+     "dir": [
+      0.75,
+      -0.75
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "nana",
+     "text": "Oh! My cakes!",
+     "emotion": "surprised",
+     "at": 3.25
+    }
+   ],
+   "fx": [
+    {
+     "at": 3.0,
+     "kind": "word",
+     "text": "CRASH!",
+     "x": 0.5,
+     "y": 0.34,
+     "dur": 1.5,
+     "scale": 1.5
+    },
+    {
+     "at": 3.0,
+     "kind": "shake",
+     "dur": 0.5
+    }
+   ],
+   "sfx": [
+    {
+     "at": 2.2,
+     "tag": "boing",
+     "gain": 0.55
+    },
+    {
+     "at": 2.35,
+     "tag": "wobble",
+     "gain": 0.55
+    }
+   ]
+  },
+  {
+   "scene_id": "bakery",
+   "duration": 4.8,
+   "caption": "",
+   "beat": "Papa runs in, puffing. A flying lemon pie smacks him right in the face. He licks his lips",
+   "setups": [
+    {
+     "at": 0.0,
+     "size": "two_shot",
+     "move": "whip"
+    },
+    {
+     "at": 1.3,
+     "size": "medium",
+     "subject": "papa",
+     "move": "push"
+    },
+    {
+     "at": 2.0,
+     "size": "close_up",
+     "subject": "papa",
+     "move": "crash"
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "papa",
+     "mark": [
+      -1.25,
+      0.0
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.0,
+       "pose": null,
+       "face": "worried",
+       "to": [
+        -0.3,
+        0.0
+       ],
+       "dur": 0.9
+      },
+      {
+       "t": 1.15,
+       "pose": "hands_on_hips",
+       "face": "worried",
+       "speed": "snappy"
+      },
+      {
+       "t": 1.98,
+       "pose": "shock",
+       "face": "shocked",
+       "speed": "snappy",
+       "squash": 0.86
+      },
+      {
+       "t": 3.05,
+       "pose": "tummy",
+       "face": "yum",
+       "speed": "normal"
+      }
+     ]
+    },
+    {
+     "character_id": "nana",
+     "mark": [
+      1.15,
+      0.2
+     ],
+     "emotion": "surprised",
+     "acting": [
+      {
+       "t": 0.1,
+       "pose": "gasp",
+       "face": "shocked"
+      },
+      {
+       "t": 3.0,
+       "pose": "laugh_back",
+       "face": "laugh",
+       "loop": "laugh"
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "pie",
+     "at": 1.98,
+     "on": "papa",
+     "flight": 0.5,
+     "from": [
+      1.0,
+      0.5,
+      1.6
+     ],
+     "color": "#FFF2B3"
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "papa",
+     "text": "Mmm... lemon!",
+     "emotion": "happy",
+     "at": 3.1
+    }
+   ],
+   "fx": [
+    {
+     "at": 1.98,
+     "kind": "word",
+     "text": "SPLAT!",
+     "x": 0.5,
+     "y": 0.32,
+     "dur": 1.1,
+     "scale": 1.5
+    },
+    {
+     "at": 1.98,
+     "kind": "punch",
+     "dur": 0.5,
+     "scale": 1.08
+    }
+   ],
+   "sfx": [
+    {
+     "at": 3.1,
+     "tag": "munch",
+     "gain": 0.35
+    }
+   ]
+  },
+  {
+   "scene_id": "woods",
+   "duration": 4.2,
+   "caption": "Too high!",
+   "beat": "Into the forest. The balloon is caught high in a tree. Mimi jumps and jumps, and cannot reach",
+   "weather": "leaves",
+   "setups": [
+    {
+     "at": 0.0,
+     "size": "wide",
+     "move": "crane_down",
+     "amount": 0.75
+    },
+    {
+     "at": 2.0,
+     "size": "two_shot",
+     "move": "orbit",
+     "amount": 0.8
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -1.5,
+      0.15
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.0,
+       "pose": null,
+       "face": "determined",
+       "to": [
+        0.55,
+        0.25
+       ],
+       "dur": 1.1
+      },
+      {
+       "t": 1.6,
+       "pose": "reach_up",
+       "face": "determined",
+       "hop": 0.4,
+       "speed": "snappy"
+      },
+      {
+       "t": 2.6,
+       "pose": "reach_up",
+       "face": "worried",
+       "hop": 0.5,
+       "speed": "snappy"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      -2.0,
+      0.0
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.2,
+       "pose": null,
+       "face": "grin",
+       "to": [
+        -0.45,
+        0.0
+       ],
+       "dur": 1.2
+      },
+      {
+       "t": 2.0,
+       "pose": "scratch_head",
+       "face": "confused",
+       "speed": "snappy"
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "balloon",
+     "shape": "balloon",
+     "size": 0.34,
+     "color": "#EF4444",
+     "finish": "glossy",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        1.05,
+        0.95,
+        2.45
+       ]
+      },
+      {
+       "t": 0.6,
+       "pos": [
+        1.1,
+        0.95,
+        2.5
+       ]
+      },
+      {
+       "t": 1.2,
+       "pos": [
+        1.03,
+        0.95,
+        2.44
+       ]
+      },
+      {
+       "t": 1.8,
+       "pos": [
+        1.1,
+        0.95,
+        2.5
+       ]
+      },
+      {
+       "t": 2.4,
+       "pos": [
+        1.03,
+        0.95,
+        2.44
+       ]
+      },
+      {
+       "t": 3.0,
+       "pos": [
+        1.1,
+        0.95,
+        2.5
+       ]
+      },
+      {
+       "t": 3.6,
+       "pos": [
+        1.03,
+        0.95,
+        2.44
+       ]
+      },
+      {
+       "t": 4.2,
+       "pos": [
+        1.1,
+        0.95,
+        2.5
+       ]
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "I can't reach it!",
+     "emotion": "afraid",
+     "at": 2.8
+    }
+   ],
+   "sfx": [
+    {
+     "at": 1.6,
+     "tag": "boing",
+     "gain": 0.45
+    },
+    {
+     "at": 2.6,
+     "tag": "boing",
+     "gain": 0.5
+    }
+   ]
+  },
+  {
+   "scene_id": "woods",
+   "duration": 5.2,
+   "caption": "",
+   "beat": "Shy Leo pops out from behind a bush and offers to help. He crouches, Mimi springs off his back, the balloon comes free, and sails away again",
+   "weather": "leaves",
+   "setups": [
+    {
+     "at": 0.0,
+     "size": "medium",
+     "subject": "leo",
+     "move": "whip"
+    },
+    {
+     "at": 2.2,
+     "size": "two_shot",
+     "move": "push"
+    },
+    {
+     "at": 3.9,
+     "size": "wide",
+     "move": "pull"
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "leo",
+     "mark": [
+      -1.0,
+      0.0
+     ],
+     "emotion": "happy",
+     "look": "camera",
+     "acting": [
+      {
+       "t": 0.0,
+       "pose": "peek",
+       "face": "embarrassed",
+       "hop": 0.12,
+       "speed": "snappy"
+      },
+      {
+       "t": 2.2,
+       "pose": "squat",
+       "face": "determined",
+       "speed": "snappy"
+      },
+      {
+       "t": 4.0,
+       "pose": "shock",
+       "face": "shocked",
+       "speed": "snappy"
+      }
+     ]
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      0.55,
+      0.25
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.0,
+       "pose": null,
+       "face": "worried"
+      },
+      {
+       "t": 2.25,
+       "pose": "open_arms",
+       "face": "excited",
+       "speed": "snappy"
+      },
+      {
+       "t": 3.0,
+       "pose": "reach_up",
+       "face": "excited",
+       "hop": 1.05,
+       "speed": "snappy"
+      },
+      {
+       "t": 4.1,
+       "pose": "shock",
+       "face": "shocked",
+       "speed": "snappy"
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "balloon",
+     "shape": "balloon",
+     "size": 0.34,
+     "color": "#EF4444",
+     "finish": "glossy",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        1.05,
+        0.95,
+        2.45
+       ]
+      },
+      {
+       "t": 3.35,
+       "pos": [
+        1.1,
+        0.95,
+        2.5
+       ]
+      },
+      {
+       "t": 5.2,
+       "pos": [
+        5.5,
+        1.0,
+        3.8
+       ],
+       "ease": "fast"
+      }
+     ]
+    },
+    {
+     "kind": "burst",
+     "at": 3.35,
+     "x": 1.1,
+     "y": 0.9,
+     "z": 2.5,
+     "n": 14,
+     "speed": 1.5,
+     "size": 0.06,
+     "shape": "flake",
+     "colors": [
+      "#2F9E55",
+      "#3BA55D",
+      "#F59E0B"
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "leo",
+     "text": "Um... can I help?",
+     "emotion": "gentle",
+     "at": 0.45
+    },
+    {
+     "character_id": "narrator",
+     "text": "So close!",
+     "emotion": "excited",
+     "at": 4.05
+    }
+   ],
+   "sfx": [
+    {
+     "at": 3.0,
+     "tag": "boing",
+     "gain": 0.7
+    },
+    {
+     "at": 3.35,
+     "tag": "poof",
+     "gain": 0.4
+    },
+    {
+     "at": 3.45,
+     "tag": "slide_up",
+     "gain": 0.4
+    }
+   ]
+  },
+  {
+   "scene_id": "snow",
+   "duration": 3.4,
+   "caption": "Over the snowy hill!",
+   "beat": "Snow falling, three small runners and a balloon, the camera racing along with them",
+   "weather": "snow",
+   "setups": [
+    {
+     "at": 0.0,
+     "size": "wide",
+     "follow": "mimi",
+     "move": "follow",
+     "amount": 1.85
+    },
+    {
+     "at": 1.9,
+     "size": "medium",
+     "subject": "leo",
+     "follow": "leo",
+     "angle": "low",
+     "move": "follow",
+     "amount": 1.0
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -2.3,
+      0.0
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.0,
+       "pose": null,
+       "face": "determined",
+       "to": [
+        5.2,
+        0.0
+       ],
+       "dur": 3.4
+      }
+     ]
+    },
+    {
+     "character_id": "leo",
+     "mark": [
+      -3.2,
+      0.2
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.05,
+       "pose": null,
+       "face": "excited",
+       "to": [
+        4.2,
+        0.2
+       ],
+       "dur": 3.35
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      -3.9,
+      -0.3
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.1,
+       "pose": null,
+       "face": "grin",
+       "to": [
+        3.4,
+        -0.3
+       ],
+       "dur": 3.3
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "balloon",
+     "shape": "balloon",
+     "size": 0.34,
+     "color": "#EF4444",
+     "finish": "glossy",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.95,
+        0.15,
+        0.85
+       ]
+      },
+      {
+       "t": 1.7,
+       "pos": [
+        1.1,
+        0.15,
+        1.05
+       ]
+      },
+      {
+       "t": 3.4,
+       "pos": [
+        1.0,
+        0.15,
+        0.9
+       ]
+      }
+     ],
+     "on": "mimi"
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "Over the snowy hill!",
+     "emotion": "excited"
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "scene_id": "snow",
+   "duration": 4.2,
+   "caption": "",
+   "beat": "Papa stops under a pine to catch his breath, lemon cream still on his face. A big snowball drops off a branch and bonks him on the head",
+   "weather": "snow",
+   "setups": [
+    {
+     "at": 0.0,
+     "size": "medium",
+     "subject": "papa",
+     "move": "push"
+    },
+    {
+     "at": 1.5,
+     "size": "close_up",
+     "subject": "papa",
+     "move": "crash"
+    },
+    {
+     "at": 2.9,
+     "size": "medium",
+     "subject": "papa",
+     "move": "pull"
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "papa",
+     "mark": [
+      0.0,
+      0.1
+     ],
+     "emotion": "excited",
+     "look": "camera",
+     "acting": [
+      {
+       "t": 0.0,
+       "pose": "tired",
+       "face": "sleepy",
+       "loop": "sway"
+      },
+      {
+       "t": 1.52,
+       "pose": "shock",
+       "face": "dizzy",
+       "speed": "snappy",
+       "squash": 0.74
+      },
+      {
+       "t": 3.0,
+       "pose": "ta_daa",
+       "face": "grin",
+       "speed": "snappy",
+       "hop": 0.1
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "cream",
+     "shape": "ball",
+     "size": 0.065,
+     "color": "#FFFBF0",
+     "finish": "glossy",
+     "on": "papa",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.17,
+        0.25,
+        -0.44
+       ],
+       "scale": [
+        1.3,
+        0.5,
+        1.0
+       ]
+      }
+     ],
+     "on_face": true
+    },
+    {
+     "kind": "drop_on",
+     "at": 1.5,
+     "on": "papa",
+     "shape": "ball",
+     "size": 0.17,
+     "color": "#FFFFFF",
+     "fall": 0.6,
+     "dir": [
+      1.1,
+      -0.4
+     ]
+    },
+    {
+     "kind": "burst",
+     "at": 1.5,
+     "x": 0.0,
+     "y": 0.1,
+     "z": 1.7,
+     "n": 16,
+     "speed": 1.9,
+     "size": 0.05,
+     "colors": [
+      "#FFFFFF"
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "papa",
+     "text": "Oof!",
+     "emotion": "surprised",
+     "at": 1.55
+    },
+    {
+     "character_id": "papa",
+     "text": "I'm okay!",
+     "emotion": "proud",
+     "at": 3.1
+    }
+   ],
+   "fx": [
+    {
+     "at": 1.5,
+     "kind": "word",
+     "text": "BONK!",
+     "x": 0.5,
+     "y": 0.28,
+     "dur": 1.1,
+     "scale": 1.4
+    },
+    {
+     "at": 1.6,
+     "kind": "stars_burst",
+     "on": "papa",
+     "dur": 1.2
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "scene_id": "sea",
+   "duration": 5.0,
+   "caption": "Far, far away...",
+   "beat": "A golden beach at sunset. Mimi runs to the edge of the waves and stops. The balloon sails out over the sea, smaller and smaller",
+   "music": {
+    "mood": "tender"
+   },
+   "setups": [
+    {
+     "at": 0.0,
+     "size": "wide",
+     "follow": "mimi",
+     "move": "follow",
+     "amount": 1.2
+    },
+    {
+     "at": 2.2,
+     "size": "wide",
+     "move": "pull",
+     "amount": 0.5
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -2.7,
+      0.2
+     ],
+     "emotion": "sad",
+     "acting": [
+      {
+       "t": 0.0,
+       "pose": null,
+       "face": "worried",
+       "to": [
+        0.0,
+        0.7
+       ],
+       "dur": 1.9
+      },
+      {
+       "t": 2.0,
+       "pose": "reach_forward",
+       "face": "sad",
+       "speed": "normal"
+      },
+      {
+       "t": 4.0,
+       "pose": "sad_droop",
+       "face": "sad",
+       "speed": "slow"
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "balloon",
+     "shape": "balloon",
+     "size": 0.34,
+     "color": "#EF4444",
+     "finish": "glossy",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        1.0,
+        2.5,
+        3.0
+       ]
+      },
+      {
+       "t": 5.0,
+       "pos": [
+        1.5,
+        24.0,
+        7.4
+       ],
+       "scale": 1.0
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "The balloon sailed far, far away.",
+     "emotion": "gentle",
+     "at": 2.1
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "scene_id": "sea",
+   "duration": 5.4,
+   "caption": "So sad",
+   "beat": "A little grey cloud appears over Mimi's head, raining on her and nobody else. She cries. Biscuit looks up at it, puzzled",
+   "music": {
+    "mood": "tender"
+   },
+   "setups": [
+    {
+     "at": 0.0,
+     "size": "medium",
+     "subject": "mimi",
+     "move": "push"
+    },
+    {
+     "at": 2.1,
+     "size": "close_up",
+     "subject": "mimi",
+     "move": "push"
+    },
+    {
+     "at": 4.0,
+     "size": "two_shot",
+     "move": "pull"
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      0.0,
+      0.7
+     ],
+     "emotion": "sad",
+     "look": "camera",
+     "acting": [
+      {
+       "t": 0.0,
+       "pose": "sad_droop",
+       "face": "sad"
+      },
+      {
+       "t": 2.0,
+       "pose": "cry",
+       "face": "crying",
+       "loop": "sob"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      -1.05,
+      0.45
+     ],
+     "emotion": "afraid",
+     "acting": [
+      {
+       "t": 4.0,
+       "pose": "scratch_head",
+       "face": "confused",
+       "speed": "normal"
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "rain_cloud",
+     "at": 0.35,
+     "on": "mimi"
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "Mimi felt so sad.",
+     "emotion": "gentle",
+     "at": 0.35
+    },
+    {
+     "character_id": "mimi",
+     "text": "I want my balloon!",
+     "emotion": "crying",
+     "at": 2.15
+    }
+   ],
+   "sfx": [
+    {
+     "at": 0.35,
+     "tag": "thunder",
+     "gain": 0.12
+    }
+   ]
+  },
+  {
+   "scene_id": "sea",
+   "duration": 5.4,
+   "caption": "",
+   "beat": "Papa arrives, with cream on his face and a lump of snow on his head, and kneels down next to her, gentle and serious. Nobody laughs, yet",
+   "music": {
+    "mood": "tender"
+   },
+   "setups": [
+    {
+     "at": 0.0,
+     "size": "two_shot",
+     "move": "push"
+    },
+    {
+     "at": 2.7,
+     "size": "two_shot",
+     "move": "drift",
+     "amount": 0.5
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.38,
+      0.5
+     ],
+     "emotion": "sad",
+     "acting": [
+      {
+       "t": 0.0,
+       "pose": "cry",
+       "face": "crying",
+       "loop": "sob"
+      },
+      {
+       "t": 2.7,
+       "pose": "sad_droop",
+       "face": "sad",
+       "speed": "slow"
+      }
+     ]
+    },
+    {
+     "character_id": "papa",
+     "mark": [
+      0.55,
+      0.45
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.2,
+       "pose": "squat",
+       "face": "worried",
+       "speed": "slow"
+      },
+      {
+       "t": 2.6,
+       "pose": "squat_point",
+       "face": "smile",
+       "speed": "normal"
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "rain_cloud",
+     "at": 0.0,
+     "on": "mimi"
+    },
+    {
+     "kind": "prop",
+     "name": "cream",
+     "shape": "ball",
+     "size": 0.065,
+     "color": "#FFFBF0",
+     "finish": "glossy",
+     "on": "papa",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.17,
+        0.25,
+        -0.44
+       ],
+       "scale": [
+        1.3,
+        0.5,
+        1.0
+       ]
+      }
+     ],
+     "on_face": true
+    },
+    {
+     "kind": "prop",
+     "name": "snow_lump",
+     "shape": "ball",
+     "size": 0.11,
+     "color": "#FFFFFF",
+     "finish": "cloth",
+     "on": "papa",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.03,
+        0.0,
+        0.02
+       ],
+       "scale": [
+        1.2,
+        1.1,
+        0.7
+       ]
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "papa",
+     "text": "It's okay to feel sad, Mimi.",
+     "emotion": "gentle",
+     "at": 0.3
+    },
+    {
+     "character_id": "papa",
+     "text": "Let's do a balloon breath.",
+     "emotion": "gentle",
+     "at": 2.9
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "scene_id": "sea",
+   "duration": 6.6,
+   "caption": "",
+   "beat": "Hands on tummies. Big breath in, shoulders rising. Long breath out. Mimi and Papa together, and with each breath the rain cloud shrinks, until it is gone and Mimi smiles",
+   "music": {
+    "mood": "tender"
+   },
+   "setups": [
+    {
+     "at": 0.0,
+     "size": "two_shot",
+     "move": "orbit",
+     "amount": 0.25
+    },
+    {
+     "at": 4.2,
+     "size": "medium",
+     "subject": "mimi",
+     "move": "push"
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.38,
+      0.5
+     ],
+     "emotion": "sad",
+     "look": "camera",
+     "acting": [
+      {
+       "t": 0.3,
+       "pose": "open_arms",
+       "face": "thinking",
+       "speed": "slow"
+      },
+      {
+       "t": 2.4,
+       "pose": "tummy",
+       "face": "smile",
+       "speed": "slow"
+      },
+      {
+       "t": 5.0,
+       "pose": "cheer_small",
+       "face": "happy",
+       "speed": "normal",
+       "hop": 0.08
+      }
+     ]
+    },
+    {
+     "character_id": "papa",
+     "mark": [
+      0.55,
+      0.45
+     ],
+     "emotion": "happy",
+     "look": "camera",
+     "acting": [
+      {
+       "t": 0.3,
+       "pose": "open_arms",
+       "face": "happy",
+       "speed": "slow"
+      },
+      {
+       "t": 2.4,
+       "pose": "tummy",
+       "face": "smile",
+       "speed": "slow"
+      },
+      {
+       "t": 5.1,
+       "pose": "ta_daa",
+       "face": "grin",
+       "speed": "normal"
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "rain_cloud",
+     "at": -1.0,
+     "until": 4.6,
+     "on": "mimi"
+    },
+    {
+     "kind": "prop",
+     "name": "cream",
+     "shape": "ball",
+     "size": 0.065,
+     "color": "#FFFBF0",
+     "finish": "glossy",
+     "on": "papa",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.17,
+        0.25,
+        -0.44
+       ],
+       "scale": [
+        1.3,
+        0.5,
+        1.0
+       ]
+      }
+     ],
+     "on_face": true
+    },
+    {
+     "kind": "prop",
+     "name": "snow_lump",
+     "shape": "ball",
+     "size": 0.11,
+     "color": "#FFFFFF",
+     "finish": "cloth",
+     "on": "papa",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.03,
+        0.0,
+        0.02
+       ],
+       "scale": [
+        1.2,
+        1.1,
+        0.7
+       ]
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "Breathe in, like a big balloon...",
+     "emotion": "whisper",
+     "at": 0.35
+    },
+    {
+     "character_id": "narrator",
+     "text": "And blow it out, slowly.",
+     "emotion": "whisper",
+     "at": 2.5
+    }
+   ],
+   "fx": [
+    {
+     "at": 4.7,
+     "kind": "stars_burst",
+     "on": "mimi",
+     "dur": 1.5
+    }
+   ],
+   "sfx": [
+    {
+     "at": 0.3,
+     "tag": "harp_up",
+     "gain": 0.28
+    },
+    {
+     "at": 4.65,
+     "tag": "sparkle",
+     "gain": 0.55
+    }
+   ]
+  },
+  {
+   "scene_id": "camp",
+   "duration": 6.2,
+   "caption": "Try it with us!",
+   "beat": "Night. We sail down to a campfire under the moon. All the friends are blowing up new balloons, and Mimi turns to the child watching and invites them to breathe too",
+   "weather": "fireflies",
+   "music": {
+    "mood": "calm"
+   },
+   "setups": [
+    {
+     "at": 0.0,
+     "size": "wide",
+     "move": "crane_down",
+     "amount": 0.9
+    },
+    {
+     "at": 2.9,
+     "size": "medium",
+     "subject": "mimi",
+     "move": "push"
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.55,
+      -0.1
+     ],
+     "emotion": "happy",
+     "look": "camera",
+     "acting": [
+      {
+       "t": 0.2,
+       "pose": "eat",
+       "face": "happy",
+       "speed": "slow"
+      },
+      {
+       "t": 2.95,
+       "pose": "open_arms",
+       "face": "excited",
+       "speed": "snappy"
+      }
+     ]
+    },
+    {
+     "character_id": "papa",
+     "mark": [
+      1.3,
+      0.3
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.2,
+       "pose": "eat",
+       "face": "happy",
+       "speed": "slow"
+      }
+     ]
+    },
+    {
+     "character_id": "nana",
+     "mark": [
+      -1.55,
+      0.35
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.2,
+       "pose": "eat",
+       "face": "smile",
+       "speed": "slow"
+      }
+     ]
+    },
+    {
+     "character_id": "leo",
+     "mark": [
+      0.62,
+      -0.25
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.2,
+       "pose": "eat",
+       "face": "smile",
+       "speed": "slow"
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "balloon_m",
+     "shape": "balloon",
+     "size": 0.3,
+     "color": "#3B82F6",
+     "finish": "glossy",
+     "on": "mimi",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.25,
+        -0.28,
+        -0.08
+       ],
+       "scale": 0.3
+      },
+      {
+       "t": 2.9,
+       "pos": [
+        0.28,
+        -0.25,
+        0.14
+       ],
+       "scale": 1.0,
+       "ease": "smooth"
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "balloon_p",
+     "shape": "balloon",
+     "size": 0.34,
+     "color": "#FACC15",
+     "finish": "glossy",
+     "on": "papa",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -0.3,
+        -0.28,
+        -0.08
+       ],
+       "scale": 0.3
+      },
+      {
+       "t": 3.2,
+       "pos": [
+        -0.34,
+        -0.25,
+        0.2
+       ],
+       "scale": 1.0
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "balloon_n",
+     "shape": "balloon",
+     "size": 0.3,
+     "color": "#EC4899",
+     "finish": "glossy",
+     "on": "nana",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.25,
+        -0.28,
+        -0.08
+       ],
+       "scale": 0.3
+      },
+      {
+       "t": 3.0,
+       "pos": [
+        0.28,
+        -0.25,
+        0.12
+       ],
+       "scale": 0.95
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "balloon_l",
+     "shape": "balloon",
+     "size": 0.28,
+     "color": "#22C55E",
+     "finish": "glossy",
+     "on": "leo",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -0.25,
+        -0.28,
+        -0.08
+       ],
+       "scale": 0.3
+      },
+      {
+       "t": 2.8,
+       "pos": [
+        -0.28,
+        -0.25,
+        0.1
+       ],
+       "scale": 1.0
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "Can you do it too? Breathe in... and blow!",
+     "emotion": "happy",
+     "at": 3.0
+    }
+   ],
+   "sfx": [
+    {
+     "at": 0.3,
+     "tag": "inflate",
+     "gain": 0.2
+    },
+    {
+     "at": 1.8,
+     "tag": "inflate",
+     "gain": 0.22
+    }
+   ]
+  },
+  {
+   "scene_id": "camp",
+   "duration": 7.4,
+   "caption": "Balloon breath!",
+   "beat": "Biscuit tries too. His balloon grows, and grows, and grows, wobbling, far too big. POP! Silence. A shred lands on his nose. 'Woof?' And everybody, even Mimi, falls about laughing",
+   "weather": "fireflies",
+   "music": {
+    "mood": "upbeat"
+   },
+   "setups": [
+    {
+     "at": 0.0,
+     "size": "medium",
+     "subject": "biscuit",
+     "move": "push"
+    },
+    {
+     "at": 2.75,
+     "size": "close_up",
+     "subject": "biscuit",
+     "move": "zolly"
+    },
+    {
+     "at": 4.0,
+     "size": "wide",
+     "move": "orbit",
+     "amount": 0.7
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.1,
+      -0.3
+     ],
+     "emotion": "excited",
+     "look": "camera",
+     "acting": [
+      {
+       "t": 0.0,
+       "pose": "eat",
+       "face": "excited"
+      },
+      {
+       "t": 1.9,
+       "pose": "eat",
+       "face": "worried",
+       "loop": "tremble"
+      },
+      {
+       "t": 2.72,
+       "pose": "shock",
+       "face": "shocked",
+       "speed": "snappy",
+       "squash": 0.8
+      },
+      {
+       "t": 3.95,
+       "pose": "cheer",
+       "face": "laugh",
+       "loop": "bounce"
+      }
+     ]
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      -1.0,
+      0.05
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.0,
+       "pose": "clap_open",
+       "face": "happy",
+       "loop": "clap"
+      },
+      {
+       "t": 2.72,
+       "pose": "shock",
+       "face": "shocked",
+       "speed": "snappy"
+      },
+      {
+       "t": 4.0,
+       "pose": "laugh_bend",
+       "face": "laugh",
+       "loop": "laugh"
+      }
+     ]
+    },
+    {
+     "character_id": "papa",
+     "mark": [
+      1.45,
+      0.3
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.0,
+       "pose": null,
+       "face": "happy"
+      },
+      {
+       "t": 2.72,
+       "pose": "shock",
+       "face": "shocked",
+       "speed": "snappy"
+      },
+      {
+       "t": 4.0,
+       "pose": "laugh_back",
+       "face": "laugh",
+       "loop": "laugh"
+      }
+     ]
+    },
+    {
+     "character_id": "leo",
+     "mark": [
+      0.95,
+      -0.05
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 2.72,
+       "pose": "gasp",
+       "face": "shocked",
+       "speed": "snappy"
+      },
+      {
+       "t": 4.0,
+       "pose": "cheer",
+       "face": "laugh",
+       "loop": "bounce"
+      }
+     ]
+    },
+    {
+     "character_id": "nana",
+     "mark": [
+      -1.75,
+      0.4
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 2.72,
+       "pose": "gasp",
+       "face": "shocked",
+       "speed": "snappy"
+      },
+      {
+       "t": 4.0,
+       "pose": "laugh_back",
+       "face": "laugh",
+       "loop": "laugh"
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "balloon",
+     "on": "biscuit",
+     "t0": 0.0,
+     "at": 2.72,
+     "size": 0.5,
+     "x": 0.62,
+     "y": 0.2,
+     "z": 0.0,
+     "color": "#F97316",
+     "puffs": 5,
+     "shreds": 26
+    },
+    {
+     "kind": "burst",
+     "at": 3.95,
+     "x": 0.1,
+     "y": -0.2,
+     "z": 1.5,
+     "n": 24,
+     "speed": 3.2,
+     "size": 0.04,
+     "shape": "flake"
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "biscuit",
+     "text": "Woof?",
+     "emotion": "thinking",
+     "at": 3.25
+    },
+    {
+     "character_id": "mimi",
+     "text": "Ha ha ha ha!",
+     "emotion": "giggly",
+     "at": 4.05
+    },
+    {
+     "character_id": "narrator",
+     "text": "Balloon breath. Try it today!",
+     "emotion": "happy",
+     "at": 5.5
+    }
+   ],
+   "fx": [
+    {
+     "at": 2.72,
+     "kind": "word",
+     "text": "POP!",
+     "x": 0.5,
+     "y": 0.3,
+     "dur": 1.0,
+     "scale": 1.8
+    },
+    {
+     "at": 2.72,
+     "kind": "punch",
+     "dur": 0.4,
+     "scale": 1.1
+    },
+    {
+     "at": 4.0,
+     "kind": "confetti",
+     "dur": 2.3
+    }
+   ],
+   "sfx": [
+    {
+     "at": 1.9,
+     "tag": "wobble",
+     "gain": 0.45
+    },
+    {
+     "at": 4.0,
+     "tag": "cheer",
+     "gain": 0.45
+    }
+   ]
+  }
+ ]
+}

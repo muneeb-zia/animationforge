@@ -106,8 +106,12 @@ def _frames(path: Path, ffmpeg: str, w: int, h: int) -> Iterator[bytes]:
 
 
 def burn(video_in: Path, video_out: Path, captions: Sequence[dict[str, Any]], font_path: Path, *, ffmpeg: str,
-         width: int, height: int, fps: float, crf: int = 18) -> dict[str, Any]:
-    """Composite *captions* (``{"text", "start", "end"}``) onto *video_in*; audio is copied unchanged."""
+         width: int, height: int, fps: float, crf: int = 18,
+         overlays: Sequence[dict[str, Any]] = ()) -> dict[str, Any]:
+    """Composite *captions* (``{"text", "start", "end"}``) and *overlays* (``stickers``) onto *video_in*; the audio is
+    copied unchanged."""
+    from services.render.stickers import draw_overlays
+
     art = [(render_caption(c["text"], width, font_path), float(c["start"]), float(c["end"]))
            for c in captions if str(c.get("text") or "").strip()]
     enc = subprocess.Popen(
@@ -122,6 +126,9 @@ def burn(video_in: Path, video_out: Path, captions: Sequence[dict[str, Any]], fo
         for i, buf in enumerate(_frames(video_in, ffmpeg, width, height)):
             t = i / fps
             frame = None
+            if any(float(o["t0"]) <= t < float(o["t1"]) for o in overlays):
+                frame = Image.frombytes("RGB", (width, height), buf).convert("RGBA")
+                frame = draw_overlays(frame, overlays, t, font_path)
             for k, (img, start, end) in enumerate(art):
                 scale, alpha = caption_state(t, start, end)
                 if alpha <= 0:
@@ -148,7 +155,7 @@ def burn(video_in: Path, video_out: Path, captions: Sequence[dict[str, Any]], fo
         enc.wait()
     if enc.returncode != 0:
         raise RuntimeError(f"ffmpeg failed while burning captions ({enc.returncode})")
-    return {"path": str(video_out), "frames": frames, "captions": len(art)}
+    return {"path": str(video_out), "frames": frames, "captions": len(art), "overlays": len(overlays)}
 
 
 __all__ = ["burn", "caption_state", "render_caption"]

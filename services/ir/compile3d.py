@@ -28,7 +28,7 @@ from services.story.schemas import Storyboard
 
 STYLES_3D = ("pixar_like", "toon", "clay", "vinyl_toy")
 IDENTITY_KEYS = ("kind", "primary", "secondary", "accent", "skin", "hair", "hair_style", "accessories", "seed",
-                 "name", "age", "build", "gender")
+                 "name", "age", "build", "gender", "design")
 
 
 def build_ir(story: Mapping[str, Any], timeline: Mapping[str, Any], *, project_id: str,
@@ -100,6 +100,7 @@ def shot_spec(ir: AnimationIR, shot_index: int, timeline: Mapping[str, Any],
         emotion = next((t for t in a.tracks if t.type == "emotion"), None)
         gaze = next((t for t in a.tracks if t.type == "gaze"), None)
         props = [t for t in a.tracks if t.type == "prop"]
+        performance = next((t for t in a.tracks if t.type == "acting"), None)
         name = clip.clip.rsplit("/", 1)[-1] if clip else "idle"
         action = ACTION_OF_CLIP.get(name, "idle")
         doc: dict[str, Any] = {
@@ -119,10 +120,12 @@ def shot_spec(ir: AnimationIR, shot_index: int, timeline: Mapping[str, Any],
                 doc["face"] = "full"
         if a.character in givers_to:
             doc["face"] = "full"
+        if performance is not None and performance.beats:
+            doc["acting"] = performance.beats
         for t in props:
             o = objects.setdefault(t.object, {"name": t.object, "holder": None,
                                               "two_hands": two_handed(t.object), "liquid": liquid_of(t.object)})
-            if t.holding:
+            if t.holding or t.do == "hold":
                 o["holder"] = a.character
         actors.append(doc)
 
@@ -131,6 +134,8 @@ def shot_spec(ir: AnimationIR, shot_index: int, timeline: Mapping[str, Any],
         cues = None
         if project_dir is not None and tl_line.get("visemes"):
             cues = load_cues(project_dir / tl_line["visemes"])
+        if line.character not in identities:  # the narrator speaks over the film; nobody on screen says it
+            continue
         dialogue.append({"character": line.character, "start": round(tl_line["start"], 3),
                          "end": round(tl_line["end"], 3), "text": line.text, "mouth": cues})
 
@@ -140,6 +145,8 @@ def shot_spec(ir: AnimationIR, shot_index: int, timeline: Mapping[str, Any],
                 "accent": scene.get("accent", "#FFD166")}
     if obstacles:
         env_spec["obstacles"] = obstacles
+    if env.set:
+        env_spec["set"] = env.set
     spec = {
         "id": shot.id,
         "duration_s": shot.duration_s,
@@ -151,6 +158,10 @@ def shot_spec(ir: AnimationIR, shot_index: int, timeline: Mapping[str, Any],
         "actors": actors,
         "dialogue": dialogue,
     }
+    if shot.gags:  # absent when there are none: those shots keep their cache keys
+        spec["gags"] = shot.gags
+    if shot.weather:
+        spec["weather"] = shot.weather
     if objects:  # absent when nobody handles anything: those shots keep their cache keys
         spec["objects"] = [{k: v for k, v in o.items() if v is not None} for o in objects.values()]
     return spec

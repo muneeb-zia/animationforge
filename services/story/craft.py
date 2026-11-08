@@ -62,17 +62,19 @@ def review(raw: Any, sb: Storyboard, *, duration: float) -> list[str]:
 
     # 2. The silent-film test: the story must be carried by what characters do.
     business = [(i, p) for i, sh in enumerate(sb.shots) for p in sh.characters if p.business and p.object]
-    if not business:
+    if not business and not any(sh.gags for sh in sb.shots):  # a gag prop is a hero object too
         notes.append("Nothing changes hands on screen: give the story a hero object and show it being picked up, "
                      "handed over, dropped or used (business), so it reads with the sound off.")
-    still = [i + 1 for i, sh in enumerate(sb.shots) if all(p.action in STATIC_ACTIONS for p in sh.characters)]
+    still = [i + 1 for i, sh in enumerate(sb.shots)
+             if all(p.action in STATIC_ACTIONS and not p.acting for p in sh.characters)]
     if len(still) > max(1, len(sb.shots) // 3):
         notes.append(f"Shots {', '.join(map(str, still))}: everyone only talks or stands. Show the beat with an "
                      "action, and let the listener react (nod, shake_head, fold_arms, flinch, think).")
 
     # 3. Shot grammar.
-    sizes = [sh.shot for sh in sb.shots]
-    monotonous = len(sb.shots) >= 4 and len({s for s in sizes if s}) < 2
+    sizes = [str(sh.setups[0].get("size") or "") if sh.setups else sh.shot for sh in sb.shots]  # the director's set-ups count
+    every_size = {str(c.get("size") or "") for sh in sb.shots for c in sh.setups} | set(sizes)
+    monotonous = len(sb.shots) >= 4 and len({s for s in every_size if s}) < 2
     if monotonous:
         notes.append("Every shot has the same framing. Open wide, go closer (medium, close_up, over_shoulder) as the "
                      "tension rises, and come back out for the ending.")
@@ -113,7 +115,7 @@ def review(raw: Any, sb: Storyboard, *, duration: float) -> list[str]:
 
     # 6. Cast size.
     counts = Counter(p.character_id for sh in sb.shots for p in sh.characters)
-    unused = [names[c.id] for c in sb.characters if counts[c.id] == 0]
+    unused = [names[c.id] for c in sb.characters if counts[c.id] == 0 and not c.offscreen]
     if unused:
         notes.append(f"{', '.join(unused)} never appears in a shot.")
     return notes[:MAX_NOTES]

@@ -30,9 +30,11 @@ def plan_lines(shot: dict[str, Any], names: dict[str, str], durations: dict[str,
     for i, d in enumerate(shot["dialogue"]):
         key = f"{shot['id']}_{i}"
         dur = durations.get(key) or estimate_speech_seconds(d["text"])
+        if d.get("at") is not None:  # the director timed it to the action
+            t = float(d["at"])
         lines.append({
             "key": key, "character_id": d["character_id"], "name": names.get(d["character_id"], ""),
-            "text": d["text"], "start": round(t, 3), "end": round(t + dur, 3),
+            "text": d["text"], "start": round(t, 3), "end": round(t + dur, 3), "emotion": d.get("emotion") or "",
         })
         t += dur + LINE_GAP
     return lines, (t - LINE_GAP + SHOT_TAIL) if lines else 0.0
@@ -68,7 +70,11 @@ def build_timeline(
         shots.append({
             "id": sh.id, "scene_id": sh.scene_id, "start": round(cursor, 3), "duration": dur,
             "camera": sh.camera, "beat": sh.beat, "placements": raw["characters"],
-            "lines": lines, "caption": sh.caption, "sfx": list(getattr(sh, "sfx", []) or []),
+            "lines": lines, "caption": sh.caption, "caption_at": getattr(sh, "caption_at", 0.0), "caption_dur": getattr(sh, "caption_dur", 0.0), "sfx": list(getattr(sh, "sfx", []) or []),
+            **({"fx": list(sh.fx)} if getattr(sh, "fx", None) else {}),
+            **({"ambience": list(sh.ambience)} if getattr(sh, "ambience", None) else {}),
+            **({"gags": list(sh.gags)} if getattr(sh, "gags", None) else {}),
+            **({"music": dict(sh.music)} if getattr(sh, "music", None) else {}),
         })
         cursor += dur
     return {

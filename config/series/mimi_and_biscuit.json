@@ -1,0 +1,269 @@
+{
+  "series": "Mimi and Biscuit",
+  "audience": "ages 3-7",
+  "promise": "Every episode: one small problem, one feeling named out loud, one kind idea a child can try today.",
+  "format": "9:16",
+  "style": "vinyl_toy",
+  "narrator": {
+    "id": "narrator",
+    "name": "Narrator",
+    "kind": "human",
+    "voice": "female",
+    "accent": "british",
+    "note": "A warm storyteller voice. Children of 3-5 cannot read the captions: the narrator tells the story.",
+    "design": {
+      "voice_id": "bf_emma"
+    }
+  },
+  "characters": [
+    {
+      "id": "mimi",
+      "name": "Mimi",
+      "role": "girl",
+      "kind": "human",
+      "age": "child",
+      "build": "average",
+      "description": "A curious five-year-old girl with two big round hair puffs, a striped purple top and a yellow skirt",
+      "personality": "curious, brave, big feelings, asks why",
+      "catchphrase": "Let's find out!",
+      "colors": {
+        "primary": "#8B5CF6",
+        "secondary": "#FFC93C",
+        "accent": "#FF6FA8"
+      },
+      "voice": "female",
+      "accent": "american",
+      "design": {
+        "head": "round",
+        "skin": "#C98A5E",
+        "hair": "puffs",
+        "hair_color": "#3A2418",
+        "brow": "#3A2418",
+        "top": "tee",
+        "top_color": "#8B5CF6",
+        "trim": "#FFFFFF",
+        "stripes": "#FFFFFF",
+        "bottom": "skirt",
+        "bottom_color": "#FFC93C",
+        "shoes": "#FF6FA8",
+        "decal": "lashes",
+        "voice_id": "af_bella",
+        "pitch": 3.0
+      }
+    },
+    {
+      "id": "tobi",
+      "name": "Tobi",
+      "role": "boy",
+      "kind": "human",
+      "age": "child",
+      "build": "slim",
+      "description": "Mimi's thoughtful seven-year-old brother with round glasses, spiky hair and a green hoodie with a star",
+      "personality": "careful, loves plans, gentle big brother",
+      "catchphrase": "I have a plan!",
+      "colors": {
+        "primary": "#22C55E",
+        "secondary": "#2563EB",
+        "accent": "#FFD23F"
+      },
+      "voice": "male",
+      "accent": "american",
+      "accessories": [
+        "glasses"
+      ],
+      "design": {
+        "head": "soft_box",
+        "skin": "#C98A5E",
+        "hair": "spiky",
+        "hair_color": "#2B1B12",
+        "brow": "#2B1B12",
+        "top": "hoodie",
+        "top_color": "#22C55E",
+        "trim": "#FFFFFF",
+        "emblem": "star",
+        "emblem_color": "#FFD23F",
+        "bottom": "shorts",
+        "bottom_color": "#2563EB",
+        "shoes": "#F97316",
+        "voice_id": "am_puck",
+        "pitch": 3.0
+      }
+    },
+    {
+      "id": "mama",
+      "name": "Mama Nia",
+      "role": "mother",
+      "kind": "human",
+      "age": "adult",
+      "build": "average",
+      "description": "Mimi's warm mother with a bob haircut and a bright coral dress",
+      "personality": "warm, patient, sings while she works",
+      "catchphrase": "Deep breath, little one.",
+      "colors": {
+        "primary": "#FB6F5B",
+        "secondary": "#FFE3A3",
+        "accent": "#FFD23F"
+      },
+      "voice": "female",
+      "accent": "british",
+      "design": {
+        "head": "egg",
+        "skin": "#B9794E",
+        "hair": "bob",
+        "hair_color": "#2A1A14",
+        "brow": "#2A1A14",
+        "top": "dress",
+        "top_color": "#FB6F5B",
+        "shoes": "#FFD23F",
+        "decal": "lashes",
+        "voice_id": "bf_isabella"
+      }
+    },
+    {
+      "id": "papa",
+      "name": "Papa Joe",
+      "role": "father",
+      "kind": "human",
+      "age": "adult",
+      "build": "heavy",
+      "description": "Mimi's tall funny father with a flat-top haircut, a big moustache and a teal striped sweater",
+      "personality": "silly, loud laugh, gives big hugs",
+      "catchphrase": "Ta-daa!",
+      "colors": {
+        "primary": "#14B8A6",
+        "secondary": "#334155",
+        "accent": "#F97316"
+      },
+      "voice": "male",
+      "accent": "american",
+      "accessories": [
+        "moustache"
+      ],
+      "design": {
+        "head": "wide",
+        "skin": "#A8683F",
+        "hair": "flat_top",
+        "hair_color": "#1F1410",
+        "brow": "#1F1410",
+        "top": "sweater",
+        "top_color": "#14B8A6",
+        "trim": "#F8FAFC",
+        "stripes": "#F8FAFC",
+        "bottom": "pants",
+        "bottom_color": "#334155",
+        "shoes": "#F97316",
+        "decal": "stubble",
+        "voice_id": "am_michael"
+      }
+    },
+    {
+      "id": "nana",
+      "name": "Nana Rose",
+      "role": "grandmother",
+      "kind": "human",
+      "age": "elder",
+      "build": "heavy",
+      "description": "Mimi's gentle grandmother with a white bun, round glasses and a lavender cardigan",
+      "personality": "slow, wise, secretly mischievous",
+      "catchphrase": "Well now, let's see.",
+      "colors": {
+        "primary": "#C4B5FD",
+        "secondary": "#7C5CBF",
+        "accent": "#FB7185"
+      },
+      "voice": "female",
+      "accent": "british",
+      "accessories": [
+        "glasses"
+      ],
+      "design": {
+        "head": "round",
+        "skin": "#C98A5E",
+        "hair": "bun",
+        "hair_color": "#F4F1EA",
+        "brow": "#D8D2C8",
+        "top": "cardigan",
+        "top_color": "#C4B5FD",
+        "trim": "#FFFFFF",
+        "bottom": "skirt",
+        "bottom_color": "#7C5CBF",
+        "shoes": "#FB7185",
+        "decal": "lashes_wrinkles",
+        "voice_id": "bf_alice",
+        "pitch": -0.5
+      }
+    },
+    {
+      "id": "leo",
+      "name": "Leo",
+      "role": "friend",
+      "kind": "human",
+      "age": "child",
+      "build": "average",
+      "description": "Mimi's shy six-year-old best friend with freckles, a blue cap and a red T-shirt",
+      "personality": "shy, kind, surprisingly fast",
+      "catchphrase": "Um... can I help?",
+      "colors": {
+        "primary": "#EF4444",
+        "secondary": "#1E3A8A",
+        "accent": "#38BDF8"
+      },
+      "voice": "male",
+      "accent": "british",
+      "accessories": [
+        "cap"
+      ],
+      "design": {
+        "head": "soft_box",
+        "skin": "#F6CFAE",
+        "hair": "short",
+        "hair_color": "#C2702E",
+        "brow": "#8E4E1D",
+        "top": "tee",
+        "top_color": "#EF4444",
+        "trim": "#FFFFFF",
+        "emblem": "bolt",
+        "emblem_color": "#FFFFFF",
+        "bottom": "shorts",
+        "bottom_color": "#1E3A8A",
+        "shoes": "#38BDF8",
+        "decal": "freckles",
+        "voice_id": "bm_fable",
+        "pitch": 3.5
+      }
+    },
+    {
+      "id": "biscuit",
+      "name": "Biscuit",
+      "role": "pet puppy",
+      "kind": "creature",
+      "age": "child",
+      "build": "average",
+      "description": "Mimi's small golden puppy with big floppy brown ears and a red bandana, who walks on two legs",
+      "personality": "always hungry, loves everyone, understands more than he should",
+      "catchphrase": "Woof!",
+      "colors": {
+        "primary": "#F2B65C",
+        "secondary": "#7A4A24",
+        "accent": "#EF4444"
+      },
+      "voice": "neutral",
+      "accent": "american",
+      "accessories": [
+        "bandana"
+      ],
+      "design": {
+        "species": "pup",
+        "head": "bean",
+        "hair_color": "#8A5427",
+        "brow": "#5B3518",
+        "belly": "#FFF3DF",
+        "top_color": "#F2B65C",
+        "decal": "muzzle",
+        "voice_id": "am_puck",
+        "pitch": 7.0
+      }
+    }
+  ],
+  "pace": "gentle"
+}

@@ -14,7 +14,9 @@
 from __future__ import annotations
 
 import hashlib
+import math
 import random
+import re
 import subprocess
 from collections.abc import Mapping, Sequence
 from pathlib import Path
@@ -42,7 +44,10 @@ SFX_TAGS: dict[str, tuple[str, ...]] = {
     "error": ("kenney-interface/**/error_00*.ogg",),
     "pot": ("kenney-rpg/**/metalPot*",),
 }
-SYNTH_TAGS = ("sparkle", "slide_up", "slide_down", "drumroll", "splash", "pop_synth")
+SYNTH_TAGS = ("sparkle", "slide_up", "slide_down", "drumroll", "splash", "pop_synth", "splat", "crash", "balloon_pop",
+              "inflate", "wobble", "squeak_toy", "zip", "munch", "gulp", "bonk", "poof", "tada", "sad_trombone", "harp_up",
+              "harp_down", "xylo_up", "xylo_down", "tick", "thunder", "step_grass", "step_wood", "step_tile", "step_stone",
+              "step_sand", "step_snow", "plink", "tiptoe", "chime_big", "pip_hop", "pip_happy", "pip_sad", "pip_question", "hiccup", "sneeze")
 MUSIC_BY_MOOD = {
     "upbeat": ("childrens_march", "la_spensierata_polka"),
     "playful": ("caketown", "la_spensierata_polka", "curious_critters"),
@@ -55,14 +60,25 @@ MUSIC_IDS = {"childrens_march": "music-childrens-march", "la_spensierata_polka":
              "curious_critters": "music-curious-critters", "circus_dilemma": "music-circus-dilemma"}
 
 
-def decode(path: Path, ffmpeg: str, seconds: float | None = None) -> np.ndarray:
-    """Any audio file -> float32 stereo (n, 2) at 44.1 kHz."""
-    args = [ffmpeg, "-loglevel", "error", "-i", str(path)]
+def decode(path: Path, ffmpeg: str, seconds: float | None = None, start: float = 0.0) -> np.ndarray:
+    """Any audio file -> float32 stereo (n, 2) at 44.1 kHz, optionally from *start* for *seconds*."""
+    args = [ffmpeg, "-loglevel", "error"]
+    if start > 0:
+        args += ["-ss", f"{start:.3f}"]
+    args += ["-i", str(path)]
     if seconds:
         args += ["-t", f"{seconds:.3f}"]
     raw = subprocess.run([*args, "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True,
                          check=True).stdout
     return np.frombuffer(raw, dtype="<f4").reshape(-1, 2).copy()
+
+
+def media_seconds(path: Path, ffmpeg: str) -> float:
+    """A file's length, read from the header (a long recording need not be decoded to pick a place in it)."""
+    info = subprocess.run([ffmpeg, "-hide_banner", "-i", str(path)], capture_output=True, text=True, encoding="utf-8",
+                          errors="replace").stderr
+    m = re.search(r"Duration: (\d+):(\d+):([\d.]+)", info)
+    return int(m[1]) * 3600 + int(m[2]) * 60 + float(m[3]) if m else 0.0
 
 
 # ── sound effects ──────────────────────────────────────
@@ -132,10 +148,215 @@ def _synth(tag: str, seed: int = 0) -> np.ndarray:
             y += a * (noise[i] - y)
             out[i] = y
         return out * _env(n, 0.004, 0.18) * 1.6
+    made = _comic(tag, rng)
+    if made is not None:
+        return made
     # pop_synth: a bright blip
     n = int(0.12 * SR)
     t = np.arange(n) / SR
     return (np.sin(2 * np.pi * (900 + 1400 * t / t[-1]) * t) * _env(n, 0.001, 0.035) * 0.6).astype(np.float32)
+
+
+def _sweep(f0: float, f1: float, seconds: float, *, curve: float = 1.0) -> np.ndarray:
+    """A sine gliding from *f0* to *f1*."""
+    n = int(seconds * SR)
+    u = (np.arange(n) / max(1, n - 1)) ** curve
+    return np.sin(2 * np.pi * np.cumsum(f0 * (f1 / f0) ** u) / SR)
+
+
+def _lowpass_noise(n: int, rng: np.random.Generator, a: float) -> np.ndarray:
+    """Noise through a short moving average (smaller *a* = darker)."""
+    width = max(1, int(1 / max(a, 1e-3)))
+    return np.convolve(rng.standard_normal(n), np.ones(width) / width, mode="same") * np.sqrt(width)
+
+
+def _pluck(freq: float, seconds: float, decay: float, partials: Sequence[tuple[float, float]]) -> np.ndarray:
+    n = int(seconds * SR)
+    t = np.arange(n) / SR
+    return sum(a * np.sin(2 * np.pi * freq * r * t) for r, a in partials) * np.exp(-t / decay) * np.minimum(1, t / 0.002)
+
+
+def _run(notes: Sequence[float], gap: float, tail: float, decay: float, partials: Sequence[tuple[float, float]]) -> np.ndarray:
+    """Notes struck one after another: a harp run, a xylophone."""
+    out = np.zeros(int((gap * len(notes) + tail) * SR))
+    for i, f in enumerate(notes):
+        s = int(i * gap * SR)
+        tone = _pluck(f, tail, decay, partials)
+        out[s:s + len(tone)] += tone[: len(out) - s]
+    return out
+
+
+# floor -> (noise brightness, body pitch Hz, body level, length s): what a small foot sounds like on it
+STEPS = {"grass": (0.1, 110, 0.5, 0.11), "wood": (0.3, 165, 1.0, 0.09), "tile": (0.8, 620, 0.5, 0.05),
+         "stone": (0.55, 240, 0.6, 0.06), "sand": (0.06, 90, 0.35, 0.14), "snow": (0.08, 120, 0.3, 0.16)}
+HARP = (1, 1.0), (2, 0.42), (3, 0.14), (4, 0.05)
+XYLO = (1, 1.0), (3.93, 0.32), (9.2, 0.08)
+SCALE = (523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98, 1760.0, 2093.0)
+
+
+CELESTA = (1, 1.0), (2, 0.14), (4, 0.42), (8, 0.1)
+
+
+def _pip(tag: str) -> np.ndarray | None:
+    """A little star has no words. It talks in glass notes, and a child understands every one of them."""
+    c6, d6, e6, g6, a6, c7, e7 = 1046.5, 1174.66, 1318.51, 1567.98, 1760.0, 2093.0, 2637.0
+    if tag == "pip_hop":
+        return _pluck(g6, 0.45, 0.13, CELESTA)
+    if tag == "pip_happy":  # up, and up again
+        return _run((c6, e6, g6, c7, e7), 0.085, 1.0, 0.3, CELESTA)
+    if tag == "pip_question":  # two notes, the second higher and held: "...yes?"
+        return _run((e6, a6), 0.17, 1.0, 0.36, CELESTA)
+    if tag == "pip_sad":  # two notes falling, slowly
+        return _run((g6, d6, c6 * 0.89), 0.28, 1.3, 0.42, CELESTA)
+    if tag == "plink":  # something tiny lands, bright as a dropped glass bead
+        return _run((c7, g6 * 2.0, e7), 0.05, 0.9, 0.22, CELESTA)
+    if tag == "hiccup":  # a small voice caught by surprise: a quick rising yip with a little air in it
+        n = int(0.17 * SR)
+        t = np.arange(n) / SR
+        rng = np.random.default_rng(11)
+        pitch = 420.0 + 760.0 * np.minimum(1.0, t / 0.05)
+        voice = np.sin(2 * np.pi * np.cumsum(pitch) / SR) + 0.5 * np.sin(4 * np.pi * np.cumsum(pitch) / SR) + 0.25 * np.sin(6 * np.pi * np.cumsum(pitch) / SR)
+        air = _lowpass_noise(n, rng, 0.5) * np.exp(-t / 0.015) * 0.5
+        return (voice * np.exp(-t / 0.05) * np.minimum(1, t / 0.004) + air) * 0.55
+    if tag == "sneeze":  # all the air at once, then a little squeak on the way out
+        n = int(0.55 * SR)
+        t = np.arange(n) / SR
+        rng = np.random.default_rng(13)
+        blast = _lowpass_noise(n, rng, 0.45) * np.minimum(1, t / 0.012) * np.exp(-t / 0.13)
+        pitch = 880.0 - 460.0 * np.minimum(1.0, t / 0.3)
+        voice = np.sin(2 * np.pi * np.cumsum(pitch) / SR) * np.exp(-t / 0.1) * np.minimum(1, t / 0.01) * 0.55
+        return (blast + voice) * 0.7
+    if tag == "tiptoe":
+        out = np.zeros(int(1.6 * SR))
+        for i, f in enumerate((392.0, 329.63, 392.0, 329.63)):
+            tone = _pluck(f, 0.3, 0.05, ((1, 1.0), (2, 0.3)))
+            s = int(i * 0.36 * SR)
+            out[s:s + len(tone)] += tone
+        return out
+    if tag == "chime_big":  # the heart in the sky fills in: a long bright chord that opens and rings
+        n = int(2.95 * SR)
+        t = np.arange(n) / SR
+        out = np.zeros(n)
+        for i, f in enumerate((261.63, 392.0, 523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98, 2093.0)):
+            s = int(i * 0.06 * SR)
+            k = n - s
+            out[s:] += (np.sin(2 * np.pi * f * t[:k]) + 0.3 * np.sin(2 * np.pi * f * 2.0 * t[:k])) * np.exp(-t[:k] / (1.3 - i * 0.07)) * np.minimum(1, t[:k] / 0.012)
+        return out / 4.5
+    return None
+
+
+def _comic(tag: str, rng: np.random.Generator) -> np.ndarray | None:
+    """The comedy kit: every prop gag has its own sound. None when *tag* is not one of these."""
+    made = _pip(tag)
+    if made is not None:
+        return made
+    if tag.startswith("step_"):
+        a, body, level, seconds = STEPS.get(tag[5:], STEPS["grass"])
+        n = int(seconds * SR)
+        t = np.arange(n) / SR
+        pitch = body * rng.uniform(0.92, 1.1)
+        return (_lowpass_noise(n, rng, a) * np.exp(-t / (seconds * 0.28)) * 0.8
+                + level * np.sin(2 * np.pi * pitch * t) * np.exp(-t / (seconds * 0.3))) * np.minimum(1, t / 0.002)
+    if tag == "splat":  # a wet slap, then the drip of whatever it was
+        n = int(0.55 * SR)
+        t = np.arange(n) / SR
+        slap = _lowpass_noise(n, rng, 0.35) * np.exp(-t / 0.05)
+        goo = np.sin(2 * np.pi * np.cumsum(240 - 170 * np.minimum(1, t / 0.25)) / SR) * np.exp(-t / 0.13) * 0.8
+        return slap + goo
+    if tag == "crash":  # toy blocks: a burst of knocks, thinning out
+        out = np.zeros(int(1.1 * SR))
+        for _ in range(26):
+            s = int(rng.exponential(0.2) * SR)
+            if s >= len(out) - 4000:
+                continue
+            tone = _pluck(rng.uniform(320, 1250), 0.07, 0.016, ((1, 1.0), (2.76, 0.5)))
+            out[s:s + len(tone)] += tone * rng.uniform(0.4, 1.0)
+        return out
+    if tag == "balloon_pop":
+        n = int(0.16 * SR)
+        t = np.arange(n) / SR
+        # not pure white noise from a standing start: that is what an AAC encoder overshoots by 3 dB, and the film clips
+        return (_lowpass_noise(n, rng, 0.45) * np.exp(-t / 0.016) + np.sin(2 * np.pi * 180 * t) * np.exp(-t / 0.03) * 0.8) * np.minimum(1, t / 0.0012)
+    if tag == "inflate":  # puffs of air into a balloon, the pitch climbing
+        out = np.zeros(int(1.5 * SR))
+        for i in range(4):
+            s = int(i * 0.37 * SR)
+            n = int(0.3 * SR)
+            t = np.arange(n) / SR
+            shape = np.sin(np.pi * t / t[-1])
+            out[s:s + n] += _lowpass_noise(n, rng, 0.25) * shape * 0.5 + _sweep(240 + 110 * i, 330 + 130 * i, 0.3) * shape * 0.34
+        return out
+    if tag == "wobble":  # a jelly: a slow boing that keeps shaking
+        n = int(0.9 * SR)
+        t = np.arange(n) / SR
+        f = 210 * (1 + 0.22 * np.sin(2 * np.pi * 9 * t) * np.exp(-t / 0.5))
+        return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.33) * np.minimum(1, t / 0.01)
+    if tag == "squeak_toy":
+        n = int(0.26 * SR)
+        t = np.arange(n) / SR
+        f = 1050 + 620 * np.sin(np.pi * t / t[-1])
+        phase = 2 * np.pi * np.cumsum(f) / SR
+        return (np.sin(phase) + 0.45 * np.sin(2 * phase) + 0.2 * np.sin(3 * phase)) * np.sin(np.pi * t / t[-1])
+    if tag == "zip":  # a very fast exit
+        n = int(0.22 * SR)
+        t = np.arange(n) / SR
+        shape = np.sin(np.pi * t / t[-1])
+        return _sweep(300, 3200, 0.22, curve=1.4)[:n] * shape * 0.7 + _lowpass_noise(n, rng, 0.6) * shape * 0.25
+    if tag == "munch":  # three crunchy bites
+        out = np.zeros(int(0.75 * SR))
+        for i in range(3):
+            n = int(0.13 * SR)
+            t = np.arange(n) / SR
+            bite = rng.standard_normal(n) * (np.sin(2 * np.pi * 95 * t) > 0) * np.exp(-t / 0.05)
+            s = int(i * 0.24 * SR)
+            out[s:s + n] += bite * rng.uniform(0.7, 1.0)
+        return out
+    if tag == "gulp":
+        n = int(0.26 * SR)
+        t = np.arange(n) / SR
+        return _sweep(420, 130, 0.26, curve=0.7)[:n] * np.sin(np.pi * t / t[-1]) ** 2
+    if tag == "bonk":  # a hollow knock on a toy head
+        n = int(0.3 * SR)
+        t = np.arange(n) / SR
+        f = 390 - 150 * np.minimum(1, t / 0.16)
+        return (np.sin(2 * np.pi * np.cumsum(f) / SR) + 0.4 * np.sin(2 * np.pi * np.cumsum(f * 2.42) / SR)) * np.exp(-t / 0.075)
+    if tag == "poof":  # a soft puff of magic smoke
+        n = int(0.6 * SR)
+        t = np.arange(n) / SR
+        return _lowpass_noise(n, rng, 0.12) * np.minimum(1, t / 0.03) * np.exp(-t / 0.17)
+    if tag == "tada":  # a little fanfare: a major chord, two stabs
+        out = np.zeros(int(1.3 * SR))
+        for at, gain in ((0.0, 0.7), (0.17, 1.0)):
+            for f in (523.25, 659.25, 783.99, 1046.5):
+                tone = _pluck(f, 1.1, 0.42 if at else 0.07, ((1, 1.0), (2, 0.55), (3, 0.34), (4, 0.2), (5, 0.12)))
+                s = int(at * SR)
+                out[s:s + len(tone)] += tone * gain
+        return out
+    if tag == "sad_trombone":  # wah, wah, wah, waaah
+        out = np.zeros(int(2.5 * SR))
+        for at, f, seconds in ((0.0, 311.13, 0.34), (0.42, 293.66, 0.34), (0.84, 277.18, 0.34), (1.26, 261.63, 1.15)):
+            n = int(seconds * SR)
+            t = np.arange(n) / SR
+            vib = 1 + (0.03 * np.sin(2 * np.pi * 5.6 * t) if seconds > 1 else 0.0)
+            phase = 2 * np.pi * np.cumsum(f * vib * (1 - 0.05 * t)) / SR
+            tone = sum(a * np.sin(r * phase) for r, a in ((1, 1.0), (2, 0.6), (3, 0.42), (4, 0.2), (5, 0.1)))
+            s = int(at * SR)
+            out[s:s + n] += tone * np.minimum(1, t / 0.03) * np.minimum(1, (t[-1] - t) / 0.06)
+        return out
+    if tag in ("harp_up", "harp_down"):  # the classic sound of "and then, in her dream ..."
+        notes = SCALE if tag == "harp_up" else SCALE[::-1]
+        return _run(notes, 0.055, 1.1, 0.38, HARP)
+    if tag in ("xylo_up", "xylo_down"):
+        notes = SCALE[:8] if tag == "xylo_up" else SCALE[:8][::-1]
+        return _run(notes, 0.07, 0.4, 0.09, XYLO)
+    if tag == "tick":
+        return _pluck(1900.0, 0.05, 0.008, ((1, 1.0), (2.4, 0.4)))
+    if tag == "thunder":
+        n = int(2.4 * SR)
+        t = np.arange(n) / SR
+        rumble = _lowpass_noise(n, rng, 0.012) * (0.55 + 0.45 * np.sin(2 * np.pi * 2.3 * t + 1))
+        return rumble * np.minimum(1, t / 0.05) * np.exp(-t / 0.75)
+    return None
 
 
 def sfx_audio(library: Path, tag: str, ffmpeg: str, seed: int = 0) -> tuple[np.ndarray, str | None]:
@@ -182,19 +403,71 @@ def music_bed(path: Path, duration: float, ffmpeg: str, *, fade_out: float = 1.5
 # ── cues ───────────────────────────────────────────────
 
 
-def cues_for(shots: Sequence[Mapping[str, Any]], captions: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+FX_SOUND = {"impact": "thump", "dust": "thump", "speed_lines": "whoosh", "whip": "whoosh", "heart": "sparkle", "hearts_burst": "sparkle", "star": "sparkle", "stars_burst": "sparkle", "sparkle": "sparkle",
+            "question": "pop", "exclaim": "pop", "idea": "ding", "check": "ding", "counter": "ding", "word": "pop",
+            "thought": "pop", "speech": "pop", "confetti": "cheer", "note": "pop", "ball": "pop", "cookie": "pop"}
+
+
+def gag_cues(gag: Mapping[str, Any], start: float) -> list[dict[str, Any]]:
+    """Each gag sounds like what it does, exactly when it does it. ``"silent": true`` leaves it to the director."""
+    if gag.get("silent"):
+        return []
+    kind, at = str(gag.get("kind")), start + float(gag.get("at", 1.0))
+    if kind == "tower":
+        return [{"tag": "crash", "start": at, "gain": 0.75}]
+    if kind == "balloon":
+        t0 = start + float(gag.get("t0", max(0.0, float(gag.get("at", 2.0)) - 1.6)))
+        return [{"tag": "inflate", "start": t0, "gain": 0.45}, {"tag": "balloon_pop", "start": at, "gain": 0.62}]
+    if kind == "pie":
+        return [{"tag": "whoosh", "start": at - float(gag.get("flight", 0.55)), "gain": 0.5},
+                {"tag": "splat", "start": at, "gain": 0.85}]
+    if kind == "jelly":
+        return [{"tag": "wobble", "start": at, "gain": 0.6}]
+    if kind == "drop_on":
+        return [{"tag": "slide_down", "start": at - float(gag.get("fall", 0.7)), "gain": 0.4},
+                {"tag": "bonk", "start": at, "gain": 0.85}]
+    if kind == "poof":
+        return [{"tag": "poof", "start": at, "gain": 0.65}, {"tag": "sparkle", "start": at + 0.05, "gain": 0.3}]
+    if kind == "burst":
+        return [{"tag": "pop", "start": at, "gain": 0.5}]
+    return []
+
+
+STEP_EVERY = 0.15  # seconds between footfalls of a small running toy
+STEP_GAIN = 0.2
+
+
+def footfalls(beats: Sequence[Mapping[str, Any]], surface: str, start: float) -> list[dict[str, Any]]:
+    """A footstep for every stride of each dash in an actor's acting, in the sound of the floor it runs on."""
+    out: list[dict[str, Any]] = []
+    for b in beats:
+        if not b.get("to"):
+            continue
+        t, dur = float(b.get("t") or 0.0), float(b.get("dur") or 0.6)
+        for i in range(max(1, int(dur / STEP_EVERY))):
+            out.append({"tag": f"step_{surface}", "start": start + t + i * STEP_EVERY,
+                        "gain": STEP_GAIN * (0.82 if i % 2 else 1.0)})
+    return out
+
+
+def cues_for(shots: Sequence[Mapping[str, Any]], captions: Sequence[Mapping[str, Any]], *,
+             gentle: bool = False, surfaces: Mapping[str, str] | None = None) -> list[dict[str, Any]]:
     """Sound cues from the timeline: ``shots`` = timeline shots with ``start``, ``duration`` and ``shot3d``
-    (camera keys, actors with action/business); ``captions`` = ``{"text", "start", "end"}``."""
+    (camera keys, actors with action/business); ``captions`` = ``{"text", "start", "end"}``. *gentle* (ages 3-7): the
+    voice carries the film, so cuts are nearly silent and caption pops are soft. *surfaces* (scene id -> floor) puts the
+    right footsteps under every run."""
     cues: list[dict[str, Any]] = []
+    cut_gain, pop_gain = (0.06, 0.2) if gentle else (0.22, 0.45)
     for sh in shots:
         start, dur = float(sh["start"]), float(sh["duration"])
         spec = sh.get("shot3d") or {}
         keys = sorted((spec.get("camera") or {}).get("keys") or [], key=lambda k: k["t"])
         for a, b in zip(keys, keys[1:], strict=False):  # a cut = two keys a frame apart with a jump
-            if b["t"] - a["t"] < 0.06 and a["pos"] != b["pos"]:
-                cues.append({"tag": "whoosh_soft", "start": start + b["t"] - 0.05, "gain": 0.22})
+            moving = a.get("free") and b.get("free")  # a move has a key on every frame: only a real jump is a cut
+            if b["t"] - a["t"] < 0.06 and a["pos"] != b["pos"] and (not moving or math.dist(a["pos"], b["pos"]) > 0.35):
+                cues.append({"tag": "whoosh_soft", "start": start + b["t"] - 0.05, "gain": cut_gain})
         if cues and start > 0.5:
-            cues.append({"tag": "whoosh_soft", "start": start - 0.05, "gain": 0.22})
+            cues.append({"tag": "whoosh_soft", "start": start - 0.05, "gain": cut_gain})
         for a in spec.get("actors") or []:
             act, biz = a.get("action"), (a.get("business") or {})
             hit = start + dur * 0.6
@@ -216,11 +489,21 @@ def cues_for(shots: Sequence[Mapping[str, Any]], captions: Sequence[Mapping[str,
             elif act == "flinch":
                 cues.append({"tag": "boing", "start": start + 0.3, "gain": 0.45})
             elif act in ("walk_in", "run_in"):
-                cues.append({"tag": "footsteps", "start": start + 0.1, "gain": 0.35})
+                step = (surfaces or {}).get(str(sh.get("scene_id")))
+                cues.append({"tag": f"step_{step}" if step else "footsteps", "start": start + 0.1, "gain": 0.35})
+            if surfaces:
+                cues += footfalls(a.get("acting") or [], surfaces.get(str(sh.get("scene_id")), "grass"), start)
+        for f in sh.get("fx") or []:
+            tag = FX_SOUND.get(str(f.get("kind")))
+            if tag:
+                cues.append({"tag": tag, "start": start + float(f.get("at") or 0.0), "gain": 0.4})
+        for g in sh.get("gags") or []:
+            cues += gag_cues(g, start)
         for c in sh.get("sfx") or []:  # the director's own cues
-            cues.append({"tag": str(c["tag"]), "start": start + float(c.get("at", 0)), "gain": float(c.get("gain", 0.7))})
+            gain = float(c.get("gain", 0.7)) * (0.72 if gentle else 1.0)  # in a gentle film the voice stays on top
+            cues.append({"tag": str(c["tag"]), "start": start + float(c.get("at", 0)), "gain": gain})
     for c in captions:
-        cues.append({"tag": "pop", "start": float(c["start"]), "gain": 0.45})
+        cues.append({"tag": "pop", "start": float(c["start"]), "gain": pop_gain})
     if shots:
         end = float(shots[-1]["start"]) + float(shots[-1]["duration"])
         cues.append({"tag": "jingle", "start": max(0.0, end - 2.2), "gain": 0.55})
@@ -230,10 +513,16 @@ def cues_for(shots: Sequence[Mapping[str, Any]], captions: Sequence[Mapping[str,
 # ── mix ────────────────────────────────────────────────
 
 
+VOICE_LIFT = 1.7   # measured on a finished film: voices sat 5 dB over the background, and they should sit 10 or more
+SFX_DUCK = 0.45    # sound effects step back while someone speaks, without vanishing
+END_FADE = 1.6     # seconds over which the music and the place's air go down at the very end of a film
+
+
 def mix_stereo(duration: float, *, voice: Sequence[tuple[np.ndarray, float]], music: np.ndarray | None,
                effects: Sequence[tuple[np.ndarray, float, float, float]], music_gain: float = 0.42,
-               duck_gain: float = 0.16) -> np.ndarray:
-    """Stereo mix. ``voice``: (mono samples, start); ``effects``: (stereo samples, start, gain, pan -1..1)."""
+               duck_gain: float = 0.09, ambience: np.ndarray | None = None) -> np.ndarray:
+    """Stereo mix. ``voice``: (mono samples, start); ``effects``: (stereo samples, start, gain, pan -1..1);
+    ``ambience``: the place's bed (stereo), which sinks under speech (``ambience.duck``)."""
     total = int(duration * SR)
     v = np.zeros(total, dtype=np.float32)
     for data, start in voice:
@@ -241,7 +530,14 @@ def mix_stereo(duration: float, *, voice: Sequence[tuple[np.ndarray, float]], mu
         if s < total:
             e = min(total, s + len(data))
             v[s:e] += data[: e - s]
-    out = np.stack([v, v], axis=1) * 0.95
+    out = np.stack([v, v], axis=1) * VOICE_LIFT
+    ending = np.ones(total, dtype=np.float32)  # a film ends with its music and its air going down, not cut off
+    tail = min(total // 10, int(END_FADE * SR))  # never more than a tenth of a short clip
+    if tail:
+        ending[-tail:] = np.cos(np.linspace(0.0, np.pi / 2, tail, dtype=np.float32)) ** 2
+    # how much speech there is at each moment: everything else makes room for it
+    talking = np.convolve((np.abs(v) > 0.02).astype(np.float32), np.ones(int(SR * 0.3), dtype=np.float32) / int(SR * 0.3), mode="same")
+    talking = np.clip(talking * 2.2, 0, 1)
     if music is not None:
         m = np.zeros((total, 2), dtype=np.float32)
         m[: min(total, len(music))] = music[:total]
@@ -249,15 +545,23 @@ def mix_stereo(duration: float, *, voice: Sequence[tuple[np.ndarray, float]], mu
         win = int(SR * 0.35)
         act = np.convolve(act, np.ones(win, dtype=np.float32) / win, mode="same")
         gain = music_gain + (duck_gain - music_gain) * np.clip(act * 2, 0, 1)
-        out += m * gain[:, None]
+        out += m * (gain * ending)[:, None]
+    if ambience is not None:
+        from services.audio.ambience import duck
+
+        bed = np.zeros((total, 2), dtype=np.float32)
+        bed[: min(total, len(ambience))] = ambience[:total]
+        out += duck(bed, v) * ending[:, None]
+    fx = np.zeros((total, 2), dtype=np.float32)
     for data, start, g, pan in effects:
         s = int(start * SR)
         if s >= total:
             continue
         e = min(total, s + len(data))
         left, right = (1 - max(0.0, pan)) * g, (1 + min(0.0, pan)) * g
-        out[s:e, 0] += data[: e - s, 0] * left
-        out[s:e, 1] += data[: e - s, 1] * right
+        fx[s:e, 0] += data[: e - s, 0] * left
+        fx[s:e, 1] += data[: e - s, 1] * right
+    out += fx * (1 - SFX_DUCK * talking)[:, None]
     return np.tanh(out * 1.05) * 0.97  # a soft limiter that can never exceed full scale
 
 
@@ -280,5 +584,5 @@ def pan_for(i: int, start: float) -> float:
     return round(random.Random(h).uniform(-0.45, 0.45), 2)
 
 
-__all__ = ["SFX_TAGS", "cues_for", "decode", "find_sfx", "mix_stereo", "music_bed", "pan_for", "pick_music",
-           "sfx_audio", "synth", "write_stereo"]
+__all__ = ["SFX_TAGS", "cues_for", "decode", "find_sfx", "footfalls", "gag_cues", "media_seconds", "mix_stereo", "music_bed", "pan_for",
+           "pick_music", "sfx_audio", "synth", "write_stereo"]

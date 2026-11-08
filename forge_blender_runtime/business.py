@@ -41,7 +41,7 @@ OPEN_CONTAINERS = {"bowl": "#D9822B", "cup": "#5A341A", "mug": "#5A341A", "glass
                    "pot": "#D9822B", "pan": "#D9822B", "jug": "#8FC7E8", "pitcher": "#8FC7E8", "kettle": "#8FC7E8",
                    "teacup": "#B5652B", "saucepan": "#D9822B", "cauldron": "#6FAE3A"}
 TWO_HANDED = ("bowl", "pot", "box", "basket", "crate", "tray", "cake", "pan", "bucket", "chest", "package", "parcel",
-              "pumpkin", "watermelon", "saucepan", "cauldron", "laundry", "suitcase", "present", "gift")
+              "pumpkin", "watermelon", "saucepan", "cauldron", "laundry", "suitcase", "present", "gift", "ball")
 
 
 def _words(name: str) -> list[str]:

@@ -44,11 +44,58 @@ def _spec_of(ctx: StageContext) -> dict[str, Any]:
 
 
 def _plan(spec: dict[str, Any], fps: int) -> vm.VehiclePlan:
+    if spec.get("duel"):
+        from forge_blender_runtime.vehicle_duel import plan_duel
+
+        return plan_duel(spec["duration_s"], fps, spec.get("seed", 3))
     return vm.plan_shot(vm.DriftSpec(duration=spec["duration_s"], fps=fps, mode=spec.get("mode", "drift"),
                                      speed=spec.get("speed"), drift_angle_deg=spec.get("drift_angle_deg", 34.0),
                                      corners=spec.get("corners", 2), hairpin=spec.get("hairpin", False),
-                                     seed=spec.get("seed", 0), slowmo=spec.get("slowmo", True)),
+                                     seed=spec.get("seed", 0), slowmo=spec.get("slowmo", True), physics=spec.get("physics", False)),
                         camera=spec.get("camera", "cinematic"))
+
+
+MUSIC_LEVEL, CAR_LEVEL = 0.56, 1.0
+
+
+def _soundtrack_from_physics(ctx: StageContext, spec: dict[str, Any], plan: vm.VehiclePlan, audio_dir: Path, ver: int,
+                             with_music: bool) -> None:
+    """The real thing: the engine, tyres and exhaust the physics asked for, heard from each camera, under original drift music whose
+    drop lands on the moment the car first breaks loose."""
+    from services.audio.engine_sound import drive
+    from services.audio.eurobeat import track
+    from services.audio.shorts_audio import write_stereo
+
+    from core.config import get_settings
+
+    recorded = sorted(p for p in (Path(get_settings().asset_library) / "audio" / "tyres").glob("*") if p.suffix.lower() in (".wav", ".mp3", ".ogg", ".flac"))
+    tyre_file = recorded[0] if recorded else None
+    car = drive(plan.frames, plan.cameras, 24, spec["seed"], tyre_recording=tyre_file, sound="i4")
+    if spec.get("duel"):  # two different engines, each heard from where it really is
+        car = car + drive(plan.rival_frames, plan.cameras, 24, spec["seed"] + 5, tyre_recording=tyre_file, sound="rotary", tyre_pitch=0.9)
+    if recorded:  # installed by the user: its credit goes in the licence file with the film
+        ctx.state.models_used["asset:tyre-recording"] = {"model": recorded[0].name, "license": {
+            "class": "permissive", "spdx": "CC0-1.0", "engine": f"Tyre recording supplied by the user: {recorded[0].name}"}}
+    mix = car * CAR_LEVEL
+    if spec.get("duel"):
+        from services.audio.engine_sound import popup_clack
+
+        popup_clack(mix, plan.film_off, plan.film_on)
+    if with_music:
+        loose = next((f.t for f in plan.frames if f.drift > 0.35), 2.5)
+        corners = plan.road.corners
+        last = next((f.t for f in plan.frames if corners and f.s > corners[-1].s0), None)
+        if spec.get("duel"):  # the score drops out when the lights do, and lands with them
+            music = track(spec["duration_s"], loose, None, spec["seed"], hit_at=plan.film_on, hush=(plan.film_off, plan.film_on))
+        else:
+            music = track(spec["duration_s"], loose, last, spec["seed"])
+        size = min(len(mix), len(music))
+        mix = mix[:size] + music[:size] * MUSIC_LEVEL
+    mix = np.tanh(mix * 1.1)
+    path = write_stereo(audio_dir / "soundtrack.wav", mix)
+    ctx.asset("music", path, "orchestrator", ver)
+    ctx.state.audio = {"engine": None, "voice": False, "music": with_music, "music_path": str(path), "dir": str(audio_dir), "sfx": True,
+                       "master": True}
 
 
 async def plan_vehicle(ctx: StageContext) -> None:
@@ -87,6 +134,9 @@ async def plan_vehicle(ctx: StageContext) -> None:
     audio_dir = ctx.dir / "audio" / f"v{ver}"
     audio_dir.mkdir(parents=True, exist_ok=True)
     plan = await asyncio.to_thread(_plan, spec, 24)
+    if spec.get("physics"):
+        await asyncio.to_thread(_soundtrack_from_physics, ctx, spec, plan, audio_dir, ver, b.get("music", True))
+        return
     sfx = await asyncio.to_thread(drive_sfx, plan.frames, 24, spec["seed"])
     track = sfx
     if b.get("music", True):

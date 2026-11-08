@@ -1,0 +1,152 @@
+{
+ "ambience": "snow_hill",
+ "floor": {
+  "pattern": "snow",
+  "color": "#94ABCB"
+ },
+ "items": [
+  {
+   "kit": "mountains",
+   "opts": {
+    "y": 34.0,
+    "n": 8
+   }
+  },
+  {
+   "kit": "hills",
+   "opts": {
+    "y": 15.0,
+    "colors": [
+     "#EAF3FF",
+     "#F7FBFF",
+     "#DDEBFB"
+    ]
+   }
+  },
+  {
+   "kit": "clouds"
+  },
+  {
+   "kit": "pine",
+   "at": [
+    -2.6,
+    3.0
+   ],
+   "scale": 1.7,
+   "opts": {
+    "snow": true
+   }
+  },
+  {
+   "kit": "pine",
+   "at": [
+    2.9,
+    3.4
+   ],
+   "scale": 2.0,
+   "opts": {
+    "snow": true,
+    "color": "#1B7A43"
+   }
+  },
+  {
+   "kit": "pine",
+   "at": [
+    -5.1,
+    3.6
+   ],
+   "scale": 2.2,
+   "opts": {
+    "snow": true
+   }
+  },
+  {
+   "kit": "pine",
+   "at": [
+    5.6,
+    3.1
+   ],
+   "scale": 1.9,
+   "opts": {
+    "snow": true,
+    "color": "#2A9D57"
+   }
+  },
+  {
+   "kit": "pine",
+   "at": [
+    0.3,
+    6.5
+   ],
+   "scale": 2.6,
+   "opts": {
+    "snow": true,
+    "color": "#177040"
+   }
+  },
+  {
+   "kit": "snowman",
+   "at": [
+    -1.45,
+    1.85
+   ],
+   "scale": 1.25
+  },
+  {
+   "kit": "tent",
+   "at": [
+    2.3,
+    2.3
+   ],
+   "scale": 0.95,
+   "opts": {
+    "color": "#EF4444"
+   }
+  },
+  {
+   "kit": "fence",
+   "at": [
+    -3.8,
+    1.2
+   ],
+   "opts": {
+    "n": 6,
+    "color": "#B98A55"
+   }
+  },
+  {
+   "shape": "ball",
+   "size": 0.34,
+   "at": [
+    0.95,
+    1.5
+   ],
+   "color": "#FFFFFF",
+   "finish": "cloth"
+  },
+  {
+   "shape": "ball",
+   "size": 0.2,
+   "at": [
+    1.35,
+    1.25
+   ],
+   "color": "#FFFFFF",
+   "finish": "cloth"
+  },
+  {
+   "shape": "rounded",
+   "size": [
+    1.4,
+    0.65,
+    0.3
+   ],
+   "at": [
+    -0.5,
+    1.0
+   ],
+   "color": "#F7FBFF",
+   "finish": "cloth"
+  }
+ ]
+}

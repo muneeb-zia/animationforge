@@ -21,3 +21,8 @@ assets/inbox/*
 
 # machine-specific (scripts/write_mcp_json.py)
 .mcp.json
+
+# generated songs and third-party song tool (tools/music/make_song.py fetches and makes them)
+tools/music/ace-step/
+tools/music/takes/
+tools/music/.cache/

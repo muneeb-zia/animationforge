@@ -35,6 +35,7 @@ class PartMesh:
 
     def __init__(self) -> None:
         self.bm = bmesh.new()
+        self.limb_seg = 20  # segments of a capsule; close-ups of toy limbs want more
         self.deform = self.bm.verts.layers.deform.verify()
         self.materials: list[bpy.types.Material] = []
         self.groups: list[str] = []
@@ -90,9 +91,10 @@ class PartMesh:
         """Limb segment: a cylinder between two joints with spheres capping (and hiding) both joints."""
         m, length = align_z(p0, p1)
         r_end = radius if r_end is None else r_end
-        self.cylinder(radius, r_end, length, m, mat, bone, seg=20)
-        self.sphere(radius, Matrix.Translation(Vector(p0)), mat, bone, seg=20, rings=10)
-        self.sphere(r_end, Matrix.Translation(Vector(p1)), mat, bone, seg=20, rings=10)
+        seg = self.limb_seg
+        self.cylinder(radius, r_end, length, m, mat, bone, seg=seg)
+        self.sphere(radius, Matrix.Translation(Vector(p0)), mat, bone, seg=seg, rings=seg // 2)
+        self.sphere(r_end, Matrix.Translation(Vector(p1)), mat, bone, seg=seg, rings=seg // 2)
 
     def torus(self, major: float, minor: float, m: Matrix, mat, bone: str | None = None, seg: int = 32,
               ring: int = 12) -> list:
@@ -129,6 +131,70 @@ class PartMesh:
         faces = list({f for v in kept for f in v.link_faces})
         bmesh.ops.solidify(self.bm, geom=faces, thickness=0.014)  # copies keep material + bone weight
         return kept
+
+    def superellipsoid(self, radii, e: float, m: Matrix, mat, bone: str | None = None, cuts: int = 12,
+                       smooth: bool = True) -> list:
+        """A rounded box (*e* = 1 a plain ellipsoid, smaller = squarer): a cube grid pushed out onto the surface, so
+        there are no poles and the mesh is even, which a painted face needs. The toy characters are built of these.
+
+        The grid is made vertex by vertex: ``bmesh.ops.subdivide_edges`` invalidates the wrappers of earlier parts, so
+        ``_finish`` would mistake them for new and move them all."""
+        before = set(self.bm.verts)
+        n = cuts + 1
+        p = 2.0 / e
+        rx, ry, rz = radii
+        grid: dict[tuple[int, int, int], object] = {}
+
+        def vert(i: int, j: int, k: int):
+            key = (i, j, k)
+            if key not in grid:
+                d = Vector((2 * i / n - 1, 2 * j / n - 1, 2 * k / n - 1)).normalized()
+                t = (abs(d.x / rx) ** p + abs(d.y / ry) ** p + abs(d.z / rz) ** p) ** (-1.0 / p)
+                grid[key] = self.bm.verts.new(m @ (d * t))
+            return grid[key]
+
+        for a in range(n):
+            for b in range(n):
+                self.bm.faces.new((vert(a, b, n), vert(a + 1, b, n), vert(a + 1, b + 1, n), vert(a, b + 1, n)))  # +z
+                self.bm.faces.new((vert(a, b + 1, 0), vert(a + 1, b + 1, 0), vert(a + 1, b, 0), vert(a, b, 0)))  # -z
+                self.bm.faces.new((vert(a, 0, b), vert(a + 1, 0, b), vert(a + 1, 0, b + 1), vert(a, 0, b + 1)))  # -y
+                self.bm.faces.new((vert(a, n, b + 1), vert(a + 1, n, b + 1), vert(a + 1, n, b), vert(a, n, b)))  # +y
+                self.bm.faces.new((vert(n, a, b), vert(n, a + 1, b), vert(n, a + 1, b + 1), vert(n, a, b + 1)))  # +x
+                self.bm.faces.new((vert(0, a, b + 1), vert(0, a + 1, b + 1), vert(0, a + 1, b), vert(0, a, b)))  # -x
+        return self._finish(before, mat, bone, smooth)
+
+    def cut(self, verts: list, point, normal) -> None:
+        """Slice the part made of *verts* by a plane, keeping the side *normal* points to. The new vertices and faces
+        inherit the part's material and bone weight, so nothing else needs doing or tracking."""
+        edges = list({ed for v in verts for ed in v.link_edges})
+        faces = list({f for v in verts for f in v.link_faces})
+        bmesh.ops.bisect_plane(self.bm, geom=verts + edges + faces, plane_co=Vector(point),
+                               plane_no=Vector(normal).normalized(), clear_inner=True)
+
+    def lathe(self, profile, m: Matrix, mat, bone: str | None = None, seg: int = 40) -> list:
+        """A profile of (radius, z) points turned around the Z axis, with both ends closed. Skirts, lampshades."""
+        before = set(self.bm.verts)
+        rings = [[self.bm.verts.new(m @ Vector((r * math.cos(2 * math.pi * i / seg), r * math.sin(2 * math.pi * i / seg), z)))
+                  for i in range(seg)] for r, z in profile]
+        for a, b in zip(rings, rings[1:], strict=False):
+            for i in range(seg):
+                j = (i + 1) % seg
+                self.bm.faces.new((a[i], a[j], b[j], b[i]))
+        self.bm.faces.new(rings[0])
+        self.bm.faces.new(list(reversed(rings[-1])))
+        return self._finish(before, mat, bone, True)
+
+    def prism(self, outline, depth: float, m: Matrix, mat, bone: str | None = None) -> list:
+        """A flat badge: a closed 2-D *outline* (x, z) extruded along Y by *depth* (stars, hearts, patches)."""
+        before = set(self.bm.verts)
+        front = [self.bm.verts.new(m @ Vector((x, -depth / 2, z))) for x, z in outline]
+        back = [self.bm.verts.new(m @ Vector((x, depth / 2, z))) for x, z in outline]
+        self.bm.faces.new(front)
+        self.bm.faces.new(list(reversed(back)))
+        n = len(outline)
+        for i in range(n):
+            self.bm.faces.new((front[(i + 1) % n], front[i], back[i], back[(i + 1) % n]))
+        return self._finish(before, mat, bone, False)
 
     # ── output ─────────────────────────────────────────
 

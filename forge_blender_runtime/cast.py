@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from forge_blender_runtime import motion, rig
+from forge_blender_runtime import acting, motion, rig
 
 
 def procedural_action(actor: dict[str, Any]) -> str:
@@ -43,11 +43,22 @@ def make_actor(spec: dict[str, Any], a: dict[str, Any], *, duration: float, kind
     # handing something over needs the two to face each other squarely, not the usual cheat open to the camera
     yaw = (motion.yaw_towards(marks[cid], other) if a.get("face") == "full" and other is not None
            else motion.facing_yaw(marks[cid], other))
+    if rig.PROFILE == "toon":
+        yaw = max(-motion.TOON_MAX_YAW, min(motion.TOON_MAX_YAW, yaw))
     start = a.get("start")
+    if any("look" in b for b in (a.get("acting") or [])):  # the performance says where they look, frame by frame (``touch``)
+        gaze_pt = None
+    speaking = [(float(ln["start"]), float(ln["end"])) for ln in lines if ln["character"] == cid]
+    beats = list(a.get("acting") or [])
+    if not beats and rig.PROFILE == "toon":  # any storyboard moves like a cartoon, authored or not
+        travels = bool((a.get("motion") or {}).get("travel")) or a.get("start") is not None
+        busy = travels or bool(a.get("business")) or bool(a.get("holds"))
+        beats = acting.auto_beats(str(a.get("action", "idle")), str(a.get("emotion", "neutral")), duration, speaking,
+                                  int(ident.get("seed", 0)), busy=busy)
     return motion.Actor(
         id=cid, action=procedural_action(a), motion=a.get("motion"), mark=marks[cid],
         facing_yaw=yaw, duration=duration,
-        speaking=[(ln["start"], ln["end"]) for ln in lines if ln["character"] == cid],
+        acting=beats, speaking=speaking,
         listening=[(ln["start"], ln["end"]) for ln in lines if ln["character"] != cid],
         gaze=gaze_pt, kind=kind or ident.get("kind", "human"), seed=int(ident.get("seed", 0)),  # type: ignore[arg-type]
         scale=scales.get(cid, rig.SCALE), posture=motion.posture_for(ident),
@@ -66,4 +77,7 @@ def framing_marks(spec: dict[str, Any]) -> dict[str, tuple[float, float, float]]
     for a in spec.get("actors", []):
         if a.get("start") is not None:
             out[f"{a['character']}~start"] = tuple(a["start"])  # type: ignore[assignment]
+        for i, b in enumerate(a.get("acting") or []):  # the camera keeps a whole dash in frame
+            if b.get("to"):
+                out[f"{a['character']}~to{i}"] = (float(b["to"][0]), float(b["to"][1]), 0.0)
     return out

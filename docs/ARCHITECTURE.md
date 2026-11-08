@@ -589,6 +589,10 @@ transitions, bill of materials) and the no-Blender 2D fallback with its warning.
 GPUs/OSes (Linux Blender path is untested), `BLENDER_MAX_PARALLEL` > 2, the Quaternius kits, 9:16 and 1:1 3D films
 beyond camera-fit unit logic, `toon`/`clay` full films (frames inspected, not full runs).
 
+Kids' cartoons (November 2026): the `toon` profile keeps the toy skeleton under new toy bodies with painted faces
+(`toon`, `toonplan`, `toonface`), and adds cartoon acting (`acting`), screen-space stickers (`services/render/stickers`,
+`overlays`), a narrator with no body (`Character.offscreen`) and gentle pacing. `docs/GUIDE_KIDS_CARTOONS.md` explains it.
+
 Phase 1 (Windows, Python 3.13), 330 tests: unit, contract (real MCP server subprocesses), golden, full
 E2E through the API (failure → resume, reject → regenerate, restart recovery, **Kokoro voice through MCP,
 audio server killed mid-run → OS-voice fallback → run completes, cache hits on a second identical run**), live

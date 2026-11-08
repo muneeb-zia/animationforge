@@ -93,8 +93,9 @@ def summary(s: dict[str, Any]) -> None:
 def review_file(path: Path, seconds: float, brief: str = "") -> tuple[dict[str, Any], list[str]]:
     from services.story.craft import review
     from services.story.schemas import coerce_storyboard
+    from services.story.series import expand_episode
 
-    raw = json.loads(path.read_text(encoding="utf-8"))
+    raw = expand_episode(json.loads(path.read_text(encoding="utf-8")))
     raw = raw.get("storyboard", raw)
     sb = coerce_storyboard(raw, duration=seconds, brief_text=brief, require_dialogue=False)
     notes = review(raw, sb, duration=seconds)
@@ -181,6 +182,7 @@ async def stills(api: Api, pid: str, shots: list[int], at: list[float]) -> None:
     ms = {m.name: m for m in load_manifests(variables={**default_variables(), "DATA_DIR": str(work / "data")})}
     blender, motion = ManifestProvider(ms["forge-blender"]), ManifestProvider(ms["forge-motion"])
     images: list[Path] = []
+    size = [360, 640] if (s.get("brief") or {}).get("format") == "9:16" else [640, 360]
     try:
         for n in shots:
             planned = await motion.invoke("motion.plan", {"shot3d": specs[n - 1]})
@@ -192,7 +194,7 @@ async def stills(api: Api, pid: str, shots: list[int], at: list[float]) -> None:
                 img = work / "data" / "projects" / "p" / f"shot{n}_{f}.png"
                 img.parent.mkdir(parents=True, exist_ok=True)
                 await blender.invoke("shot.still", {"shot3d": spec, "t_local": round(spec["duration_s"] * f, 2),
-                                                    "out_path": str(img), "resolution": [640, 360]})
+                                                    "out_path": str(img), "resolution": size})
                 images.append(img)
     finally:
         await blender.aclose()
@@ -255,7 +257,9 @@ def main() -> None:
             raise SystemExit(f"not at the story gate (gate: {s.get('awaiting')})")
         b = s.get("brief") or {}
         review_file(a.file, float(b.get("duration_seconds") or 30), str(b.get("brief") or ""))
-        raw = json.loads(a.file.read_text(encoding="utf-8"))
+        from services.story.series import expand_episode
+
+        raw = expand_episode(json.loads(a.file.read_text(encoding="utf-8")))
         r = api.c.put(f"{api.base}/{a.pid}/storyboard", json=raw.get("storyboard", raw))
         if r.status_code >= 400:
             raise SystemExit(f"storyboard rejected: {r.status_code} {r.text[:400]}")

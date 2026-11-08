@@ -69,9 +69,11 @@
           "secondary": "#2B2D42"
         },
         "description": "The hero of the story: A cheerful barista robot saves a busy morning with fast coffee",
+        "design": {},
         "id": "hero",
         "kind": "robot",
         "name": "Robo",
+        "offscreen": false,
         "personality": "cheerful, determined",
         "role": "protagonist",
         "voice": "neutral"
@@ -87,9 +89,11 @@
           "secondary": "#111111"
         },
         "description": "A friendly companion who needs help.",
+        "design": {},
         "id": "friend",
         "kind": "human",
         "name": "Mia",
+        "offscreen": false,
         "personality": "curious, warm",
         "role": "supporting",
         "voice": "female"
@@ -102,6 +106,8 @@
     },
     "scenes": [
       {
+        "ambience": "",
+        "auto_props": true,
         "description": "A cheerful barista robot saves a busy morning with fast coffee",
         "environment": "cafe",
         "id": "main",
@@ -112,21 +118,28 @@
           "coffee",
           "menu"
         ],
+        "set": {},
         "time_of_day": "morning"
       }
     ],
     "shots": [
       {
+        "ambience": [],
         "angle": "",
         "beat": "Introduce the hero",
         "camera": "push_in",
         "caption": "",
+        "caption_at": 0.0,
+        "caption_dur": 0.0,
         "characters": [
           {
+            "acting": [],
             "action": "walk_in",
             "business": "",
             "character_id": "hero",
             "emotion": "happy",
+            "look": "",
+            "mark": [],
             "object": "",
             "position": "center",
             "to": ""
@@ -134,39 +147,55 @@
         ],
         "dialogue": [
           {
+            "at": null,
             "character_id": "hero",
+            "emotion": "",
             "text": "Hi there! Let me show you something great."
           }
         ],
         "duration": 4.13,
+        "fx": [],
+        "gags": [],
         "holding": {},
         "id": "shot_1",
+        "music": {},
         "one_take": false,
         "scene_id": "main",
+        "setups": [],
         "sfx": [],
         "shot": "",
-        "subject": ""
+        "subject": "",
+        "weather": ""
       },
       {
+        "ambience": [],
         "angle": "",
         "beat": "The challenge",
         "camera": "pan_right",
         "caption": "",
+        "caption_at": 0.0,
+        "caption_dur": 0.0,
         "characters": [
           {
+            "acting": [],
             "action": "think",
             "business": "",
             "character_id": "friend",
             "emotion": "surprised",
+            "look": "",
+            "mark": [],
             "object": "",
             "position": "left",
             "to": ""
           },
           {
+            "acting": [],
             "action": "talk",
             "business": "",
             "character_id": "hero",
             "emotion": "excited",
+            "look": "",
+            "mark": [],
             "object": "",
             "position": "right",
             "to": ""
@@ -174,43 +203,61 @@
         ],
         "dialogue": [
           {
+            "at": null,
             "character_id": "friend",
+            "emotion": "",
             "text": "Oh no, there is so much to do today!"
           },
           {
+            "at": null,
             "character_id": "hero",
+            "emotion": "",
             "text": "Don't worry. I've got this!"
           }
         ],
         "duration": 6.88,
+        "fx": [],
+        "gags": [],
         "holding": {},
         "id": "shot_2",
+        "music": {},
         "one_take": false,
         "scene_id": "main",
+        "setups": [],
         "sfx": [],
         "shot": "",
-        "subject": ""
+        "subject": "",
+        "weather": ""
       },
       {
+        "ambience": [],
         "angle": "",
         "beat": "Resolution",
         "camera": "pull_out",
         "caption": "",
+        "caption_at": 0.0,
+        "caption_dur": 0.0,
         "characters": [
           {
+            "acting": [],
             "action": "celebrate",
             "business": "",
             "character_id": "hero",
             "emotion": "excited",
+            "look": "",
+            "mark": [],
             "object": "",
             "position": "left",
             "to": ""
           },
           {
+            "acting": [],
             "action": "wave",
             "business": "",
             "character_id": "friend",
             "emotion": "happy",
+            "look": "",
+            "mark": [],
             "object": "",
             "position": "right",
             "to": ""
@@ -218,22 +265,30 @@
         ],
         "dialogue": [
           {
+            "at": null,
             "character_id": "friend",
+            "emotion": "",
             "text": "You did it. Thank you so much!"
           }
         ],
         "duration": 3.99,
+        "fx": [],
+        "gags": [],
         "holding": {},
         "id": "shot_3",
+        "music": {},
         "one_take": false,
         "scene_id": "main",
+        "setups": [],
         "sfx": [],
         "shot": "",
-        "subject": ""
+        "subject": "",
+        "weather": ""
       }
     ],
     "style_guide": {
       "mood": "warm",
+      "pace": "",
       "palette": [
         "#FF7A00",
         "#111111"

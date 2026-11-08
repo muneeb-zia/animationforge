@@ -23,15 +23,21 @@ class VehicleOptions(BaseModel):
     model_config = {"extra": "forbid"}
 
     body: Literal["hatchback", "coupe", "sedan", "suv"] | None = None
+    car_model: str | None = Field(default=None, pattern=r"^[a-z0-9][a-z0-9_\-]*$", max_length=64)  # under assets_library/cars/
     color: str | None = Field(default=None, pattern=r"^#[0-9A-Fa-f]{6}$")
     time_of_day: Literal["morning", "day", "evening", "night"] | None = None
-    location: Literal["mountain", "city", "desert", "snow", "coast"] | None = None
+    location: Literal["mountain", "touge", "city", "desert", "snow", "coast"] | None = None
     mode: Literal["cruise", "drift", "race"] | None = None
-    camera: Literal["cinematic", "roadside", "chase", "side_track", "rear_low", "front_low", "aerial"] | None = None
-    corners: int | None = Field(default=None, ge=0, le=4)
+    camera: Literal["cinematic", "touge", "road_level", "roadside", "chase", "side_track", "rear_low", "front_low", "aerial"] | None = None
+    corners: int | None = Field(default=None, ge=0, le=6)
     hairpin: bool | None = None
     drift_angle_deg: float | None = Field(default=None, ge=10, le=55)
     spoiler: bool | None = None
+    slowmo: bool | None = None
+    physics: bool | None = None
+    duel: bool | None = None
+    rival_model: str | None = Field(default=None, pattern=r"^[a-z0-9][a-z0-9_\-]*$", max_length=64)
+    seed: int | None = Field(default=None, ge=0, le=999_999)
 
 
 class ProjectCreate(BaseModel):

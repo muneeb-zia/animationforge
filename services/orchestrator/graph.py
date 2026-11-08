@@ -260,6 +260,8 @@ async def generate_characters(ctx: StageContext) -> None:
     chars: list[dict[str, Any]] = []
     ai_available = True  # once an engine says "not here", stop asking for the remaining characters
     for c in ctx.state.story["characters"]:
+        if c.get("offscreen"):  # a voice with no body: nothing to design
+            continue
         variants = [make_identity(c, v).to_dict() for v in range(3)]
         base = ctx.dir / "characters" / c["id"]
         out = base / f"concepts_v{ver}.png"
@@ -376,9 +378,60 @@ def _voice_slots(characters: list[dict[str, Any]]) -> dict[str, int]:
     return slots
 
 
+def _line_delivery(story: dict[str, Any], key: str) -> dict[str, Any]:
+    """How line *key* (``<shot>_<i>``) is said: its own emotion, else what its speaker feels at that moment."""
+    from services.audio.delivery import args_for, feeling_of
+
+    shot_id, _, index = key.rpartition("_")
+    shot = next((sh for sh in story.get("shots") or [] if sh.get("id") == shot_id), None)
+    if shot is None or not index.isdigit() or int(index) >= len(shot.get("dialogue") or []):
+        return {}
+    line = shot["dialogue"][int(index)]
+    offscreen = {c["id"] for c in story.get("characters") or [] if c.get("offscreen")}
+    at = float(line.get("at") or 0.0)
+    return {**args_for(feeling_of(line, shot, offscreen=line.get("character_id") in offscreen, t=at)),
+            "character": str(line.get("character_id") or "")}
+
+
+async def _best_take(ctx: StageContext, args: dict[str, Any], text: str, out: Path, only: list[str] | None) -> dict[str, Any]:
+    """Record a line; if the acting voice added or lost words, record it again and keep the best. Same seeds, same film."""
+    from services.audio import takes
+
+    best: tuple[float, bytes, dict[str, Any]] | None = None
+    for take in range(takes.MAX_TAKES):
+        res = await ctx.invoke("voice.synthesize", {**args, "seed": 7 + take * 11}, only=only)
+        if res.get("engine") != "chatterbox" or not takes.judged(text):
+            return res
+        heard = await asyncio.to_thread(takes.listen, out)
+        if heard is None:
+            return res
+        grade = takes.score(text, heard)
+        if best is None or grade > best[0]:
+            best = (grade, out.read_bytes(), res)
+        if grade >= takes.GOOD:
+            break
+    assert best is not None
+    out.write_bytes(best[1])
+    return best[2]
+
+
+def pitch_shift(path: Path, semitones: float) -> None:
+    """Raise a voice clip in place, keeping its length, so the lip-sync and the timing stay valid."""
+    import subprocess
+
+    import imageio_ffmpeg
+
+    ratio = 2 ** (semitones / 12)
+    tmp = path.with_name(path.stem + ".pitch.wav")
+    subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-loglevel", "error", "-y", "-i", str(path), "-af",
+                    f"asetrate=44100*{ratio:.5f},aresample=44100,atempo={1 / ratio:.5f}", "-ar", "44100", "-ac", "1",
+                    str(tmp)], check=True)
+    tmp.replace(path)
+
+
 async def _speak_all(
     ctx: StageContext, lines: list[tuple[str, str, str]], voices: dict[str, str], slots: dict[str, int],
-    audio_dir: Path, ver: int,
+    audio_dir: Path, ver: int, pitches: dict[str, float] | None = None,
 ) -> tuple[dict[str, float], dict[str, str], str | None]:
     """Synthesise every dialogue line with ONE voice engine.
 
@@ -394,11 +447,15 @@ async def _speak_all(
         engine: str | None = None
         for key, text, cid in lines:
             out = audio_dir / f"{key}.wav"
-            res = await ctx.invoke("voice.synthesize", {
-                "text": text, "voice": voices.get(cid, "neutral"), "out_path": str(out),
-                "speaker": cid, "slot": slots.get(cid, 0)}, only=only)
+            acting = _line_delivery(ctx.state.story, key)
+            speed = acting.pop("speed", 1.0)
+            args = {"text": text, "voice": voices.get(cid, "neutral"), "out_path": str(out), "speaker": cid,
+                    "slot": slots.get(cid, 0), "post_speed": speed, **acting}
+            res = await _best_take(ctx, args, text, out, only)
             durations[key] = float(res["duration"])
             clips[key] = str(out)
+            if (pitches or {}).get(cid) and res.get("engine") != "chatterbox":  # a child's or a pet's voice: higher, same length
+                await asyncio.to_thread(pitch_shift, out, float((pitches or {})[cid]))
             engine = res.get("engine")
             providers.append(res["_provider"])
             records.append((out, res["_provider"], key))
@@ -444,8 +501,9 @@ async def plan_shots(ctx: StageContext) -> None:
     b = ctx.state.brief
     audio_dir = ctx.dir / "audio" / f"v{ver}"
     audio_dir.mkdir(parents=True, exist_ok=True)
-    voices = {c["id"]: voice_class(c) for c in ctx.state.story["characters"]}
+    voices = {c["id"]: (c.get("design") or {}).get("voice_id") or voice_class(c) for c in ctx.state.story["characters"]}
     slots = _voice_slots(ctx.state.story["characters"])
+    pitches = {c["id"]: float((c.get("design") or {}).get("pitch") or 0.0) for c in ctx.state.story["characters"]}
 
     durations: dict[str, float] = {}
     clips: dict[str, str] = {}
@@ -455,7 +513,7 @@ async def plan_shots(ctx: StageContext) -> None:
         lines = [(f"{sh['id']}_{i}", line["text"], line["character_id"])
                  for sh in ctx.state.story["shots"] for i, line in enumerate(sh["dialogue"])]
         try:
-            durations, clips, engine = await _speak_all(ctx, lines, voices, slots, audio_dir, ver)
+            durations, clips, engine = await _speak_all(ctx, lines, voices, slots, audio_dir, ver, pitches)
             texts = {key: text for key, text, _ in lines}
         except Exception as exc:
             ctx.state.warnings.append(f"Voice-over unavailable ({exc}); continuing without speech.")
@@ -530,7 +588,7 @@ def _compile_3d(ctx: StageContext, tl: dict[str, Any], ver: int) -> None:
         from services.ir.shorts import qc_shorts
 
         sb = Storyboard.model_validate(ctx.state.story)
-        rep = qc_shorts(ir, sb.shots, _statures(sb))
+        rep = qc_shorts(ir, sb.shots, _statures(sb), pace=sb.style_guide.pace)
         ctx.state.render = {**(ctx.state.render or {}), "shorts": {"cuts": rep.cuts, "mean_cut_s": rep.mean_cut,
                                                                    "findings": rep.findings}}
         for f in rep.findings[:5]:
@@ -829,19 +887,30 @@ def _shorts(ctx: StageContext) -> bool:
 
 
 def _caption_beats(tl: dict[str, Any]) -> list[dict[str, Any]]:
-    return [{"text": sh["caption"], "start": round(float(sh["start"]) + 0.08, 3),
-             "end": round(float(sh["start"]) + float(sh["duration"]) - 0.02, 3)}
-            for sh in tl["shots"] if str(sh.get("caption") or "").strip()]
+    beats = []
+    for sh in tl["shots"]:
+        if not str(sh.get("caption") or "").strip():
+            continue
+        start, last = float(sh["start"]), float(sh["start"]) + float(sh["duration"]) - 0.02
+        t0 = start + max(0.08, float(sh.get("caption_at") or 0.0))
+        t1 = min(last, t0 + float(sh["caption_dur"])) if sh.get("caption_dur") else last
+        beats.append({"text": sh["caption"], "start": round(t0, 3), "end": round(t1, 3)})
+    return beats
 
 
 async def _burn_captions(ctx: StageContext, tl: dict[str, Any], video: Path) -> None:
     """Shorts: burn the storyboard's captions into *video* (in place). Best effort: a failure keeps the film."""
     beats = _caption_beats(tl)
-    if not (_shorts(ctx) and beats and video.exists()):
+    if not (_shorts(ctx) and (beats or any(sh.get("fx") for sh in tl["shots"])) and video.exists()):
         return
     tmp = video.with_name(video.stem + ".captions.mp4")
     try:
-        await ctx.invoke("captions.burn", {"video": str(video), "captions": beats, "out_path": str(tmp)})
+        from services.render.overlays import overlays_for
+
+        w, h = _final_dims(ctx)
+        overlays = await asyncio.to_thread(overlays_for, tl["shots"], width=w, height=h)
+        await ctx.invoke("captions.burn", {"video": str(video), "captions": beats, "out_path": str(tmp),
+                                           "overlays": overlays})
         tmp.replace(video)
     except Exception as exc:
         ctx.state.warnings.append(f"Captions could not be burned in ({str(exc)[:120]}); the film has none.")
@@ -859,19 +928,36 @@ def _asset_license(asset_id: str) -> dict[str, Any] | None:
 
 
 async def _mix(ctx: StageContext, tl: dict[str, Any], out: Path) -> str:
+    if ctx.state.audio.get("master"):  # already a finished stereo mix (a vehicle shot): it only needs its loudness set
+        res = await ctx.invoke("audio.master", {"in_path": ctx.state.audio["music_path"], "out_path": str(out)})
+        return str(res["_provider"])
     clips = [{"path": ln["audio"], "start": sh["start"] + ln["start"]}
              for sh in tl["shots"] for ln in sh["lines"] if ln.get("audio")]
     if _shorts(ctx):
+        from services.audio import ambience as amb
         from services.audio.shorts_audio import cues_for
 
+        story = ctx.state.story
+        scenes = story.get("scenes") or []
+        places = {str(s.get("id")): amb.place_of(s) for s in scenes}
+        offscreen = {c["id"] for c in story.get("characters") or [] if c.get("offscreen")}
+        clips = [{"path": ln["audio"], "start": sh["start"] + ln["start"],
+                  "room": "" if ln.get("character_id") in offscreen else places.get(str(sh.get("scene_id")), "")}
+                 for sh in tl["shots"] for ln in sh["lines"] if ln.get("audio")]
+        mood = (tl.get("music") or {}).get("mood", "playful")
         res = await ctx.invoke("audio.mix_shorts", {
             "out_path": str(out), "duration": tl["duration"], "voice_clips": clips,
-            "music_mood": (tl.get("music") or {}).get("mood", "playful"),
-            "cues": cues_for(tl["shots"], _caption_beats(tl)), "seed": len(tl["shots"])})
-        music = res.get("music") or (res.get("outputs") or {}).get("music") or {}
-        lic = _asset_license(music.get("asset", "")) if music else None
-        if lic:  # CC-BY tracks need their credit: it goes into LICENSES.json with the film
-            ctx.state.models_used[f"asset:{music['asset']}"] = {"model": music["asset"], "license": lic}
+            "music_mood": mood,
+            "cues": cues_for(tl["shots"], _caption_beats(tl),
+                             gentle=(story.get("style_guide") or {}).get("pace") == "gentle",
+                             surfaces={k: amb.surface_of(v) for k, v in places.items()}),
+            "ambience": amb.segments_for(tl["shots"], scenes),
+            "music_plan": amb.music_segments(tl["shots"], mood),
+            "seed": len(tl["shots"])})
+        for asset in res.get("assets") or (res.get("outputs") or {}).get("assets") or []:
+            lic = _asset_license(asset)
+            if lic:  # CC-BY tracks need their credit: it goes into LICENSES.json with the film
+                ctx.state.models_used[f"asset:{asset}"] = {"model": asset, "license": lic}
         return str(res["_provider"])
     res = await ctx.invoke("audio.mix", {
         "out_path": str(out), "duration": tl["duration"],

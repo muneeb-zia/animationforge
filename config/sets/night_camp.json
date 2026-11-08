@@ -1,0 +1,166 @@
+{
+ "ambience": "garden",
+ "floor": {
+  "pattern": "plain",
+  "color": "#3F7350"
+ },
+ "items": [
+  {
+   "kit": "stars",
+   "opts": {
+    "y": 30.0,
+    "n": 150
+   }
+  },
+  {
+   "kit": "moon",
+   "at": [
+    3.2,
+    26.0
+   ],
+   "opts": {
+    "z": 13.0,
+    "size": 2.2
+   }
+  },
+  {
+   "kit": "hills",
+   "opts": {
+    "y": 18.0,
+    "colors": [
+     "#23405E",
+     "#1E3A56",
+     "#2B4A68"
+    ]
+   }
+  },
+  {
+   "kit": "campfire",
+   "at": [
+    0.0,
+    0.85
+   ],
+   "opts": {
+    "power": 130.0
+   }
+  },
+  {
+   "kit": "tent",
+   "at": [
+    -2.05,
+    2.2
+   ],
+   "scale": 1.1,
+   "opts": {
+    "color": "#F97316"
+   }
+  },
+  {
+   "kit": "tent",
+   "at": [
+    2.4,
+    2.6
+   ],
+   "scale": 1.0,
+   "opts": {
+    "color": "#22C55E"
+   }
+  },
+  {
+   "kit": "pine",
+   "at": [
+    -4.1,
+    3.3
+   ],
+   "scale": 2.0,
+   "opts": {
+    "color": "#14532D"
+   }
+  },
+  {
+   "kit": "pine",
+   "at": [
+    4.5,
+    3.6
+   ],
+   "scale": 2.2,
+   "opts": {
+    "color": "#14532D"
+   }
+  },
+  {
+   "kit": "pine",
+   "at": [
+    0.5,
+    5.8
+   ],
+   "scale": 2.5,
+   "opts": {
+    "color": "#124827"
+   }
+  },
+  {
+   "kit": "pine",
+   "at": [
+    -1.2,
+    6.8
+   ],
+   "scale": 2.2,
+   "opts": {
+    "color": "#14532D"
+   }
+  },
+  {
+   "kit": "rock",
+   "at": [
+    1.3,
+    1.65
+   ],
+   "scale": 0.7
+  },
+  {
+   "kit": "lantern",
+   "at": [
+    -1.3,
+    1.9
+   ],
+   "opts": {
+    "z": 1.5,
+    "color": "#FFD27A"
+   }
+  },
+  {
+   "kit": "lantern",
+   "at": [
+    1.6,
+    2.3
+   ],
+   "opts": {
+    "z": 1.8,
+    "color": "#FBCFE8"
+   }
+  },
+  {
+   "kit": "lantern",
+   "at": [
+    0.2,
+    2.8
+   ],
+   "opts": {
+    "z": 2.2,
+    "color": "#A7F3D0"
+   }
+  },
+  {
+   "kit": "flowers",
+   "at": [
+    -1.8,
+    0.3
+   ],
+   "opts": {
+    "spread": 1.2,
+    "n": 10
+   }
+  }
+ ]
+}

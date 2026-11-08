@@ -82,9 +82,13 @@ class Identity:
     age: str = "adult"        # child | teen | adult | elder (services.story.people)
     build: str = "average"    # slim | average | heavy
     gender: str = "neutral"   # male | female | neutral
+    design: dict[str, Any] = field(default_factory=dict)  # toy characters (forge_blender_runtime.toonplan)
 
     def to_dict(self) -> dict[str, Any]:
-        return self.__dict__.copy()
+        d = self.__dict__.copy()
+        if not d["design"]:  # absent when unused: older identities and their render cache keys stay as they were
+            d.pop("design")
+        return d
 
 
 def make_identity(char: dict[str, Any], variant: int = 0) -> Identity:
@@ -136,6 +140,7 @@ def make_identity(char: dict[str, Any], variant: int = 0) -> Identity:
         age=age,
         build=plan["build"],
         gender=gender,
+        design=dict(char.get("design") or {}),
     )
 
 

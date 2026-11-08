@@ -1,4 +1,4 @@
-# forge-audio — neural speech (Kokoro), lip-sync (Rhubarb), procedural music, EBU R128 mixing.
+# forge-audio — neural speech (Chatterbox acting voices, Kokoro), lip-sync (Rhubarb), procedural music, EBU R128 mixing.
 # Outranks the in-process `local_audio` provider for the same capabilities; the router falls back to it
 # (OS voice + the MVP mixer) if this server is missing, crashed or timing out.
 name: forge-audio
@@ -21,7 +21,7 @@ scores: {quality: 0.85, speed: 0.7, reliability: 0.9, consistency: 1.0}
 capabilities:
   voice.synthesize:
     tool: synthesize
-    timeout_s: 120
+    timeout_s: 420             # the acting voice loads a large model for its first line
     progress: true
     cacheable: true
     path_args: [out_path]
@@ -45,6 +45,11 @@ capabilities:
     timeout_s: 300
     progress: true
     path_args: [out_path, "voice_clips.*.path"]
+    output_args: [out_path]
+  audio.master:
+    tool: master
+    timeout_s: 120
+    path_args: [in_path, out_path]
     output_args: [out_path]
   audio.mix:
     tool: mix

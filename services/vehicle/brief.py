@@ -13,7 +13,7 @@ import re
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
-MIN_SECONDS, MAX_SECONDS = 3.0, 20.0
+MIN_SECONDS, MAX_SECONDS = 3.0, 90.0
 
 # word -> body type. Model names stand for the *shape* the user means.
 BODIES: dict[str, tuple[str, ...]] = {
@@ -74,6 +74,7 @@ NUMBER_WORDS = {"one": 1, "single": 1, "two": 2, "three": 3, "four": 4}
 @dataclass
 class VehicleBrief:
     body: str = "hatchback"
+    car_model: str | None = None   # a model the user installed under assets_library/cars/<name>/
     color: str = "#F2F2F0"
     stripe: str | None = None
     spoiler: bool = False
@@ -86,6 +87,9 @@ class VehicleBrief:
     corners: int = 2
     hairpin: bool = False
     slowmo: bool = True
+    physics: bool = False
+    duel: bool = False
+    rival_model: str | None = None
     drift_angle_deg: float = 34.0
     seed: int = 0
     title: str = "Mountain drift"
@@ -100,6 +104,14 @@ class VehicleBrief:
         d.pop("found")
         if d["stripe"] is None:
             d.pop("stripe")
+        if d["car_model"] is None:
+            d.pop("car_model")
+        if not d["physics"]:
+            d.pop("physics")
+        if not d["duel"]:
+            d.pop("duel")
+        if d["rival_model"] is None:
+            d.pop("rival_model")
         if d["location"] == "mountain":  # the original location: absent, so earlier shots keep their cache keys
             d.pop("location")
         return d

@@ -8,6 +8,7 @@ NOTE: no ``from __future__ import annotations`` here — the MCP SDK inspects re
 import json
 import os
 import subprocess
+import tempfile
 import time
 from functools import cache
 from pathlib import Path
@@ -76,16 +77,19 @@ FONT = "fonts/LuckiestGuy-Regular.ttf"  # Apache-2.0 (config/assets.yaml: font-l
 
 @app.tool()
 @guard
-async def burn_captions(video: str, captions: list[dict[str, Any]], out_path: str, crf: int = 18) -> dict[str, Any]:
+async def burn_captions(video: str, captions: list[dict[str, Any]], out_path: str, crf: int = 18,
+                        overlays: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     """Burn kinetic captions into a film: big bold upper-case words in the top third that pop in (scale overshoot)
     and fade out with their beat — how a Short tells its story. ``captions``: ``[{"text", "start", "end"}]`` in
-    seconds. The audio is copied unchanged."""
+    seconds. ``overlays``: stickers, words and confetti (``services.render.stickers``). The audio is copied unchanged."""
     from services.render.kinetic_captions import burn
 
     v = safe_path(video, must_exist=True, argument="video")
     out = safe_path(out_path, argument="out_path")
-    if not captions or len(captions) > 200:
-        raise invalid("captions must contain between 1 and 200 entries")
+    if len(captions) > 200 or (not captions and not overlays):
+        raise invalid("captions must contain at most 200 entries, and there must be something to burn")
+    if overlays and len(overlays) > 200:
+        raise invalid("overlays must contain at most 200 entries")
     clean = []
     for i, c in enumerate(captions):
         try:
@@ -109,7 +113,8 @@ async def burn_captions(video: str, captions: list[dict[str, Any]], out_path: st
     out.parent.mkdir(parents=True, exist_ok=True)
     t0 = time.perf_counter()
     info = await anyio.to_thread.run_sync(
-        lambda: burn(v, out, clean, font, ffmpeg=ffmpeg_exe(), width=w, height=h, fps=fps, crf=crf))
+        lambda: burn(v, out, clean, font, ffmpeg=ffmpeg_exe(), width=w, height=h, fps=fps, crf=crf,
+                     overlays=overlays or []))
     return envelope({"path": str(out)}, VERSION, {"seconds": round(time.perf_counter() - t0, 3), **info},
                     path=str(out), duration=probe_duration(str(out)))
 
@@ -227,6 +232,20 @@ async def assemble(ctx: Context, shots: list[str], out_path: str, transition: st
         assert base is not None  # guaranteed by the check above; narrows the type
         use_audio = audio is None and all(i.audio for i in infos) and joins is None
         n = len(files)
+        all_cuts = all(k == "cut" for k, _ in joins) if joins is not None else (kind == "cut" and not use_audio)
+        same = all(i.video is not None and (i.video.codec, i.video.width, i.video.height, i.video.fps)
+                   == (base.codec, base.width, base.height, base.fps) for i in infos)
+        if n > 1 and all_cuts and same:  # every frame kept: re-encoding through concat dropped one per join (seen as
+            with tempfile.TemporaryDirectory() as tmp:  # captions and voices drifting 0.3 s off the picture by the end)
+                listing = Path(tmp) / "shots.txt"
+                listing.write_text("".join("file '" + f.as_posix().replace("'", "'\\''") + "'\n" for f in files),
+                                   encoding="utf-8")
+                cmd = ["-f", "concat", "-safe", "0", "-i", str(listing)]
+                if audio:
+                    cmd += ["-i", str(audio), "-map", "0:v:0", "-map", "1:a:0", "-c:a", "aac", "-b:a", "192k", "-shortest"]
+                cmd += ["-c:v", "copy", "-movflags", "+faststart", str(out)]
+                run_ffmpeg(cmd, timeout=3600)
+            return {"duration": probe_duration(str(out)), "expected": sum(durs), "audio": bool(audio), "clips": n}
         if joins is not None:
             for i, (jk, jd) in enumerate(joins):
                 if jk != "cut" and min(durs[i], durs[i + 1]) < jd + 0.05:
