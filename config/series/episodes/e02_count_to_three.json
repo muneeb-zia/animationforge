@@ -102,7 +102,22 @@
      "tag": "boing",
      "gain": 0.45
     }
-   ]
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "wide",
+     "move": "drift"
+    },
+    {
+     "at": 2.1,
+     "size": "medium",
+     "move": "push",
+     "subject": "mimi"
+    }
+   ],
+   "caption_at": 0.2,
+   "caption_dur": 2.0
   },
   {
    "scene_id": "kitchen",
@@ -130,6 +145,22 @@
        "t": 0.15,
        "pose": null,
        "face": "yum"
+      },
+      {
+       "t": 0.15,
+       "reach": {
+        "R": {
+         "rel": [
+          -0.17,
+          -0.34,
+          1.0
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.3,
+       "speed": "snappy",
+       "look": "camera"
       }
      ]
     }
@@ -141,7 +172,16 @@
     }
    ],
    "fx": [],
-   "sfx": []
+   "sfx": [],
+   "setups": [
+    {
+     "at": 0,
+     "size": "medium",
+     "move": "push",
+     "subject": "tobi",
+     "angle": "low"
+    }
+   ]
   },
   {
    "scene_id": "kitchen",
@@ -206,7 +246,23 @@
      "tag": "thump",
      "gain": 0.6
     }
-   ]
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "medium",
+     "move": "hold",
+     "subject": "mimi"
+    },
+    {
+     "at": 0.95,
+     "size": "close_up",
+     "move": "crash",
+     "subject": "mimi"
+    }
+   ],
+   "caption_at": 2.4,
+   "caption_dur": 2.1
   },
   {
    "scene_id": "kitchen",
@@ -235,6 +291,10 @@
        "speed": "snappy"
       },
       {
+       "t": 2.3,
+       "look": "mama"
+      },
+      {
        "t": 2.4,
        "pose": "arms_crossed",
        "face": "worried"
@@ -255,6 +315,10 @@
        "pose": "open_arms",
        "face": "smile",
        "speed": "slow"
+      },
+      {
+       "t": 2.2,
+       "look": "mimi"
       }
      ]
     }
@@ -266,7 +330,20 @@
     }
    ],
    "fx": [],
-   "sfx": []
+   "sfx": [],
+   "setups": [
+    {
+     "at": 0,
+     "size": "two_shot",
+     "move": "drift"
+    },
+    {
+     "at": 2.2,
+     "size": "medium",
+     "move": "push",
+     "subject": "mama"
+    }
+   ]
   },
   {
    "scene_id": "kitchen",
@@ -292,6 +369,14 @@
        "t": 0.0,
        "pose": null,
        "face": "cross"
+      },
+      {
+       "t": 1.5,
+       "reach": {
+        "L": "chest",
+        "R": "tummy"
+       },
+       "reach_dur": 0.5
       },
       {
        "t": 1.7,
@@ -372,7 +457,29 @@
      "tag": "ding",
      "gain": 0.6
     }
-   ]
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "close_up",
+     "move": "push",
+     "subject": "mimi"
+    },
+    {
+     "at": 3.6,
+     "size": "medium",
+     "move": "drift",
+     "subject": "mimi"
+    },
+    {
+     "at": 5.5,
+     "size": "close_up",
+     "move": "push",
+     "subject": "mimi"
+    }
+   ],
+   "caption_at": 0.2,
+   "caption_dur": 6.4
   },
   {
    "scene_id": "kitchen",
@@ -399,6 +506,14 @@
        "pose": "explain",
        "face": "happy",
        "speed": "normal"
+      },
+      {
+       "t": 0.1,
+       "look": [
+        0.5,
+        -1.5,
+        1.0
+       ]
       }
      ]
     }
@@ -410,7 +525,17 @@
     }
    ],
    "fx": [],
-   "sfx": []
+   "sfx": [],
+   "setups": [
+    {
+     "at": 0,
+     "size": "medium",
+     "move": "drift",
+     "subject": "mimi"
+    }
+   ],
+   "caption_at": 1.6,
+   "caption_dur": 1.8
   },
   {
    "scene_id": "kitchen",
@@ -441,6 +566,10 @@
        "face": "embarrassed"
       },
       {
+       "t": 0.1,
+       "look": "mimi"
+      },
+      {
        "t": 2.4,
        "pose": null,
        "face": "happy"
@@ -462,10 +591,18 @@
        "face": "surprised"
       },
       {
+       "t": 0.1,
+       "look": "tobi"
+      },
+      {
        "t": 2.4,
        "pose": null,
        "face": "love",
        "speed": "snappy"
+      },
+      {
+       "t": 2.4,
+       "look": "camera"
       }
      ]
     }
@@ -486,7 +623,22 @@
      "dur": 1.8
     }
    ],
-   "sfx": []
+   "sfx": [],
+   "setups": [
+    {
+     "at": 0,
+     "size": "two_shot",
+     "move": "push"
+    },
+    {
+     "at": 2.4,
+     "size": "medium",
+     "move": "push",
+     "subject": "mimi"
+    }
+   ],
+   "caption_at": 2.6,
+   "caption_dur": 1.8
   },
   {
    "scene_id": "kitchen",
@@ -528,7 +680,7 @@
      "character_id": "mama",
      "mark": [
       0.0,
-      0.3
+      0.78
      ],
      "action": "idle",
      "emotion": "happy",
@@ -579,6 +731,11 @@
      "at": 0.2,
      "kind": "confetti",
      "dur": 5.0
+    },
+    {
+     "at": 4.2,
+     "kind": "fade",
+     "dur": 1.2
     }
    ],
    "sfx": [
@@ -592,7 +749,23 @@
      "tag": "boing",
      "gain": 0.4
     }
-   ]
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "wide",
+     "move": "drift"
+    },
+    {
+     "at": 3.0,
+     "size": "wide",
+     "move": "orbit",
+     "angle": "low",
+     "amount": 0.5
+    }
+   ],
+   "caption_at": 3.0,
+   "caption_dur": 1.3
   }
  ]
 }

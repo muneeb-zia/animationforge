@@ -1400,20 +1400,10 @@
        "face": "excited",
        "reach": {
         "L": {
-         "to": "mimi.back_low",
-         "off": [
-          0,
-          0.07,
-          0
-         ]
+         "to": "mimi.waist.L"
         },
         "R": {
-         "to": "mimi.back_low",
-         "off": [
-          0,
-          -0.07,
-          0
-         ]
+         "to": "mimi.waist.R"
         }
        },
        "reach_dur": 0.28,
@@ -1471,7 +1461,7 @@
         5.0
        ],
        "face": "excited",
-       "rise": 0.74,
+       "rise": 0.7,
        "dur": 0.5,
        "speed": "snappy",
        "reach": {
@@ -1733,22 +1723,22 @@
     {
      "at": 6.0,
      "pos": [
-      -1.45,
-      -1.6,
+      -0.75,
+      -1.75,
       0.34
      ],
      "to_pos": [
-      -1.5,
-      -1.55,
+      -0.8,
+      -1.7,
       0.3
      ],
      "aim": [
-      0.0,
+      -0.35,
       0.42,
       1.55
      ],
      "to_aim": [
-      0.0,
+      -0.35,
       0.42,
       2.9
      ],
@@ -1809,8 +1799,8 @@
     {
      "character_id": "leo",
      "mark": [
-      0.91,
-      0.13
+      0.86,
+      0.08
      ],
      "emotion": "excited",
      "acting": [
@@ -1895,8 +1885,8 @@
     {
      "character_id": "papa",
      "mark": [
-      1.03,
-      1.18
+      0.98,
+      1.12
      ],
      "emotion": "excited",
      "acting": [
@@ -2026,7 +2016,7 @@
         0,
         0
        ],
-       "scale": 0.7
+       "scale": 1.0
       }
      ],
      "faces": [
@@ -2095,6 +2085,16 @@
        "light": 1.0
       }
      ]
+    },
+    {
+     "kind": "constellation",
+     "x": -0.6,
+     "y": 26.0,
+     "z": 13.5,
+     "size": 6.2,
+     "n": 13,
+     "missing": 2,
+     "star": 0.5
     }
    ],
    "dialogue": [
@@ -3062,12 +3062,12 @@
      "at": 0.0,
      "pos": [
       -0.2,
-      -6.4,
+      -4.8,
       0.34
      ],
      "to_pos": [
       -0.25,
-      -5.2,
+      -4.0,
       0.34
      ],
      "aim": [
@@ -3108,7 +3108,7 @@
      "character_id": "mimi",
      "mark": [
       -0.1,
-      5.6
+      4.6
      ],
      "emotion": "happy",
      "acting": [
@@ -3144,7 +3144,7 @@
      "character_id": "papa",
      "mark": [
       -1.02,
-      5.7
+      4.7
      ],
      "emotion": "happy",
      "acting": [
@@ -3172,7 +3172,7 @@
      "character_id": "leo",
      "mark": [
       -2.1,
-      6.3
+      5.3
      ],
      "emotion": "happy",
      "acting": [
@@ -3192,7 +3192,7 @@
      "character_id": "nana",
      "mark": [
       -3.0,
-      6.6
+      5.6
      ],
      "emotion": "happy",
      "acting": [
@@ -3212,7 +3212,7 @@
      "character_id": "biscuit",
      "mark": [
       1.2,
-      4.7
+      3.7
      ],
      "emotion": "happy",
      "acting": [
@@ -4182,6 +4182,18 @@
      "tag": "harp_up",
      "gain": 0.2
     }
+   ],
+   "sing": [
+    {
+     "src": [
+      10.0,
+      19.6
+     ],
+     "at": 7.6,
+     "fade_in": 0.3,
+     "fade_out": 0.6,
+     "gain": 0.96
+    }
    ]
   },
   {
@@ -4883,6 +4895,18 @@
      "tag": "pip_happy",
      "gain": 0.6
     }
+   ],
+   "sing": [
+    {
+     "src": [
+      28.75,
+      34.15
+     ],
+     "at": 4.95,
+     "fade_in": 0.25,
+     "fade_out": 0.45,
+     "gain": 0.6
+    }
    ]
   },
   {
@@ -5133,7 +5157,7 @@
   },
   {
    "scene_id": "home",
-   "duration": 6.0,
+   "duration": 12.9,
    "caption": "Goodnight!",
    "caption_at": 0.9,
    "caption_dur": 3.4,
@@ -5253,7 +5277,7 @@
    ],
    "fx": [
     {
-     "at": 4.5,
+     "at": 11.4,
      "kind": "fade",
      "dur": 1.5
     }
@@ -5264,7 +5288,44 @@
      "tag": "pip_hop",
      "gain": 0.3
     }
+   ],
+   "sing": [
+    {
+     "src": [
+      38.25,
+      44.7
+     ],
+     "at": 2.25,
+     "fade_in": 0.35,
+     "fade_out": 0.4,
+     "gain": 1.4,
+     "music_back": false
+    },
+    {
+     "src": [
+      46.0,
+      49.6
+     ],
+     "at": 8.9,
+     "fade_in": 0.02,
+     "fade_out": 0.8,
+     "gain": 1.4,
+     "music_back": false,
+     "sung": false
+    }
    ]
   }
- ]
+ ],
+ "song": {
+  "file": "audio/songs/goodnight_little_star.wav",
+  "air_left": 0.35,
+  "fx_left": 0.55,
+  "asset": "song-goodnight-little-star",
+  "license": {
+   "class": "permissive",
+   "spdx": "MIT",
+   "weights_spdx": "MIT",
+   "engine": "ACE-Step 1.5 (acestep-v15-turbo, seed 16), lyrics written for this film. AI-generated: disclose when shared"
+  }
+ }
 }

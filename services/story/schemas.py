@@ -132,6 +132,7 @@ class Shot(BaseModel):
     weather: str = ""  # rain, snow, leaves, petals, fireflies, bubbles (forge_blender_runtime.gagplan)
     ambience: list[str] = Field(default_factory=list)  # extra background sound for this stretch: ["rain"]
     music: dict[str, Any] = Field(default_factory=dict)  # {"mood": "tender", "level": 0.5} from here on, for this shot
+    sing: list[dict[str, Any]] = Field(default_factory=list)  # parts of the film's song sung in this shot (services.audio.song)
 
 
 class StyleGuide(BaseModel):
@@ -151,6 +152,7 @@ class Storyboard(BaseModel):
     logline: str = ""
     style_guide: StyleGuide = Field(default_factory=StyleGuide)
     music: MusicSpec = Field(default_factory=MusicSpec)
+    song: dict[str, Any] = Field(default_factory=dict)  # the film's sung song, if it has one (services.audio.song)
     characters: list[Character]
     scenes: list[Scene]
     shots: list[Shot]
@@ -380,6 +382,7 @@ def coerce_storyboard(
                 weather=str(sh.get("weather") or "")[:16],
                 ambience=_str_list(sh.get("ambience"))[:3],
                 music=_dict(sh.get("music")),
+                sing=[p for p in _list(sh.get("sing"))[:6] if isinstance(p, dict) and p.get("src")],
             )
         )
     if not shots:
@@ -419,6 +422,7 @@ def coerce_storyboard(
             mood=_enum(music.get("mood"), ("upbeat", "calm", "dramatic", "playful", "mysterious"), "upbeat"),  # type: ignore[arg-type]
             tempo=min(max(tempo, 70), 160),
         ),
+        song=_dict(raw.get("song")),
         characters=chars,
         scenes=scenes,
         shots=shots,

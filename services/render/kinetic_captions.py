@@ -21,6 +21,9 @@ MAX_WIDTH = 0.90   # of the frame width
 FILL = (255, 255, 255, 255)
 OUTLINE = (32, 18, 54, 255)
 SHADOW = (0, 0, 0, 150)
+HIGHLIGHT = (255, 214, 64, 255)
+STRESS = (255, 92, 62, 255)
+WORDS_Y = 0.63   # where word-by-word captions sit, as a share of the frame height: above the Shorts buttons and title
 
 
 def _wrap(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont, width: int) -> list[str]:
@@ -68,6 +71,63 @@ def render_caption(text: str, frame_w: int, font_path: Path) -> Image.Image:
     return Image.alpha_composite(shadow, img)
 
 
+def phrases(words: Sequence[dict[str, Any]], most: int = 3, chars: int = 20) -> list[dict[str, Any]]:
+    """Words grouped the way a Short shows them: a few at a time, breaking after punctuation. ``words``: ``{"text", "start", "end"}``."""
+    out: list[dict[str, Any]] = []
+    now: list[dict[str, Any]] = []
+    for w in words:
+        now.append(w)
+        joined = " ".join(str(x["text"]) for x in now)
+        ends = str(w["text"]).rstrip()[-1:] in ".,?!:;"
+        if len(now) >= most or len(joined) >= chars or ends:
+            out.append({"words": now})
+            now = []
+    if now:
+        out.append({"words": now})
+    for i, ph in enumerate(out):
+        ph["start"] = float(ph["words"][0]["start"])
+        last = float(ph["words"][-1]["end"]) + 0.28
+        ph["end"] = min(last, float(out[i + 1]["words"][0]["start"])) if i + 1 < len(out) else last
+    return out
+
+
+def render_phrase(words: Sequence[str], active: int, frame_w: int, font_path: Path, stress: Sequence[bool] = ()) -> Image.Image:
+    """A phrase with the word being spoken in yellow, at most 88 % of the frame wide. ``stress``: words that stay red, the ones to remember."""
+    texts = [w.upper() for w in words]
+    probe = ImageDraw.Draw(Image.new("RGBA", (8, 8)))
+    size = int(frame_w * 0.135)
+    while True:
+        font = ImageFont.truetype(str(font_path), size)
+        total = probe.textlength(" ".join(texts), font=font)
+        if total <= frame_w * 0.88 or size <= 28:
+            break
+        size -= 3
+    stroke = max(4, size // 8)
+    space = probe.textlength(" ", font=font)
+    box = font.getbbox("".join(texts))
+    w = int(total) + 4 * stroke + 16
+    h = box[3] - box[1] + 4 * stroke + int(size * 0.3)
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    shadow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d, ds = ImageDraw.Draw(img), ImageDraw.Draw(shadow)
+    x, top = 2.0 * stroke + 4, 2 * stroke + int(size * 0.08) - box[1]
+    for i, word in enumerate(texts):
+        fill = STRESS if i < len(stress) and stress[i] else HIGHLIGHT if i == active else FILL
+        ds.text((x, top + size * 0.07), word, font=font, fill=(0, 0, 0, 190), stroke_width=stroke, stroke_fill=(0, 0, 0, 190))
+        d.text((x, top), word, font=font, fill=fill, stroke_width=stroke, stroke_fill=(10, 10, 14, 255))
+        x += probe.textlength(word, font=font) + space
+    shadow = shadow.filter(ImageFilter.GaussianBlur(radius=max(3, size // 12)))
+    return Image.alpha_composite(shadow, img)
+
+
+def _active_word(ph: dict[str, Any], t: float) -> int:
+    active = 0
+    for i, w in enumerate(ph["words"]):
+        if float(w["start"]) <= t:
+            active = i
+    return active
+
+
 def _ease_out_back(u: float) -> float:
     c1 = 1.70158
     c3 = c1 + 1
@@ -107,7 +167,7 @@ def _frames(path: Path, ffmpeg: str, w: int, h: int) -> Iterator[bytes]:
 
 def burn(video_in: Path, video_out: Path, captions: Sequence[dict[str, Any]], font_path: Path, *, ffmpeg: str,
          width: int, height: int, fps: float, crf: int = 18,
-         overlays: Sequence[dict[str, Any]] = ()) -> dict[str, Any]:
+         overlays: Sequence[dict[str, Any]] = (), words: Sequence[dict[str, Any]] = ()) -> dict[str, Any]:
     """Composite *captions* (``{"text", "start", "end"}``) and *overlays* (``stickers``) onto *video_in*; the audio is
     copied unchanged."""
     from services.render.stickers import draw_overlays
@@ -122,6 +182,8 @@ def burn(video_in: Path, video_out: Path, captions: Sequence[dict[str, Any]], fo
     assert enc.stdin is not None
     frames = 0
     cache: dict[tuple[int, int], Image.Image] = {}
+    spoken = phrases(words) if words else []
+    phrase_art: dict[tuple[int, int], Image.Image] = {}
     try:
         for i, buf in enumerate(_frames(video_in, ffmpeg, width, height)):
             t = i / fps
@@ -148,6 +210,21 @@ def burn(video_in: Path, video_out: Path, captions: Sequence[dict[str, Any]], fo
                 x = (width - piece.width) // 2
                 y = int(height * TOP + img.height / 2 - piece.height / 2)
                 frame.alpha_composite(piece, (x, max(0, y)))
+            for k, ph in enumerate(spoken):
+                if not ph["start"] <= t < ph["end"]:
+                    continue
+                if frame is None:
+                    frame = Image.frombytes("RGB", (width, height), buf).convert("RGBA")
+                key2 = (k, _active_word(ph, t))
+                if key2 not in phrase_art:
+                    phrase_art[key2] = render_phrase([str(x["text"]) for x in ph["words"]], key2[1], width, font_path, [bool(x.get("stress")) for x in ph["words"]])
+                piece = phrase_art[key2]
+                grow = min(1.0, (t - ph["start"]) / 0.09)
+                if grow < 1.0:  # each phrase lands with a small pop
+                    s = 0.86 + 0.14 * grow
+                    piece = piece.resize((max(1, int(piece.width * s)), max(1, int(piece.height * s))), Image.BILINEAR)
+                frame.alpha_composite(piece, ((width - piece.width) // 2, int(height * WORDS_Y - piece.height / 2)))
+                break
             enc.stdin.write(frame.convert("RGB").tobytes() if frame is not None else buf)
             frames += 1
     finally:
@@ -155,7 +232,7 @@ def burn(video_in: Path, video_out: Path, captions: Sequence[dict[str, Any]], fo
         enc.wait()
     if enc.returncode != 0:
         raise RuntimeError(f"ffmpeg failed while burning captions ({enc.returncode})")
-    return {"path": str(video_out), "frames": frames, "captions": len(art), "overlays": len(overlays)}
+    return {"path": str(video_out), "frames": frames, "captions": len(art), "overlays": len(overlays), "phrases": len(spoken)}
 
 
-__all__ = ["burn", "caption_state", "render_caption"]
+__all__ = ["burn", "caption_state", "phrases", "render_caption", "render_phrase"]

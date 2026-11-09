@@ -75,6 +75,7 @@ def build_timeline(
             **({"ambience": list(sh.ambience)} if getattr(sh, "ambience", None) else {}),
             **({"gags": list(sh.gags)} if getattr(sh, "gags", None) else {}),
             **({"music": dict(sh.music)} if getattr(sh, "music", None) else {}),
+            **({"sing": list(sh.sing)} if getattr(sh, "sing", None) else {}),
         })
         cursor += dur
     return {

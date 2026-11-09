@@ -935,9 +935,11 @@ async def _mix(ctx: StageContext, tl: dict[str, Any], out: Path) -> str:
              for sh in tl["shots"] for ln in sh["lines"] if ln.get("audio")]
     if _shorts(ctx):
         from services.audio import ambience as amb
+        from services.audio import song as sung
         from services.audio.shorts_audio import cues_for
 
         story = ctx.state.story
+        song_plan = sung.plan_for(story.get("song"), tl["shots"])
         scenes = story.get("scenes") or []
         places = {str(s.get("id")): amb.place_of(s) for s in scenes}
         offscreen = {c["id"] for c in story.get("characters") or [] if c.get("offscreen")}
@@ -953,7 +955,10 @@ async def _mix(ctx: StageContext, tl: dict[str, Any], out: Path) -> str:
                              surfaces={k: amb.surface_of(v) for k, v in places.items()}),
             "ambience": amb.segments_for(tl["shots"], scenes),
             "music_plan": amb.music_segments(tl["shots"], mood),
-            "seed": len(tl["shots"])})
+            "seed": len(tl["shots"]), **({"song": song_plan} if song_plan else {})})
+        if song_plan and (story.get("song") or {}).get("license"):  # generated for the film: its licence travels with the episode
+            name = str(story["song"].get("asset") or "song")
+            ctx.state.models_used[f"asset:{name}"] = {"model": name, "license": story["song"]["license"]}
         for asset in res.get("assets") or (res.get("outputs") or {}).get("assets") or []:
             lic = _asset_license(asset)
             if lic:  # CC-BY tracks need their credit: it goes into LICENSES.json with the film

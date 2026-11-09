@@ -116,6 +116,12 @@ def test_a_tower_stands_sways_then_falls_and_rests_on_the_floor():
     assert all(s[0][2] >= 0.1 for p in pieces for s in p["track"])  # never through it
 
 
+def test_a_fallen_tower_is_already_a_heap_and_stays_one():
+    pieces = gagplan.plan_gag({"kind": "tower", "at": 1.0, "x": 0.0, "n": 6, "size": 0.25, "fallen": True}, frames=48, fps=24.0, head_of=_no_head)
+    assert all(len(p["track"]) == 48 and len({s[0] for s in p["track"]}) == 1 for p in pieces)  # not one block moves
+    assert all(p["track"][0][0][2] == pytest.approx(0.125, abs=0.03) for p in pieces)  # and all of them are on the floor
+
+
 def test_a_balloon_grows_then_is_gone_after_the_pop_and_its_shreds_fly():
     pieces = gagplan.plan_gag({"kind": "balloon", "at": 1.5, "t0": 0.0, "z": 1.0, "size": 0.5}, frames=72, fps=24.0, head_of=_no_head)
     body = next(p for p in pieces if p["name"] == "balloon")["track"]

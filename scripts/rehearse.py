@@ -90,6 +90,7 @@ def check(specs: list[dict[str, Any]]) -> tuple[list[str], list[str]]:
 def stills(specs: list[dict[str, Any]], wanted: str, out: Path, width: int, quality: str) -> list[Path]:
     from core.blender import find_blender
     from core.config import get_settings
+    from forge_servers.blender import assets
     from services.render.face_atlas import ensure_atlases
 
     library = Path(get_settings().asset_library)
@@ -104,6 +105,8 @@ def stills(specs: list[dict[str, Any]], wanted: str, out: Path, width: int, qual
         shot_no, _, times = part.partition(":")
         spec = specs[int(shot_no) - 1]
         paths = [(float(t), str(out / f"s{int(shot_no):02d}_{float(t):05.2f}.png")) for t in times.split(",")]
+        if spec.get("environment", {}).get("set"):  # as the real render does: without this a room has no furniture
+            assets.resolve_set(spec["environment"]["set"])
         with tempfile.TemporaryDirectory() as td:
             job = {"kind": "shot", "shot": spec, "resolution": [width, width * 16 // 9], "fps": FPS, "quality": quality, "still_times": paths}
             path = Path(td) / "job.json"

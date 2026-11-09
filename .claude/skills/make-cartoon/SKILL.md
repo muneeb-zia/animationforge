@@ -104,6 +104,7 @@ Moves (`services/ir/camera_moves.py`): `follow` (runs with a dash; use it for ch
 **Gag props (`gags`):** props that change during a gag (`forge_blender_runtime/gagplan.py`): `tower`, `balloon`, `pie`, `jelly`,
 `rain_cloud`, `drop_on`, `poof`, `burst`, `bubbles`, and `prop`, the free form: `{"kind": "prop", "shape": "balloon", "on": "mimi",
 "keys": [{"t": 0, "pos": [0.2, 0, 0.4], "scale": 0.3}, {"t": 1, "scale": 1, "ease": "snap"}]}`. Each gag makes its own sound on cue.
+A `tower` that crashes in one shot is still down in the next: repeat it with the same `at`, plus `"fallen": true, "silent": true`. One that stays up: `"at": 999, "silent": true`.
 A running gag pays off better than a new one: Papa keeps the cream on his face for the rest of the film.
 **Weather:** `"weather": "snow"` (rain, snow, leaves, petals, fireflies, bubbles).
 
@@ -114,6 +115,16 @@ more gently. `at` lands a gasp on the gag. `scripts\make_voice_refs.py` makes a 
 **The sound of a place:** a named set brings its ambience, its floor's footsteps and its room's echo by itself
 (`services/audio/ambience.py`). A scene may set `"ambience"`; a shot may add `"ambience": ["rain"]`. Music follows the story: a sad
 lead gets a tender pad automatically, and a shot can say `"music": {"mood": "tender", "level": 0.6}`. Level 0 is a real silence.
+
+**A sung song:** make takes with `tools/music/make_song.py` (ACE-Step 1.5), let a person choose by ear, copy the chosen one under
+`assets_library/audio/songs/`. The episode names it once (`"song": {"file": "audio/songs/x.wav", "air_left": 0.35, "fx_left": 0.55, "asset": "...", "license": {...}}`)
+and a shot sings part of it: `"sing": [{"src": [10.0, 19.6], "at": 7.6, "fade_in": 0.3, "fade_out": 0.6, "gain": 0.9}]`. Sing only where nobody speaks.
+`"sung": false` is an instrumental bar; `"music_back": false` keeps the film's own music away after it. The AI song must be disclosed when the film is shared.
+
+**A faceless documentary Short** (history, science, mysteries, no presenter) is a different format: write `config/faceless/<slug>.json` (copy `krakatoa.json`), look at
+`scripts\make_faceless.py <file> --stills --quick`, then run it without flags. Every cut and blast is tied to a spoken word (`"until": {"line": 1, "word": "exploded"}`). Check every
+fact against a good source and leave out the famous numbers the sources dispute. Worlds are in `forge_blender_runtime/docshots.py` and `docworlds.py`: `sea` (island, eruption, ship, tsunami), `globe` (NASA maps, travelling `rings`, `route`, `pins`, `cme`), `barograph`, `sun`, `aurora`, `telegraph`, `strata`, `capsite`, `gears` (bronze, corroded, xray), `seabed`.
+In a shot's `doc` anything named `x_u` is a fraction of the shot and `blast_word`, `flare_word` name a spoken word. In a caption, `*word*` stays red. `cards` put numbers on the screen (`"count": [0, 4800]` runs them up). `look` gives each film its own colour, so a channel does not look templated. End on a line that runs into the first one, so the Short loops.
 
 **Check the sound:** `scripts\hear.py film.mp4 --timeline <project>/timeline_v1.json`. You can't hear the film: this is
 how you know each line was said, and on time. A one-word pet noise may read as wrong; that's fine.

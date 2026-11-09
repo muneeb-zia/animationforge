@@ -104,7 +104,7 @@ def test_the_shipped_asset_manifest_is_valid_and_commercially_licensed():
 
     specs = [AssetSpec.model_validate(a) for a in raw["assets"]]
     # CC0 first; Apache-2.0 / OFL fonts; CC-BY only with the credit recorded (it ships in LICENSES.json)
-    assert specs and all(s.license.spdx in ("CC0-1.0", "Apache-2.0", "OFL-1.1") or (
+    assert specs and all(s.license.spdx in ("CC0-1.0", "Apache-2.0", "OFL-1.1", "LicenseRef-NASA-media") or (
         s.license.spdx.startswith("CC-BY-") and "-SA" not in s.license.spdx and "-NC" not in s.license.spdx
         and "CREDIT REQUIRED" in s.license.engine) for s in specs)
     assert all((s.md5 or s.sha256) and s.size_bytes for s in specs if s.source == "url")

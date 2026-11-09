@@ -648,7 +648,7 @@
      "character_id": "nana",
      "mark": [
       1.15,
-      0.2
+      0.7
      ],
      "emotion": "happy",
      "acting": [
@@ -670,7 +670,7 @@
      "character_id": "mimi",
      "mark": [
       -1.9,
-      -0.1
+      -0.45
      ],
      "emotion": "excited",
      "acting": [
@@ -680,7 +680,7 @@
        "face": "determined",
        "to": [
         3.3,
-        -0.1
+        -0.45
        ],
        "dur": 2.0
       }
@@ -1301,15 +1301,6 @@
      "follow": "mimi",
      "move": "follow",
      "amount": 1.85
-    },
-    {
-     "at": 1.9,
-     "size": "medium",
-     "subject": "leo",
-     "follow": "leo",
-     "angle": "low",
-     "move": "follow",
-     "amount": 1.0
     }
    ],
    "characters": [
@@ -1458,7 +1449,7 @@
      "acting": [
       {
        "t": 0.0,
-       "pose": "tired",
+       "pose": null,
        "face": "sleepy",
        "loop": "sway"
       },
@@ -1952,7 +1943,7 @@
     {
      "character_id": "papa",
      "mark": [
-      0.55,
+      0.82,
       0.45
      ],
      "emotion": "happy",

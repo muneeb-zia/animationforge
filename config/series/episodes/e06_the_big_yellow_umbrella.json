@@ -1,0 +1,2372 @@
+{
+ "series": "mimi_and_biscuit",
+ "cast": [
+  "mimi",
+  "biscuit",
+  "leo",
+  "nana"
+ ],
+ "title": "The Big Yellow Umbrella",
+ "logline": "Mimi's new umbrella is all hers, until her wet friends need it too. It gets squishier and squishier, she gets crosser and crosser, and then the wind has an idea.",
+ "lesson": "Sharing can feel squishy and it is okay to feel cross. A bad moment is more fun together. Feeling named out loud: cross. A small thing to try: who would you share with?",
+ "music": {
+  "mood": "playful",
+  "tempo": 112
+ },
+ "scenes": [
+  {
+   "id": "town",
+   "name": "Town square in the rain",
+   "description": "The town square on a rainy day, bakery and toy shop, wet paving",
+   "set": "town_square",
+   "time_of_day": "day"
+  }
+ ],
+ "shots": [
+  {
+   "scene_id": "town",
+   "duration": 7.6,
+   "caption": "Mimi's new umbrella",
+   "caption_at": 0.4,
+   "caption_dur": 3.0,
+   "beat": "Rain in the town square. Mimi parades in under a big yellow umbrella, so proud. Biscuit trots behind her, soaked.",
+   "music": {
+    "mood": "playful",
+    "level": 0.75
+   },
+   "weather": "rain",
+   "ambience": [
+    "rain"
+   ],
+   "setups": [
+    {
+     "at": 0.0,
+     "size": "wide",
+     "move": "follow",
+     "follow": "mimi",
+     "amount": 1.0
+    },
+    {
+     "at": 4.5,
+     "size": "medium",
+     "subject": "mimi",
+     "move": "push"
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -2.4,
+      0.0
+     ],
+     "emotion": "proud",
+     "acting": [
+      {
+       "t": -1.0,
+       "reach": {
+        "R": {
+         "rel": [
+          0.2,
+          -0.22,
+          0.76
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.01,
+       "face": "proud"
+      },
+      {
+       "t": 0.2,
+       "to": [
+        -0.2,
+        0.0
+       ],
+       "dur": 4.2,
+       "gait": "walk",
+       "face": "proud"
+      },
+      {
+       "t": 4.8,
+       "face": "grin",
+       "turn": -14
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      -3.4,
+      -0.48
+     ],
+     "emotion": "sad",
+     "acting": [
+      {
+       "t": 0.4,
+       "to": [
+        -0.78,
+        -0.48
+       ],
+       "dur": 4.3,
+       "gait": "walk",
+       "face": "sad"
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "umbrella",
+     "shape": "umbrella",
+     "size": 0.85,
+     "color": "#FACC15",
+     "finish": "glossy",
+     "on": "mimi",
+     "hand": "R",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0,
+        0,
+        0
+       ],
+       "rot": [
+        6,
+        20,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "Mimi had a brand-new umbrella. It was big, and yellow, and all hers.",
+     "at": 1.0,
+     "emotion": "gentle"
+    }
+   ],
+   "sfx": [
+    {
+     "at": 4.9,
+     "tag": "ding",
+     "gain": 0.25
+    }
+   ]
+  },
+  {
+   "scene_id": "town",
+   "duration": 5.6,
+   "beat": "Close on Biscuit. A drip runs down his nose. He shivers. Ah... ah... choo!",
+   "music": {
+    "mood": "tender",
+    "level": 0.6
+   },
+   "weather": "rain",
+   "ambience": [
+    "rain"
+   ],
+   "setups": [
+    {
+     "at": 0.0,
+     "size": "close_up",
+     "subject": "biscuit",
+     "move": "push"
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "biscuit",
+     "mark": [
+      -0.78,
+      -0.48
+     ],
+     "emotion": "sad",
+     "acting": [
+      {
+       "t": 0.2,
+       "face": "sad",
+       "loop": "tremble"
+      },
+      {
+       "t": 2.2,
+       "face": "worried",
+       "loop": null
+      },
+      {
+       "t": 3.75,
+       "face": "shocked",
+       "squash": 0.8,
+       "speed": "snappy",
+       "hop": 0.1
+      },
+      {
+       "t": 4.3,
+       "face": "embarrassed"
+      }
+     ],
+     "look": "camera"
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.2,
+      0.0
+     ],
+     "emotion": "proud",
+     "acting": [
+      {
+       "t": -1.0,
+       "reach": {
+        "R": {
+         "rel": [
+          0.2,
+          -0.22,
+          0.76
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.01,
+       "face": "proud"
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "umbrella",
+     "shape": "umbrella",
+     "size": 0.85,
+     "color": "#FACC15",
+     "finish": "glossy",
+     "on": "mimi",
+     "hand": "R",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0,
+        0,
+        0
+       ],
+       "rot": [
+        6,
+        20,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "drop_on",
+     "at": 0.5,
+     "on": "biscuit",
+     "color": "#9BD5F5"
+    },
+    {
+     "kind": "burst",
+     "at": 3.8,
+     "x": -0.78,
+     "y": -0.78,
+     "z": 0.72,
+     "n": 14,
+     "speed": 1.4,
+     "size": 0.02,
+     "colors": [
+      "#9BD5F5",
+      "#FFFFFF"
+     ],
+     "finish": "glossy",
+     "life": 0.6
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "biscuit",
+     "text": "Ah... ah...",
+     "at": 1.9,
+     "emotion": "worried"
+    },
+    {
+     "character_id": "biscuit",
+     "text": "Choo!",
+     "at": 3.7,
+     "emotion": "surprised"
+    }
+   ],
+   "sfx": [
+    {
+     "at": 3.75,
+     "tag": "pop",
+     "gain": 0.55
+    }
+   ]
+  },
+  {
+   "scene_id": "town",
+   "duration": 7.2,
+   "beat": "Mimi hears it. She looks at her dry umbrella, and at her wet friend. It's hard. Then she holds it out, and Biscuit hops under.",
+   "music": {
+    "mood": "tender",
+    "level": 0.7
+   },
+   "weather": "rain",
+   "ambience": [
+    "rain"
+   ],
+   "setups": [
+    {
+     "at": 0.0,
+     "size": "two_shot",
+     "move": "push"
+    },
+    {
+     "at": 4.6,
+     "size": "medium",
+     "subject": "biscuit",
+     "move": "drift"
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.2,
+      0.0
+     ],
+     "emotion": "thinking",
+     "acting": [
+      {
+       "t": -1.0,
+       "reach": {
+        "R": {
+         "rel": [
+          0.2,
+          -0.22,
+          0.76
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.01,
+       "face": "thinking",
+       "look": "biscuit"
+      },
+      {
+       "t": 2.6,
+       "face": "smile"
+      },
+      {
+       "t": 4.2,
+       "face": "happy"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      -1.1,
+      -0.72
+     ],
+     "emotion": "sad",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "sad",
+       "look": "mimi"
+      },
+      {
+       "t": 4.3,
+       "to": [
+        -0.78,
+        -0.48
+       ],
+       "dur": 0.5,
+       "hop": 0.22,
+       "face": "love",
+       "speed": "snappy"
+      },
+      {
+       "t": 5.2,
+       "hop": 0.1
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "umbrella",
+     "shape": "umbrella",
+     "size": 0.85,
+     "color": "#FACC15",
+     "finish": "glossy",
+     "on": "mimi",
+     "hand": "R",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0,
+        0,
+        0
+       ],
+       "rot": [
+        6,
+        20,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "at": 5.0,
+     "kind": "heart",
+     "on": "biscuit",
+     "dur": 1.4
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "It's hard to stay dry when your friend is wet.",
+     "at": 0.5,
+     "emotion": "gentle"
+    },
+    {
+     "character_id": "mimi",
+     "text": "Okay. Come here, Biscuit!",
+     "at": 3.1,
+     "emotion": "happy"
+    }
+   ],
+   "sfx": [
+    {
+     "at": 4.35,
+     "tag": "boing",
+     "gain": 0.3
+    }
+   ]
+  },
+  {
+   "scene_id": "town",
+   "duration": 6.6,
+   "beat": "Leo splashes in with his jacket over his head. Can I come too? Mimi shuffles over and he ducks under.",
+   "music": {
+    "mood": "playful",
+    "level": 0.75
+   },
+   "weather": "rain",
+   "ambience": [
+    "rain"
+   ],
+   "setups": [
+    {
+     "at": 0.0,
+     "size": "wide",
+     "move": "drift"
+    },
+    {
+     "at": 3.7,
+     "size": "medium",
+     "subject": "leo",
+     "move": "push"
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "leo",
+     "mark": [
+      2.5,
+      -0.1
+     ],
+     "emotion": "worried",
+     "acting": [
+      {
+       "t": 0.2,
+       "to": [
+        1.25,
+        -0.1
+       ],
+       "dur": 0.9,
+       "face": "worried"
+      },
+      {
+       "t": 1.2,
+       "pose": null,
+       "loop": "tremble",
+       "face": "worried",
+       "look": "mimi"
+      },
+      {
+       "t": 3.5,
+       "pose": null,
+       "to": [
+        0.52,
+        0.02
+       ],
+       "dur": 0.55,
+       "hop": 0.1,
+       "face": "grin",
+       "speed": "snappy"
+      }
+     ]
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.2,
+      0.0
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "reach": {
+        "R": {
+         "rel": [
+          0.2,
+          -0.22,
+          0.76
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.01,
+       "face": "smile",
+       "look": "leo"
+      },
+      {
+       "t": 2.9,
+       "face": "happy"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      -0.78,
+      -0.48
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "happy",
+       "look": "leo"
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "umbrella",
+     "shape": "umbrella",
+     "size": 0.85,
+     "color": "#FACC15",
+     "finish": "glossy",
+     "on": "mimi",
+     "hand": "R",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0,
+        0,
+        0
+       ],
+       "rot": [
+        6,
+        20,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "leo",
+     "text": "Can I come too?",
+     "at": 1.25,
+     "emotion": "worried"
+    },
+    {
+     "character_id": "mimi",
+     "text": "Okay!",
+     "at": 3.0,
+     "emotion": "happy"
+    }
+   ],
+   "sfx": [
+    {
+     "at": 0.3,
+     "tag": "footsteps",
+     "gain": 0.3
+    }
+   ]
+  },
+  {
+   "scene_id": "town",
+   "duration": 7.4,
+   "beat": "Nana hurries in, hands on her hair. Everyone budges up. Now it is very, very snug.",
+   "music": {
+    "mood": "playful",
+    "level": 0.75
+   },
+   "weather": "rain",
+   "ambience": [
+    "rain"
+   ],
+   "setups": [
+    {
+     "at": 0.0,
+     "size": "wide",
+     "move": "drift"
+    },
+    {
+     "at": 4.1,
+     "size": "two_shot",
+     "only": [
+      "mimi",
+      "nana"
+     ],
+     "move": "push"
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "nana",
+     "mark": [
+      -1.9,
+      1.9
+     ],
+     "emotion": "worried",
+     "acting": [
+      {
+       "t": 0.2,
+       "to": [
+        -0.8,
+        1.45
+       ],
+       "dur": 1.2,
+       "gait": "walk",
+       "face": "worried"
+      },
+      {
+       "t": 1.5,
+       "pose": "gasp",
+       "face": "worried",
+       "look": "camera"
+      },
+      {
+       "t": 3.3,
+       "pose": null,
+       "to": [
+        0.05,
+        0.86
+       ],
+       "dur": 0.8,
+       "gait": "walk",
+       "face": "happy"
+      }
+     ]
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.2,
+      0.0
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "reach": {
+        "R": {
+         "rel": [
+          0.2,
+          -0.22,
+          0.76
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.01,
+       "face": "smile",
+       "look": "nana"
+      }
+     ]
+    },
+    {
+     "character_id": "leo",
+     "mark": [
+      0.52,
+      0.02
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "grin",
+       "look": "nana"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      -0.78,
+      -0.48
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "happy",
+       "look": "nana"
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "umbrella",
+     "shape": "umbrella",
+     "size": 0.85,
+     "color": "#FACC15",
+     "finish": "glossy",
+     "on": "mimi",
+     "hand": "R",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0,
+        0,
+        0
+       ],
+       "rot": [
+        6,
+        20,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "nana",
+     "text": "Oh, my poor hair!",
+     "at": 1.5,
+     "emotion": "worried"
+    },
+    {
+     "character_id": "narrator",
+     "text": "Now there were four, under one umbrella.",
+     "at": 4.5,
+     "emotion": "gentle"
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "scene_id": "town",
+   "duration": 6.2,
+   "beat": "Squish. Leo gets an elbow, Biscuit's tail is out in the rain. They shuffle left, they shuffle right.",
+   "music": {
+    "mood": "playful",
+    "level": 0.9
+   },
+   "weather": "rain",
+   "ambience": [
+    "rain"
+   ],
+   "setups": [
+    {
+     "at": 0.0,
+     "size": "two_shot",
+     "move": "orbit",
+     "amount": 0.25
+    },
+    {
+     "at": 3.5,
+     "size": "medium",
+     "subject": "biscuit",
+     "move": "push"
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.2,
+      0.0
+     ],
+     "emotion": "worried",
+     "acting": [
+      {
+       "t": -1.0,
+       "reach": {
+        "R": {
+         "rel": [
+          0.2,
+          -0.22,
+          0.76
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.01,
+       "face": "worried"
+      },
+      {
+       "t": 1.3,
+       "squash": 0.9,
+       "face": "dizzy",
+       "speed": "snappy"
+      },
+      {
+       "t": 3.2,
+       "squash": 0.9,
+       "face": "cross",
+       "speed": "snappy"
+      }
+     ]
+    },
+    {
+     "character_id": "leo",
+     "mark": [
+      0.52,
+      0.02
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.5,
+       "face": "confused",
+       "turn": -20
+      },
+      {
+       "t": 2.6,
+       "face": "worried",
+       "squash": 0.9
+      }
+     ]
+    },
+    {
+     "character_id": "nana",
+     "mark": [
+      0.05,
+      0.86
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.6,
+       "face": "surprised"
+      },
+      {
+       "t": 2.9,
+       "face": "laugh",
+       "loop": "laugh"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      -0.78,
+      -0.48
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.4,
+       "face": "worried",
+       "hop": 0.08
+      },
+      {
+       "t": 3.9,
+       "face": "sad",
+       "loop": "tremble"
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "umbrella",
+     "shape": "umbrella",
+     "size": 0.85,
+     "color": "#FACC15",
+     "finish": "glossy",
+     "on": "mimi",
+     "hand": "R",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0,
+        0,
+        0
+       ],
+       "rot": [
+        6,
+        20,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "leo",
+     "text": "Move over!",
+     "at": 0.6,
+     "emotion": "worried"
+    },
+    {
+     "character_id": "mimi",
+     "text": "You move over!",
+     "at": 1.9,
+     "emotion": "angry"
+    },
+    {
+     "character_id": "nana",
+     "text": "Ooh, my elbow!",
+     "at": 3.2,
+     "emotion": "laugh"
+    }
+   ],
+   "sfx": [
+    {
+     "at": 1.3,
+     "tag": "pop",
+     "gain": 0.3
+    },
+    {
+     "at": 3.2,
+     "tag": "boing",
+     "gain": 0.25
+    }
+   ]
+  },
+  {
+   "scene_id": "town",
+   "duration": 6.0,
+   "beat": "Close on Mimi, squashed and cross. It's too squishy. This is MY umbrella.",
+   "music": {
+    "mood": "tender",
+    "level": 0.65
+   },
+   "weather": "rain",
+   "ambience": [
+    "rain"
+   ],
+   "setups": [
+    {
+     "at": 0.0,
+     "pos": [
+      -0.62,
+      -1.25,
+      0.78
+     ],
+     "to_pos": [
+      -0.56,
+      -1.1,
+      0.78
+     ],
+     "aim": [
+      -0.16,
+      0.0,
+      0.74
+     ],
+     "to_aim": [
+      -0.16,
+      0.0,
+      0.74
+     ],
+     "lens": 42
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.2,
+      0.0
+     ],
+     "emotion": "angry",
+     "acting": [
+      {
+       "t": -1.0,
+       "reach": {
+        "R": {
+         "rel": [
+          0.2,
+          -0.22,
+          0.76
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.01,
+       "face": "cross",
+       "look": "camera"
+      },
+      {
+       "t": 1.4,
+       "face": "angry",
+       "squash": 0.92,
+       "speed": "snappy"
+      },
+      {
+       "t": 4.1,
+       "face": "sad"
+      }
+     ]
+    },
+    {
+     "character_id": "leo",
+     "mark": [
+      0.52,
+      0.02
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "worried",
+       "look": "mimi"
+      }
+     ]
+    },
+    {
+     "character_id": "nana",
+     "mark": [
+      0.05,
+      0.86
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "smile",
+       "look": "mimi"
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "umbrella",
+     "shape": "umbrella",
+     "size": 0.85,
+     "color": "#FACC15",
+     "finish": "glossy",
+     "on": "mimi",
+     "hand": "R",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0,
+        0,
+        0
+       ],
+       "rot": [
+        6,
+        20,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "It's too squishy! This is MY umbrella!",
+     "at": 0.5,
+     "emotion": "angry"
+    },
+    {
+     "character_id": "narrator",
+     "text": "Mimi felt cross. And that's okay.",
+     "at": 4.0,
+     "emotion": "gentle"
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "scene_id": "town",
+   "duration": 5.4,
+   "beat": "A gust. The umbrella snaps inside out. Everybody freezes. Crash in on the wreck.",
+   "music": {
+    "mood": "playful",
+    "level": 0.0
+   },
+   "weather": "rain",
+   "ambience": [
+    "rain"
+   ],
+   "setups": [
+    {
+     "at": 0.0,
+     "size": "two_shot",
+     "move": "push"
+    },
+    {
+     "at": 1.9,
+     "size": "wide",
+     "move": "crash",
+     "amount": 0.5
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.2,
+      0.0
+     ],
+     "emotion": "shocked",
+     "acting": [
+      {
+       "t": -1.0,
+       "reach": {
+        "R": {
+         "rel": [
+          0.2,
+          -0.22,
+          0.76
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.01,
+       "face": "sad",
+       "look": [
+        0.0,
+        -0.22,
+        2.0
+       ]
+      },
+      {
+       "t": 1.25,
+       "face": "shocked",
+       "hop": 0.1,
+       "speed": "snappy",
+       "pose": null
+      }
+     ]
+    },
+    {
+     "character_id": "leo",
+     "mark": [
+      0.52,
+      0.02
+     ],
+     "emotion": "shocked",
+     "acting": [
+      {
+       "t": 1.3,
+       "face": "shocked",
+       "pose": "gasp",
+       "speed": "snappy"
+      }
+     ]
+    },
+    {
+     "character_id": "nana",
+     "mark": [
+      0.05,
+      0.86
+     ],
+     "emotion": "shocked",
+     "acting": [
+      {
+       "t": 1.35,
+       "face": "shocked",
+       "pose": "gasp",
+       "speed": "snappy"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      -0.78,
+      -0.48
+     ],
+     "emotion": "shocked",
+     "acting": [
+      {
+       "t": 1.4,
+       "face": "shocked",
+       "hop": 0.14,
+       "speed": "snappy"
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "umbrella",
+     "shape": "umbrella",
+     "size": 0.85,
+     "color": "#FACC15",
+     "finish": "glossy",
+     "on": "mimi",
+     "hand": "R",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0,
+        0,
+        0
+       ],
+       "rot": [
+        6,
+        20,
+        0
+       ]
+      }
+     ],
+     "until": 1.22
+    },
+    {
+     "kind": "prop",
+     "name": "umbrella_out",
+     "shape": "umbrella_out",
+     "size": 0.85,
+     "color": "#FACC15",
+     "finish": "glossy",
+     "on": "mimi",
+     "hand": "R",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0,
+        0,
+        0
+       ],
+       "rot": [
+        6,
+        20,
+        0
+       ]
+      }
+     ],
+     "from_t": 1.22
+    }
+   ],
+   "fx": [
+    {
+     "at": 1.25,
+     "kind": "word",
+     "text": "FWOOMP!",
+     "x": 0.5,
+     "y": 0.2,
+     "dur": 1.1,
+     "scale": 1.3
+    },
+    {
+     "at": 1.25,
+     "kind": "shake",
+     "dur": 0.4
+    }
+   ],
+   "dialogue": [],
+   "sfx": [
+    {
+     "at": 0.3,
+     "tag": "whoosh",
+     "gain": 0.55
+    },
+    {
+     "at": 1.22,
+     "tag": "balloon_pop",
+     "gain": 0.5
+    }
+   ]
+  },
+  {
+   "scene_id": "town",
+   "duration": 5.6,
+   "beat": "Nobody moves. Rain pours on all of them. Long silence. Biscuit looks left, looks right, and shakes himself dry, all over everybody.",
+   "music": {
+    "mood": "playful",
+    "level": 0.0
+   },
+   "weather": "rain",
+   "ambience": [
+    "rain"
+   ],
+   "setups": [
+    {
+     "at": 0.0,
+     "size": "wide",
+     "move": "push"
+    },
+    {
+     "at": 3.1,
+     "size": "medium",
+     "subject": "biscuit",
+     "move": "crash",
+     "amount": 0.35
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.2,
+      0.0
+     ],
+     "emotion": "sad",
+     "acting": [
+      {
+       "t": -1.0,
+       "reach": {
+        "R": {
+         "rel": [
+          0.2,
+          -0.22,
+          0.76
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.01,
+       "face": "sad",
+       "look": "camera"
+      }
+     ]
+    },
+    {
+     "character_id": "leo",
+     "mark": [
+      0.52,
+      0.02
+     ],
+     "emotion": "sad",
+     "acting": [
+      {
+       "t": 3.8,
+       "face": "shocked",
+       "squash": 0.9
+      }
+     ]
+    },
+    {
+     "character_id": "nana",
+     "mark": [
+      0.05,
+      0.86
+     ],
+     "emotion": "sad",
+     "acting": [
+      {
+       "t": 3.85,
+       "face": "surprised"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      -0.78,
+      -0.48
+     ],
+     "emotion": "confused",
+     "acting": [
+      {
+       "t": 0.9,
+       "turn": 30,
+       "face": "confused"
+      },
+      {
+       "t": 1.8,
+       "turn": -30
+      },
+      {
+       "t": 3.3,
+       "turn": 0,
+       "face": "grin",
+       "loop": "tremble"
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "umbrella_out",
+     "shape": "umbrella_out",
+     "size": 0.85,
+     "color": "#FACC15",
+     "finish": "glossy",
+     "on": "mimi",
+     "hand": "R",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0,
+        0,
+        0
+       ],
+       "rot": [
+        6,
+        20,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "burst",
+     "at": 3.4,
+     "x": -0.78,
+     "y": -0.48,
+     "z": 0.45,
+     "n": 40,
+     "speed": 2.6,
+     "size": 0.028,
+     "colors": [
+      "#9BD5F5",
+      "#FFFFFF",
+      "#60A5FA"
+     ],
+     "finish": "glossy",
+     "life": 0.9
+    }
+   ],
+   "dialogue": [],
+   "sfx": [
+    {
+     "at": 3.35,
+     "tag": "splat",
+     "gain": 0.55
+    }
+   ]
+  },
+  {
+   "scene_id": "town",
+   "duration": 6.2,
+   "beat": "A tiny giggle starts in Mimi. It gets bigger. Then everyone is laughing.",
+   "music": {
+    "mood": "playful",
+    "level": 0.55
+   },
+   "weather": "rain",
+   "ambience": [
+    "rain"
+   ],
+   "setups": [
+    {
+     "at": 0.0,
+     "size": "close_up",
+     "subject": "mimi",
+     "move": "push"
+    },
+    {
+     "at": 3.0,
+     "size": "wide",
+     "move": "pull"
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.2,
+      0.0
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "reach": {
+        "R": {
+         "rel": [
+          0.2,
+          -0.22,
+          0.76
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.01,
+       "face": "surprised",
+       "look": "biscuit"
+      },
+      {
+       "t": 1.0,
+       "face": "smile"
+      },
+      {
+       "t": 2.0,
+       "face": "laugh",
+       "loop": "laugh"
+      }
+     ]
+    },
+    {
+     "character_id": "leo",
+     "mark": [
+      0.52,
+      0.02
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 2.5,
+       "face": "laugh",
+       "loop": "laugh"
+      }
+     ]
+    },
+    {
+     "character_id": "nana",
+     "mark": [
+      0.05,
+      0.86
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 2.7,
+       "face": "laugh",
+       "loop": "laugh"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      -0.78,
+      -0.48
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 2.2,
+       "face": "laugh",
+       "hop": 0.12,
+       "speed": "snappy"
+      },
+      {
+       "t": 3.6,
+       "hop": 0.12
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "umbrella_out",
+     "shape": "umbrella_out",
+     "size": 0.85,
+     "color": "#FACC15",
+     "finish": "glossy",
+     "on": "mimi",
+     "hand": "R",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0,
+        0,
+        0
+       ],
+       "rot": [
+        6,
+        20,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "Hee hee hee!",
+     "at": 1.1,
+     "emotion": "laugh"
+    },
+    {
+     "character_id": "nana",
+     "text": "Well! We can't get any wetter!",
+     "at": 3.5,
+     "emotion": "laugh"
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "scene_id": "town",
+   "duration": 9.4,
+   "beat": "Puddles! They jump, one after another, then all together. Water everywhere. Low wide camera.",
+   "music": {
+    "mood": "playful",
+    "level": 1.0
+   },
+   "weather": "rain",
+   "ambience": [
+    "rain"
+   ],
+   "setups": [
+    {
+     "at": 0.0,
+     "size": "wide",
+     "angle": "low",
+     "move": "drift"
+    },
+    {
+     "at": 4.4,
+     "size": "two_shot",
+     "only": [
+      "mimi",
+      "biscuit"
+     ],
+     "angle": "low",
+     "move": "push"
+    },
+    {
+     "at": 6.6,
+     "size": "wide",
+     "angle": "low",
+     "move": "pull"
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -1.05,
+      -0.5
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": -1.0,
+       "reach": {
+        "R": {
+         "rel": [
+          0.2,
+          -0.22,
+          0.76
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.01,
+       "face": "excited"
+      },
+      {
+       "t": 0.8,
+       "hop": 0.34,
+       "speed": "snappy",
+       "face": "laugh"
+      },
+      {
+       "t": 4.7,
+       "hop": 0.34,
+       "speed": "snappy"
+      },
+      {
+       "t": 7.0,
+       "hop": 0.44,
+       "speed": "snappy",
+       "face": "starstruck"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      -0.25,
+      -0.75
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 1.7,
+       "hop": 0.4,
+       "speed": "snappy",
+       "face": "laugh"
+      },
+      {
+       "t": 5.0,
+       "hop": 0.4,
+       "speed": "snappy"
+      },
+      {
+       "t": 7.0,
+       "hop": 0.5,
+       "speed": "snappy"
+      }
+     ]
+    },
+    {
+     "character_id": "leo",
+     "mark": [
+      0.72,
+      -0.5
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 2.6,
+       "hop": 0.34,
+       "speed": "snappy",
+       "face": "laugh"
+      },
+      {
+       "t": 7.0,
+       "hop": 0.44,
+       "speed": "snappy",
+       "face": "laugh"
+      }
+     ]
+    },
+    {
+     "character_id": "nana",
+     "mark": [
+      1.58,
+      -0.4
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 3.5,
+       "hop": 0.2,
+       "speed": "snappy",
+       "face": "laugh"
+      },
+      {
+       "t": 7.0,
+       "hop": 0.26,
+       "speed": "snappy",
+       "face": "laugh"
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "umbrella_out",
+     "shape": "umbrella_out",
+     "size": 0.85,
+     "color": "#FACC15",
+     "finish": "glossy",
+     "on": "mimi",
+     "hand": "R",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0,
+        0,
+        0
+       ],
+       "rot": [
+        6,
+        20,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "puddle_1",
+     "shape": "cylinder",
+     "size": [
+      0.62,
+      0.012
+     ],
+     "color": "#6FA8CF",
+     "finish": "glossy",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -1.05,
+        -0.5,
+        0.012
+       ],
+       "free": true
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "puddle_2",
+     "shape": "cylinder",
+     "size": [
+      0.8,
+      0.012
+     ],
+     "color": "#6FA8CF",
+     "finish": "glossy",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.2,
+        -0.65,
+        0.012
+       ],
+       "free": true
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "puddle_3",
+     "shape": "cylinder",
+     "size": [
+      0.62,
+      0.012
+     ],
+     "color": "#6FA8CF",
+     "finish": "glossy",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        1.5,
+        -0.42,
+        0.012
+       ],
+       "free": true
+      }
+     ]
+    },
+    {
+     "kind": "burst",
+     "at": 1.0,
+     "x": -1.05,
+     "y": -0.5,
+     "z": 0.06,
+     "n": 16,
+     "speed": 1.8,
+     "size": 0.03,
+     "colors": [
+      "#9BD5F5",
+      "#FFFFFF",
+      "#60A5FA"
+     ],
+     "finish": "glossy",
+     "life": 0.75
+    },
+    {
+     "kind": "burst",
+     "at": 1.95,
+     "x": -0.25,
+     "y": -0.75,
+     "z": 0.06,
+     "n": 16,
+     "speed": 1.8,
+     "size": 0.03,
+     "colors": [
+      "#9BD5F5",
+      "#FFFFFF",
+      "#60A5FA"
+     ],
+     "finish": "glossy",
+     "life": 0.75
+    },
+    {
+     "kind": "burst",
+     "at": 2.85,
+     "x": 0.72,
+     "y": -0.5,
+     "z": 0.06,
+     "n": 16,
+     "speed": 1.8,
+     "size": 0.03,
+     "colors": [
+      "#9BD5F5",
+      "#FFFFFF",
+      "#60A5FA"
+     ],
+     "finish": "glossy",
+     "life": 0.75
+    },
+    {
+     "kind": "burst",
+     "at": 7.32,
+     "x": 0.2,
+     "y": -0.65,
+     "z": 0.06,
+     "n": 44,
+     "speed": 2.6,
+     "size": 0.03,
+     "colors": [
+      "#9BD5F5",
+      "#FFFFFF",
+      "#60A5FA"
+     ],
+     "finish": "glossy",
+     "life": 0.75
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "Splash!",
+     "at": 1.1,
+     "emotion": "excited"
+    },
+    {
+     "character_id": "leo",
+     "text": "Splash!",
+     "at": 2.9,
+     "emotion": "excited"
+    },
+    {
+     "character_id": "nana",
+     "text": "Whee!",
+     "at": 3.8,
+     "emotion": "excited"
+    },
+    {
+     "character_id": "mimi",
+     "text": "All together!",
+     "at": 5.7,
+     "emotion": "excited"
+    }
+   ],
+   "sfx": [
+    {
+     "at": 1.0,
+     "tag": "splash",
+     "gain": 0.5
+    },
+    {
+     "at": 1.95,
+     "tag": "splash",
+     "gain": 0.5
+    },
+    {
+     "at": 2.85,
+     "tag": "splash",
+     "gain": 0.5
+    },
+    {
+     "at": 3.75,
+     "tag": "splash",
+     "gain": 0.45
+    },
+    {
+     "at": 7.32,
+     "tag": "splash",
+     "gain": 0.8
+    }
+   ]
+  },
+  {
+   "scene_id": "town",
+   "duration": 7.4,
+   "beat": "The rain stops. A rainbow over the square. Mimi looks up through her ruined umbrella, soaked and happy.",
+   "music": {
+    "mood": "tender",
+    "level": 0.85
+   },
+   "ambience": [],
+   "setups": [
+    {
+     "at": 0.0,
+     "size": "wide",
+     "move": "crane_up"
+    },
+    {
+     "at": 4.0,
+     "pos": [
+      -1.2,
+      -1.25,
+      0.78
+     ],
+     "to_pos": [
+      -1.14,
+      -1.1,
+      0.78
+     ],
+     "aim": [
+      -0.31,
+      0.0,
+      0.74
+     ],
+     "to_aim": [
+      -0.31,
+      0.0,
+      0.74
+     ],
+     "lens": 42
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.35,
+      0.0
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "reach": {
+        "R": {
+         "rel": [
+          0.2,
+          -0.22,
+          0.76
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.01,
+       "face": "starstruck",
+       "look": [
+        0.0,
+        9.0,
+        4.5
+       ]
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      -1.0,
+      -0.42
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "love",
+       "look": "mimi"
+      }
+     ]
+    },
+    {
+     "character_id": "leo",
+     "mark": [
+      0.45,
+      0.05
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "starstruck",
+       "look": [
+        0.0,
+        9.0,
+        4.5
+       ]
+      }
+     ]
+    },
+    {
+     "character_id": "nana",
+     "mark": [
+      1.2,
+      0.3
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "smile",
+       "look": [
+        0.0,
+        9.0,
+        4.5
+       ]
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "umbrella_out",
+     "shape": "umbrella_out",
+     "size": 0.85,
+     "color": "#FACC15",
+     "finish": "glossy",
+     "on": "mimi",
+     "hand": "R",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0,
+        0,
+        0
+       ],
+       "rot": [
+        6,
+        20,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "rainbow",
+     "shape": "rainbow",
+     "size": 7.5,
+     "color": "#FFFFFF",
+     "finish": "glow_dim",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.0,
+        13.0,
+        0.0
+       ],
+       "free": true,
+       "scale": 1.0
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "The umbrella never went back the right way. But nobody minded at all.",
+     "at": 0.7,
+     "emotion": "gentle"
+    }
+   ],
+   "sfx": [
+    {
+     "at": 0.4,
+     "tag": "sparkle",
+     "gain": 0.4
+    }
+   ]
+  },
+  {
+   "scene_id": "town",
+   "duration": 7.4,
+   "caption": "Who would YOU share with?",
+   "caption_at": 0.4,
+   "caption_dur": 4.0,
+   "beat": "Mimi turns to us and asks. A real pause. Then Biscuit shakes one more time, all over her, and everyone laughs.",
+   "music": {
+    "mood": "playful",
+    "level": 0.75
+   },
+   "ambience": [],
+   "setups": [
+    {
+     "at": 0.0,
+     "pos": [
+      -1.2,
+      -1.25,
+      0.78
+     ],
+     "to_pos": [
+      -1.14,
+      -1.1,
+      0.78
+     ],
+     "aim": [
+      -0.31,
+      0.0,
+      0.74
+     ],
+     "to_aim": [
+      -0.31,
+      0.0,
+      0.74
+     ],
+     "lens": 42
+    },
+    {
+     "at": 5.0,
+     "size": "wide",
+     "move": "drift"
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.35,
+      0.0
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "reach": {
+        "R": {
+         "rel": [
+          0.2,
+          -0.22,
+          0.76
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.01,
+       "face": "smile",
+       "look": "camera"
+      },
+      {
+       "t": 5.15,
+       "face": "laugh",
+       "squash": 0.9,
+       "speed": "snappy"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      -1.0,
+      -0.42
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 4.6,
+       "face": "grin",
+       "loop": "tremble"
+      }
+     ]
+    },
+    {
+     "character_id": "leo",
+     "mark": [
+      0.45,
+      0.05
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 5.3,
+       "face": "laugh",
+       "loop": "laugh"
+      }
+     ]
+    },
+    {
+     "character_id": "nana",
+     "mark": [
+      1.2,
+      0.3
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 5.3,
+       "face": "laugh",
+       "loop": "laugh"
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "umbrella_out",
+     "shape": "umbrella_out",
+     "size": 0.85,
+     "color": "#FACC15",
+     "finish": "glossy",
+     "on": "mimi",
+     "hand": "R",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0,
+        0,
+        0
+       ],
+       "rot": [
+        6,
+        20,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "burst",
+     "at": 4.85,
+     "x": -1.0,
+     "y": -0.42,
+     "z": 0.45,
+     "n": 40,
+     "speed": 2.6,
+     "size": 0.028,
+     "colors": [
+      "#9BD5F5",
+      "#FFFFFF",
+      "#60A5FA"
+     ],
+     "finish": "glossy",
+     "life": 0.9
+    }
+   ],
+   "fx": [
+    {
+     "at": 6.0,
+     "kind": "fade",
+     "dur": 1.4
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "Who would you share your umbrella with?",
+     "at": 0.5,
+     "emotion": "happy"
+    }
+   ],
+   "sfx": [
+    {
+     "at": 4.8,
+     "tag": "splat",
+     "gain": 0.5
+    }
+   ]
+  }
+ ]
+}

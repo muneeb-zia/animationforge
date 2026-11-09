@@ -1,0 +1,1699 @@
+{
+ "slug": "krakatoa",
+ "title": "The Loudest Sound Ever Recorded",
+ "description": "In 1883, the eruption of Krakatoa made the loudest sound in recorded history. It was heard 4,800 km away, and instruments around the world recorded the shock wave seven times over five days.",
+ "tags": [
+  "#history",
+  "#krakatoa",
+  "#volcano",
+  "#science",
+  "#shorts"
+ ],
+ "sources": [
+  "https://en.wikipedia.org/wiki/1883_eruption_of_Krakatoa",
+  "https://en.wikipedia.org/wiki/Anak_Krakatoa"
+ ],
+ "credits": [
+  "Earth imagery: NASA Visible Earth and NASA Earth Observatory. NASA does not endorse this video."
+ ],
+ "pinned": "Would you have thought it was cannon fire too?",
+ "voice": {
+  "character": "doc_narrator",
+  "kokoro": "bm_george",
+  "exaggeration": 0.62,
+  "cfg_weight": 0.42,
+  "temperature": 0.72,
+  "post_speed": 1.1
+ },
+ "font": "fonts/Anton-Regular.ttf",
+ "resolution": [
+  720,
+  1280
+ ],
+ "output": [
+  1080,
+  1920
+ ],
+ "score": {
+  "file": "audio/songs/krakatoa_score.wav",
+  "level": 2.0,
+  "start": 2.0
+ },
+ "look": {
+  "gamma": 1.06,
+  "contrast": 1.05,
+  "saturation": 1.06,
+  "shadows": [
+   -0.02,
+   0.0,
+   0.03
+  ],
+  "lights": [
+   0.05,
+   0.01,
+   -0.04
+  ]
+ },
+ "cut_whoosh": 0.32,
+ "lines": [
+  {
+   "text": "The loudest sound in recorded history burst the eardrums of sailors sixty-four kilometres away.",
+   "caption": "The *loudest* sound in recorded history burst the eardrums of sailors *64 km* away.",
+   "lead": 0.55
+  },
+  {
+   "text": "August twenty-seventh, eighteen eighty-three. Krakatoa.",
+   "caption": "August 27, 1883. *Krakatoa.*",
+   "lead": 0.1
+  },
+  {
+   "text": "At two minutes past ten in the morning, the volcano tore itself apart.",
+   "caption": "At *10:02* in the morning, the volcano tore itself *apart.*",
+   "gap": 1.0
+  },
+  {
+   "text": "Four thousand eight hundred kilometres away, on a tiny island, people heard it.",
+   "caption": "*4,800 km* away, on a tiny island, people heard it."
+  },
+  {
+   "text": "They thought a ship was firing its cannons."
+  },
+  {
+   "text": "That sound had been travelling for four hours.",
+   "caption": "That sound had been travelling for *4 hours.*",
+   "gap": 0.35
+  },
+  {
+   "text": "And it did not stop.",
+   "gap": 0.2
+  },
+  {
+   "text": "Pressure gauges around the world recorded the shock wave. Seven times, over five days.",
+   "caption": "Pressure gauges around the world recorded the shock wave. *7 times,* over *5 days.*"
+  },
+  {
+   "text": "It circled the planet more than three times.",
+   "caption": "It circled the planet more than *3 times.*"
+  },
+  {
+   "text": "Waves over thirty metres high swept the coasts.",
+   "caption": "Waves over *30 metres* high swept the coasts.",
+   "gap": 0.3
+  },
+  {
+   "text": "At least thirty-six thousand people died.",
+   "caption": "At least *36,000* people died.",
+   "gap": 0.75
+  },
+  {
+   "text": "For months, sunsets around the world glowed red."
+  },
+  {
+   "text": "And where the island vanished, a new volcano has risen from the sea."
+  },
+  {
+   "text": "Its name means child of Krakatoa. And it is still active.",
+   "caption": "Its name means *child of Krakatoa.* And it is still active."
+  },
+  {
+   "text": "The last time this volcano woke up, it made...",
+   "gap": 0.0
+  }
+ ],
+ "shots": [
+  {
+   "until": {
+    "line": 0,
+    "word": "burst"
+   },
+   "doc": {
+    "kind": "sea",
+    "sky": "ashfall",
+    "clip": [
+     1,
+     150000
+    ],
+    "seed": 4,
+    "blast_u": 0.03,
+    "island": {
+     "at": [
+      0,
+      0
+     ],
+     "radius": 1500,
+     "height": 640,
+     "state": "erupting",
+     "plume_width": 8500,
+     "plume_height": 24000
+    },
+    "bolt_count": 9,
+    "ship": {
+     "at": [
+      -500,
+      -8600
+     ],
+     "yaw": 24,
+     "scale": 2.4
+    },
+    "shock_speed": 3000,
+    "shock_seconds": 2.8,
+    "shake": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.05,
+      26.0
+     ],
+     [
+      0.5,
+      8.0
+     ],
+     [
+      1.0,
+      3.0
+     ]
+    ],
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       -1400,
+       -11800,
+       70
+      ],
+      "aim": [
+       -250,
+       0,
+       2600
+      ],
+      "lens": 25
+     },
+     {
+      "u": 1,
+      "pos": [
+       -1250,
+       -11300,
+       95
+      ],
+      "aim": [
+       -250,
+       0,
+       4200
+      ],
+      "lens": 22
+     }
+    ],
+    "take": 2
+   }
+  },
+  {
+   "until": {
+    "line": 0,
+    "end": true
+   },
+   "doc": {
+    "kind": "sea",
+    "sky": "ashfall",
+    "clip": [
+     1,
+     150000
+    ],
+    "seed": 5,
+    "blast_u": -1.1,
+    "flash_u": [
+     [
+      0.16,
+      0.0
+     ],
+     [
+      0.22,
+      0.55
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ],
+    "island": {
+     "at": [
+      0,
+      0
+     ],
+     "radius": 1500,
+     "height": 640,
+     "state": "erupting",
+     "plume_width": 8500,
+     "plume_height": 24000,
+     "begun": 0.66
+    },
+    "bolt_count": 8,
+    "ship": {
+     "at": [
+      0,
+      -9000
+     ],
+     "yaw": 40,
+     "scale": 2.6
+    },
+    "shock_speed": 3300,
+    "shock_seconds": 30,
+    "ashfall": {
+     "at": [
+      0,
+      -9400,
+      120
+     ],
+     "half": [
+      260,
+      260,
+      120
+     ],
+     "n": 2600,
+     "size": 0.5
+    },
+    "shake": [
+     [
+      0.0,
+      2.0
+     ],
+     [
+      0.18,
+      3.0
+     ],
+     [
+      0.24,
+      14.0
+     ],
+     [
+      1.0,
+      2.5
+     ]
+    ],
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       -420,
+       -9700,
+       34
+      ],
+      "aim": [
+       40,
+       -9000,
+       86
+      ],
+      "lens": 34
+     },
+     {
+      "u": 1,
+      "pos": [
+       -360,
+       -9560,
+       30
+      ],
+      "aim": [
+       40,
+       -9000,
+       100
+      ],
+      "lens": 30
+     }
+    ],
+    "take": 2,
+    "sun_dir": [
+     0.55,
+     0.82,
+     0.2
+    ]
+   }
+  },
+  {
+   "until": {
+    "line": 1,
+    "end": true
+   },
+   "doc": {
+    "kind": "sea",
+    "sky": "tropic",
+    "clip": [
+     1,
+     150000
+    ],
+    "seed": 3,
+    "island": {
+     "at": [
+      0,
+      0
+     ],
+     "radius": 1500,
+     "height": 640,
+     "state": "smoking",
+     "plume_width": 700,
+     "plume_height": 2000
+    },
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       -3600,
+       -5600,
+       620
+      ],
+      "aim": [
+       0,
+       0,
+       360
+      ],
+      "lens": 30
+     },
+     {
+      "u": 1,
+      "pos": [
+       -2500,
+       -4300,
+       420
+      ],
+      "aim": [
+       0,
+       0,
+       420
+      ],
+      "lens": 30
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 3,
+    "word": "kilometres"
+   },
+   "doc": {
+    "kind": "sea",
+    "sky": "storm",
+    "clip": [
+     1,
+     150000
+    ],
+    "seed": 6,
+    "blast_word": [
+     2,
+     "apart"
+    ],
+    "island": {
+     "at": [
+      0,
+      0
+     ],
+     "radius": 1500,
+     "height": 640,
+     "state": "erupting",
+     "plume_width": 9500,
+     "plume_height": 26000
+    },
+    "bomb_count": 130,
+    "bolt_count": 8,
+    "shock_speed": 3400,
+    "shock_seconds": 3.0,
+    "shake": [
+     [
+      0.0,
+      0.5
+     ],
+     [
+      0.66,
+      1.0
+     ],
+     [
+      0.7,
+      34.0
+     ],
+     [
+      1.0,
+      10.0
+     ]
+    ],
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       -2200,
+       -8200,
+       170
+      ],
+      "aim": [
+       0,
+       0,
+       800
+      ],
+      "lens": 30
+     },
+     {
+      "u": 0.68,
+      "pos": [
+       -2100,
+       -7900,
+       170
+      ],
+      "aim": [
+       0,
+       0,
+       900
+      ],
+      "lens": 30
+     },
+     {
+      "u": 1,
+      "pos": [
+       -2200,
+       -9000,
+       150
+      ],
+      "aim": [
+       0,
+       0,
+       5200
+      ],
+      "lens": 22
+     }
+    ],
+    "take": 2
+   }
+  },
+  {
+   "until": {
+    "line": 4,
+    "start": true
+   },
+   "doc": {
+    "kind": "globe",
+    "view_u": [
+     [
+      0,
+      -8,
+      104
+     ],
+     [
+      1,
+      -14,
+      76
+     ]
+    ],
+    "rings": [
+     {
+      "lat": -6.1,
+      "lon": 105.42,
+      "t0_u": 0.0,
+      "dur_u": 1.0,
+      "laps": 0.125,
+      "width": 0.7
+     }
+    ],
+    "route": {
+     "from": [
+      -6.1,
+      105.42
+     ],
+     "to": [
+      -19.7,
+      63.4
+     ],
+     "t0_u": 0.04,
+     "dur_u": 0.85
+    },
+    "pins": [
+     {
+      "lat": -6.1,
+      "lon": 105.42,
+      "t_u": 0.0
+     },
+     {
+      "lat": -19.7,
+      "lon": 63.4,
+      "t_u": 0.86
+     }
+    ],
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       0,
+       -2.5,
+       0
+      ],
+      "aim": [
+       0,
+       0,
+       0
+      ],
+      "lens": 42
+     },
+     {
+      "u": 1,
+      "pos": [
+       0,
+       -2.05,
+       0
+      ],
+      "aim": [
+       0,
+       0,
+       0
+      ],
+      "lens": 42
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 4,
+    "end": true
+   },
+   "doc": {
+    "kind": "sea",
+    "sky": "dawn",
+    "clip": [
+     1,
+     150000
+    ],
+    "seed": 8,
+    "sun_dir": [
+     0.55,
+     0.8,
+     0.12
+    ],
+    "ship": {
+     "at": [
+      160,
+      -60
+     ],
+     "yaw": 12,
+     "scale": 1.0
+    },
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       -40,
+       -470,
+       16
+      ],
+      "aim": [
+       90,
+       0,
+       36
+      ],
+      "lens": 42
+     },
+     {
+      "u": 1,
+      "pos": [
+       40,
+       -420,
+       18
+      ],
+      "aim": [
+       100,
+       0,
+       40
+      ],
+      "lens": 42
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 5,
+    "end": true
+   },
+   "doc": {
+    "kind": "globe",
+    "view_u": [
+     [
+      0,
+      -12,
+      88
+     ],
+     [
+      1,
+      -16,
+      62
+     ]
+    ],
+    "sun_dir": [
+     -0.8,
+     -0.56,
+     0.18
+    ],
+    "cloud": 0.6,
+    "rings": [
+     {
+      "lat": -6.1,
+      "lon": 105.42,
+      "t0_u": 0.0,
+      "dur_u": 1.0,
+      "laps": 0.13,
+      "width": 0.6
+     }
+    ],
+    "pins": [
+     {
+      "lat": -19.7,
+      "lon": 63.4,
+      "t_u": 0.0
+     }
+    ],
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       0.1,
+       -1.75,
+       -0.1
+      ],
+      "aim": [
+       0.1,
+       0,
+       -0.1
+      ],
+      "lens": 48
+     },
+     {
+      "u": 1,
+      "pos": [
+       0.1,
+       -1.55,
+       -0.1
+      ],
+      "aim": [
+       0.1,
+       0,
+       -0.1
+      ],
+      "lens": 48
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 7,
+    "start": true
+   },
+   "no_whoosh": true,
+   "doc": {
+    "kind": "barograph",
+    "speed": 0.22,
+    "spikes_u": [
+     [
+      0.72,
+      0.55
+     ]
+    ],
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       0.04,
+       -1.05,
+       -0.12
+      ],
+      "aim": [
+       0.04,
+       0,
+       -0.12
+      ],
+      "lens": 62
+     },
+     {
+      "u": 1,
+      "pos": [
+       0.04,
+       -0.82,
+       -0.1
+      ],
+      "aim": [
+       0.04,
+       0,
+       -0.08
+      ],
+      "lens": 62
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 8,
+    "start": true
+   },
+   "doc": {
+    "kind": "barograph",
+    "speed": 0.3,
+    "spikes_u": [
+     [
+      0.06,
+      0.55
+     ],
+     [
+      0.2,
+      0.42
+     ],
+     [
+      0.34,
+      0.33
+     ],
+     [
+      0.48,
+      0.26
+     ],
+     [
+      0.62,
+      0.2
+     ],
+     [
+      0.76,
+      0.14
+     ],
+     [
+      0.9,
+      0.1
+     ]
+    ],
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       0.1,
+       -1.3,
+       -0.08
+      ],
+      "aim": [
+       0.1,
+       0,
+       -0.06
+      ],
+      "lens": 44
+     },
+     {
+      "u": 1,
+      "pos": [
+       -0.5,
+       -2.3,
+       -0.06
+      ],
+      "aim": [
+       -0.5,
+       0,
+       -0.04
+      ],
+      "lens": 44
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 9,
+    "start": true
+   },
+   "doc": {
+    "kind": "globe",
+    "view_u": [
+     [
+      0,
+      0,
+      100
+     ],
+     [
+      1,
+      0,
+      -280
+     ]
+    ],
+    "rings": [
+     {
+      "lat": -6.1,
+      "lon": 105.42,
+      "t0_u": 0.0,
+      "dur_u": 1.0,
+      "laps": 1.6,
+      "width": 1.4,
+      "strength": 7.0
+     }
+    ],
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       0,
+       -3.2,
+       0.4
+      ],
+      "aim": [
+       0,
+       0,
+       0
+      ],
+      "lens": 38
+     },
+     {
+      "u": 1,
+      "pos": [
+       0,
+       -2.9,
+       0.2
+      ],
+      "aim": [
+       0,
+       0,
+       0
+      ],
+      "lens": 38
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 9,
+    "end": true
+   },
+   "doc": {
+    "kind": "sea",
+    "sky": "ash_day",
+    "clip": [
+     1,
+     150000
+    ],
+    "seed": 7,
+    "deep": [
+     0.02,
+     0.14,
+     0.15
+    ],
+    "tsunami": {
+     "height": 42,
+     "t0_u": 0.0,
+     "dur_u": 1.0,
+     "from": 320,
+     "to": -150,
+     "y": 0
+    },
+    "shake": [
+     [
+      0.0,
+      0.05
+     ],
+     [
+      0.7,
+      0.4
+     ],
+     [
+      1.0,
+      1.4
+     ]
+    ],
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       0,
+       -200,
+       5
+      ],
+      "aim": [
+       0,
+       200,
+       190
+      ],
+      "lens": 24
+     },
+     {
+      "u": 1,
+      "pos": [
+       0,
+       -192,
+       5
+      ],
+      "aim": [
+       0,
+       200,
+       200
+      ],
+      "lens": 22
+     }
+    ],
+    "take": 2
+   }
+  },
+  {
+   "until": {
+    "line": 10,
+    "end": true
+   },
+   "doc": {
+    "kind": "sea",
+    "sky": "ashfall",
+    "clip": [
+     1,
+     150000
+    ],
+    "seed": 2,
+    "deep": [
+     0.05,
+     0.06,
+     0.06
+    ],
+    "haze": 5000,
+    "ashfall": {
+     "at": [
+      0,
+      -260,
+      40
+     ],
+     "half": [
+      90,
+      90,
+      40
+     ],
+     "n": 2200,
+     "size": 0.14
+    },
+    "island": {
+     "at": [
+      0,
+      5200
+     ],
+     "radius": 1500,
+     "height": 640,
+     "state": "stump"
+    },
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       -30,
+       -360,
+       7
+      ],
+      "aim": [
+       0,
+       300,
+       40
+      ],
+      "lens": 32
+     },
+     {
+      "u": 1,
+      "pos": [
+       -10,
+       -300,
+       7
+      ],
+      "aim": [
+       0,
+       300,
+       44
+      ],
+      "lens": 32
+     }
+    ],
+    "take": 2,
+    "sun_dir": [
+     0.02,
+     0.97,
+     0.25
+    ]
+   }
+  },
+  {
+   "until": {
+    "line": 11,
+    "end": true
+   },
+   "doc": {
+    "kind": "sea",
+    "sky": "blood",
+    "clip": [
+     1,
+     150000
+    ],
+    "seed": 9,
+    "deep": [
+     0.05,
+     0.015,
+     0.02
+    ],
+    "sun_disc": 2600,
+    "sun_dir": [
+     0.03,
+     0.996,
+     0.07
+    ],
+    "ship": {
+     "at": [
+      60,
+      -40
+     ],
+     "yaw": 66,
+     "scale": 0.8
+    },
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       0,
+       -640,
+       14
+      ],
+      "aim": [
+       0,
+       0,
+       60
+      ],
+      "lens": 58
+     },
+     {
+      "u": 1,
+      "pos": [
+       0,
+       -600,
+       14
+      ],
+      "aim": [
+       0,
+       0,
+       72
+      ],
+      "lens": 58
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 12,
+    "end": true
+   },
+   "doc": {
+    "kind": "sea",
+    "sky": "night_glow",
+    "clip": [
+     1,
+     150000
+    ],
+    "seed": 12,
+    "island": {
+     "at": [
+      0,
+      0
+     ],
+     "radius": 480,
+     "height": 210,
+     "seed": 19,
+     "state": "smoking",
+     "plume_width": 260,
+     "plume_height": 900,
+     "volume_end": 9000
+    },
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       -1900,
+       -2300,
+       340
+      ],
+      "aim": [
+       0,
+       0,
+       140
+      ],
+      "lens": 34
+     },
+     {
+      "u": 1,
+      "pos": [
+       -1500,
+       -1800,
+       220
+      ],
+      "aim": [
+       0,
+       0,
+       200
+      ],
+      "lens": 34
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 14,
+    "start": true
+   },
+   "doc": {
+    "kind": "sea",
+    "sky": "night",
+    "clip": [
+     1,
+     150000
+    ],
+    "seed": 13,
+    "blast_u": 0.0,
+    "flash": false,
+    "dome": false,
+    "island": {
+     "at": [
+      0,
+      0
+     ],
+     "radius": 480,
+     "height": 210,
+     "seed": 19,
+     "state": "erupting",
+     "plume_width": 800,
+     "plume_height": 3400,
+     "heat": 1.8,
+     "begun": 0.3,
+     "bomb_speed": 260,
+     "bomb_size": 5.0,
+     "volume_end": 9000
+    },
+    "bomb_count": 110,
+    "bolt_count": 4,
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       -850,
+       -1500,
+       120
+      ],
+      "aim": [
+       0,
+       0,
+       300
+      ],
+      "lens": 34
+     },
+     {
+      "u": 1,
+      "pos": [
+       -760,
+       -1320,
+       90
+      ],
+      "aim": [
+       0,
+       0,
+       420
+      ],
+      "lens": 30
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": null
+   },
+   "doc": {
+    "kind": "sea",
+    "sky": "night",
+    "clip": [
+     1,
+     150000
+    ],
+    "seed": 14,
+    "blast_word": [
+     14,
+     "made"
+    ],
+    "dome": false,
+    "flash_gain": 16.0,
+    "island": {
+     "at": [
+      0,
+      0
+     ],
+     "radius": 480,
+     "height": 210,
+     "seed": 19,
+     "state": "erupting",
+     "plume_width": 800,
+     "plume_height": 3400,
+     "heat": 1.0,
+     "begun": 0.5,
+     "bomb_speed": 260,
+     "bomb_size": 5.0,
+     "volume_end": 9000
+    },
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       -420,
+       -760,
+       40
+      ],
+      "aim": [
+       0,
+       0,
+       190
+      ],
+      "lens": 40
+     },
+     {
+      "u": 1,
+      "pos": [
+       -300,
+       -560,
+       30
+      ],
+      "aim": [
+       0,
+       0,
+       260
+      ],
+      "lens": 36
+     }
+    ],
+    "take": 2,
+    "bomb_count": 30,
+    "bolt_count": 2
+   }
+  }
+ ],
+ "cards": [
+  {
+   "text": "1883",
+   "from": {
+    "line": 1,
+    "word": "August"
+   },
+   "to": {
+    "line": 1,
+    "end": true
+   },
+   "y": 0.3,
+   "scale": 1.9,
+   "style": "year"
+  },
+  {
+   "text": "{} KM",
+   "count": [
+    0,
+    4800
+   ],
+   "rise": 1.6,
+   "from": {
+    "line": 3,
+    "word": "Four"
+   },
+   "to": {
+    "line": 4,
+    "start": true
+   },
+   "y": 0.3,
+   "scale": 1.5
+  },
+  {
+   "text": "4 HOURS",
+   "from": {
+    "line": 5,
+    "word": "travelling"
+   },
+   "to": {
+    "line": 5,
+    "end": true
+   },
+   "y": 0.3,
+   "scale": 1.7
+  },
+  {
+   "text": "7 TIMES",
+   "from": {
+    "line": 7,
+    "word": "Seven"
+   },
+   "to": {
+    "line": 7,
+    "word": "five"
+   },
+   "y": 0.3,
+   "scale": 1.7
+  },
+  {
+   "text": "5 DAYS",
+   "from": {
+    "line": 7,
+    "word": "five"
+   },
+   "to": {
+    "line": 8,
+    "start": true
+   },
+   "y": 0.3,
+   "scale": 1.7
+  }
+ ],
+ "dropouts": [
+  {
+   "from": {
+    "line": 2,
+    "word": "tore",
+    "off": -0.5
+   },
+   "to": {
+    "line": 2,
+    "word": "apart",
+    "off": 0.0
+   }
+  },
+  {
+   "from": {
+    "line": 10,
+    "end": true
+   },
+   "to": {
+    "line": 11,
+    "start": true
+   }
+  },
+  {
+   "from": {
+    "line": 14,
+    "word": "made",
+    "off": 0.1
+   },
+   "to": {
+    "line": null
+   }
+  }
+ ],
+ "ambience": [
+  {
+   "place": "beach",
+   "until": {
+    "line": 2,
+    "word": "apart"
+   }
+  },
+  {
+   "place": "snow_hill",
+   "until": {
+    "line": 5,
+    "start": true
+   }
+  },
+  {
+   "place": "beach",
+   "until": {
+    "line": 4,
+    "end": true
+   }
+  },
+  {
+   "place": "snow_hill",
+   "until": {
+    "line": 9,
+    "start": true
+   }
+  },
+  {
+   "place": "beach",
+   "until": {
+    "line": null
+   }
+  }
+ ],
+ "sfx": [
+  {
+   "tag": "impact_cine",
+   "line": 0,
+   "word": "The",
+   "off": -0.48,
+   "gain": 0.95
+  },
+  {
+   "tag": "deep_boom",
+   "line": 0,
+   "word": "The",
+   "off": -0.48,
+   "gain": 0.55
+  },
+  {
+   "tag": "rumble",
+   "line": 0,
+   "word": "recorded",
+   "gain": 0.8
+  },
+  {
+   "tag": "boom_far",
+   "line": 0,
+   "word": "burst",
+   "gain": 0.8
+  },
+  {
+   "tag": "glass_burst",
+   "line": 0,
+   "word": "eardrums",
+   "off": 0.12,
+   "gain": 0.28
+  },
+  {
+   "tag": "sea_swell",
+   "line": 1,
+   "word": "August",
+   "gain": 0.5
+  },
+  {
+   "tag": "drone",
+   "line": 2,
+   "word": "At",
+   "gain": 0.5
+  },
+  {
+   "tag": "heartbeat",
+   "line": 2,
+   "word": "morning,",
+   "off": -0.2,
+   "gain": 0.7
+  },
+  {
+   "tag": "suck_in",
+   "line": 2,
+   "word": "apart.",
+   "off": -1.1,
+   "gain": 0.8
+  },
+  {
+   "tag": "impact_cine",
+   "line": 2,
+   "word": "apart.",
+   "gain": 1.0
+  },
+  {
+   "tag": "deep_boom",
+   "line": 2,
+   "word": "apart.",
+   "gain": 0.75
+  },
+  {
+   "tag": "rumble",
+   "line": 2,
+   "word": "apart.",
+   "off": 0.4,
+   "gain": 0.9
+  },
+  {
+   "tag": "boom_far",
+   "line": 3,
+   "word": "people",
+   "gain": 0.75
+  },
+  {
+   "tag": "boom_far",
+   "line": 4,
+   "word": "firing",
+   "off": 0.2,
+   "gain": 0.55
+  },
+  {
+   "tag": "sea_swell",
+   "line": 4,
+   "word": "They",
+   "gain": 0.45
+  },
+  {
+   "tag": "tick",
+   "line": 5,
+   "word": "That",
+   "gain": 0.5
+  },
+  {
+   "tag": "tick",
+   "line": 5,
+   "word": "been",
+   "gain": 0.5
+  },
+  {
+   "tag": "tick",
+   "line": 5,
+   "word": "for",
+   "gain": 0.5
+  },
+  {
+   "tag": "tick",
+   "line": 5,
+   "word": "hours.",
+   "gain": 0.5
+  },
+  {
+   "tag": "heartbeat",
+   "line": 6,
+   "word": "And",
+   "gain": 0.8
+  },
+  {
+   "tag": "braam",
+   "line": 6,
+   "word": "stop.",
+   "gain": 0.7
+  },
+  {
+   "tag": "pen_scratch",
+   "line": 7,
+   "word": "Pressure",
+   "gain": 0.32
+  },
+  {
+   "tag": "pen_scratch",
+   "line": 7,
+   "word": "recorded",
+   "gain": 0.32
+  },
+  {
+   "tag": "sub_hit",
+   "line": 7,
+   "word": "Seven",
+   "gain": 0.8
+  },
+  {
+   "tag": "sub_hit",
+   "line": 7,
+   "word": "five",
+   "gain": 0.8
+  },
+  {
+   "tag": "whoosh_fire",
+   "line": 8,
+   "word": "It",
+   "gain": 0.5
+  },
+  {
+   "tag": "riser",
+   "line": 8,
+   "word": "circled",
+   "gain": 0.3
+  },
+  {
+   "tag": "wave_crash",
+   "line": 9,
+   "word": "Waves",
+   "off": -0.4,
+   "gain": 1.0
+  },
+  {
+   "tag": "rumble",
+   "line": 9,
+   "word": "over",
+   "gain": 0.9
+  },
+  {
+   "tag": "impact_cine",
+   "line": 9,
+   "word": "coasts.",
+   "off": -0.1,
+   "gain": 0.8
+  },
+  {
+   "tag": "wind_howl",
+   "line": 10,
+   "word": "At",
+   "gain": 0.28
+  },
+  {
+   "tag": "wind_howl",
+   "line": 11,
+   "word": "For",
+   "gain": 0.16
+  },
+  {
+   "tag": "drone",
+   "line": 11,
+   "word": "months,",
+   "gain": 0.3
+  },
+  {
+   "tag": "rock_crack",
+   "line": 12,
+   "word": "vanished,",
+   "gain": 0.55
+  },
+  {
+   "tag": "sub_hit",
+   "line": 12,
+   "word": "risen",
+   "gain": 0.7
+  },
+  {
+   "tag": "rumble",
+   "line": 13,
+   "word": "Its",
+   "gain": 0.65
+  },
+  {
+   "tag": "boom_far",
+   "line": 13,
+   "word": "active.",
+   "gain": 0.6
+  },
+  {
+   "tag": "heartbeat",
+   "line": 14,
+   "word": "The",
+   "gain": 0.7
+  },
+  {
+   "tag": "riser",
+   "line": 14,
+   "word": "last",
+   "gain": 0.55
+  },
+  {
+   "tag": "suck_in",
+   "line": 14,
+   "word": "made...",
+   "off": -1.1,
+   "gain": 0.8
+  }
+ ]
+}

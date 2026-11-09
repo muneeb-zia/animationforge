@@ -21,7 +21,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 FRAME_FX = ("punch", "shake", "whip", "fade")  # move the whole picture
 KINDS = ("heart", "star", "sparkle", "question", "exclaim", "idea", "note", "sweat", "zzz", "check", "cross", "thought",
-         "speech", "word", "counter", "hearts_burst", "stars_burst", "confetti", "ball", "cookie", "balloon", "impact",
+         "speech", "word", "counter", "year", "hearts_burst", "stars_burst", "confetti", "ball", "cookie", "balloon", "impact",
          "dust", "speed_lines", *FRAME_FX)
 ICONS = ("heart", "star", "question", "idea", "ball", "cookie", "note", "check", "cross", "balloon")
 PARTICLES = ("hearts_burst", "stars_burst", "confetti", "dust", "speed_lines", *FRAME_FX)
@@ -142,14 +142,14 @@ def sprite(kind: str, text: str, icon: str, size: int, font_path_str: str) -> Im
     """The finished sticker at its display size (largest side about *size* px)."""
     font_path = Path(font_path_str)
     s = size * SS
-    if kind in ("word", "counter"):
+    if kind in ("word", "counter", "year"):
         probe = ImageDraw.Draw(Image.new("RGBA", (8, 8)))
         font = _text_fit(probe, text, font_path, s * 1.9, int(s * 0.58))
         stroke = max(4, font.size // 8)
         box = probe.textbbox((0, 0), text, font=font, stroke_width=stroke)
         w, h = box[2] - box[0] + 12, box[3] - box[1] + 12
         img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-        fill = (255, 214, 64, 255) if kind == "counter" else (255, 112, 90, 255)
+        fill = {"counter": (255, 214, 64, 255), "year": (255, 244, 224, 255)}.get(kind, (255, 112, 90, 255))
         ImageDraw.Draw(img).text((6 - box[0], 6 - box[1]), text, font=font, fill=fill, stroke_width=stroke, stroke_fill=OUTLINE)
     elif kind in ("thought", "speech"):
         w, h = int(s * 1.5), int(s * 1.25)
@@ -382,13 +382,13 @@ def draw_overlays(frame: Image.Image, overlays: Sequence[Mapping[str, Any]], t: 
             _burst(frame, o, t, font, base)
             continue
         x, y = track_at(o["track"], t)
-        scale, alpha = pop_state(t, t0, t1)
+        scale, alpha = (1.0, 1.0) if kind == "year" else pop_state(t, t0, t1)  # a running date changes several times a second
         size = int(base * float(o.get("scale") or 1.0))
         art = sprite(kind, str(o.get("text") or ""), str(o.get("icon") or ""), size, font)
         k = max(0.05, scale)
         if abs(k - 1.0) > 0.01:
             art = art.resize((max(1, int(art.width * k)), max(1, int(art.height * k))), Image.BILINEAR)
-        bob = math.sin((t - t0) * 5.0) * 0.006 * h if kind not in ("word", "counter") else 0.0
+        bob = math.sin((t - t0) * 5.0) * 0.006 * h if kind not in ("word", "counter", "year") else 0.0
         rise = (t - t0) * 0.02 * h if kind in ("counter", "heart", "note", "zzz", "sparkle", "star", "balloon") else 0.0
         _paste(frame, art, x * w, y * h + bob - rise, alpha)
     return frame

@@ -24,6 +24,8 @@ from typing import Any
 
 import numpy as np
 
+from services.audio import doc_sfx
+
 SR = 44100
 
 # tag -> (relative glob patterns under audio/sfx, in order of preference)
@@ -44,7 +46,7 @@ SFX_TAGS: dict[str, tuple[str, ...]] = {
     "error": ("kenney-interface/**/error_00*.ogg",),
     "pot": ("kenney-rpg/**/metalPot*",),
 }
-SYNTH_TAGS = ("sparkle", "slide_up", "slide_down", "drumroll", "splash", "pop_synth", "splat", "crash", "balloon_pop",
+SYNTH_TAGS = (*doc_sfx.TAGS, "sparkle", "slide_up", "slide_down", "drumroll", "splash", "pop_synth", "splat", "crash", "balloon_pop",
               "inflate", "wobble", "squeak_toy", "zip", "munch", "gulp", "bonk", "poof", "tada", "sad_trombone", "harp_up",
               "harp_down", "xylo_up", "xylo_down", "tick", "thunder", "step_grass", "step_wood", "step_tile", "step_stone",
               "step_sand", "step_snow", "plink", "tiptoe", "chime_big", "pip_hop", "pip_happy", "pip_sad", "pip_question", "hiccup", "sneeze")
@@ -108,6 +110,8 @@ def synth(tag: str, seed: int = 0) -> np.ndarray:
 
 def _synth(tag: str, seed: int = 0) -> np.ndarray:
     rng = np.random.default_rng(seed + sum(map(ord, tag)))
+    if tag in doc_sfx.TAGS:
+        return doc_sfx.make(tag, rng)
     if tag == "sparkle":  # a quick rising arpeggio of glassy pings
         out = np.zeros(int(0.9 * SR), dtype=np.float32)
         for i, f in enumerate((1568, 2093, 2637, 3136, 4186)):

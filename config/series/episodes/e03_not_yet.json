@@ -63,7 +63,7 @@
       },
       {
        "t": 1.9,
-       "pose": "reach_up",
+       "pose": "cheer",
        "face": "starstruck",
        "speed": "snappy",
        "hop": 0.14
@@ -86,7 +86,7 @@
      "icon": "star",
      "dx": 0.2,
      "dy": 0.02,
-     "dur": 2.6
+     "dur": 1.25
     }
    ],
    "sfx": [
@@ -95,7 +95,23 @@
      "tag": "sparkle",
      "gain": 0.5
     }
-   ]
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "wide",
+     "move": "crane_down"
+    },
+    {
+     "at": 1.9,
+     "size": "medium",
+     "move": "push",
+     "subject": "mimi",
+     "angle": "eye"
+    }
+   ],
+   "caption_at": 0.3,
+   "caption_dur": 1.5
   },
   {
    "scene_id": "dream",
@@ -209,7 +225,25 @@
      "tag": "cheer",
      "gain": 0.8
     }
-   ]
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "wide",
+     "move": "follow",
+     "follow": "mimi",
+     "amount": 1.0
+    },
+    {
+     "at": 2.35,
+     "size": "medium",
+     "move": "push",
+     "subject": "mimi",
+     "angle": "low"
+    }
+   ],
+   "caption_at": 0.2,
+   "caption_dur": 1.8
   },
   {
    "scene_id": "dream",
@@ -256,7 +290,9 @@
      "tag": "sparkle",
      "gain": 0.6
     }
-   ]
+   ],
+   "caption_at": 0.2,
+   "caption_dur": 1.6
   },
   {
    "scene_id": "park",
@@ -346,7 +382,8 @@
        "pose": "cover_eyes",
        "face": "scared",
        "speed": "snappy",
-       "hop": 0.1
+       "hop": 0.1,
+       "look": "camera"
       }
      ]
     }
@@ -394,7 +431,7 @@
      "kind": "word",
      "text": "OOF!",
      "x": 0.5,
-     "y": 0.42,
+     "y": 0.26,
      "dur": 1.6,
      "scale": 1.5
     }
@@ -415,7 +452,40 @@
      "tag": "thump",
      "gain": 0.8
     }
-   ]
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "wide",
+     "move": "drift"
+    },
+    {
+     "at": 3.2,
+     "pos": [
+      1.0,
+      -1.25,
+      0.6
+     ],
+     "to_pos": [
+      1.0,
+      -1.05,
+      0.6
+     ],
+     "aim": [
+      1.0,
+      -0.38,
+      0.62
+     ],
+     "to_aim": [
+      1.0,
+      -0.38,
+      0.62
+     ],
+     "lens": 40
+    }
+   ],
+   "caption_at": 0.3,
+   "caption_dur": 2.3
   },
   {
    "scene_id": "park",
@@ -463,7 +533,21 @@
     }
    ],
    "fx": [],
-   "sfx": []
+   "sfx": [],
+   "setups": [
+    {
+     "at": 0,
+     "size": "medium",
+     "move": "drift",
+     "subject": "mimi"
+    },
+    {
+     "at": 1.8,
+     "size": "close_up",
+     "move": "push",
+     "subject": "mimi"
+    }
+   ]
   },
   {
    "scene_id": "park",
@@ -490,10 +574,22 @@
        "face": "pout"
       },
       {
+       "t": 0.3,
+       "look": "papa"
+      },
+      {
        "t": 3.2,
        "pose": null,
        "face": "surprised",
        "speed": "snappy"
+      },
+      {
+       "t": 3.2,
+       "look": [
+        0.2,
+        -2.0,
+        1.0
+       ]
       }
      ]
     },
@@ -511,6 +607,10 @@
        "pose": "squat",
        "face": "happy",
        "speed": "slow"
+      },
+      {
+       "t": 0.3,
+       "look": "mimi"
       },
       {
        "t": 1.8,
@@ -544,7 +644,22 @@
      "tag": "ding",
      "gain": 0.6
     }
-   ]
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "two_shot",
+     "move": "push"
+    },
+    {
+     "at": 3.2,
+     "size": "close_up",
+     "move": "push",
+     "subject": "mimi"
+    }
+   ],
+   "caption_at": 2.2,
+   "caption_dur": 2.4
   },
   {
    "scene_id": "park",
@@ -672,7 +787,22 @@
      "tag": "thump",
      "gain": 0.7
     }
-   ]
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "wide",
+     "move": "drift"
+    },
+    {
+     "at": 2.0,
+     "size": "medium",
+     "move": "push",
+     "subject": "papa"
+    }
+   ],
+   "caption_at": 0.2,
+   "caption_dur": 1.6
   },
   {
    "scene_id": "park",
@@ -822,7 +952,23 @@
      "tag": "cheer",
      "gain": 0.8
     }
-   ]
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "wide",
+     "move": "drift"
+    },
+    {
+     "at": 2.75,
+     "size": "medium",
+     "move": "push",
+     "subject": "mimi",
+     "angle": "low"
+    }
+   ],
+   "caption_at": 0.2,
+   "caption_dur": 1.8
   },
   {
    "scene_id": "park",
@@ -921,7 +1067,22 @@
      "tag": "boing",
      "gain": 0.6
     }
-   ]
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "two_shot",
+     "move": "drift"
+    },
+    {
+     "at": 1.65,
+     "size": "close_up",
+     "move": "crash",
+     "subject": "mimi"
+    }
+   ],
+   "caption_at": 1.7,
+   "caption_dur": 1.9
   },
   {
    "scene_id": "park",
@@ -936,7 +1097,7 @@
     {
      "character_id": "mimi",
      "mark": [
-      -0.72,
+      -0.5,
       0.0
      ],
      "action": "idle",
@@ -944,15 +1105,40 @@
      "acting": [
       {
        "t": 0.2,
-       "pose": "open_arms",
-       "face": "happy"
+       "to": [
+        -0.15,
+        -0.02
+       ],
+       "dur": 0.5,
+       "gait": "walk",
+       "face": "happy",
+       "look": "papa"
+      },
+      {
+       "t": 0.8,
+       "reach": {
+        "L": {
+         "to": "papa.hand.R",
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.28,
+       "face": "love",
+       "look": "camera",
+       "touching": [
+        [
+         "mimi",
+         "papa"
+        ]
+       ]
       },
       {
        "t": 2.5,
        "pose": "wave",
-       "face": "excited",
        "loop": "wave",
-       "speed": "snappy"
+       "face": "excited",
+       "speed": "snappy",
+       "look": "camera"
       }
      ],
      "look": "camera"
@@ -960,16 +1146,38 @@
     {
      "character_id": "papa",
      "mark": [
-      0.72,
-      0.1
+      0.64,
+      0.12
      ],
      "action": "idle",
      "emotion": "happy",
      "acting": [
       {
        "t": 0.2,
-       "pose": "open_arms",
-       "face": "happy"
+       "face": "happy",
+       "look": "mimi",
+       "reach": {
+        "R": {
+         "rel": [
+          -0.42,
+          -0.12,
+          0.8
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.4,
+       "touching": [
+        [
+         "papa",
+         "mimi"
+        ]
+       ]
+      },
+      {
+       "t": 2.5,
+       "face": "laugh",
+       "look": "camera"
       }
      ],
      "look": "camera"
@@ -977,8 +1185,8 @@
     {
      "character_id": "biscuit",
      "mark": [
-      0.0,
-      -0.4
+      -1.02,
+      -0.3
      ],
      "action": "idle",
      "emotion": "happy",
@@ -1013,9 +1221,28 @@
      "x": 0.5,
      "y": 0.55,
      "dur": 2.0
+    },
+    {
+     "at": 4.0,
+     "kind": "fade",
+     "dur": 1.2
     }
    ],
-   "sfx": []
+   "sfx": [],
+   "setups": [
+    {
+     "at": 0,
+     "size": "two_shot",
+     "move": "push"
+    },
+    {
+     "at": 2.5,
+     "size": "wide",
+     "move": "drift"
+    }
+   ],
+   "caption_at": 2.7,
+   "caption_dur": 1.4
   }
  ]
 }

@@ -24,6 +24,7 @@ LEVEL = 0.1          # every recording is brought to this RMS, so a layer's gain
 FADE_PLACE = 0.18    # seconds of crossfade at a change of place
 FADE_MUSIC = 0.7
 DUCK = 0.66          # the bed sinks by this share under speech
+MAX_CREST = 6.0      # how far a source's peaks may stand above its level
 
 # Layer: (source, gain, low-pass Hz; 0 = none)
 Layer = tuple[str, float, float]
@@ -168,6 +169,7 @@ def synth_source(name: str, n: int, seed: int = 0) -> np.ndarray | None:
         d = int(0.02 * SR)
         click = np.random.default_rng(3).standard_normal(d) * np.exp(-np.arange(d) / SR / 0.0035)
         tick, tock = band(click.astype(np.float32), 2500, 7000), band(click.astype(np.float32), 1200, 3800)
+        tick, tock = tick / max(1e-6, float(np.abs(tick).max())), tock / max(1e-6, float(np.abs(tock).max()))  # a tick is the sharpest thing in a quiet room: its level has to mean its peak
         for i, s in enumerate(range(0, n, SR)):
             e = min(n, s + d)
             sound = tick if i % 2 == 0 else tock
@@ -203,7 +205,9 @@ def source_audio(name: str, n: int, library: Path, ffmpeg: str, seed: int = 0) -
         made = synth_source(name, n, seed)
         data, asset = (made if made is not None else np.zeros((n, 2), dtype=np.float32)), None
     rms = float(np.sqrt(np.mean(np.square(data)))) if data.size else 0.0
-    return (data * (LEVEL / rms) if rms > 1e-6 else data), asset
+    peak = float(np.abs(data).max()) if data.size else 0.0
+    measure = max(rms, peak / MAX_CREST)  # a clock is nearly all silence: levelled by its average, its ticks came out as loud as the whole mix
+    return (data * (LEVEL / measure) if measure > 1e-6 else data), asset
 
 
 def layers_of(segment: Mapping[str, Any]) -> list[Layer]:

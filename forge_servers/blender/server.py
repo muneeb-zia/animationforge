@@ -1,7 +1,7 @@
 """forge-blender MCP server (architecture §6.2, §8, §10): the 3D production renderer.
 
 Tools: health, render_shot, render_playblast, shot_still, concept_sheet, expression_sheet, build_environment,
-environment_layout, build_character, render_vehicle_shot.
+environment_layout, build_character, render_vehicle_shot, render_doc_shot.
 
 Each tool validates its input, writes one job document and runs one headless Blender process with the
 ``forge_blender_runtime`` compiler (``runner.run_job``). Frame sequences are encoded here with FFmpeg, so a
@@ -164,6 +164,48 @@ async def render_shot(ctx: Context, shot3d: ShotSpec, out_path: str, quality: Li
     out = safe_path(out_path, argument="out_path")
     return await _render(ctx, shot3d, out, quality=quality, fps=fps, size=_resolution(resolution or [1280, 720]),
                          crf=crf, preset="medium", blend_path=blend_path)
+
+
+GRADE = ("format=gbrp,split[a][b];[b]curves=all='0/0 0.6/0 1/1',gblur=sigma=22[g];[a][g]blend=all_mode=screen:all_opacity=0.6,"
+         "eq=contrast=1.07:saturation=1.08,vignette=PI/4.6,noise=alls=4:allf=t,format=yuv420p")
+
+
+@app.tool()
+@guard
+async def render_doc_shot(ctx: Context, doc: dict[str, Any], out_path: str, quality: Literal["final", "preview"] = "final", fps: int = 24,
+                          resolution: list[int] | None = None, crf: int = 16, still_at: float | None = None) -> dict[str, Any]:
+    """Render one faceless documentary shot to an MP4 (Eevee), graded with bloom, vignette and film grain, or one still to a PNG with ``still_at``.
+
+    ``doc``: ``{"kind": "forest" | "porch" | "paper" | "comet" | "black_hole" | "saucer" | "diagram" | "sea" | "globe" | "barograph" | "sun" | "aurora" | "telegraph" | "strata" | "capsite" | "gears" | "seabed", "seconds": 5.0, "camera": [{"t", "pos", "aim", "lens"}, ...]}``
+    and what that kind takes (``forge_blender_runtime.docshots``): a forest's ``blast_at``, ``state``, ``fireball``, ``winters``."""
+    if not 1 <= fps <= 60 or not 0 <= crf <= 40:
+        raise invalid("fps must be 1-60 and crf 0-40")
+    if not doc.get("kind") or not doc.get("camera") or float(doc.get("seconds") or 0) <= 0:
+        raise invalid("doc needs kind, seconds and camera")
+    out = safe_path(out_path, argument="out_path")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    size = _resolution(resolution or [720, 1280])
+    tmp = Path(tempfile.mkdtemp(prefix="forge-doc-"))
+    try:
+        job: dict[str, Any] = {"kind": "doc", "doc": doc, "fps": fps, "resolution": list(size), "quality": quality, "frames_dir": str(tmp)}
+        if still_at is not None:
+            job.update(still_path=str(out), t=float(still_at))
+        t0 = time.perf_counter()
+        result = await run_job(job, progress=await _progress(ctx, (0.0, 0.92), "rendering documentary shot"))
+        if still_at is not None:
+            return envelope({"path": str(out)}, SERVER_VERSION, {"render_seconds": round(time.perf_counter() - t0, 1)}, path=str(out), doc=result.get("doc"))
+
+        def encode() -> float:
+            run_ffmpeg(["-framerate", str(fps), "-start_number", str(result["frame_start"]), "-i", str(tmp / "f_%04d.png"), "-vf", GRADE,
+                        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", str(crf), "-preset", "medium" if quality == "final" else "veryfast",
+                        "-movflags", "+faststart", str(out)])
+            return probe_duration(str(out))
+
+        await ctx.report_progress(0.94, 1.0, "encoding")
+        duration = await anyio.to_thread.run_sync(encode)
+        return envelope({"path": str(out)}, SERVER_VERSION, {"render_seconds": round(time.perf_counter() - t0, 1)}, path=str(out), duration=duration, doc=result.get("doc"))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 @app.tool()

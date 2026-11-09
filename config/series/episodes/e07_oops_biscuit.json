@@ -1,0 +1,1592 @@
+{
+ "series": "mimi_and_biscuit",
+ "cast": [
+  "mimi",
+  "biscuit"
+ ],
+ "title": "Oops, Biscuit!",
+ "logline": "Biscuit's happy dance flattens Mimi's tower. He hides, very badly, says sorry in puppy, and helps to build it again. Then Mimi knocks it down herself.",
+ "lesson": "Everybody makes mistakes. Feeling named out loud: sad, and a little bit cross. A small thing to try: say sorry and help to fix it.",
+ "music": {
+  "mood": "playful",
+  "tempo": 116
+ },
+ "scenes": [
+  {
+   "id": "home",
+   "name": "The living room",
+   "description": "A warm living room with a big rug and a thin standing lamp",
+   "set": "living_room",
+   "time_of_day": "day",
+   "add": [
+    {
+     "prop": "lamp_standing",
+     "at": [
+      1.3,
+      0.55
+     ],
+     "scale": 1.0
+    }
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "scene_id": "home",
+   "duration": 7.2,
+   "beat": "The living room. Mimi puts a block on top of her tower. It is nearly as tall as she is.",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.5,
+      0.3
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "reach": {
+        "L": {
+         "rel": [
+          0.34,
+          -0.04,
+          0.82
+         ],
+         "shape": "open"
+        }
+       },
+       "reach_dur": 0.01,
+       "face": "thinking",
+       "look": [
+        0.0,
+        0.3,
+        0.85
+       ]
+      },
+      {
+       "t": 3.9,
+       "reach": {
+        "L": null
+       },
+       "reach_dur": 0.25,
+       "pose": "ta_daa",
+       "face": "proud",
+       "look": "camera",
+       "speed": "snappy"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "Mimi was building a tower.",
+     "at": 0.5,
+     "emotion": "gentle"
+    },
+    {
+     "character_id": "narrator",
+     "text": "The tallest tower in the whole wide world.",
+     "at": 3.0,
+     "emotion": "excited"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "wide",
+     "move": "crane_down"
+    },
+    {
+     "at": 3.4,
+     "size": "medium",
+     "move": "push",
+     "subject": "mimi",
+     "angle": "low"
+    }
+   ],
+   "gags": [
+    {
+     "kind": "tower",
+     "at": 999.0,
+     "x": 0.0,
+     "y": 0.3,
+     "n": 5,
+     "size": 0.17,
+     "silent": true
+    }
+   ],
+   "fx": [],
+   "sfx": [],
+   "caption": "The tallest tower",
+   "caption_at": 0.4,
+   "caption_dur": 2.4
+  },
+  {
+   "scene_id": "home",
+   "duration": 4.6,
+   "beat": "She needs one more block. Off she runs.",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.5,
+      0.3
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.2,
+       "pose": "point_up",
+       "face": "excited",
+       "look": "camera"
+      },
+      {
+       "t": 2.5,
+       "pose": null,
+       "to": [
+        -3.1,
+        0.3
+       ],
+       "dur": 0.9,
+       "face": "happy"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "I need one more block!",
+     "at": 0.45,
+     "emotion": "excited"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "medium",
+     "move": "drift",
+     "subject": "mimi"
+    },
+    {
+     "at": 2.4,
+     "size": "wide",
+     "move": "drift"
+    }
+   ],
+   "gags": [
+    {
+     "kind": "tower",
+     "at": 999.0,
+     "x": 0.0,
+     "y": 0.3,
+     "n": 5,
+     "size": 0.17,
+     "silent": true
+    }
+   ],
+   "fx": [],
+   "sfx": []
+  },
+  {
+   "scene_id": "home",
+   "duration": 6.8,
+   "beat": "Biscuit trots in, delighted with everything, and stops right beside the tower.",
+   "characters": [
+    {
+     "character_id": "biscuit",
+     "mark": [
+      2.8,
+      0.15
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.3,
+       "to": [
+        0.46,
+        0.15
+       ],
+       "dur": 2.9,
+       "gait": "walk",
+       "face": "happy"
+      },
+      {
+       "t": 3.4,
+       "face": "grin",
+       "look": "camera",
+       "hop": 0.12
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "Then in came Biscuit.",
+     "at": 0.5,
+     "emotion": "gentle"
+    },
+    {
+     "character_id": "narrator",
+     "text": "And Biscuit was very, very happy.",
+     "at": 3.6,
+     "emotion": "excited"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "wide",
+     "move": "follow",
+     "follow": "biscuit",
+     "amount": 1.0
+    },
+    {
+     "at": 3.3,
+     "size": "medium",
+     "move": "push",
+     "subject": "biscuit",
+     "angle": "low"
+    }
+   ],
+   "gags": [
+    {
+     "kind": "tower",
+     "at": 999.0,
+     "x": 0.0,
+     "y": 0.3,
+     "n": 5,
+     "size": 0.17,
+     "silent": true
+    }
+   ],
+   "fx": [],
+   "sfx": []
+  },
+  {
+   "scene_id": "home",
+   "duration": 8.0,
+   "beat": "His happy dance. He wiggles closer and closer. Bump. The tower sways, and goes.",
+   "characters": [
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.46,
+      0.15
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.3,
+       "loop": "dance",
+       "face": "grin",
+       "look": "camera"
+      },
+      {
+       "t": 3.2,
+       "to": [
+        0.22,
+        0.15
+       ],
+       "dur": 0.3,
+       "hop": 0.08,
+       "speed": "snappy"
+      },
+      {
+       "t": 3.85,
+       "loop": null,
+       "pose": "shock",
+       "face": "shocked",
+       "squash": 0.82,
+       "speed": "snappy",
+       "look": [
+        0.0,
+        0.3,
+        0.2
+       ]
+      },
+      {
+       "t": 5.3,
+       "pose": null,
+       "face": "worried",
+       "look": "camera"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "When Biscuit is happy, he does his happy dance.",
+     "at": 0.4,
+     "emotion": "gentle"
+    },
+    {
+     "character_id": "biscuit",
+     "text": "Woof?",
+     "at": 5.5,
+     "emotion": "worried"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "medium",
+     "move": "drift",
+     "subject": "biscuit"
+    },
+    {
+     "at": 2.8,
+     "size": "wide",
+     "move": "push"
+    },
+    {
+     "at": 4.25,
+     "size": "close_up",
+     "move": "crash",
+     "subject": "biscuit"
+    }
+   ],
+   "gags": [
+    {
+     "kind": "tower",
+     "at": 3.75,
+     "x": 0.0,
+     "y": 0.3,
+     "n": 5,
+     "size": 0.17,
+     "dir": [
+      -0.25,
+      -0.95
+     ],
+     "wobble": 0.75
+    }
+   ],
+   "fx": [],
+   "sfx": [
+    {
+     "at": 3.45,
+     "tag": "boing",
+     "gain": 0.45
+    }
+   ]
+  },
+  {
+   "scene_id": "home",
+   "duration": 6.4,
+   "beat": "He looks left. He looks right. He hides behind the skinniest lamp in the house.",
+   "characters": [
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.22,
+      0.15
+     ],
+     "emotion": "worried",
+     "acting": [
+      {
+       "t": 0.2,
+       "look": [
+        -2.0,
+        -1.0,
+        0.5
+       ],
+       "face": "worried"
+      },
+      {
+       "t": 0.95,
+       "look": [
+        2.0,
+        -1.0,
+        0.5
+       ]
+      },
+      {
+       "t": 1.75,
+       "to": [
+        1.3,
+        0.82
+       ],
+       "dur": 0.5,
+       "speed": "snappy"
+      },
+      {
+       "t": 2.4,
+       "face": "grin",
+       "look": "camera",
+       "loop": "tremble"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "Biscuit hid.",
+     "at": 2.5,
+     "emotion": "gentle"
+    },
+    {
+     "character_id": "narrator",
+     "text": "He was very good at hiding.",
+     "at": 3.7,
+     "emotion": "gentle"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "wide",
+     "move": "drift"
+    },
+    {
+     "at": 2.3,
+     "size": "medium",
+     "move": "push",
+     "subject": "biscuit"
+    }
+   ],
+   "gags": [
+    {
+     "kind": "tower",
+     "at": 3.75,
+     "x": 0.0,
+     "y": 0.3,
+     "n": 5,
+     "size": 0.17,
+     "dir": [
+      -0.25,
+      -0.95
+     ],
+     "fallen": true,
+     "silent": true
+    }
+   ],
+   "fx": [],
+   "sfx": []
+  },
+  {
+   "scene_id": "home",
+   "duration": 8.2,
+   "beat": "Mimi comes back with her block. She sees the heap, and her whole face falls.",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -3.1,
+      0.05
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "reach": {
+        "R": {
+         "rel": [
+          -0.2,
+          -0.3,
+          0.66
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.01,
+       "face": "happy"
+      },
+      {
+       "t": 0.2,
+       "to": [
+        -0.8,
+        0.05
+       ],
+       "dur": 1.7,
+       "gait": "walk"
+      },
+      {
+       "t": 2.05,
+       "face": "shocked",
+       "squash": 0.86,
+       "speed": "snappy",
+       "look": [
+        0.0,
+        0.3,
+        0.1
+       ]
+      },
+      {
+       "t": 3.5,
+       "face": "sad"
+      },
+      {
+       "t": 6.1,
+       "face": "cross",
+       "look": "camera"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "My tower!",
+     "at": 2.3,
+     "emotion": "sad"
+    },
+    {
+     "character_id": "narrator",
+     "text": "Mimi felt sad.",
+     "at": 4.1,
+     "emotion": "gentle"
+    },
+    {
+     "character_id": "narrator",
+     "text": "And a little bit cross.",
+     "at": 5.8,
+     "emotion": "gentle"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "wide",
+     "move": "drift"
+    },
+    {
+     "at": 2.1,
+     "size": "close_up",
+     "move": "push",
+     "subject": "mimi"
+    }
+   ],
+   "gags": [
+    {
+     "kind": "tower",
+     "at": 3.75,
+     "x": 0.0,
+     "y": 0.3,
+     "n": 5,
+     "size": 0.17,
+     "dir": [
+      -0.25,
+      -0.95
+     ],
+     "fallen": true,
+     "silent": true
+    },
+    {
+     "kind": "prop",
+     "name": "spare_block",
+     "shape": "box",
+     "size": 0.17,
+     "color": "#38BDF8",
+     "on": "mimi",
+     "hand": "R",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "fx": [],
+   "sfx": [],
+   "caption": "Sad, and a little bit cross",
+   "caption_at": 4.1,
+   "caption_dur": 3.2
+  },
+  {
+   "scene_id": "home",
+   "duration": 5.6,
+   "beat": "Then she notices a very large bit of puppy on both sides of a very thin lamp.",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.8,
+      0.05
+     ],
+     "emotion": "cross",
+     "acting": [
+      {
+       "t": -1.0,
+       "reach": {
+        "R": {
+         "rel": [
+          -0.2,
+          -0.3,
+          0.66
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.01,
+       "face": "cross",
+       "look": "biscuit"
+      },
+      {
+       "t": 1.4,
+       "reach": {
+        "L": "waist.L"
+       },
+       "reach_dur": 0.35
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      1.3,
+      0.82
+     ],
+     "emotion": "worried",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "grin",
+       "look": "camera",
+       "loop": "tremble"
+      },
+      {
+       "t": 3.3,
+       "face": "embarrassed",
+       "loop": null,
+       "look": "mimi"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "Biscuit...",
+     "at": 1.8,
+     "emotion": "cross"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "medium",
+     "move": "drift",
+     "subject": "biscuit"
+    },
+    {
+     "at": 1.5,
+     "size": "medium",
+     "move": "push",
+     "subject": "mimi"
+    },
+    {
+     "at": 3.2,
+     "size": "medium",
+     "move": "push",
+     "subject": "biscuit"
+    }
+   ],
+   "gags": [
+    {
+     "kind": "tower",
+     "at": 3.75,
+     "x": 0.0,
+     "y": 0.3,
+     "n": 5,
+     "size": 0.17,
+     "dir": [
+      -0.25,
+      -0.95
+     ],
+     "fallen": true,
+     "silent": true
+    },
+    {
+     "kind": "prop",
+     "name": "spare_block",
+     "shape": "box",
+     "size": 0.17,
+     "color": "#38BDF8",
+     "on": "mimi",
+     "hand": "R",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "fx": [],
+   "sfx": []
+  },
+  {
+   "scene_id": "home",
+   "duration": 8.2,
+   "beat": "Biscuit shuffles out with his head down. He looks at us. A real pause.",
+   "characters": [
+    {
+     "character_id": "biscuit",
+     "mark": [
+      1.3,
+      0.82
+     ],
+     "emotion": "sad",
+     "acting": [
+      {
+       "t": 0.2,
+       "to": [
+        -0.12,
+        -0.12
+       ],
+       "dur": 2.2,
+       "gait": "walk",
+       "face": "sad",
+       "look": "mimi"
+      },
+      {
+       "t": 3.9,
+       "look": "camera",
+       "face": "sad"
+      }
+     ]
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.8,
+      0.05
+     ],
+     "emotion": "cross",
+     "acting": [
+      {
+       "t": -1.0,
+       "reach": {
+        "R": {
+         "rel": [
+          -0.2,
+          -0.3,
+          0.66
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.01,
+       "face": "cross",
+       "look": "biscuit"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "Biscuit made a mistake. Everybody does.",
+     "at": 0.8,
+     "emotion": "gentle"
+    },
+    {
+     "character_id": "narrator",
+     "text": "What can he do?",
+     "at": 4.2,
+     "emotion": "curious"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "wide",
+     "move": "drift"
+    },
+    {
+     "at": 3.8,
+     "size": "close_up",
+     "move": "push",
+     "subject": "biscuit"
+    }
+   ],
+   "gags": [
+    {
+     "kind": "tower",
+     "at": 3.75,
+     "x": 0.0,
+     "y": 0.3,
+     "n": 5,
+     "size": 0.17,
+     "dir": [
+      -0.25,
+      -0.95
+     ],
+     "fallen": true,
+     "silent": true
+    },
+    {
+     "kind": "prop",
+     "name": "spare_block",
+     "shape": "box",
+     "size": 0.17,
+     "color": "#38BDF8",
+     "on": "mimi",
+     "hand": "R",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "fx": [],
+   "sfx": [],
+   "caption": "What can Biscuit do?",
+   "caption_at": 4.3,
+   "caption_dur": 3.6
+  },
+  {
+   "scene_id": "home",
+   "duration": 7.4,
+   "beat": "A very small woof. The narrator translates. Mimi's face melts, and she pats his head.",
+   "characters": [
+    {
+     "character_id": "biscuit",
+     "mark": [
+      -0.12,
+      -0.12
+     ],
+     "emotion": "sad",
+     "acting": [
+      {
+       "t": 0.1,
+       "look": "mimi",
+       "face": "sad"
+      },
+      {
+       "t": 5.0,
+       "face": "love",
+       "hop": 0.08
+      }
+     ]
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.8,
+      0.05
+     ],
+     "emotion": "cross",
+     "acting": [
+      {
+       "t": -1.0,
+       "reach": {
+        "R": {
+         "rel": [
+          -0.2,
+          -0.3,
+          0.66
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.01,
+       "face": "cross",
+       "look": "biscuit"
+      },
+      {
+       "t": 3.3,
+       "face": "smile"
+      },
+      {
+       "t": 4.0,
+       "to": [
+        -0.66,
+        0.0
+       ],
+       "dur": 0.45,
+       "gait": "walk"
+      },
+      {
+       "t": 4.6,
+       "reach": {
+        "L": {
+         "to": "biscuit.side.R",
+         "shape": "open"
+        }
+       },
+       "reach_dur": 0.35,
+       "face": "happy",
+       "touching": [
+        [
+         "mimi",
+         "biscuit"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "biscuit",
+     "text": "Woof.",
+     "at": 0.5,
+     "emotion": "sad"
+    },
+    {
+     "character_id": "narrator",
+     "text": "In puppy, that means sorry.",
+     "at": 1.7,
+     "emotion": "gentle"
+    },
+    {
+     "character_id": "narrator",
+     "text": "Saying sorry is a very good start.",
+     "at": 4.6,
+     "emotion": "gentle"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "close_up",
+     "move": "push",
+     "subject": "biscuit"
+    },
+    {
+     "at": 1.6,
+     "size": "two_shot",
+     "move": "push",
+     "only": [
+      "mimi",
+      "biscuit"
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "tower",
+     "at": 3.75,
+     "x": 0.0,
+     "y": 0.3,
+     "n": 5,
+     "size": 0.17,
+     "dir": [
+      -0.25,
+      -0.95
+     ],
+     "fallen": true,
+     "silent": true
+    },
+    {
+     "kind": "prop",
+     "name": "spare_block",
+     "shape": "box",
+     "size": 0.17,
+     "color": "#38BDF8",
+     "on": "mimi",
+     "hand": "R",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "at": 5.2,
+     "kind": "heart",
+     "on": "biscuit",
+     "dur": 1.5
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "scene_id": "home",
+   "duration": 6.6,
+   "beat": "Biscuit trots in with a block in his mouth and offers it to Mimi. The tower begins again.",
+   "characters": [
+    {
+     "character_id": "biscuit",
+     "mark": [
+      2.5,
+      0.12
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.2,
+       "to": [
+        0.46,
+        0.12
+       ],
+       "dur": 1.8,
+       "gait": "walk",
+       "face": "happy",
+       "look": "mimi"
+      },
+      {
+       "t": 2.2,
+       "hop": 0.1,
+       "face": "love"
+      }
+     ]
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.5,
+      0.3
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "reach": {
+        "L": {
+         "rel": [
+          0.34,
+          -0.04,
+          0.42
+         ],
+         "shape": "open"
+        }
+       },
+       "reach_dur": 0.01,
+       "face": "smile",
+       "look": "biscuit"
+      },
+      {
+       "t": 4.0,
+       "face": "happy",
+       "look": "camera"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "But Biscuit did something even better.",
+     "at": 0.6,
+     "emotion": "gentle"
+    },
+    {
+     "character_id": "narrator",
+     "text": "He helped to fix it.",
+     "at": 3.9,
+     "emotion": "happy"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "wide",
+     "move": "follow",
+     "follow": "biscuit",
+     "amount": 1.0
+    },
+    {
+     "at": 2.5,
+     "size": "two_shot",
+     "move": "push"
+    }
+   ],
+   "gags": [
+    {
+     "kind": "tower",
+     "at": 999.0,
+     "x": 0.0,
+     "y": 0.3,
+     "n": 2,
+     "size": 0.17,
+     "silent": true
+    },
+    {
+     "kind": "prop",
+     "name": "mouth_block",
+     "shape": "box",
+     "size": 0.13,
+     "color": "#F472B6",
+     "on": "biscuit",
+     "on_face": true,
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.0,
+        0.2,
+        -0.2
+       ]
+      }
+     ]
+    }
+   ],
+   "fx": [],
+   "sfx": []
+  },
+  {
+   "scene_id": "home",
+   "duration": 5.4,
+   "beat": "Block by block. Mimi counts. It grows.",
+   "characters": [
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.46,
+      0.12
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.2,
+       "look": [
+        0.0,
+        0.3,
+        1.0
+       ],
+       "face": "grin",
+       "hop": 0.08
+      },
+      {
+       "t": 2.6,
+       "hop": 0.1
+      }
+     ]
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.5,
+      0.3
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "reach": {
+        "L": {
+         "rel": [
+          0.34,
+          -0.04,
+          1.0
+         ],
+         "shape": "open"
+        }
+       },
+       "reach_dur": 0.01,
+       "face": "happy",
+       "look": [
+        0.0,
+        0.3,
+        1.2
+       ]
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "Block by block by block.",
+     "at": 0.8,
+     "emotion": "happy"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "two_shot",
+     "move": "drift"
+    },
+    {
+     "at": 2.9,
+     "size": "medium",
+     "move": "push",
+     "subject": "mimi",
+     "angle": "low"
+    }
+   ],
+   "gags": [
+    {
+     "kind": "tower",
+     "at": 999.0,
+     "x": 0.0,
+     "y": 0.3,
+     "n": 6,
+     "size": 0.17,
+     "silent": true
+    }
+   ],
+   "fx": [],
+   "sfx": [
+    {
+     "at": 0.5,
+     "tag": "pop",
+     "gain": 0.35
+    },
+    {
+     "at": 1.4,
+     "tag": "pop",
+     "gain": 0.35
+    },
+    {
+     "at": 2.3,
+     "tag": "pop",
+     "gain": 0.35
+    }
+   ]
+  },
+  {
+   "scene_id": "home",
+   "duration": 8.4,
+   "beat": "The new tower is taller than Mimi. Ta-da! Her arms fly out, and her elbow does the rest.",
+   "characters": [
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.72,
+      0.1
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.2,
+       "face": "love",
+       "look": "mimi"
+      },
+      {
+       "t": 5.15,
+       "face": "shocked",
+       "squash": 0.84,
+       "speed": "snappy"
+      }
+     ]
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.52,
+      0.3
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.2,
+       "face": "proud",
+       "look": "camera"
+      },
+      {
+       "t": 3.4,
+       "pose": "ta_daa",
+       "face": "excited",
+       "speed": "snappy",
+       "hop": 0.1
+      },
+      {
+       "t": 5.1,
+       "pose": "shock",
+       "face": "shocked",
+       "squash": 0.84,
+       "speed": "snappy"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "Together, they built it even taller!",
+     "at": 0.5,
+     "emotion": "excited"
+    },
+    {
+     "character_id": "mimi",
+     "text": "Ta-da!",
+     "at": 3.5,
+     "emotion": "excited"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "wide",
+     "move": "pull",
+     "angle": "low"
+    },
+    {
+     "at": 3.2,
+     "size": "medium",
+     "move": "push",
+     "subject": "mimi"
+    },
+    {
+     "at": 4.3,
+     "size": "wide",
+     "move": "hold"
+    },
+    {
+     "at": 5.35,
+     "size": "close_up",
+     "move": "crash",
+     "subject": "mimi"
+    }
+   ],
+   "gags": [
+    {
+     "kind": "tower",
+     "at": 5.0,
+     "x": 0.0,
+     "y": 0.3,
+     "n": 8,
+     "size": 0.17,
+     "dir": [
+      0.7,
+      -0.5
+     ],
+     "wobble": 1.0
+    }
+   ],
+   "fx": [],
+   "sfx": [
+    {
+     "at": 3.95,
+     "tag": "boing",
+     "gain": 0.4
+    }
+   ],
+   "caption": "Even taller!",
+   "caption_at": 0.6,
+   "caption_dur": 2.4
+  },
+  {
+   "scene_id": "home",
+   "duration": 8.0,
+   "beat": "Silence. Mimi slowly turns to Biscuit. Sorry! And Biscuit starts his happy dance. They both crack up.",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.52,
+      0.3
+     ],
+     "emotion": "shocked",
+     "acting": [
+      {
+       "t": -1.0,
+       "pose": "shock",
+       "face": "shocked",
+       "look": "camera"
+      },
+      {
+       "t": 1.9,
+       "look": "biscuit",
+       "face": "embarrassed"
+      },
+      {
+       "t": 2.7,
+       "pose": null,
+       "speed": "slow"
+      },
+      {
+       "t": 4.7,
+       "face": "laugh",
+       "loop": "laugh"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.72,
+      0.1
+     ],
+     "emotion": "shocked",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "shocked",
+       "look": "mimi"
+      },
+      {
+       "t": 4.2,
+       "face": "grin",
+       "loop": "dance",
+       "look": "camera"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "Oops.",
+     "at": 1.0,
+     "emotion": "worried"
+    },
+    {
+     "character_id": "mimi",
+     "text": "Sorry, Biscuit!",
+     "at": 2.9,
+     "emotion": "happy"
+    },
+    {
+     "character_id": "biscuit",
+     "text": "Woof!",
+     "at": 4.4,
+     "emotion": "happy"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "close_up",
+     "move": "hold",
+     "subject": "mimi"
+    },
+    {
+     "at": 1.9,
+     "size": "two_shot",
+     "move": "push"
+    },
+    {
+     "at": 4.3,
+     "size": "wide",
+     "move": "drift"
+    }
+   ],
+   "gags": [
+    {
+     "kind": "tower",
+     "at": 5.0,
+     "x": 0.0,
+     "y": 0.3,
+     "n": 8,
+     "size": 0.17,
+     "dir": [
+      0.7,
+      -0.5
+     ],
+     "fallen": true,
+     "silent": true
+    }
+   ],
+   "fx": [],
+   "sfx": []
+  },
+  {
+   "scene_id": "home",
+   "duration": 7.4,
+   "beat": "Mimi turns to us and asks. Biscuit is still dancing. Far too near the blocks.",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.52,
+      0.3
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "smile",
+       "look": "camera"
+      },
+      {
+       "t": 0.3,
+       "pose": "explain"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.72,
+      0.1
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "grin",
+       "loop": "dance",
+       "look": "camera"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "Everybody makes mistakes.",
+     "at": 0.4,
+     "emotion": "gentle"
+    },
+    {
+     "character_id": "mimi",
+     "text": "Can you say sorry, and help to fix it?",
+     "at": 2.5,
+     "emotion": "happy"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "medium",
+     "move": "push",
+     "subject": "mimi"
+    },
+    {
+     "at": 5.2,
+     "size": "wide",
+     "move": "drift"
+    }
+   ],
+   "gags": [
+    {
+     "kind": "tower",
+     "at": 5.0,
+     "x": 0.0,
+     "y": 0.3,
+     "n": 8,
+     "size": 0.17,
+     "dir": [
+      0.7,
+      -0.5
+     ],
+     "fallen": true,
+     "silent": true
+    }
+   ],
+   "fx": [
+    {
+     "at": 6.2,
+     "kind": "fade",
+     "dur": 1.2
+    }
+   ],
+   "sfx": [],
+   "caption": "Can you help to fix it?",
+   "caption_at": 2.6,
+   "caption_dur": 3.2
+  }
+ ]
+}

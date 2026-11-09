@@ -83,8 +83,15 @@ def limit(path: Path, ffmpeg: str) -> None:
     """A brick-wall limiter over a finished mix, in place: the loudness target says how loud on average, not how high
     the peaks are, and a pile-up of sound effects at one moment reached full scale."""
     import subprocess
+    import time
 
     tmp = path.with_name(path.stem + ".limited.wav")
     subprocess.run([ffmpeg, "-loglevel", "error", "-y", "-i", str(path), "-af",
                     f"alimiter=limit={CEILING}:attack=1:release=80:level=false", "-ar", str(OUTPUT_RATE), str(tmp)], check=True)
+    for wait in (0.5, 1.0, 2.0, 4.0, 8.0):  # a synced folder (OneDrive) holds a new file open for a moment
+        try:
+            tmp.replace(path)
+            return
+        except PermissionError:
+            time.sleep(wait)
     tmp.replace(path)

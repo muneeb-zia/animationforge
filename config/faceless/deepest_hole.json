@@ -1,0 +1,1254 @@
+{
+ "slug": "deepest_hole",
+ "voice": {
+  "character": "doc_narrator",
+  "kokoro": "bm_george",
+  "exaggeration": 0.62,
+  "cfg_weight": 0.42,
+  "temperature": 0.72,
+  "post_speed": 1.1
+ },
+ "font": "fonts/Anton-Regular.ttf",
+ "resolution": [
+  720,
+  1280
+ ],
+ "output": [
+  1080,
+  1920
+ ],
+ "cut_whoosh": 0.3,
+ "title": "The Deepest Hole Ever Dug",
+ "description": "The Kola Superdeep Borehole reached 12,262 metres, deeper than the deepest ocean. Here is what they found on the way down, and why they stopped.",
+ "tags": [
+  "#science",
+  "#history",
+  "#earth",
+  "#mystery",
+  "#shorts"
+ ],
+ "sources": [
+  "https://en.wikipedia.org/wiki/Kola_Superdeep_Borehole"
+ ],
+ "pinned": "How deep would you have dared to go?",
+ "score": {
+  "file": "audio/songs/deepest_hole_score.wav",
+  "level": 2.0,
+  "start": 2.0
+ },
+ "look": {
+  "gamma": 1.05,
+  "contrast": 1.07,
+  "saturation": 0.98,
+  "shadows": [
+   -0.01,
+   0.0,
+   0.03
+  ],
+  "lights": [
+   0.04,
+   0.0,
+   -0.03
+  ]
+ },
+ "lines": [
+  {
+   "text": "This is the deepest hole humans have ever dug. And it is welded shut.",
+   "caption": "This is the *deepest hole* humans have ever dug. And it is *welded shut.*",
+   "lead": 0.2
+  },
+  {
+   "text": "Nineteen seventy. The Arctic edge of the Soviet Union. The plan: drill fifteen kilometres into the Earth.",
+   "caption": "*1970.* The Arctic edge of the Soviet Union. The plan: drill *15 kilometres* into the Earth."
+  },
+  {
+   "text": "The hole was only twenty-three centimetres wide.",
+   "caption": "The hole was only *23 centimetres* wide."
+  },
+  {
+   "text": "By nineteen eighty-nine, it reached twelve thousand two hundred and sixty-two metres. Deeper than the deepest ocean.",
+   "caption": "By 1989, it reached *12,262 metres.* Deeper than the *deepest ocean.*"
+  },
+  {
+   "text": "Geologists expected basalt at seven kilometres. It was never there.",
+   "caption": "Geologists expected basalt at *7 km.* It was *never there.*"
+  },
+  {
+   "text": "They found water, pooled in the rock, up to six kilometres down.",
+   "caption": "They found *water,* pooled in the rock, up to 6 kilometres down."
+  },
+  {
+   "text": "And six kilometres down, the fossils of microscopic plankton.",
+   "caption": "And *6 km* down, the *fossils* of microscopic plankton."
+  },
+  {
+   "text": "The drilling mud came up boiling with hydrogen gas.",
+   "caption": "The drilling mud came up *boiling* with *hydrogen gas.*"
+  },
+  {
+   "text": "At the bottom, the rock was one hundred and eighty degrees Celsius.",
+   "caption": "At the bottom, the rock was *180 degrees Celsius.*"
+  },
+  {
+   "text": "Then the money ran out. Drilling ended in nineteen ninety-five.",
+   "caption": "Then the money ran out. Drilling ended in *1995.*",
+   "gap": 0.3
+  },
+  {
+   "text": "All that work got them about a third of the way through the crust.",
+   "caption": "All that work got them about *a third* of the way through the crust."
+  },
+  {
+   "text": "The internet says they heard screams from hell. That is an urban legend.",
+   "caption": "The internet says they heard *screams from hell.* That is an *urban legend.*"
+  },
+  {
+   "text": "And in all the years since, nobody has drilled deeper than...",
+   "gap": 0.0
+  }
+ ],
+ "shots": [
+  {
+   "until": {
+    "line": 0,
+    "word": "And"
+   },
+   "doc": {
+    "kind": "capsite",
+    "dof": {
+     "focus": 2.1,
+     "fstop": 4.0
+    },
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       -1.2,
+       -2.6,
+       0.95
+      ],
+      "aim": [
+       0,
+       0,
+       0.32
+      ],
+      "lens": 30
+     },
+     {
+      "u": 1,
+      "pos": [
+       -0.9,
+       -1.9,
+       0.8
+      ],
+      "aim": [
+       0,
+       0,
+       0.34
+      ],
+      "lens": 30
+     }
+    ],
+    "take": 3,
+    "sky": "night_glow",
+    "lamp": 900
+   }
+  },
+  {
+   "until": {
+    "line": 0,
+    "end": true
+   },
+   "doc": {
+    "kind": "capsite",
+    "dof": {
+     "focus": 0.86,
+     "fstop": 2.8
+    },
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       0.55,
+       -0.72,
+       0.62
+      ],
+      "aim": [
+       0.05,
+       0.05,
+       0.38
+      ],
+      "lens": 40
+     },
+     {
+      "u": 1,
+      "pos": [
+       0.42,
+       -0.58,
+       0.58
+      ],
+      "aim": [
+       0.05,
+       0.05,
+       0.38
+      ],
+      "lens": 40
+     }
+    ],
+    "take": 3,
+    "sky": "night_glow",
+    "lamp": 900
+   }
+  },
+  {
+   "until": {
+    "line": 1,
+    "word": "The",
+    "off": 0.0
+   },
+   "doc": {
+    "kind": "capsite",
+    "sky": "night_glow",
+    "derrick": true,
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       -34,
+       -66,
+       2.5
+      ],
+      "aim": [
+       0,
+       40,
+       42
+      ],
+      "lens": 24
+     },
+     {
+      "u": 1,
+      "pos": [
+       -28,
+       -56,
+       2.5
+      ],
+      "aim": [
+       0,
+       40,
+       46
+      ],
+      "lens": 24
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 1,
+    "end": true
+   },
+   "doc": {
+    "kind": "strata",
+    "drill_u": [
+     [
+      0.0,
+      -2.0
+     ],
+     [
+      1.0,
+      -70.0
+     ]
+    ],
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       4,
+       -30,
+       2
+      ],
+      "aim": [
+       0,
+       0,
+       -6
+      ],
+      "lens": 30
+     },
+     {
+      "u": 1,
+      "pos": [
+       4,
+       -30,
+       -60
+      ],
+      "aim": [
+       0,
+       0,
+       -68
+      ],
+      "lens": 30
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 2,
+    "end": true
+   },
+   "doc": {
+    "kind": "capsite",
+    "dof": {
+     "focus": 1.95,
+     "fstop": 5.0
+    },
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       0,
+       -0.72,
+       1.85
+      ],
+      "aim": [
+       0,
+       0,
+       0.36
+      ],
+      "lens": 34
+     },
+     {
+      "u": 1,
+      "pos": [
+       0,
+       -0.62,
+       1.6
+      ],
+      "aim": [
+       0,
+       0,
+       0.36
+      ],
+      "lens": 34
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 3,
+    "end": true
+   },
+   "doc": {
+    "kind": "strata",
+    "half": 120,
+    "floor": -170,
+    "compare": {
+     "inverted": true
+    },
+    "labels": [
+     {
+      "z": -96,
+      "text": "EVEREST",
+      "x": -39,
+      "line": false,
+      "size": 11
+     },
+     {
+      "z": -118,
+      "text": "OCEAN",
+      "x": 15,
+      "line": false,
+      "size": 11
+     },
+     {
+      "z": -132,
+      "text": "THE HOLE",
+      "x": -13.5,
+      "line": false,
+      "size": 11
+     }
+    ],
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       0,
+       -152,
+       -62
+      ],
+      "aim": [
+       0,
+       0,
+       -62
+      ],
+      "lens": 32
+     },
+     {
+      "u": 1,
+      "pos": [
+       0,
+       -146,
+       -64
+      ],
+      "aim": [
+       0,
+       0,
+       -64
+      ],
+      "lens": 32
+     }
+    ],
+    "take": 2
+   }
+  },
+  {
+   "until": {
+    "line": 4,
+    "end": true
+   },
+   "doc": {
+    "kind": "strata",
+    "drill_u": [
+     [
+      0.0,
+      -62.0
+     ],
+     [
+      1.0,
+      -74.0
+     ]
+    ],
+    "labels": [
+     {
+      "z": -70,
+      "text": "7 KM",
+      "x": 4.8,
+      "width": 4.4
+     }
+    ],
+    "missing": {
+     "z": -70
+    },
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       5,
+       -30,
+       -52
+      ],
+      "aim": [
+       0,
+       0,
+       -60
+      ],
+      "lens": 32
+     },
+     {
+      "u": 1,
+      "pos": [
+       5,
+       -28,
+       -66
+      ],
+      "aim": [
+       0,
+       0,
+       -74
+      ],
+      "lens": 32
+     }
+    ],
+    "take": 2
+   }
+  },
+  {
+   "until": {
+    "line": 5,
+    "end": true
+   },
+   "doc": {
+    "kind": "strata",
+    "water": [
+     -28.0,
+     -60.0
+    ],
+    "drill_u": [
+     [
+      0.0,
+      -34.0
+     ],
+     [
+      1.0,
+      -38.0
+     ]
+    ],
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       6,
+       -26,
+       -38
+      ],
+      "aim": [
+       0,
+       0,
+       -44
+      ],
+      "lens": 32
+     },
+     {
+      "u": 1,
+      "pos": [
+       6,
+       -24,
+       -44
+      ],
+      "aim": [
+       0,
+       0,
+       -50
+      ],
+      "lens": 32
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 6,
+    "end": true
+   },
+   "doc": {
+    "kind": "strata",
+    "fossils": [
+     [
+      -0.4,
+      -60.1,
+      0.7
+     ],
+     [
+      0.65,
+      -60.8,
+      0.5
+     ],
+     [
+      -0.75,
+      -61.3,
+      0.45
+     ],
+     [
+      0.2,
+      -59.5,
+      0.4
+     ]
+    ],
+    "hole": 0.05,
+    "bore": -20.0,
+    "dof": {
+     "focus": 3.3,
+     "fstop": 4.0
+    },
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       0.1,
+       -3.4,
+       -60.2
+      ],
+      "aim": [
+       0,
+       0,
+       -60.4
+      ],
+      "lens": 40
+     },
+     {
+      "u": 1,
+      "pos": [
+       0.1,
+       -3.0,
+       -60.3
+      ],
+      "aim": [
+       0,
+       0,
+       -60.4
+      ],
+      "lens": 40
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 7,
+    "end": true
+   },
+   "doc": {
+    "kind": "strata",
+    "drill_u": [
+     [
+      0.0,
+      -96.0
+     ],
+     [
+      1.0,
+      -100.0
+     ]
+    ],
+    "bubbles": [
+     -108.0,
+     -70.0
+    ],
+    "bubble_count": 140,
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       2.4,
+       -11,
+       -88
+      ],
+      "aim": [
+       0,
+       0,
+       -92
+      ],
+      "lens": 30
+     },
+     {
+      "u": 1,
+      "pos": [
+       2.4,
+       -10,
+       -80
+      ],
+      "aim": [
+       0,
+       0,
+       -88
+      ],
+      "lens": 30
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 8,
+    "end": true
+   },
+   "doc": {
+    "kind": "strata",
+    "drill_u": [
+     [
+      0.0,
+      -117.0
+     ],
+     [
+      1.0,
+      -122.0
+     ]
+    ],
+    "bit_heat": 1.0,
+    "labels": [
+     {
+      "z": -122.6,
+      "text": "12,262 M",
+      "x": 1.4,
+      "size": 1.8,
+      "width": 1.0
+     }
+    ],
+    "shake": [
+     [
+      0.0,
+      0.03
+     ],
+     [
+      1.0,
+      0.09
+     ]
+    ],
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       3,
+       -13,
+       -110
+      ],
+      "aim": [
+       0,
+       0,
+       -116
+      ],
+      "lens": 30
+     },
+     {
+      "u": 1,
+      "pos": [
+       3,
+       -12,
+       -114
+      ],
+      "aim": [
+       0,
+       0,
+       -118
+      ],
+      "lens": 30
+     }
+    ],
+    "take": 2
+   }
+  },
+  {
+   "until": {
+    "line": 9,
+    "end": true
+   },
+   "doc": {
+    "kind": "capsite",
+    "snow": 3200,
+    "dof": {
+     "focus": 14.0,
+     "fstop": 8.0
+    },
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       8,
+       -12,
+       1.4
+      ],
+      "aim": [
+       -6,
+       40,
+       4
+      ],
+      "lens": 34
+     },
+     {
+      "u": 1,
+      "pos": [
+       6,
+       -10,
+       1.3
+      ],
+      "aim": [
+       -6,
+       40,
+       5
+      ],
+      "lens": 34
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 10,
+    "end": true
+   },
+   "doc": {
+    "kind": "strata",
+    "half": 340,
+    "floor": -700,
+    "moho": -350,
+    "heat_from": -300,
+    "drill_u": [
+     [
+      0,
+      -122
+     ],
+     [
+      1,
+      -122
+     ]
+    ],
+    "hole": 0.9,
+    "light_z": -240,
+    "light": 60000,
+    "labels": [
+     {
+      "z": -122.6,
+      "text": "THE HOLE",
+      "x": 7,
+      "size": 20,
+      "line": false,
+      "show_at_u": 0.32
+     },
+     {
+      "z": -366,
+      "text": "WHERE THE CRUST ENDS",
+      "x": -150,
+      "size": 20,
+      "line": false,
+      "show_at_u": 0.62
+     }
+    ],
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       0,
+       -220,
+       -100
+      ],
+      "aim": [
+       0,
+       0,
+       -100
+      ],
+      "lens": 32
+     },
+     {
+      "u": 1,
+      "pos": [
+       0,
+       -640,
+       -220
+      ],
+      "aim": [
+       0,
+       0,
+       -220
+      ],
+      "lens": 32
+     }
+    ],
+    "take": 4
+   }
+  },
+  {
+   "until": {
+    "line": 11,
+    "end": true
+   },
+   "doc": {
+    "kind": "strata",
+    "heat_from": -70,
+    "drill_u": [
+     [
+      0,
+      -121
+     ],
+     [
+      1,
+      -122
+     ]
+    ],
+    "bit_heat": 1.0,
+    "shake": [
+     [
+      0.0,
+      0.02
+     ],
+     [
+      0.45,
+      0.14
+     ],
+     [
+      0.6,
+      0.0
+     ],
+     [
+      1.0,
+      0.0
+     ]
+    ],
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       4,
+       -20,
+       -102
+      ],
+      "aim": [
+       0,
+       0,
+       -112
+      ],
+      "lens": 30
+     },
+     {
+      "u": 1,
+      "pos": [
+       3,
+       -14,
+       -116
+      ],
+      "aim": [
+       0,
+       0,
+       -122
+      ],
+      "lens": 26
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": null
+   },
+   "doc": {
+    "kind": "capsite",
+    "snow": 3200,
+    "dof": {
+     "focus": 1.6,
+     "fstop": 4.0
+    },
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       -0.6,
+       -2.4,
+       1.2
+      ],
+      "aim": [
+       0,
+       0,
+       0.34
+      ],
+      "lens": 34
+     },
+     {
+      "u": 1,
+      "pos": [
+       -0.3,
+       -1.3,
+       0.9
+      ],
+      "aim": [
+       0,
+       0,
+       0.34
+      ],
+      "lens": 34
+     }
+    ],
+    "take": 3,
+    "sky": "night_glow",
+    "lamp": 900
+   }
+  }
+ ],
+ "cards": [
+  {
+   "text": "1970",
+   "from": {
+    "line": 1,
+    "word": "Nineteen"
+   },
+   "to": {
+    "line": 1,
+    "word": "The"
+   },
+   "y": 0.3,
+   "scale": 1.9,
+   "style": "year"
+  },
+  {
+   "text": "15 KM",
+   "from": {
+    "line": 1,
+    "word": "fifteen"
+   },
+   "to": {
+    "line": 1,
+    "end": true
+   },
+   "y": 0.3,
+   "scale": 1.7
+  },
+  {
+   "text": "23 CM",
+   "from": {
+    "line": 2,
+    "word": "twenty-three"
+   },
+   "to": {
+    "line": 2,
+    "end": true
+   },
+   "y": 0.3,
+   "scale": 1.8
+  },
+  {
+   "text": "{} M",
+   "count": [
+    0,
+    12262
+   ],
+   "rise": 2.0,
+   "from": {
+    "line": 3,
+    "word": "twelve"
+   },
+   "to": {
+    "line": 3,
+    "end": true
+   },
+   "y": 0.28,
+   "scale": 1.5
+  },
+  {
+   "text": "180°C",
+   "from": {
+    "line": 8,
+    "word": "one"
+   },
+   "to": {
+    "line": 8,
+    "end": true
+   },
+   "y": 0.3,
+   "scale": 1.9
+  },
+  {
+   "text": "URBAN LEGEND",
+   "from": {
+    "line": 11,
+    "word": "That"
+   },
+   "to": {
+    "line": 11,
+    "end": true
+   },
+   "y": 0.3,
+   "scale": 1.4,
+   "style": "word"
+  }
+ ],
+ "dropouts": [
+  {
+   "from": {
+    "line": 9,
+    "word": "Then",
+    "off": -0.05
+   },
+   "to": {
+    "line": 9,
+    "word": "Drilling",
+    "off": 0.0
+   }
+  },
+  {
+   "from": {
+    "line": 12,
+    "word": "than...",
+    "off": 0.1
+   },
+   "to": {
+    "line": null
+   }
+  }
+ ],
+ "ambience": [
+  {
+   "place": "snow_hill",
+   "until": {
+    "line": 1,
+    "word": "The"
+   }
+  },
+  {
+   "place": "room",
+   "until": {
+    "line": 8,
+    "end": true
+   }
+  },
+  {
+   "place": "snow_hill",
+   "until": {
+    "line": 9,
+    "end": true
+   }
+  },
+  {
+   "place": "room",
+   "until": {
+    "line": 11,
+    "end": true
+   }
+  },
+  {
+   "place": "snow_hill",
+   "until": {
+    "line": null
+   }
+  }
+ ],
+ "sfx": [
+  {
+   "tag": "wind_howl",
+   "line": 0,
+   "word": "This",
+   "gain": 0.32
+  },
+  {
+   "tag": "clank",
+   "line": 0,
+   "word": "welded",
+   "gain": 0.65
+  },
+  {
+   "tag": "braam",
+   "line": 0,
+   "word": "welded",
+   "gain": 0.5
+  },
+  {
+   "tag": "sub_hit",
+   "line": 0,
+   "word": "shut.",
+   "gain": 0.7
+  },
+  {
+   "tag": "drill",
+   "line": 1,
+   "word": "The",
+   "gain": 0.5
+  },
+  {
+   "tag": "drone",
+   "line": 1,
+   "word": "Arctic",
+   "gain": 0.32
+  },
+  {
+   "tag": "drill",
+   "line": 3,
+   "word": "By",
+   "gain": 0.55
+  },
+  {
+   "tag": "rock_crack",
+   "line": 3,
+   "word": "metres.",
+   "gain": 0.7
+  },
+  {
+   "tag": "impact_cine",
+   "line": 3,
+   "word": "Deeper",
+   "gain": 0.75
+  },
+  {
+   "tag": "sonar",
+   "line": 4,
+   "word": "Geologists",
+   "gain": 0.3
+  },
+  {
+   "tag": "suck_in",
+   "line": 4,
+   "word": "never",
+   "off": -1.0,
+   "gain": 0.55
+  },
+  {
+   "tag": "sub_hit",
+   "line": 4,
+   "word": "never",
+   "gain": 0.7
+  },
+  {
+   "tag": "bubbles",
+   "line": 5,
+   "word": "water,",
+   "gain": 0.45
+  },
+  {
+   "tag": "sonar",
+   "line": 6,
+   "word": "And",
+   "gain": 0.45
+  },
+  {
+   "tag": "bubbles",
+   "line": 7,
+   "word": "drilling",
+   "gain": 0.55
+  },
+  {
+   "tag": "drill",
+   "line": 8,
+   "word": "At",
+   "gain": 0.65
+  },
+  {
+   "tag": "rock_crack",
+   "line": 8,
+   "word": "degrees",
+   "gain": 0.6
+  },
+  {
+   "tag": "braam",
+   "line": 8,
+   "word": "one",
+   "gain": 0.5
+  },
+  {
+   "tag": "clank",
+   "line": 9,
+   "word": "out.",
+   "gain": 0.65
+  },
+  {
+   "tag": "wind_howl",
+   "line": 9,
+   "word": "Drilling",
+   "gain": 0.3
+  },
+  {
+   "tag": "drone",
+   "line": 10,
+   "word": "All",
+   "gain": 0.3
+  },
+  {
+   "tag": "boom_far",
+   "line": 11,
+   "word": "screams",
+   "gain": 0.7
+  },
+  {
+   "tag": "static",
+   "line": 11,
+   "word": "hell.",
+   "gain": 0.55
+  },
+  {
+   "tag": "wind_howl",
+   "line": 12,
+   "word": "And",
+   "gain": 0.3
+  },
+  {
+   "tag": "suck_in",
+   "line": 12,
+   "word": "than...",
+   "off": -1.1,
+   "gain": 0.65
+  }
+ ]
+}

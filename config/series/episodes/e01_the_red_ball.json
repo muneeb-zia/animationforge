@@ -43,11 +43,37 @@
      "emotion": "excited",
      "acting": [
       {
+       "t": -1.0,
+       "reach": {
+        "L": {
+         "rel": [
+          0.19,
+          -0.3,
+          0.68
+         ],
+         "shape": "open"
+        },
+        "R": {
+         "rel": [
+          -0.19,
+          -0.3,
+          0.68
+         ],
+         "shape": "open"
+        }
+       },
+       "reach_dur": 0.01
+      },
+      {
        "t": 0.3,
        "pose": null,
        "face": "excited",
        "hop": 0.3,
        "speed": "snappy"
+      },
+      {
+       "t": 0.3,
+       "look": "camera"
       },
       {
        "t": 1.4,
@@ -121,7 +147,22 @@
      "tag": "boing",
      "gain": 0.45
     }
-   ]
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "wide",
+     "move": "drift"
+    },
+    {
+     "at": 2.2,
+     "size": "medium",
+     "move": "push",
+     "subject": "mimi"
+    }
+   ],
+   "caption_at": 2.3,
+   "caption_dur": 2.2
   },
   {
    "scene_id": "park",
@@ -141,10 +182,54 @@
      "emotion": "happy",
      "acting": [
       {
+       "t": -1.0,
+       "reach": {
+        "L": {
+         "rel": [
+          0.19,
+          -0.3,
+          0.68
+         ],
+         "shape": "open"
+        },
+        "R": {
+         "rel": [
+          -0.19,
+          -0.3,
+          0.68
+         ],
+         "shape": "open"
+        }
+       },
+       "reach_dur": 0.01
+      },
+      {
        "t": 0.15,
        "pose": null,
        "face": "love",
        "loop": "sway"
+      },
+      {
+       "t": 0.15,
+       "reach": {
+        "L": {
+         "rel": [
+          0.18,
+          -0.26,
+          0.84
+         ],
+         "shape": "open"
+        },
+        "R": {
+         "rel": [
+          -0.18,
+          -0.26,
+          0.84
+         ],
+         "shape": "open"
+        }
+       },
+       "reach_dur": 0.22
       }
      ],
      "mark": [
@@ -177,7 +262,24 @@
      "dur": 1.7
     }
    ],
-   "sfx": []
+   "sfx": [],
+   "setups": [
+    {
+     "at": 0,
+     "size": "medium",
+     "move": "push",
+     "subject": "mimi",
+     "angle": "low"
+    },
+    {
+     "at": 1.9,
+     "size": "close_up",
+     "move": "push",
+     "subject": "mimi"
+    }
+   ],
+   "caption_at": 0.4,
+   "caption_dur": 2.8
   },
   {
    "scene_id": "park",
@@ -197,10 +299,36 @@
      "emotion": "surprised",
      "acting": [
       {
+       "t": -1.0,
+       "reach": {
+        "L": {
+         "rel": [
+          0.19,
+          -0.3,
+          0.68
+         ],
+         "shape": "open"
+        },
+        "R": {
+         "rel": [
+          -0.19,
+          -0.3,
+          0.68
+         ],
+         "shape": "open"
+        }
+       },
+       "reach_dur": 0.01
+      },
+      {
        "t": 1.2,
        "pose": null,
        "face": "surprised",
        "speed": "snappy"
+      },
+      {
+       "t": 1.2,
+       "look": "leo"
       },
       {
        "t": 3.2,
@@ -260,7 +388,29 @@
      "tag": "slide_down",
      "gain": 0.35
     }
-   ]
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "medium",
+     "move": "drift",
+     "subject": "mimi"
+    },
+    {
+     "at": 1.5,
+     "size": "two_shot",
+     "move": "push"
+    },
+    {
+     "at": 3.3,
+     "size": "medium",
+     "move": "push",
+     "subject": "leo",
+     "angle": "low"
+    }
+   ],
+   "caption_at": 3.4,
+   "caption_dur": 1.5
   },
   {
    "scene_id": "park",
@@ -284,6 +434,14 @@
        "pose": "tummy",
        "face": "embarrassed",
        "speed": "slow"
+      },
+      {
+       "t": 0.1,
+       "look": [
+        0.0,
+        -2.0,
+        1.0
+       ]
       }
      ],
      "mark": [
@@ -319,14 +477,56 @@
      "emotion": "thinking",
      "acting": [
       {
+       "t": -1.0,
+       "reach": {
+        "L": {
+         "rel": [
+          0.19,
+          -0.3,
+          0.68
+         ],
+         "shape": "open"
+        },
+        "R": {
+         "rel": [
+          -0.19,
+          -0.3,
+          0.68
+         ],
+         "shape": "open"
+        }
+       },
+       "reach_dur": 0.01
+      },
+      {
        "t": 0.1,
        "pose": null,
        "face": "thinking"
       },
       {
+       "t": 0.1,
+       "look": [
+        -0.5,
+        -0.8,
+        0.5
+       ]
+      },
+      {
+       "t": 2.0,
+       "look": [
+        0.5,
+        -1.6,
+        1.0
+       ]
+      },
+      {
        "t": 2.6,
        "pose": null,
        "face": "worried"
+      },
+      {
+       "t": 3.4,
+       "look": "camera"
       },
       {
        "t": 4.3,
@@ -376,7 +576,23 @@
      "tag": "ding",
      "gain": 0.7
     }
-   ]
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "close_up",
+     "move": "push",
+     "subject": "mimi"
+    },
+    {
+     "at": 3.4,
+     "size": "medium",
+     "move": "drift",
+     "subject": "mimi"
+    }
+   ],
+   "caption_at": 1.7,
+   "caption_dur": 3.5
   },
   {
    "scene_id": "park",
@@ -404,6 +620,10 @@
        "face": "happy"
       },
       {
+       "t": 0.1,
+       "look": "leo"
+      },
+      {
        "t": 2.6,
        "pose": null,
        "face": "excited"
@@ -426,10 +646,18 @@
        "face": "sad"
       },
       {
+       "t": 0.1,
+       "look": "mimi"
+      },
+      {
        "t": 2.2,
        "pose": null,
        "face": "starstruck",
        "speed": "snappy"
+      },
+      {
+       "t": 2.4,
+       "look": "camera"
       }
      ],
      "mark": [
@@ -454,7 +682,22 @@
      "dur": 1.6
     }
    ],
-   "sfx": []
+   "sfx": [],
+   "setups": [
+    {
+     "at": 0,
+     "size": "two_shot",
+     "move": "drift"
+    },
+    {
+     "at": 2.4,
+     "size": "medium",
+     "move": "push",
+     "subject": "leo"
+    }
+   ],
+   "caption_at": 2.6,
+   "caption_dur": 1.8
   },
   {
    "scene_id": "park",
@@ -586,7 +829,23 @@
      "tag": "boing",
      "gain": 0.5
     }
-   ]
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "wide",
+     "move": "pull",
+     "angle": "low"
+    },
+    {
+     "at": 2.7,
+     "size": "wide",
+     "move": "orbit",
+     "amount": 0.6
+    }
+   ],
+   "caption_at": 2.3,
+   "caption_dur": 2.7
   },
   {
    "scene_id": "park",
@@ -611,6 +870,10 @@
        "face": "happy",
        "loop": "wave",
        "mirror": false
+      },
+      {
+       "t": 0.2,
+       "look": "camera"
       }
      ],
      "mark": [
@@ -630,6 +893,10 @@
        "pose": null,
        "face": "grin",
        "loop": "bounce"
+      },
+      {
+       "t": 0.3,
+       "look": "camera"
       }
      ],
      "mark": [
@@ -685,9 +952,23 @@
      "dx": 0.0,
      "dy": -0.1,
      "dur": 1.3
+    },
+    {
+     "at": 3.6,
+     "kind": "fade",
+     "dur": 1.2
     }
    ],
-   "sfx": []
+   "sfx": [],
+   "setups": [
+    {
+     "at": 0,
+     "size": "two_shot",
+     "move": "push"
+    }
+   ],
+   "caption_at": 0.5,
+   "caption_dur": 2.6
   }
  ]
 }

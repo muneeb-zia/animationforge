@@ -1,0 +1,910 @@
+{
+ "slug": "flannan",
+ "voice": {
+  "character": "doc_narrator",
+  "kokoro": "bm_george",
+  "exaggeration": 0.55,
+  "cfg_weight": 0.45,
+  "temperature": 0.7,
+  "post_speed": 1.08
+ },
+ "font": "fonts/Anton-Regular.ttf",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "output": [
+  1080,
+  1920
+ ],
+ "title": "Three Men Vanished From This Lighthouse",
+ "description": "In December 1900 a relief boat reached the Flannan Isles lighthouse in Scotland and found the gate and door shut, the lamp ready, and all three keepers gone. They were never found.",
+ "tags": [
+  "#history",
+  "#mystery",
+  "#unsolved",
+  "#scotland",
+  "#shorts"
+ ],
+ "sources": [
+  "https://en.wikipedia.org/wiki/Flannan_Isles_Lighthouse",
+  "https://www.mentalfloss.com/history/mystery/115-year-old-mystery-flannan-lighthouses-missing-keepers"
+ ],
+ "pinned": "Why would he leave without his coat?",
+ "credits": [
+  "Music: \"Lightless Dawn\" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0. https://creativecommons.org/licenses/by/4.0/"
+ ],
+ "made_with": "Images made with AI (Z-Image Turbo) and animated by computer. Narrated with a synthetic voice.",
+ "ai_note": "the pictures and voice are AI generated",
+ "score": {
+  "file": "audio/songs/lightless_dawn.wav",
+  "level": 1.0,
+  "start": 6.0
+ },
+ "look": {
+  "gamma": 1.0,
+  "contrast": 1.03,
+  "saturation": 0.95,
+  "shadows": [
+   -0.02,
+   0.0,
+   0.03
+  ],
+  "lights": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "plates": {
+  "beacon": {
+   "prompt": "Low angle from the rocks: the Flannan Isles lighthouse on Eilean Mor: a short white-painted stone tower with a lantern room and low stone keepers' buildings, on top of sheer black cliffs on a small treeless grassy island. Violent storm, huge waves exploding up the cliffs, torrential rain, bruised black and slate sky, the lantern is dark.",
+   "seed": 100
+  },
+  "door_shut": {
+   "prompt": "A heavy weathered wooden door, tightly shut, in a whitewashed stone wall of a Scottish lighthouse, iron latch, rain streaming down, grey storm light, close and tense, centred.",
+   "seed": 107
+  },
+  "ocean": {
+   "prompt": "North Atlantic, December 1900, Outer Hebrides of Scotland. Enormous dark grey waves under a low storm sky, spray torn off the crests, seen from just above the water, immense and empty.",
+   "seed": 114
+  },
+  "island": {
+   "prompt": "Aerial view from far above: a tiny treeless rock island with sheer cliffs alone in a vast dark storm-tossed ocean, one small white lighthouse on top, white surf around the rock, tiny against the sea.",
+   "seed": 121
+  },
+  "steamer": {
+   "prompt": "North Atlantic, December 1900, Outer Hebrides of Scotland. A black 1900 cargo steamship with a tall funnel pushing through heavy swell at dusk, smoke blowing sideways, seen from low on the water, small warm cabin lights.",
+   "seed": 128
+  },
+  "dark_tower": {
+   "prompt": "At night from out at sea: the silhouette of a small lighthouse on a black cliff island against a faint cold blue sky. The lantern room is completely dark, no beam at all. Ominous.",
+   "seed": 135
+  },
+  "tender": {
+   "prompt": "North Atlantic, December 1900, Outer Hebrides of Scotland. A small black 1900 steam tender boat fighting steep grey waves, Christmas-time gale, bow rising, spray bursting over the deck, a black rock island ahead through mist.",
+   "seed": 142
+  },
+  "landing": {
+   "prompt": "A steep narrow concrete stairway and iron rail climbing a sheer black wet sea cliff from a tiny landing, waves surging white at the bottom, a small white lighthouse just visible far above, grey light, looking up.",
+   "seed": 149
+  },
+  "gate": {
+   "prompt": "A closed wrought-iron gate in a low whitewashed stone wall, a small white lighthouse behind it out of focus, wet grass, cold overcast Scottish island light, rain, no one there.",
+   "seed": 156
+  },
+  "door_inside": {
+   "prompt": "Inside a dark stone corridor looking at the closed wooden front door of a lighthouse, grey daylight in a thin line under the door, bare stone floor, oil lamp unlit on a hook, silent, eerie.",
+   "seed": 163
+  },
+  "beds": {
+   "prompt": "Inside a small Victorian lighthouse keepers' bedroom with curved white walls: three simple iron bedsteads, the blankets thrown back and unmade, a grey window, dust in the air, no one there, eerie stillness.",
+   "seed": 170
+  },
+  "clock": {
+   "prompt": "Extreme close-up of an old Victorian wall clock with a white enamel face and black Roman numerals on a whitewashed wall, stopped, dust on the glass, side light, shallow depth of field.",
+   "seed": 177
+  },
+  "lamp": {
+   "prompt": "Inside a lighthouse lantern room: a large brass and glass Fresnel lens and a polished oil lamp, cleaned and ready, wick trimmed, gleaming, cold blue daylight through storm-streaked windows.",
+   "seed": 184
+  },
+  "kitchen": {
+   "prompt": "A tidy, spotless, empty Victorian lighthouse kitchen, clean plates and pots neatly stacked, cold iron range with no fire, wooden table and three wooden chairs, grey window light, silent and abandoned.",
+   "seed": 191
+  },
+  "hallway": {
+   "prompt": "A dark narrow whitewashed corridor inside a lighthouse leading to a row of wooden coat pegs on the wall at the far end, one shaft of grey light, mysterious.",
+   "seed": 198
+  },
+  "oilskins": {
+   "prompt": "Close-up of one single yellow-black fisherman's oilskin coat from 1900, hanging alone from a wooden peg on a whitewashed wall, two empty pegs beside it, grey side light, worn waxy texture.",
+   "seed": 205
+  },
+  "path": {
+   "prompt": "A narrow concrete path running down a treeless island in driving rain towards the edge of a black sea cliff, an open iron gate swinging, huge grey sea beyond, nobody there, low angle.",
+   "seed": 212
+  },
+  "stairs": {
+   "prompt": "Looking straight up a spiral iron staircase inside a white stone lighthouse tower, dark at the top, cold light from one small window, vertigo.",
+   "seed": 219
+  },
+  "railings": {
+   "prompt": "Close-up of heavy iron railings on a sea cliff bent over and twisted like wire by waves, wet black rock, broken concrete, ocean far below, grey storm light.",
+   "seed": 226
+  },
+  "box": {
+   "prompt": "A smashed wooden storage box wedged in a crevice of black sea-cliff rock, ropes and tackle spilling out and strewn across the wet rock, far above the waves, grey light.",
+   "seed": 233
+  },
+  "wave": {
+   "prompt": "A colossal wall of dark green and white ocean water rearing up and crashing over a black cliff, from low on the rock, a tiny iron railing in the foreground for scale, terrifying scale, spray filling the sky.",
+   "seed": 240
+  },
+  "empty_sea": {
+   "prompt": "North Atlantic, December 1900, Outer Hebrides of Scotland. Calm after a storm: a vast empty iron-grey sea under pale cold light, a small black rock with a tiny white lighthouse on the far horizon, utterly alone.",
+   "seed": 247
+  }
+ },
+ "lines": [
+  {
+   "text": "Three men vanished from this lighthouse, and the door was still shut.",
+   "caption": "Three men *vanished* from this lighthouse, and the door was still shut.",
+   "lead": 0.15
+  },
+  {
+   "text": "December, nineteen hundred. The Flannan Isles, a speck of rock off Scotland.",
+   "caption": "December 1900. The Flannan Isles, a speck of rock off Scotland."
+  },
+  {
+   "text": "A passing ship notices something wrong. The light is out.",
+   "caption": "A passing ship notices something wrong. The light is *out.*"
+  },
+  {
+   "text": "Eleven days later, a relief boat finally reaches the island."
+  },
+  {
+   "text": "One man goes ashore alone."
+  },
+  {
+   "text": "The gate is shut."
+  },
+  {
+   "text": "The door is shut."
+  },
+  {
+   "text": "Inside, the beds are unmade."
+  },
+  {
+   "text": "The clock has stopped."
+  },
+  {
+   "text": "The lamp is clean, and ready for the night."
+  },
+  {
+   "text": "But the keepers are gone."
+  },
+  {
+   "text": "Then he sees it."
+  },
+  {
+   "text": "One set of oilskins, still inside.",
+   "caption": "One set of *oilskins,* still inside."
+  },
+  {
+   "text": "In heavy rain, on this rock, one man walked out in his shirt sleeves."
+  },
+  {
+   "text": "And the rules said one man must always stay with the light."
+  },
+  {
+   "text": "So what made him leave?"
+  },
+  {
+   "text": "On the west side, iron railings were bent over."
+  },
+  {
+   "text": "A box of ropes, thirty three metres above the sea, was smashed open.",
+   "caption": "A box of ropes, 33 metres above the sea, was smashed open."
+  },
+  {
+   "text": "The inspector blamed one giant wave."
+  },
+  {
+   "text": "But no body was ever found."
+  },
+  {
+   "text": "And to this day, nobody knows why...",
+   "gap": 0.0
+  }
+ ],
+ "shots": [
+  {
+   "until": {
+    "line": 0,
+    "word": "and"
+   },
+   "doc": {
+    "kind": "plate",
+    "image": "beacon",
+    "zoom": [
+     1.05,
+     1.24
+    ],
+    "parallax": 0.05,
+    "sky_drift": 0.03,
+    "water": {
+     "from": 0.62,
+     "amount": 7
+    },
+    "fx": [
+     {
+      "kind": "rain",
+      "amount": 1.0,
+      "gain": 0.34
+     },
+     {
+      "kind": "mist",
+      "amount": 0.45,
+      "speed": 2.2
+     }
+    ],
+    "flash_u": [
+     [
+      0.2
+     ]
+    ],
+    "shake": 2.0
+   }
+  },
+  {
+   "until": {
+    "line": 0,
+    "end": true
+   },
+   "doc": {
+    "kind": "plate",
+    "image": "door_shut",
+    "zoom": [
+     1.28,
+     1.08
+    ],
+    "parallax": 0.015,
+    "fx": [
+     {
+      "kind": "rain",
+      "amount": 1.0,
+      "gain": 0.34
+     }
+    ]
+   }
+  },
+  {
+   "until": {
+    "line": 1,
+    "word": "The"
+   },
+   "doc": {
+    "kind": "plate",
+    "image": "ocean",
+    "zoom": [
+     1.08,
+     1.2
+    ],
+    "pan": [
+     [
+      0.02,
+      0
+     ],
+     [
+      -0.03,
+      0
+     ]
+    ],
+    "parallax": 0.05,
+    "sky_drift": 0.04,
+    "water": {
+     "from": 0.42,
+     "amount": 9
+    },
+    "fx": [
+     {
+      "kind": "mist",
+      "amount": 0.45,
+      "speed": 2.2
+     }
+    ],
+    "shake": 1.2
+   }
+  },
+  {
+   "until": {
+    "line": 1,
+    "end": true
+   },
+   "doc": {
+    "kind": "plate",
+    "image": "island",
+    "zoom": [
+     1.3,
+     1.06
+    ],
+    "parallax": 0.03,
+    "water": {
+     "from": 0.1,
+     "amount": 3
+    }
+   }
+  },
+  {
+   "until": {
+    "line": 2,
+    "word": "The"
+   },
+   "doc": {
+    "kind": "plate",
+    "image": "steamer",
+    "zoom": [
+     1.08,
+     1.2
+    ],
+    "pan": [
+     [
+      0.03,
+      0.0
+     ],
+     [
+      -0.03,
+      0.0
+     ]
+    ],
+    "parallax": 0.05,
+    "sky_drift": 0.03,
+    "water": {
+     "from": 0.58,
+     "amount": 8
+    },
+    "shake": 1.0
+   }
+  },
+  {
+   "until": {
+    "line": 2,
+    "end": true
+   },
+   "doc": {
+    "kind": "plate",
+    "image": "dark_tower",
+    "zoom": [
+     1.1,
+     1.3
+    ],
+    "parallax": 0.04,
+    "sky_drift": 0.02,
+    "water": {
+     "from": 0.68,
+     "amount": 4
+    }
+   }
+  },
+  {
+   "until": {
+    "line": 3,
+    "end": true
+   },
+   "doc": {
+    "kind": "plate",
+    "image": "tender",
+    "zoom": [
+     1.08,
+     1.22
+    ],
+    "pan": [
+     [
+      -0.02,
+      0.01
+     ],
+     [
+      0.02,
+      -0.01
+     ]
+    ],
+    "parallax": 0.06,
+    "water": {
+     "from": 0.5,
+     "amount": 10
+    },
+    "fx": [
+     {
+      "kind": "mist",
+      "amount": 0.45,
+      "speed": 2.2
+     },
+     {
+      "kind": "rain",
+      "amount": 0.7,
+      "gain": 0.3
+     }
+    ],
+    "shake": 2.2
+   }
+  },
+  {
+   "until": {
+    "line": 4,
+    "end": true
+   },
+   "doc": {
+    "kind": "plate",
+    "image": "landing",
+    "zoom": [
+     1.05,
+     1.2
+    ],
+    "pan": [
+     [
+      0.0,
+      0.05
+     ],
+     [
+      0.0,
+      -0.05
+     ]
+    ],
+    "parallax": 0.05,
+    "water": {
+     "from": 0.8,
+     "amount": 6
+    },
+    "fx": [
+     {
+      "kind": "rain",
+      "amount": 0.7,
+      "gain": 0.3
+     }
+    ]
+   }
+  },
+  {
+   "until": {
+    "line": 5,
+    "end": true
+   },
+   "doc": {
+    "kind": "plate",
+    "image": "gate",
+    "zoom": [
+     1.08,
+     1.2
+    ],
+    "parallax": 0.05,
+    "fx": [
+     {
+      "kind": "rain",
+      "amount": 0.6,
+      "gain": 0.3
+     }
+    ]
+   }
+  },
+  {
+   "until": {
+    "line": 6,
+    "end": true
+   },
+   "doc": {
+    "kind": "plate",
+    "image": "door_inside",
+    "zoom": [
+     1.08,
+     1.2
+    ],
+    "parallax": 0.03,
+    "fx": [
+     {
+      "kind": "dust",
+      "amount": 0.7
+     }
+    ],
+    "flicker": 0.04
+   }
+  },
+  {
+   "until": {
+    "line": 7,
+    "end": true
+   },
+   "doc": {
+    "kind": "plate",
+    "image": "beds",
+    "zoom": [
+     1.06,
+     1.2
+    ],
+    "pan": [
+     [
+      0.04,
+      0.0
+     ],
+     [
+      -0.02,
+      0.0
+     ]
+    ],
+    "parallax": 0.05,
+    "fx": [
+     {
+      "kind": "dust"
+     }
+    ]
+   }
+  },
+  {
+   "until": {
+    "line": 8,
+    "end": true
+   },
+   "doc": {
+    "kind": "plate",
+    "image": "clock",
+    "zoom": [
+     1.3,
+     1.1
+    ],
+    "parallax": 0.015,
+    "fx": [
+     {
+      "kind": "dust",
+      "amount": 0.6
+     }
+    ]
+   }
+  },
+  {
+   "until": {
+    "line": 9,
+    "end": true
+   },
+   "doc": {
+    "kind": "plate",
+    "image": "lamp",
+    "zoom": [
+     1.08,
+     1.24
+    ],
+    "pan": [
+     [
+      -0.03,
+      0.0
+     ],
+     [
+      0.03,
+      0.0
+     ]
+    ],
+    "parallax": 0.05,
+    "fx": [
+     {
+      "kind": "dust",
+      "amount": 0.6
+     }
+    ],
+    "flicker": 0.03
+   }
+  },
+  {
+   "until": {
+    "line": 10,
+    "end": true
+   },
+   "doc": {
+    "kind": "plate",
+    "image": "kitchen",
+    "zoom": [
+     1.2,
+     1.06
+    ],
+    "parallax": 0.04,
+    "fx": [
+     {
+      "kind": "dust",
+      "amount": 0.7
+     }
+    ]
+   }
+  },
+  {
+   "until": {
+    "line": 11,
+    "end": true
+   },
+   "doc": {
+    "kind": "plate",
+    "image": "hallway",
+    "zoom": [
+     1.06,
+     1.32
+    ],
+    "parallax": 0.04,
+    "dolly": 0.25,
+    "fx": [
+     {
+      "kind": "dust",
+      "amount": 0.5
+     }
+    ]
+   }
+  },
+  {
+   "until": {
+    "line": 12,
+    "end": true
+   },
+   "doc": {
+    "kind": "plate",
+    "image": "oilskins",
+    "zoom": [
+     1.26,
+     1.08
+    ],
+    "parallax": 0.03,
+    "fx": [
+     {
+      "kind": "dust",
+      "amount": 0.5
+     }
+    ]
+   }
+  },
+  {
+   "until": {
+    "line": 13,
+    "end": true
+   },
+   "doc": {
+    "kind": "plate",
+    "image": "path",
+    "zoom": [
+     1.06,
+     1.24
+    ],
+    "parallax": 0.06,
+    "dolly": 0.2,
+    "sky_drift": 0.03,
+    "fx": [
+     {
+      "kind": "rain",
+      "amount": 1.0,
+      "gain": 0.34
+     },
+     {
+      "kind": "mist",
+      "amount": 0.45,
+      "speed": 2.2
+     }
+    ],
+    "shake": 1.0
+   }
+  },
+  {
+   "until": {
+    "line": 14,
+    "end": true
+   },
+   "doc": {
+    "kind": "plate",
+    "image": "lamp",
+    "zoom": [
+     1.3,
+     1.1
+    ],
+    "pan": [
+     [
+      0.02,
+      0.02
+     ],
+     [
+      -0.02,
+      -0.02
+     ]
+    ],
+    "parallax": 0.05,
+    "dim": 0.35,
+    "fx": [
+     {
+      "kind": "dust",
+      "amount": 0.4
+     }
+    ]
+   }
+  },
+  {
+   "until": {
+    "line": 15,
+    "end": true
+   },
+   "doc": {
+    "kind": "plate",
+    "image": "stairs",
+    "zoom": [
+     1.06,
+     1.36
+    ],
+    "parallax": 0.03,
+    "dolly": 0.3,
+    "dim": 0.1
+   }
+  },
+  {
+   "until": {
+    "line": 16,
+    "end": true
+   },
+   "doc": {
+    "kind": "plate",
+    "image": "railings",
+    "zoom": [
+     1.08,
+     1.22
+    ],
+    "pan": [
+     [
+      0.02,
+      0.0
+     ],
+     [
+      -0.02,
+      0.0
+     ]
+    ],
+    "parallax": 0.05,
+    "water": {
+     "from": 0.82,
+     "amount": 4
+    },
+    "fx": [
+     {
+      "kind": "rain",
+      "amount": 1.0,
+      "gain": 0.34
+     }
+    ]
+   }
+  },
+  {
+   "until": {
+    "line": 17,
+    "end": true
+   },
+   "doc": {
+    "kind": "plate",
+    "image": "box",
+    "zoom": [
+     1.24,
+     1.08
+    ],
+    "parallax": 0.04,
+    "fx": [
+     {
+      "kind": "rain",
+      "amount": 0.6,
+      "gain": 0.28
+     }
+    ]
+   }
+  },
+  {
+   "until": {
+    "line": 18,
+    "end": true
+   },
+   "doc": {
+    "kind": "plate",
+    "image": "wave",
+    "zoom": [
+     1.06,
+     1.28
+    ],
+    "parallax": 0.07,
+    "water": {
+     "from": 0.28,
+     "amount": 10
+    },
+    "fx": [
+     {
+      "kind": "mist",
+      "amount": 0.45,
+      "speed": 2.2
+     }
+    ],
+    "shake": 4.0,
+    "flash_u": [
+     [
+      0.55
+     ]
+    ]
+   }
+  },
+  {
+   "until": {
+    "line": 19,
+    "end": true
+   },
+   "doc": {
+    "kind": "plate",
+    "image": "empty_sea",
+    "zoom": [
+     1.12,
+     1.04
+    ],
+    "parallax": 0.04,
+    "sky_drift": 0.02,
+    "water": {
+     "from": 0.6,
+     "amount": 4
+    }
+   }
+  },
+  {
+   "until": {
+    "line": null
+   },
+   "doc": {
+    "kind": "plate",
+    "image": "beacon",
+    "zoom": [
+     1.24,
+     1.05
+    ],
+    "parallax": 0.05,
+    "sky_drift": 0.03,
+    "water": {
+     "from": 0.62,
+     "amount": 7
+    },
+    "fx": [
+     {
+      "kind": "rain",
+      "amount": 1.0,
+      "gain": 0.34
+     },
+     {
+      "kind": "mist",
+      "amount": 0.45,
+      "speed": 2.2
+     }
+    ],
+    "shake": 1.5
+   }
+  }
+ ],
+ "cards": [
+  {
+   "text": "1900",
+   "from": {
+    "line": 1,
+    "word": "December,"
+   },
+   "to": {
+    "line": 1,
+    "word": "The"
+   },
+   "y": 0.3,
+   "scale": 1.9,
+   "style": "year"
+  },
+  {
+   "text": "11 DAYS",
+   "from": {
+    "line": 3,
+    "word": "Eleven"
+   },
+   "to": {
+    "line": 3,
+    "end": true
+   },
+   "y": 0.3,
+   "scale": 1.7
+  }
+ ]
+}

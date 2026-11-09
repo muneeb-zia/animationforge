@@ -78,15 +78,17 @@ FONT = "fonts/LuckiestGuy-Regular.ttf"  # Apache-2.0 (config/assets.yaml: font-l
 @app.tool()
 @guard
 async def burn_captions(video: str, captions: list[dict[str, Any]], out_path: str, crf: int = 18,
-                        overlays: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+                        overlays: list[dict[str, Any]] | None = None, words: list[dict[str, Any]] | None = None,
+                        font: str = "") -> dict[str, Any]:
     """Burn kinetic captions into a film: big bold upper-case words in the top third that pop in (scale overshoot)
     and fade out with their beat — how a Short tells its story. ``captions``: ``[{"text", "start", "end"}]`` in
-    seconds. ``overlays``: stickers, words and confetti (``services.render.stickers``). The audio is copied unchanged."""
+    seconds. ``overlays``: stickers, words and confetti (``services.render.stickers``). ``words``: ``[{"text", "start", "end"}]``, word-by-word
+    captions a few at a time with the spoken word lit, in ``font`` (a file under the asset library). The audio is copied unchanged."""
     from services.render.kinetic_captions import burn
 
     v = safe_path(video, must_exist=True, argument="video")
     out = safe_path(out_path, argument="out_path")
-    if len(captions) > 200 or (not captions and not overlays):
+    if len(captions) > 200 or (not captions and not overlays and not words):
         raise invalid("captions must contain at most 200 entries, and there must be something to burn")
     if overlays and len(overlays) > 200:
         raise invalid("overlays must contain at most 200 entries")
@@ -99,7 +101,7 @@ async def burn_captions(video: str, captions: list[dict[str, Any]], out_path: st
         if not 0 <= start < end:
             raise invalid(f"captions[{i}]: start must be >= 0 and before end")
         clean.append({"text": text, "start": start, "end": end})
-    font = Path(os.environ.get("ASSET_LIBRARY", "")) / FONT
+    font = Path(os.environ.get("ASSET_LIBRARY", "")) / (font or FONT)
     if not font.is_file():
         raise ForgeToolError(ErrorCode.ENGINE_UNAVAILABLE,
                              "caption font missing: run python scripts/fetch_assets.py (font-luckiest-guy)")
@@ -114,7 +116,7 @@ async def burn_captions(video: str, captions: list[dict[str, Any]], out_path: st
     t0 = time.perf_counter()
     info = await anyio.to_thread.run_sync(
         lambda: burn(v, out, clean, font, ffmpeg=ffmpeg_exe(), width=w, height=h, fps=fps, crf=crf,
-                     overlays=overlays or []))
+                     overlays=overlays or [], words=words or []))
     return envelope({"path": str(out)}, VERSION, {"seconds": round(time.perf_counter() - t0, 3), **info},
                     path=str(out), duration=probe_duration(str(out)))
 

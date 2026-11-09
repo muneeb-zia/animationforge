@@ -265,7 +265,7 @@ async def compose_music(out_path: str, duration: float, mood: str = "upbeat", te
 async def mix_shorts(ctx: Context, out_path: str, duration: float, voice_clips: list[dict[str, Any]] | None = None,
                      music_mood: str = "playful", cues: list[dict[str, Any]] | None = None, seed: int = 0,
                      target: str | float = "web", ambience: list[dict[str, Any]] | None = None,
-                     music_plan: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+                     music_plan: list[dict[str, Any]] | None = None, song: dict[str, Any] | None = None) -> dict[str, Any]:
     """A kids' Short soundtrack in STEREO: a real music bed from the free library chosen by mood (looped to length,
     ducked under speech), sound effects on cue (``[{"tag", "start", "gain"}]``: pop, whoosh, boing, ding, cheer,
     footsteps, jingle, sparkle, slide_up/down, drumroll, splash, splat, crash, balloon_pop, sad_trombone, harp_up ...),
@@ -273,7 +273,8 @@ async def mix_shorts(ctx: Context, out_path: str, duration: float, voice_clips: 
 
     ``ambience`` (``[{"t0", "t1", "place", "night", "extra"}]``) lays each place's background sound under its shots.
     ``music_plan`` (``[{"t0", "t1", "mood", "level"}]``) changes the music with the story; a voice clip's ``room`` gives
-    it that room's acoustic. Returns the asset ids used (their licences and credits go into the film's LICENSES.json)."""
+    it that room's acoustic. ``song`` lays parts of a sung recording (``file`` under the asset library) into the music where
+    nobody speaks, see services.audio.song. Returns the asset ids used (their licences and credits go into the film's LICENSES.json)."""
     from services.audio import ambience as amb
     from services.audio import shorts_audio as sa
 
@@ -295,10 +296,19 @@ async def mix_shorts(ctx: Context, out_path: str, duration: float, voice_clips: 
             cue_list.append((str(c["tag"]), float(c["start"]), float(c.get("gain", 0.7))))
         except (KeyError, TypeError, ValueError) as exc:
             raise invalid(f"cues[{i}] needs tag and start") from exc
+    song_file = None
+    if song:
+        song_file = (library / str(song.get("file") or "")).resolve()
+        if library.resolve() not in song_file.parents or not song_file.is_file():
+            raise invalid(f"song file not found under the asset library: {song.get('file')}")
+        if not song.get("pieces"):
+            raise invalid("song needs pieces")
     await ctx.report_progress(0.1, 1.0, "mixing")
     ff = ffmpeg_exe()
 
     def build() -> dict[str, Any]:
+        from services.audio import song as sung
+
         voice = [(sa.decode(p, ff).mean(axis=1), s) for p, s, _ in voice_paths]
         assets: list[str] = []
         if music_plan:
@@ -321,6 +331,8 @@ async def mix_shorts(ctx: Context, out_path: str, duration: float, voice_clips: 
             data, src = sa.sfx_audio(library, tag, ff, seed=i + seed)
             effects.append((data, start, gain, sa.pan_for(i, start)))
             used.add(src or f"synth:{tag}")
+        if song_file is not None and bed is not None:
+            bed, place_bed, effects = sung.splice(bed, place_bed, effects, sa.decode(song_file, ff), song or {})
         mixed = sa.mix_stereo(duration, voice=voice, music=bed, effects=effects, ambience=place_bed)
         pre = out.with_name(out.stem + ".premix.wav")
         try:

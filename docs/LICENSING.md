@@ -127,6 +127,8 @@ and listed in `ASSET_LIBRARY/manifest.json`. The licence was read on each source
 | Asset | Licence | Credit needed |
 |---|---|---|
 | Luckiest Guy font (Astigmatic, Google Fonts) | Apache-2.0 | no (keep the licence with redistributed font files) |
+| Anton font (Vernon Adams, Google Fonts), the documentary captions | OFL-1.1 | no (keep the licence with redistributed font files) |
+| NASA Earth maps (Blue Marble day map, Earth at night), the globe shots in documentaries | NASA media, generally not copyrighted | yes: credit NASA, and never imply NASA endorses the film |
 | Kenney: Music Jingles, UI SFX, Interface Sounds, RPG sounds | CC0-1.0 | no |
 | Boing (Aeva), Boings + Silly sound effects (EZduzziteh), Air whoosh (pyranostudios), 18 random SFX (bart) | CC0-1.0 | no |
 | Children's March Theme (CleytonKauffman), Feel Good Island (HaelDB) | CC0-1.0 | no |
@@ -180,6 +182,10 @@ person's voice is cloned.
 whose README says each was chosen as CC0 on Freesound. I relied on that statement and did not check each Freesound page.
 A film's `LICENSES.json` lists the ones it used. Room tone, fridge, simmer, clock, wind and every comic effect are synthesised
 in our own code and carry no third-party licence.
+
+**Songs and scores** in `assets_library/audio/songs/` are made by ACE-Step 1.5 (MIT, code and weights), run from `tools/music` in its
+own Python environment. The lyrics and the prompts are ours. The output is AI-generated music: say so when the film is shared, and
+expect that it may not qualify for copyright protection in some countries.
 
 ## Cars you install yourself
 

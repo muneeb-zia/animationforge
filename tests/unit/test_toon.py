@@ -244,7 +244,7 @@ def test_an_episode_expands_to_its_cast_with_a_narrator_nobody_sees() -> None:
 def test_the_directors_acting_marks_and_stickers_survive_coercion() -> None:
     sb = coerce_storyboard(expand_episode(_episode()), duration=36)
     first = next(p for p in sb.shots[0].characters if p.character_id == "mimi")
-    assert first.acting[0]["hop"] > 0 and first.mark == [-0.32, 0.0]
+    assert any(beat.get("hop", 0) > 0 for beat in first.acting) and first.mark == [-0.32, 0.0]
     assert sb.shots[0].fx and first.action == "idle"  # the beat's "bounces" must not overrule the director
 
 

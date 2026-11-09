@@ -203,6 +203,29 @@ def _mesh_for(kit: Kit, shape: str, size: Any, mat: bpy.types.Material) -> bpy.t
         s = float(size)
         pm.lathe([(s * 0.55, -s * 0.5), (s * 0.82, -s * 0.42), (s, 0.0), (s * 1.08, s * 0.32), (s * 0.98, s * 0.34), (s * 0.9, 0.0), (s * 0.5, -s * 0.34), (0.001, -s * 0.36)],
                  trs(), mat, seg=24)
+    elif shape in ("umbrella", "umbrella_out"):  # the grip is at the origin, so a hand holds it where a hand would
+        r = float(size)
+        stick, rib = kit.m("plastic", "#6B3F1D"), kit.m("plastic", "#E5E7EB")
+        top = r * 1.18
+        pm.cylinder(r * 0.03, r * 0.03, top + r * 0.2, trs((0, 0, (top - r * 0.2) / 2)), stick, seg=10)
+        pm.capsule((0, 0, -r * 0.2), (r * 0.11, 0, -r * 0.3), r * 0.03, stick)
+        if shape == "umbrella":
+            profile = [(r, top - r * 0.46), (r * 0.86, top - r * 0.24), (r * 0.56, top - r * 0.07), (r * 0.24, top), (0.001, top + r * 0.03)]
+        else:  # the wind has had it: a bowl on a stick
+            profile = [(0.001, top - r * 0.02), (r * 0.26, top + r * 0.02), (r * 0.58, top + r * 0.22), (r * 0.86, top + r * 0.55), (r * 0.98, top + r * 0.85)]
+        pm.lathe(profile, trs(), mat, seg=18, closed=False)
+        for i in range(8):
+            a = math.radians(45 * i + 11)
+            last = None
+            for rr, z in profile:
+                p = (rr * math.cos(a), rr * math.sin(a), z - r * 0.012)
+                if last is not None:
+                    pm.capsule(last, p, r * 0.012, rib)
+                last = p
+    elif shape == "rainbow":
+        s = float(size)
+        for i, colour in enumerate(("#EF4444", "#F97316", "#FACC15", "#22C55E", "#3B82F6", "#A855F7")):
+            pm.torus(s * (1.0 - i * 0.085), s * 0.044, trs(rot=(90, 0, 0)), kit.m("glow_dim", colour), seg=72)
     elif shape == "star":
         s = float(size)
         for i in range(5):

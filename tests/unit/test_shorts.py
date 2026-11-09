@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from services.audio import doc_sfx
 from services.audio import shorts_audio as sa
 from services.ir.from_storyboard import _statures, storyboard_to_ir
 from services.ir.shorts import CUT_MAX, CUT_MIN, plan_cuts, qc_shorts, vertical_fov
@@ -138,7 +139,8 @@ def test_sound_cues_follow_cuts_captions_and_gags():
 @pytest.mark.parametrize("tag", sa.SYNTH_TAGS)
 def test_synthesised_effects_are_short_and_never_clip(tag):
     x = sa.synth(tag, seed=3)
-    assert 0.04 < len(x) / sa.SR < 3.0 and np.abs(x).max() <= 1.0 and np.abs(x).max() > 0.05
+    longest = 8.0 if tag in doc_sfx.TAGS else 3.0  # a documentary's boom rolls on under the narrator; a cartoon's does not
+    assert 0.04 < len(x) / sa.SR < longest and np.abs(x).max() <= 1.0 and np.abs(x).max() > 0.05
 
 
 def test_the_stereo_mix_ducks_music_and_never_exceeds_full_scale():

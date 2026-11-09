@@ -296,6 +296,37 @@ def job_vehicle(job: dict) -> dict:
     return _render_scene(job, scene, frames, info)
 
 
+def job_doc(job: dict) -> dict:
+    """A faceless documentary shot: places and events with nobody in them (``docshots``)."""
+    from forge_blender_runtime.docshots import build_doc_shot
+
+    spec = job["doc"]
+    fps = float(job.get("fps", 24))
+    width, height = job["resolution"]
+    scene = _fresh("pixar_like")
+    t0 = time.perf_counter()
+    made = build_doc_shot(scene, spec, fps)
+    styles.configure_render(scene, style="pixar_like", quality=job.get("quality", "final"), width=width, height=height, fps=fps)
+    ee = scene.eevee
+    ee.taa_render_samples = 32 if job.get("quality", "final") == "final" else 12  # dithered leaves and dust need the samples
+    if hasattr(ee, "use_raytracing"):
+        ee.use_raytracing = False
+    if hasattr(ee, "use_fast_gi"):
+        ee.use_fast_gi = False
+    scene.render.use_motion_blur = bool(made.get("motion_blur"))  # off by default: the forest is rewritten every frame and has no motion vectors
+    if made.get("volumes"):  # real smoke: finer cells, shadows inside it, and only as far as it reaches
+        ee.volumetric_end = float(made["volumes"].get("end", 4000.0))
+        ee.volumetric_start = float(made["volumes"].get("start", 40.0))
+        ee.volumetric_tile_size = str(made["volumes"].get("tile", 4))
+        ee.volumetric_samples = 128
+        ee.volumetric_sample_distribution = 0.72
+        ee.use_volumetric_shadows = True
+        ee.volumetric_shadow_samples = 16
+    frames = made["frames"]
+    info = {"fps": fps, "width": width, "height": height, "doc": made, "frames": frames, "build_seconds": round(time.perf_counter() - t0, 3)}
+    return _render_scene(job, scene, frames, info)
+
+
 def _studio(scene, accent: str, style: str, camera: dict, width: int, height: int) -> None:
     env = {"template": "generic", "time_of_day": "day", "accent": accent}
     build_environment(scene, env, style, new_collection("set"), None)
@@ -494,7 +525,7 @@ def job_character(job: dict) -> dict:
 
 
 HANDLERS = {"shot": job_shot, "concept_sheet": job_concept_sheet, "expressions": job_expressions,
-            "environment": job_environment, "environment_layout": job_environment_layout, "vehicle": job_vehicle,
+            "doc": job_doc, "environment": job_environment, "environment_layout": job_environment_layout, "vehicle": job_vehicle,
             "character": job_character, "casting": job_casting, "ingest_motion": job_ingest_motion}
 
 

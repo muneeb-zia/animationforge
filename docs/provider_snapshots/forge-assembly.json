@@ -100,7 +100,7 @@
       "name": "build_captions"
     },
     {
-      "description": "Burn kinetic captions into a film: big bold upper-case words in the top third that pop in (scale overshoot)\nand fade out with their beat \u2014 how a Short tells its story. ``captions``: ``[{\"text\", \"start\", \"end\"}]`` in\nseconds. ``overlays``: stickers, words and confetti (``services.render.stickers``). The audio is copied unchanged.",
+      "description": "Burn kinetic captions into a film: big bold upper-case words in the top third that pop in (scale overshoot)\nand fade out with their beat \u2014 how a Short tells its story. ``captions``: ``[{\"text\", \"start\", \"end\"}]`` in\nseconds. ``overlays``: stickers, words and confetti (``services.render.stickers``). ``words``: ``[{\"text\", \"start\", \"end\"}]``, word-by-word\ncaptions a few at a time with the spoken word lit, in ``font`` (a file under the asset library). The audio is copied unchanged.",
       "input_schema": {
         "properties": {
           "captions": {
@@ -115,6 +115,11 @@
             "default": 18,
             "title": "Crf",
             "type": "integer"
+          },
+          "font": {
+            "default": "",
+            "title": "Font",
+            "type": "string"
           },
           "out_path": {
             "title": "Out Path",
@@ -139,6 +144,22 @@
           "video": {
             "title": "Video",
             "type": "string"
+          },
+          "words": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Words"
           }
         },
         "required": [

@@ -1,0 +1,1016 @@
+{
+ "slug": "antikythera",
+ "voice": {
+  "character": "doc_narrator",
+  "kokoro": "bm_george",
+  "exaggeration": 0.62,
+  "cfg_weight": 0.42,
+  "temperature": 0.72,
+  "post_speed": 1.1
+ },
+ "font": "fonts/Anton-Regular.ttf",
+ "resolution": [
+  720,
+  1280
+ ],
+ "output": [
+  1080,
+  1920
+ ],
+ "cut_whoosh": 0.3,
+ "title": "A Computer From 2,000 Years Ago",
+ "description": "In 1901, sponge divers found a Roman-era wreck off a Greek island. Inside a corroded lump was the most complex machine to survive from the ancient world: the Antikythera mechanism.",
+ "tags": [
+  "#history",
+  "#ancient",
+  "#archaeology",
+  "#mystery",
+  "#shorts"
+ ],
+ "sources": [
+  "https://en.wikipedia.org/wiki/Antikythera_mechanism"
+ ],
+ "pinned": "Who do you think built it?",
+ "score": {
+  "file": "audio/songs/antikythera_score.wav",
+  "level": 2.0,
+  "start": 2.0
+ },
+ "look": {
+  "gamma": 1.06,
+  "contrast": 1.06,
+  "saturation": 1.06,
+  "shadows": [
+   -0.03,
+   0.01,
+   0.04
+  ],
+  "lights": [
+   0.05,
+   0.015,
+   -0.04
+  ]
+ },
+ "lines": [
+  {
+   "text": "Two thousand years ago, someone built a computer.",
+   "caption": "*2,000 years* ago, someone built a *computer.*",
+   "lead": 0.2
+  },
+  {
+   "text": "We found it at the bottom of the sea."
+  },
+  {
+   "text": "Nineteen oh one. Sponge divers hauled statues from a Roman-era wreck off a Greek island.",
+   "caption": "*1901.* Sponge divers hauled statues from a Roman-era wreck off a Greek island."
+  },
+  {
+   "text": "And a corroded lump nobody looked at twice."
+  },
+  {
+   "text": "A year later, someone noticed a gear wheel inside it.",
+   "caption": "A year later, someone noticed a *gear wheel* inside it."
+  },
+  {
+   "text": "X-rays found at least thirty meshing bronze gears.",
+   "caption": "X-rays found at least *30* meshing bronze gears."
+  },
+  {
+   "text": "The largest had two hundred and twenty-three teeth. Why that number?",
+   "caption": "The largest had *223 teeth.* Why that number?"
+  },
+  {
+   "text": "Because eclipses repeat every two hundred and twenty-three moons.",
+   "caption": "Because *eclipses* repeat every *223 moons.*"
+  },
+  {
+   "text": "Turn one handle, and it predicted eclipses, tracked the Sun and the Moon, and even the four-year cycle of the ancient games.",
+   "caption": "Turn one handle, and it predicted eclipses, tracked the Sun and the Moon, and even the 4-year cycle of the ancient games."
+  },
+  {
+   "text": "Nothing this complex appears again for well over a thousand years.",
+   "caption": "Nothing this complex appears again for *well over 1,000 years.*"
+  },
+  {
+   "text": "We still do not know who built it."
+  },
+  {
+   "text": "Or how many more are still down there.",
+   "gap": 0.0
+  }
+ ],
+ "shots": [
+  {
+   "until": {
+    "line": 0,
+    "end": true
+   },
+   "doc": {
+    "kind": "gears",
+    "train": [
+     {
+      "teeth": 223
+     },
+     {
+      "teeth": 48,
+      "dir": 42,
+      "z": 0.1
+     },
+     {
+      "teeth": 127,
+      "dir": -10,
+      "z": -0.1
+     },
+     {
+      "teeth": 32,
+      "dir": 80,
+      "z": 0.1
+     },
+     {
+      "teeth": 64,
+      "dir": 150,
+      "on": 0,
+      "z": 0.1
+     }
+    ],
+    "patina": 0.1,
+    "dof": {
+     "focus": 2.25,
+     "fstop": 2.2
+    },
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       1.5,
+       -1.5,
+       1.2
+      ],
+      "aim": [
+       1.1,
+       0.35,
+       0.02
+      ],
+      "lens": 62
+     },
+     {
+      "u": 1,
+      "pos": [
+       1.25,
+       -1.3,
+       1.02
+      ],
+      "aim": [
+       1.05,
+       0.35,
+       0.02
+      ],
+      "lens": 62
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 1,
+    "end": true
+   },
+   "doc": {
+    "kind": "seabed",
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       -6,
+       -9,
+       2.2
+      ],
+      "aim": [
+       1,
+       10,
+       1.8
+      ],
+      "lens": 26
+     },
+     {
+      "u": 1,
+      "pos": [
+       -4.2,
+       -6.5,
+       1.6
+      ],
+      "aim": [
+       1,
+       10,
+       1.6
+      ],
+      "lens": 26
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 2,
+    "end": true
+   },
+   "doc": {
+    "kind": "seabed",
+    "seed": 5,
+    "amphorae": 26,
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       2.5,
+       -2.2,
+       0.8
+      ],
+      "aim": [
+       -0.5,
+       7,
+       0.6
+      ],
+      "lens": 30
+     },
+     {
+      "u": 1,
+      "pos": [
+       1.6,
+       -1.2,
+       0.7
+      ],
+      "aim": [
+       -0.5,
+       7,
+       0.6
+      ],
+      "lens": 30
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 3,
+    "end": true
+   },
+   "doc": {
+    "kind": "seabed",
+    "seed": 7,
+    "amphorae": 6,
+    "lump": {
+     "at": [
+      0,
+      0,
+      0.27
+     ]
+    },
+    "dof": {
+     "focus": 2.3,
+     "fstop": 3.0
+    },
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       -0.8,
+       -2.4,
+       1.0
+      ],
+      "aim": [
+       0,
+       0,
+       0.42
+      ],
+      "lens": 44
+     },
+     {
+      "u": 1,
+      "pos": [
+       -0.6,
+       -1.9,
+       0.8
+      ],
+      "aim": [
+       0,
+       0,
+       0.42
+      ],
+      "lens": 44
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 4,
+    "end": true
+   },
+   "doc": {
+    "kind": "seabed",
+    "seed": 7,
+    "amphorae": 6,
+    "lump": {
+     "at": [
+      0,
+      0,
+      0.27
+     ],
+     "crack_at_u": 0.3
+    },
+    "dof": {
+     "focus": 2.0,
+     "fstop": 3.0
+    },
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       -0.6,
+       -2.0,
+       0.8
+      ],
+      "aim": [
+       0,
+       0,
+       0.42
+      ],
+      "lens": 44
+     },
+     {
+      "u": 1,
+      "pos": [
+       -0.4,
+       -1.55,
+       0.7
+      ],
+      "aim": [
+       0,
+       0,
+       0.42
+      ],
+      "lens": 44
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 5,
+    "end": true
+   },
+   "doc": {
+    "kind": "gears",
+    "look": "xray",
+    "train": [
+     {
+      "teeth": 223
+     },
+     {
+      "teeth": 48,
+      "dir": 42,
+      "z": 0.1
+     },
+     {
+      "teeth": 127,
+      "dir": -10,
+      "z": -0.1
+     },
+     {
+      "teeth": 32,
+      "dir": 80,
+      "z": 0.1
+     },
+     {
+      "teeth": 64,
+      "dir": 150,
+      "on": 0,
+      "z": 0.1
+     }
+    ],
+    "turn": 10,
+    "explode": {
+     "at_u": 0.15,
+     "dur_u": 0.7,
+     "gap": 0.4
+    },
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       0.9,
+       -3.4,
+       2.6
+      ],
+      "aim": [
+       0.8,
+       0.2,
+       0.0
+      ],
+      "lens": 34
+     },
+     {
+      "u": 1,
+      "pos": [
+       0.9,
+       -3.0,
+       2.2
+      ],
+      "aim": [
+       0.8,
+       0.2,
+       0.0
+      ],
+      "lens": 34
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 6,
+    "end": true
+   },
+   "doc": {
+    "kind": "gears",
+    "train": [
+     {
+      "teeth": 223
+     }
+    ],
+    "patina": 0.3,
+    "turn": 14,
+    "dof": {
+     "focus": 0.95,
+     "fstop": 2.8
+    },
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       1.5,
+       -1.52,
+       0.62
+      ],
+      "aim": [
+       1.08,
+       -0.72,
+       0.04
+      ],
+      "lens": 58
+     },
+     {
+      "u": 1,
+      "pos": [
+       1.42,
+       -1.42,
+       0.55
+      ],
+      "aim": [
+       1.08,
+       -0.72,
+       0.04
+      ],
+      "lens": 58
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 7,
+    "end": true
+   },
+   "doc": {
+    "kind": "sun",
+    "corona": 2.2,
+    "brightness": 3.2,
+    "moon": {
+     "from": [
+      -2.3,
+      -2.0,
+      0.1
+     ],
+     "to": [
+      0.0,
+      -2.0,
+      0.1
+     ],
+     "radius": 0.78
+    },
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       0,
+       -6.0,
+       0.1
+      ],
+      "aim": [
+       0,
+       0,
+       0.1
+      ],
+      "lens": 60
+     },
+     {
+      "u": 1,
+      "pos": [
+       0,
+       -5.6,
+       0.1
+      ],
+      "aim": [
+       0,
+       0,
+       0.1
+      ],
+      "lens": 60
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 8,
+    "end": true
+   },
+   "doc": {
+    "kind": "gears",
+    "train": [
+     {
+      "teeth": 223
+     }
+    ],
+    "patina": 0.25,
+    "dial": {
+     "z": 0.2,
+     "sun_rate": 42,
+     "moon_rate": 280
+    },
+    "crank": true,
+    "crank_rate": 240,
+    "dof": {
+     "focus": 3.4,
+     "fstop": 4.0
+    },
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       0.5,
+       -3.0,
+       2.1
+      ],
+      "aim": [
+       0.1,
+       0,
+       0.2
+      ],
+      "lens": 36
+     },
+     {
+      "u": 1,
+      "pos": [
+       0.2,
+       -2.5,
+       1.85
+      ],
+      "aim": [
+       0.05,
+       0,
+       0.2
+      ],
+      "lens": 36
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 9,
+    "end": true
+   },
+   "doc": {
+    "kind": "gears",
+    "train": [
+     {
+      "teeth": 223
+     },
+     {
+      "teeth": 48,
+      "dir": 42,
+      "z": 0.1
+     },
+     {
+      "teeth": 127,
+      "dir": -10,
+      "z": -0.1
+     },
+     {
+      "teeth": 32,
+      "dir": 80,
+      "z": 0.1
+     },
+     {
+      "teeth": 64,
+      "dir": 150,
+      "on": 0,
+      "z": 0.1
+     }
+    ],
+    "patina": 0.55,
+    "turn": 3,
+    "dof": {
+     "focus": 2.25,
+     "fstop": 2.0
+    },
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       1.2,
+       -1.4,
+       1.05
+      ],
+      "aim": [
+       1.0,
+       0.3,
+       0.02
+      ],
+      "lens": 62
+     },
+     {
+      "u": 1,
+      "pos": [
+       1.4,
+       -1.6,
+       1.2
+      ],
+      "aim": [
+       1.0,
+       0.3,
+       0.02
+      ],
+      "lens": 62
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 10,
+    "end": true
+   },
+   "doc": {
+    "kind": "gears",
+    "look": "corroded",
+    "train": [
+     {
+      "teeth": 223
+     },
+     {
+      "teeth": 48,
+      "dir": 42,
+      "z": 0.1
+     },
+     {
+      "teeth": 127,
+      "dir": -10,
+      "z": -0.1
+     }
+    ],
+    "turn": 0,
+    "light": 300,
+    "dof": {
+     "focus": 3.2,
+     "fstop": 3.2
+    },
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       -0.2,
+       -2.6,
+       2.1
+      ],
+      "aim": [
+       0.3,
+       0.1,
+       0.0
+      ],
+      "lens": 40
+     },
+     {
+      "u": 1,
+      "pos": [
+       -0.2,
+       -2.3,
+       1.85
+      ],
+      "aim": [
+       0.3,
+       0.1,
+       0.0
+      ],
+      "lens": 40
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": null
+   },
+   "doc": {
+    "kind": "seabed",
+    "seed": 9,
+    "amphorae": 8,
+    "lump": {
+     "at": [
+      0.4,
+      2.0,
+      0.27
+     ]
+    },
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       -4.5,
+       -7.5,
+       1.8
+      ],
+      "aim": [
+       0.4,
+       2.0,
+       0.6
+      ],
+      "lens": 30
+     },
+     {
+      "u": 1,
+      "pos": [
+       -2.2,
+       -3.2,
+       1.0
+      ],
+      "aim": [
+       0.4,
+       2.0,
+       0.5
+      ],
+      "lens": 34
+     }
+    ],
+    "take": 1
+   }
+  }
+ ],
+ "cards": [
+  {
+   "text": "1901",
+   "from": {
+    "line": 2,
+    "word": "Nineteen"
+   },
+   "to": {
+    "line": 2,
+    "word": "Sponge"
+   },
+   "y": 0.3,
+   "scale": 1.9,
+   "style": "year"
+  },
+  {
+   "text": "{}",
+   "count": [
+    0,
+    223
+   ],
+   "rise": 1.1,
+   "from": {
+    "line": 6,
+    "word": "two"
+   },
+   "to": {
+    "line": 6,
+    "end": true
+   },
+   "y": 0.3,
+   "scale": 2.2
+  },
+  {
+   "text": "223 MOONS",
+   "from": {
+    "line": 7,
+    "word": "two"
+   },
+   "to": {
+    "line": 7,
+    "end": true
+   },
+   "y": 0.3,
+   "scale": 1.5
+  }
+ ],
+ "dropouts": [
+  {
+   "from": {
+    "line": 9,
+    "word": "years.",
+    "off": 0.2
+   },
+   "to": {
+    "line": 10,
+    "start": true
+   }
+  },
+  {
+   "from": {
+    "line": 11,
+    "word": "there.",
+    "off": 0.3
+   },
+   "to": {
+    "line": null
+   }
+  }
+ ],
+ "ambience": [
+  {
+   "place": "room",
+   "until": {
+    "line": 1,
+    "start": true
+   }
+  },
+  {
+   "place": "beach",
+   "until": {
+    "line": 5,
+    "start": true
+   }
+  },
+  {
+   "place": "room",
+   "until": {
+    "line": 11,
+    "start": true
+   }
+  },
+  {
+   "place": "beach",
+   "until": {
+    "line": null
+   }
+  }
+ ],
+ "sfx": [
+  {
+   "tag": "ratchet",
+   "line": 0,
+   "word": "Two",
+   "gain": 0.55
+  },
+  {
+   "tag": "gear_grind",
+   "line": 0,
+   "word": "ago,",
+   "gain": 0.4
+  },
+  {
+   "tag": "impact_cine",
+   "line": 0,
+   "word": "computer.",
+   "gain": 0.7
+  },
+  {
+   "tag": "bubbles",
+   "line": 1,
+   "word": "We",
+   "gain": 0.5
+  },
+  {
+   "tag": "sea_swell",
+   "line": 1,
+   "word": "bottom",
+   "gain": 0.35
+  },
+  {
+   "tag": "bubbles",
+   "line": 2,
+   "word": "Sponge",
+   "gain": 0.4
+  },
+  {
+   "tag": "sonar",
+   "line": 3,
+   "word": "lump",
+   "gain": 0.4
+  },
+  {
+   "tag": "rock_crack",
+   "line": 4,
+   "word": "noticed",
+   "off": -0.1,
+   "gain": 0.7
+  },
+  {
+   "tag": "clank",
+   "line": 4,
+   "word": "gear",
+   "gain": 0.6
+  },
+  {
+   "tag": "static",
+   "line": 5,
+   "word": "X-rays",
+   "gain": 0.3
+  },
+  {
+   "tag": "tick",
+   "line": 5,
+   "word": "thirty",
+   "gain": 0.6
+  },
+  {
+   "tag": "tick",
+   "line": 6,
+   "word": "largest",
+   "gain": 0.4
+  },
+  {
+   "tag": "ratchet",
+   "line": 6,
+   "word": "two",
+   "gain": 0.6
+  },
+  {
+   "tag": "sub_hit",
+   "line": 7,
+   "word": "eclipses",
+   "gain": 0.75
+  },
+  {
+   "tag": "drone",
+   "line": 7,
+   "word": "Because",
+   "gain": 0.35
+  },
+  {
+   "tag": "gear_grind",
+   "line": 8,
+   "word": "Turn",
+   "gain": 0.45
+  },
+  {
+   "tag": "ratchet",
+   "line": 8,
+   "word": "predicted",
+   "gain": 0.45
+  },
+  {
+   "tag": "clank",
+   "line": 8,
+   "word": "games.",
+   "gain": 0.55
+  },
+  {
+   "tag": "braam",
+   "line": 9,
+   "word": "Nothing",
+   "gain": 0.5
+  },
+  {
+   "tag": "heartbeat",
+   "line": 10,
+   "word": "We",
+   "gain": 0.6
+  },
+  {
+   "tag": "bubbles",
+   "line": 11,
+   "word": "Or",
+   "gain": 0.4
+  },
+  {
+   "tag": "sonar",
+   "line": 11,
+   "word": "there.",
+   "gain": 0.55
+  }
+ ]
+}

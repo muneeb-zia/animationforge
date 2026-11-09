@@ -26,3 +26,5 @@ assets/inbox/*
 tools/music/ace-step/
 tools/music/takes/
 tools/music/.cache/
+tools/music/takes_score/
+tools/music/takes_score.log

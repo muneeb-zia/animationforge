@@ -9,9 +9,9 @@ command: ["${PYTHON}", "-m", "forge_servers.audio"]
 license:
   class: copyleft            # phonemizer (GPL-3.0) + espeak-ng (GPL-3.0) are loaded inside this process
   spdx: MIT                  # our server code
-  engine: "Kokoro-82M via kokoro-onnx (MIT); phonemizer/espeakng-loader GPL-3.0 in-process (this server only); Rhubarb MIT and FFmpeg GPL-3.0 as child processes"
+  engine: "Chatterbox by Resemble AI (MIT, code and weights; output carries its inaudible PerTh watermark) for the acting voices, in its own process; Kokoro-82M via kokoro-onnx (MIT) for reference clips and as the fallback voice; phonemizer/espeakng-loader GPL-3.0 in-process (this server only); Rhubarb MIT and FFmpeg GPL-3.0 as child processes"
   weights_class: permissive
-  weights_spdx: Apache-2.0   # Kokoro-82M
+  weights_spdx: "Apache-2.0 AND MIT"   # Kokoro-82M AND Chatterbox
 
 cost_tier: free_local
 min_tier: T0                 # Kokoro runs on CPU (RTF ~0.25 on the dev laptop)

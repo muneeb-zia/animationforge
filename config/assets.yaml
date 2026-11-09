@@ -125,6 +125,37 @@ assets:
     dest: fonts/LuckiestGuy-Regular.ttf
     tags: [captions, display]
     license: {class: permissive, spdx: Apache-2.0, engine: "Luckiest Guy by Astigmatic (Google Fonts)"}
+  - id: font-anton
+    kind: font
+    source: url
+    url: https://github.com/google/fonts/raw/main/ofl/anton/Anton-Regular.ttf
+    size_bytes: 170812
+    sha256: a4ba3a92350ebb031da0cb47630ac49eb265082ca1bc0450442f4a83ab947cab
+    dest: fonts/Anton-Regular.ttf
+    tags: [captions, display, documentary]
+    license: {class: permissive, spdx: OFL-1.1, engine: "Anton by Vernon Adams (Google Fonts)"}
+  - id: earth-day-nasa
+    kind: texture
+    source: manual
+    inbox_glob: ["Whole_world_-_land_and_oceans_12000.jpg"]
+    page: https://commons.wikimedia.org/wiki/File:Whole_world_-_land_and_oceans_12000.jpg
+    instructions: >-
+      Download the file from the page, scale it down (textures/earth/earth_day_8k.jpg) and place it in the asset library.
+    sha256: 34f781169338bee8fed8fdcf4052ffe9bcb3e68da81f015613afc4106ae27f07
+    dest: textures/earth/earth_day_8k.jpg
+    tags: [earth, documentary]
+    license: {class: permissive, spdx: LicenseRef-NASA-media, engine: "NASA Visible Earth, Blue Marble land and ocean map. Credit NASA; must not imply NASA endorsement."}
+  - id: earth-night-nasa
+    kind: texture
+    source: manual
+    inbox_glob: ["The_earth_at_night.jpg"]
+    page: https://commons.wikimedia.org/wiki/File:The_earth_at_night.jpg
+    instructions: >-
+      Download the file from the page, scale it down (textures/earth/earth_night_4k.jpg) and place it in the asset library.
+    sha256: 4f4985db2360a9de9083f578b70c7558c6b3242895eb69ccfc51b5cf1be86b4f
+    dest: textures/earth/earth_night_4k.jpg
+    tags: [earth, documentary]
+    license: {class: permissive, spdx: LicenseRef-NASA-media, engine: "NASA Earth Observatory, Earth at night. Credit NASA; must not imply NASA endorsement."}
   - id: sfx-kenney-jingles
     kind: sfx
     source: url
@@ -465,6 +496,14 @@ assets:
     dest: audio/music/caketown.mp3
     tags: [playful, calm]
     license: {class: permissive, spdx: CC-BY-3.0, engine: "Matthew Pablo, 'Caketown (Cute/Playful)' (opengameart.org) - CREDIT REQUIRED"}
+  - id: music-lightless-dawn
+    kind: music
+    source: url
+    url: https://incompetech.com/music/royalty-free/mp3-royaltyfree/Lightless%20Dawn.mp3
+    sha256: 422375f5cc08d896f9c603091c4c9a18cd6ee370cd5d03b9d770069702010c40
+    dest: audio/songs/lightless_dawn.mp3
+    tags: [mysterious, dark, documentary]
+    license: {class: permissive, spdx: CC-BY-4.0, engine: "Kevin MacLeod, 'Lightless Dawn' (incompetech.com) - CREDIT REQUIRED"}
   - id: music-spensierata-polka
     kind: music
     source: url

@@ -171,8 +171,8 @@ class PartMesh:
         bmesh.ops.bisect_plane(self.bm, geom=verts + edges + faces, plane_co=Vector(point),
                                plane_no=Vector(normal).normalized(), clear_inner=True)
 
-    def lathe(self, profile, m: Matrix, mat, bone: str | None = None, seg: int = 40) -> list:
-        """A profile of (radius, z) points turned around the Z axis, with both ends closed. Skirts, lampshades."""
+    def lathe(self, profile, m: Matrix, mat, bone: str | None = None, seg: int = 40, closed: bool = True) -> list:
+        """A profile of (radius, z) points turned around the Z axis, with both ends closed unless told otherwise. Skirts, lampshades."""
         before = set(self.bm.verts)
         rings = [[self.bm.verts.new(m @ Vector((r * math.cos(2 * math.pi * i / seg), r * math.sin(2 * math.pi * i / seg), z)))
                   for i in range(seg)] for r, z in profile]
@@ -180,8 +180,9 @@ class PartMesh:
             for i in range(seg):
                 j = (i + 1) % seg
                 self.bm.faces.new((a[i], a[j], b[j], b[i]))
-        self.bm.faces.new(rings[0])
-        self.bm.faces.new(list(reversed(rings[-1])))
+        if closed:
+            self.bm.faces.new(rings[0])
+            self.bm.faces.new(list(reversed(rings[-1])))
         return self._finish(before, mat, bone, True)
 
     def prism(self, outline, depth: float, m: Matrix, mat, bone: str | None = None) -> list:

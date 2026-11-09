@@ -186,7 +186,10 @@ def tower(gag: Mapping[str, Any], frames: int, fps: float) -> list[dict[str, Any
         vel = (float(d[0]) * v + rng.uniform(-0.25, 0.25), float(d[1]) * v + rng.uniform(-0.3, 0.3),
                0.5 + 1.1 * lean * rng.uniform(0.5, 1.0))
         spin = (rng.uniform(-260, 260), rng.uniform(-420, 420), rng.uniform(-200, 200))
-        track += fly(start, vel, spin, frames, fps, f_at, half=size / 2, rebound=0.42)
+        if gag.get("fallen"):  # the heap this fall leaves, already at rest, for the shots after it. Keep "at" the same and it is the same heap
+            track = fly((x, y, z), vel, spin, int(fps * 5), fps, 0, half=size / 2, rebound=0.42)[-1:] * frames
+        else:
+            track += fly(start, vel, spin, frames, fps, f_at, half=size / 2, rebound=0.42)
         out.append(_piece(f"block_{i}", "box", size, str(gag.get("color") or BLOCKS[i % len(BLOCKS)]), track))
     return out
 

@@ -1,0 +1,1091 @@
+{
+ "slug": "tunguska",
+ "title": "The Day The Sky Split In Two",
+ "description": "On 30 June 1908, something exploded over Siberia and flattened more than 2,000 square kilometres of forest. Nobody found a crater. Here is what we know.",
+ "tags": [
+  "#history",
+  "#mystery",
+  "#tunguska",
+  "#science",
+  "#shorts"
+ ],
+ "sources": [
+  "https://en.wikipedia.org/wiki/Tunguska_event"
+ ],
+ "voice": {
+  "character": "doc_narrator",
+  "kokoro": "bm_george",
+  "exaggeration": 0.6,
+  "cfg_weight": 0.42,
+  "temperature": 0.72,
+  "post_speed": 1.08
+ },
+ "font": "fonts/Anton-Regular.ttf",
+ "resolution": [
+  720,
+  1280
+ ],
+ "output": [
+  1080,
+  1920
+ ],
+ "score": {
+  "file": "audio/songs/tunguska_score.wav",
+  "level": 2.0,
+  "start": 16.0
+ },
+ "lines": [
+  {
+   "text": "June thirtieth, nineteen oh eight. Siberia. Just after seven in the morning, the sky split in two.",
+   "caption": "June 30, 1908. Siberia. Just after 7 in the morning, the sky split in two."
+  },
+  {
+   "text": "A light nearly as bright as the sun crossed the sky. Then it exploded."
+  },
+  {
+   "text": "It flattened more than two thousand square kilometres of forest.",
+   "caption": "It flattened more than 2,000 square kilometres of forest.",
+   "gap": 1.1
+  },
+  {
+   "text": "Sixty kilometres away, a farmer was thrown off his porch. He said it felt like his shirt caught fire.",
+   "caption": "60 kilometres away, a farmer was thrown off his porch. He said it felt like his shirt caught fire."
+  },
+  {
+   "text": "That night, people in Europe could read a newspaper at midnight, with no lamp."
+  },
+  {
+   "text": "It took nineteen years for a scientist to reach the centre. He expected a giant crater.",
+   "caption": "It took 19 years for a scientist to reach the centre. He expected a giant crater."
+  },
+  {
+   "text": "There was none.",
+   "gap": 0.7,
+   "lead": 0.25
+  },
+  {
+   "text": "Just trees, flattened, all pointing away from one spot. And in the middle, trees still standing, burned and stripped bare."
+  },
+  {
+   "text": "Comet? Black hole? Alien ship?",
+   "gap": 0.3
+  },
+  {
+   "text": "Most scientists think a space rock, about fifty metres wide, blew apart five to ten kilometres up.",
+   "caption": "Most scientists think a space rock, about 50 metres wide, blew apart 5 to 10 kilometres up."
+  },
+  {
+   "text": "But no piece of it has ever been formally identified."
+  },
+  {
+   "text": "A blast this size may come once every thousand years. The last one was nineteen oh eight.",
+   "caption": "A blast this size may come once every 1,000 years. The last one was 1908."
+  },
+  {
+   "text": "So what do you think it was?",
+   "gap": 0.9
+  }
+ ],
+ "shots": [
+  {
+   "until": {
+    "line": 0,
+    "word": "sky"
+   },
+   "doc": {
+    "kind": "forest",
+    "sky": "dawn",
+    "trees": 11000,
+    "near_trees": 3600,
+    "radius": 900,
+    "near": [
+     -180,
+     -360
+    ],
+    "seed": 5,
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       -235,
+       -445,
+       40
+      ],
+      "aim": [
+       90,
+       240,
+       58
+      ],
+      "lens": 30
+     },
+     {
+      "u": 1,
+      "pos": [
+       -180,
+       -350,
+       36
+      ],
+      "aim": [
+       120,
+       290,
+       62
+      ],
+      "lens": 30
+     }
+    ],
+    "haze": 900
+   }
+  },
+  {
+   "until": {
+    "line": 1,
+    "word": "exploded"
+   },
+   "doc": {
+    "kind": "forest",
+    "sky": "dawn",
+    "trees": 9000,
+    "near_trees": 4200,
+    "radius": 800,
+    "near": [
+     -60,
+     -300
+    ],
+    "clear": [
+     [
+      -60,
+      -300,
+      7
+     ]
+    ],
+    "seed": 6,
+    "fireball": {
+     "from": [
+      430,
+      -140,
+      700
+     ],
+     "to": [
+      0,
+      0,
+      210
+     ],
+     "u0": 0.0,
+     "u1": 1.0,
+     "size": 15,
+     "tail": 1.4
+    },
+    "shake": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.75,
+      0.01
+     ],
+     [
+      1.0,
+      0.09
+     ]
+    ],
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       -60,
+       -300,
+       5.0
+      ],
+      "aim": [
+       60,
+       -100,
+       170
+      ],
+      "lens": 19
+     },
+     {
+      "u": 1,
+      "pos": [
+       -60,
+       -300,
+       5.6
+      ],
+      "aim": [
+       10,
+       -110,
+       190
+      ],
+      "lens": 19
+     }
+    ],
+    "take": 3,
+    "cull_to_camera": true
+   }
+  },
+  {
+   "until": {
+    "line": 2,
+    "end": true
+   },
+   "doc": {
+    "kind": "forest",
+    "sky": "dawn",
+    "trees": 15000,
+    "near_trees": 0,
+    "radius": 700,
+    "seed": 7,
+    "blast_u": 0.02,
+    "shake": [
+     [
+      0.0,
+      2.4
+     ],
+     [
+      0.25,
+      1.6
+     ],
+     [
+      0.55,
+      0.4
+     ],
+     [
+      1.0,
+      0.12
+     ]
+    ],
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       -255,
+       -470,
+       300
+      ],
+      "aim": [
+       0,
+       0,
+       40
+      ],
+      "lens": 26
+     },
+     {
+      "u": 1,
+      "pos": [
+       -215,
+       -500,
+       350
+      ],
+      "aim": [
+       0,
+       0,
+       20
+      ],
+      "lens": 26
+     }
+    ],
+    "haze": 2600,
+    "trunk_boost": 2.6,
+    "ash": 0.32,
+    "take": 2,
+    "flash_gain": 7
+   }
+  },
+  {
+   "until": {
+    "line": 3,
+    "end": true
+   },
+   "doc": {
+    "kind": "porch",
+    "hit_word": [
+     3,
+     "thrown"
+    ],
+    "shake": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.22,
+      0.0
+     ],
+     [
+      0.28,
+      0.1
+     ],
+     [
+      0.5,
+      0.03
+     ],
+     [
+      1.0,
+      0.0
+     ]
+    ],
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       4.2,
+       -5.4,
+       3.6
+      ],
+      "aim": [
+       0.4,
+       2.8,
+       3.25
+      ],
+      "lens": 30
+     },
+     {
+      "u": 1,
+      "pos": [
+       3.8,
+       -5.0,
+       3.5
+      ],
+      "aim": [
+       0.0,
+       2.8,
+       3.1
+      ],
+      "lens": 30
+     }
+    ],
+    "take": 2
+   }
+  },
+  {
+   "until": {
+    "line": 4,
+    "end": true
+   },
+   "doc": {
+    "kind": "paper",
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       0,
+       -1.25,
+       1.34
+      ],
+      "aim": [
+       0,
+       2.3,
+       1.85
+      ],
+      "lens": 36
+     },
+     {
+      "u": 0.42,
+      "pos": [
+       0,
+       -1.1,
+       1.42
+      ],
+      "aim": [
+       0,
+       2.3,
+       1.72
+      ],
+      "lens": 36
+     },
+     {
+      "u": 1,
+      "pos": [
+       0.01,
+       -0.82,
+       1.42
+      ],
+      "aim": [
+       0,
+       -0.08,
+       0.8
+      ],
+      "lens": 36
+     }
+    ]
+   }
+  },
+  {
+   "until": {
+    "line": 5,
+    "word": "he"
+   },
+   "doc": {
+    "kind": "forest",
+    "sky": "ash",
+    "state": "after",
+    "winters": 4,
+    "trees": 9000,
+    "near_trees": 2600,
+    "radius": 800,
+    "near": [
+     -10,
+     -180
+    ],
+    "clear": [
+     [
+      -40,
+      -210,
+      6
+     ]
+    ],
+    "seed": 8,
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       -40,
+       -212,
+       7.5
+      ],
+      "aim": [
+       30,
+       -60,
+       2.5
+      ],
+      "lens": 26
+     },
+     {
+      "u": 1,
+      "pos": [
+       -36,
+       -205,
+       8.5
+      ],
+      "aim": [
+       30,
+       -60,
+       2.5
+      ],
+      "lens": 26
+     }
+    ]
+   }
+  },
+  {
+   "until": {
+    "line": 5,
+    "end": true
+   },
+   "doc": {
+    "kind": "forest",
+    "sky": "ash",
+    "state": "after",
+    "trees": 9000,
+    "near_trees": 3400,
+    "radius": 800,
+    "near": [
+     -18,
+     -160
+    ],
+    "clear": [
+     [
+      -16,
+      -150,
+      6
+     ]
+    ],
+    "seed": 9,
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       -32,
+       -310,
+       14
+      ],
+      "aim": [
+       -3,
+       20,
+       2
+      ],
+      "lens": 24
+     },
+     {
+      "u": 1,
+      "pos": [
+       -12,
+       -115,
+       9.5
+      ],
+      "aim": [
+       0,
+       20,
+       1.5
+      ],
+      "lens": 24
+     }
+    ]
+   }
+  },
+  {
+   "until": {
+    "line": 6,
+    "end": true
+   },
+   "doc": {
+    "kind": "forest",
+    "sky": "ash",
+    "state": "after",
+    "trees": 9000,
+    "near_trees": 2400,
+    "radius": 800,
+    "near": [
+     0,
+     -40
+    ],
+    "clear": [
+     [
+      -8,
+      -74,
+      8
+     ]
+    ],
+    "seed": 9,
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       -12,
+       -115,
+       9.5
+      ],
+      "aim": [
+       0,
+       20,
+       1.5
+      ],
+      "lens": 24
+     },
+     {
+      "u": 1,
+      "pos": [
+       -8,
+       -72,
+       26
+      ],
+      "aim": [
+       0,
+       2,
+       0
+      ],
+      "lens": 24
+     }
+    ]
+   }
+  },
+  {
+   "until": {
+    "line": 7,
+    "word": "and"
+   },
+   "doc": {
+    "kind": "forest",
+    "sky": "ash",
+    "state": "after",
+    "trees": 15000,
+    "near_trees": 0,
+    "radius": 700,
+    "seed": 7,
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       14,
+       -9,
+       300
+      ],
+      "aim": [
+       0,
+       0,
+       0
+      ],
+      "lens": 24
+     },
+     {
+      "u": 1,
+      "pos": [
+       -6,
+       -12,
+       262
+      ],
+      "aim": [
+       0,
+       0,
+       0
+      ],
+      "lens": 24
+     }
+    ],
+    "haze": 3000,
+    "trunk_boost": 3.0,
+    "ash": 0.36
+   }
+  },
+  {
+   "until": {
+    "line": 7,
+    "end": true
+   },
+   "doc": {
+    "kind": "forest",
+    "sky": "ash",
+    "state": "after",
+    "trees": 6000,
+    "near_trees": 2600,
+    "radius": 700,
+    "near": [
+     0,
+     0
+    ],
+    "clear": [
+     [
+      18,
+      -44,
+      7
+     ]
+    ],
+    "seed": 12,
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       20,
+       -46,
+       3.5
+      ],
+      "aim": [
+       2,
+       8,
+       15
+      ],
+      "lens": 20
+     },
+     {
+      "u": 1,
+      "pos": [
+       12,
+       -38,
+       8.5
+      ],
+      "aim": [
+       0,
+       8,
+       13
+      ],
+      "lens": 20
+     }
+    ]
+   }
+  },
+  {
+   "until": {
+    "line": 8,
+    "word": "black"
+   },
+   "doc": {
+    "kind": "comet",
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       -5,
+       -26,
+       1
+      ],
+      "aim": [
+       -3.2,
+       0,
+       7
+      ],
+      "lens": 30
+     },
+     {
+      "u": 1,
+      "pos": [
+       -5,
+       -23.5,
+       1
+      ],
+      "aim": [
+       -3.2,
+       0,
+       7
+      ],
+      "lens": 30
+     }
+    ],
+    "take": 2
+   }
+  },
+  {
+   "until": {
+    "line": 8,
+    "word": "alien"
+   },
+   "doc": {
+    "kind": "black_hole",
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       0,
+       -27,
+       5.8
+      ],
+      "aim": [
+       0,
+       0,
+       0
+      ],
+      "lens": 52
+     },
+     {
+      "u": 1,
+      "pos": [
+       0,
+       -24,
+       5.2
+      ],
+      "aim": [
+       0,
+       0,
+       0
+      ],
+      "lens": 52
+     }
+    ],
+    "take": 2
+   }
+  },
+  {
+   "until": {
+    "line": 8,
+    "end": true
+   },
+   "doc": {
+    "kind": "saucer",
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       0,
+       -4,
+       5.4
+      ],
+      "aim": [
+       0,
+       30,
+       24
+      ],
+      "lens": 28
+     },
+     {
+      "u": 1,
+      "pos": [
+       0,
+       -2,
+       5.2
+      ],
+      "aim": [
+       0,
+       30,
+       24
+      ],
+      "lens": 28
+     }
+    ],
+    "take": 2
+   }
+  },
+  {
+   "until": {
+    "line": 9,
+    "end": true
+   },
+   "doc": {
+    "kind": "diagram",
+    "burst_word": [
+     9,
+     "blew"
+    ],
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       0,
+       -160,
+       60
+      ],
+      "aim": [
+       0,
+       0,
+       60
+      ],
+      "lens": 30
+     },
+     {
+      "u": 1,
+      "pos": [
+       0,
+       -150,
+       58
+      ],
+      "aim": [
+       0,
+       0,
+       58
+      ],
+      "lens": 30
+     }
+    ],
+    "take": 3,
+    "flash_gain": 9
+   }
+  },
+  {
+   "until": {
+    "line": 10,
+    "end": true
+   },
+   "doc": {
+    "kind": "forest",
+    "sky": "ash",
+    "state": "after",
+    "trees": 9000,
+    "near_trees": 4200,
+    "radius": 800,
+    "near": [
+     40,
+     -100
+    ],
+    "seed": 14,
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       150,
+       -80,
+       24
+      ],
+      "aim": [
+       0,
+       0,
+       3
+      ],
+      "lens": 24
+     },
+     {
+      "u": 1,
+      "pos": [
+       132,
+       -58,
+       19
+      ],
+      "aim": [
+       0,
+       0,
+       3
+      ],
+      "lens": 24
+     }
+    ]
+   }
+  },
+  {
+   "until": {
+    "end": true
+   },
+   "doc": {
+    "kind": "forest",
+    "sky": "dawn",
+    "state": "after",
+    "trees": 9000,
+    "near_trees": 4200,
+    "radius": 800,
+    "near": [
+     40,
+     -90
+    ],
+    "clear": [
+     [
+      92,
+      -116,
+      8
+     ]
+    ],
+    "seed": 15,
+    "haze": 1500,
+    "ash": 0.2,
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       94,
+       -120,
+       7
+      ],
+      "aim": [
+       -70,
+       95,
+       34
+      ],
+      "lens": 24
+     },
+     {
+      "u": 1,
+      "pos": [
+       98,
+       -132,
+       14
+      ],
+      "aim": [
+       -70,
+       95,
+       44
+      ],
+      "lens": 24
+     }
+    ]
+   }
+  }
+ ],
+ "sfx": [
+  {
+   "tag": "whoosh_fire",
+   "line": 0,
+   "word": "sky",
+   "gain": 0.75
+  },
+  {
+   "tag": "deep_boom",
+   "line": 1,
+   "word": "exploded",
+   "gain": 1.0
+  },
+  {
+   "tag": "rumble",
+   "line": 2,
+   "word": "flattened",
+   "gain": 0.7
+  },
+  {
+   "tag": "wind_gust",
+   "line": 3,
+   "word": "sixty",
+   "gain": 0.4,
+   "off": -0.2
+  },
+  {
+   "tag": "sub_hit",
+   "line": 3,
+   "word": "thrown",
+   "gain": 0.85
+  },
+  {
+   "tag": "glass_burst",
+   "line": 3,
+   "word": "thrown",
+   "gain": 0.6,
+   "off": 0.05
+  },
+  {
+   "tag": "wind_gust",
+   "line": 5,
+   "word": "it",
+   "gain": 0.3
+  },
+  {
+   "tag": "sub_hit",
+   "line": 6,
+   "word": "there",
+   "gain": 0.7,
+   "off": -0.05
+  },
+  {
+   "tag": "riser",
+   "line": 7,
+   "word": "and",
+   "gain": 0.3
+  },
+  {
+   "tag": "whoosh",
+   "line": 8,
+   "word": "comet",
+   "gain": 0.45
+  },
+  {
+   "tag": "whoosh",
+   "line": 8,
+   "word": "black",
+   "gain": 0.45
+  },
+  {
+   "tag": "whoosh",
+   "line": 8,
+   "word": "alien",
+   "gain": 0.45
+  },
+  {
+   "tag": "deep_boom",
+   "line": 9,
+   "word": "blew",
+   "gain": 0.6
+  },
+  {
+   "tag": "wind_gust",
+   "line": 11,
+   "word": "a",
+   "gain": 0.32
+  }
+ ],
+ "ambience": [
+  {
+   "until": {
+    "line": 1,
+    "word": "exploded"
+   },
+   "place": "forest"
+  },
+  {
+   "until": {
+    "end": true
+   },
+   "place": "snow_hill"
+  }
+ ],
+ "dropouts": [
+  {
+   "from": {
+    "line": 6,
+    "word": "there"
+   },
+   "to": {
+    "line": 7,
+    "start": true
+   }
+  }
+ ],
+ "counters": [
+  {
+   "from": {
+    "line": 5,
+    "word": "it"
+   },
+   "to": {
+    "line": 5,
+    "word": "he"
+   },
+   "years": [
+    1908,
+    1927
+   ],
+   "y": 0.2
+  }
+ ]
+}

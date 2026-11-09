@@ -1,0 +1,1336 @@
+{
+ "slug": "carrington",
+ "voice": {
+  "character": "doc_narrator",
+  "kokoro": "bm_george",
+  "exaggeration": 0.62,
+  "cfg_weight": 0.42,
+  "temperature": 0.72,
+  "post_speed": 1.1
+ },
+ "font": "fonts/Anton-Regular.ttf",
+ "resolution": [
+  720,
+  1280
+ ],
+ "output": [
+  1080,
+  1920
+ ],
+ "cut_whoosh": 0.3,
+ "title": "The Day The Sun Fried The Telegraph",
+ "description": "In September 1859, a solar storm hit Earth so hard that telegraph operators unplugged their batteries and kept sending messages on power from the sky. It was the most intense geomagnetic storm on record.",
+ "tags": [
+  "#history",
+  "#space",
+  "#solarstorm",
+  "#science",
+  "#shorts"
+ ],
+ "sources": [
+  "https://en.wikipedia.org/wiki/Carrington_Event"
+ ],
+ "credits": [
+  "Earth imagery: NASA Visible Earth and NASA Earth Observatory. NASA does not endorse this video."
+ ],
+ "pinned": "If this happened tomorrow, what would you miss first?",
+ "score": {
+  "file": "audio/songs/carrington_score.wav",
+  "level": 2.0,
+  "start": 2.0
+ },
+ "look": {
+  "gamma": 1.06,
+  "contrast": 1.05,
+  "saturation": 1.08,
+  "shadows": [
+   -0.03,
+   0.01,
+   0.05
+  ],
+  "lights": [
+   0.0,
+   0.02,
+   0.03
+  ]
+ },
+ "lines": [
+  {
+   "text": "In eighteen fifty-nine, telegraph operators unplugged their batteries. And their machines kept working.",
+   "caption": "In *1859,* telegraph operators unplugged their batteries. And their machines *kept working.*",
+   "lead": 0.2
+  },
+  {
+   "text": "September first. Richard Carrington was sketching sunspots when two patches of white light burst from the Sun."
+  },
+  {
+   "text": "Less than eighteen hours later, the storm reached Earth.",
+   "caption": "*Less than 18 hours* later, the storm reached Earth."
+  },
+  {
+   "text": "Telegraph lines threw sparks."
+  },
+  {
+   "text": "Operators got electric shocks.",
+   "caption": "Operators got *electric shocks.*"
+  },
+  {
+   "text": "Some stations caught fire.",
+   "caption": "Some stations *caught fire.*"
+  },
+  {
+   "text": "The sky lit up as far south as Cuba and Hawaii.",
+   "caption": "The sky lit up as far south as *Cuba* and *Hawaii.*"
+  },
+  {
+   "text": "In the Rockies, gold miners got up and made breakfast. They thought it was morning."
+  },
+  {
+   "text": "Then, between Boston and Portland, two operators tried something impossible."
+  },
+  {
+   "text": "They disconnected their batteries. And for two hours, they kept talking, on power from the sky.",
+   "caption": "They disconnected their batteries. And for *2 hours,* they kept talking, on power *from the sky.*"
+  },
+  {
+   "text": "In twenty twelve, a storm just as strong crossed Earth's orbit. It missed us by about nine days.",
+   "caption": "In *2012,* a storm just as strong crossed Earth's orbit. It missed us by about *9 days.*"
+  },
+  {
+   "text": "A direct hit today could cost the United States up to two point six trillion dollars.",
+   "caption": "A direct hit today could cost the United States up to *$2.6 trillion.*"
+  },
+  {
+   "text": "So when the lights go out, remember what happened in...",
+   "gap": 0.0
+  }
+ ],
+ "shots": [
+  {
+   "until": {
+    "line": 0,
+    "word": "batteries."
+   },
+   "doc": {
+    "kind": "aurora",
+    "seed": 9,
+    "poles": {
+     "x": 4,
+     "start": -2,
+     "every": 22,
+     "count": 8
+    },
+    "sparks_u": [
+     [
+      0.5
+     ],
+     [
+      0.8
+     ]
+    ],
+    "shake": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      1.0,
+      0.02
+     ]
+    ],
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       -1,
+       -30,
+       4
+      ],
+      "aim": [
+       4,
+       40,
+       22
+      ],
+      "lens": 26
+     },
+     {
+      "u": 1,
+      "pos": [
+       -1,
+       -24,
+       4
+      ],
+      "aim": [
+       4,
+       40,
+       22
+      ],
+      "lens": 26
+     }
+    ],
+    "take": 2
+   }
+  },
+  {
+   "until": {
+    "line": 0,
+    "end": true
+   },
+   "doc": {
+    "kind": "telegraph",
+    "taps": [
+     0.3,
+     0.46,
+     0.62,
+     1.0,
+     1.4,
+     1.56,
+     1.9,
+     2.3,
+     2.46
+    ],
+    "sparks": [
+     0.62,
+     1.56
+    ],
+    "dof": {
+     "focus": 1.75,
+     "fstop": 3.2
+    },
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       -1.2,
+       -1.5,
+       0.72
+      ],
+      "aim": [
+       -0.3,
+       0.0,
+       0.16
+      ],
+      "lens": 58
+     },
+     {
+      "u": 1,
+      "pos": [
+       -1.05,
+       -1.32,
+       0.64
+      ],
+      "aim": [
+       -0.3,
+       0.0,
+       0.16
+      ],
+      "lens": 58
+     }
+    ],
+    "shake": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.2,
+      0.004
+     ],
+     [
+      1.0,
+      0.004
+     ]
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 1,
+    "word": "when"
+   },
+   "doc": {
+    "kind": "sun",
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       0,
+       -4.0,
+       0.3
+      ],
+      "aim": [
+       0,
+       0,
+       0.3
+      ],
+      "lens": 42
+     },
+     {
+      "u": 1,
+      "pos": [
+       0,
+       -3.2,
+       0.32
+      ],
+      "aim": [
+       0,
+       0,
+       0.32
+      ],
+      "lens": 42
+     }
+    ],
+    "take": 2
+   }
+  },
+  {
+   "until": {
+    "line": 1,
+    "end": true
+   },
+   "doc": {
+    "kind": "sun",
+    "flare_word": [
+     1,
+     "burst"
+    ],
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       -0.45,
+       -1.9,
+       0.62
+      ],
+      "aim": [
+       -0.4,
+       0,
+       0.4
+      ],
+      "lens": 62
+     },
+     {
+      "u": 1,
+      "pos": [
+       -0.42,
+       -1.6,
+       0.58
+      ],
+      "aim": [
+       -0.4,
+       0,
+       0.4
+      ],
+      "lens": 62
+     }
+    ],
+    "take": 2
+   }
+  },
+  {
+   "until": {
+    "line": 2,
+    "end": true
+   },
+   "doc": {
+    "kind": "globe",
+    "sun_dir": [
+     0.9,
+     -0.4,
+     0.15
+    ],
+    "view_u": [
+     [
+      0,
+      28,
+      -80
+     ],
+     [
+      1,
+      30,
+      -96
+     ]
+    ],
+    "cme": {
+     "hit_u": 0.62
+    },
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       0,
+       -3.0,
+       0.1
+      ],
+      "aim": [
+       0,
+       0,
+       0
+      ],
+      "lens": 38
+     },
+     {
+      "u": 1,
+      "pos": [
+       0,
+       -2.65,
+       0.1
+      ],
+      "aim": [
+       0,
+       0,
+       0
+      ],
+      "lens": 38
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 3,
+    "end": true
+   },
+   "doc": {
+    "kind": "aurora",
+    "seed": 9,
+    "poles": {
+     "x": 4,
+     "start": -2,
+     "every": 22,
+     "count": 8
+    },
+    "sparks_u": [
+     [
+      0.42
+     ],
+     [
+      0.62
+     ],
+     [
+      0.84
+     ]
+    ],
+    "shake": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.4,
+      0.03
+     ],
+     [
+      1.0,
+      0.04
+     ]
+    ],
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       -1,
+       -19,
+       4
+      ],
+      "aim": [
+       4,
+       40,
+       16
+      ],
+      "lens": 26
+     },
+     {
+      "u": 1,
+      "pos": [
+       -1,
+       -14,
+       4
+      ],
+      "aim": [
+       4,
+       40,
+       16
+      ],
+      "lens": 26
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 4,
+    "end": true
+   },
+   "doc": {
+    "kind": "telegraph",
+    "taps": [
+     0.1,
+     0.3,
+     0.5,
+     0.7,
+     0.9,
+     1.1,
+     1.3
+    ],
+    "sparks_u": [
+     [
+      0.1
+     ],
+     [
+      0.35
+     ],
+     [
+      0.6
+     ]
+    ],
+    "dof": {
+     "focus": 1.75,
+     "fstop": 3.2
+    },
+    "shake": [
+     [
+      0.0,
+      0.006
+     ],
+     [
+      1.0,
+      0.01
+     ]
+    ],
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       -1.2,
+       -1.5,
+       0.72
+      ],
+      "aim": [
+       -0.3,
+       0.0,
+       0.16
+      ],
+      "lens": 58
+     },
+     {
+      "u": 1,
+      "pos": [
+       -1.05,
+       -1.32,
+       0.64
+      ],
+      "aim": [
+       -0.3,
+       0.0,
+       0.16
+      ],
+      "lens": 58
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 5,
+    "end": true
+   },
+   "doc": {
+    "kind": "telegraph",
+    "taps": [
+     0.2
+    ],
+    "fire": true,
+    "fire_at": 0.05,
+    "sparks_u": [
+     [
+      0.2
+     ]
+    ],
+    "dof": {
+     "focus": 1.6,
+     "fstop": 2.6
+    },
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       -1.6,
+       -1.55,
+       0.55
+      ],
+      "aim": [
+       -0.95,
+       -0.5,
+       0.1
+      ],
+      "lens": 52
+     },
+     {
+      "u": 1,
+      "pos": [
+       -1.45,
+       -1.35,
+       0.5
+      ],
+      "aim": [
+       -0.95,
+       -0.5,
+       0.1
+      ],
+      "lens": 52
+     }
+    ],
+    "take": 2
+   }
+  },
+  {
+   "until": {
+    "line": 6,
+    "end": true
+   },
+   "doc": {
+    "kind": "globe",
+    "sun_dir": [
+     -0.9,
+     -0.1,
+     0.4
+    ],
+    "view_u": [
+     [
+      0,
+      40,
+      -100
+     ],
+     [
+      1,
+      24,
+      -115
+     ]
+    ],
+    "cloud": 0.5,
+    "rings": [
+     {
+      "lat": 90,
+      "lon": 0,
+      "theta": [
+       [
+        0.0,
+        22.0
+       ],
+       [
+        2.6,
+        68.0
+       ],
+       [
+        10.0,
+        70.0
+       ]
+      ],
+      "rgb": [
+       0.2,
+       1.0,
+       0.5
+      ],
+      "width": 7.0,
+      "strength": 5.0,
+      "patchy": 0.1
+     }
+    ],
+    "pins": [
+     {
+      "lat": 21.5,
+      "lon": -79.0,
+      "t_u": 0.6
+     },
+     {
+      "lat": 20.8,
+      "lon": -156.3,
+      "t_u": 0.8
+     }
+    ],
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       0,
+       -2.7,
+       0.4
+      ],
+      "aim": [
+       0,
+       0,
+       0.05
+      ],
+      "lens": 42
+     },
+     {
+      "u": 1,
+      "pos": [
+       0,
+       -2.45,
+       0.32
+      ],
+      "aim": [
+       0,
+       0,
+       0.05
+      ],
+      "lens": 42
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 7,
+    "end": true
+   },
+   "doc": {
+    "kind": "aurora",
+    "seed": 4,
+    "cabin": {
+     "at": [
+      -4,
+      22
+     ]
+    },
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       -10,
+       -24,
+       3.2
+      ],
+      "aim": [
+       0,
+       100,
+       66
+      ],
+      "lens": 22
+     },
+     {
+      "u": 1,
+      "pos": [
+       -7,
+       -19,
+       3.2
+      ],
+      "aim": [
+       0,
+       100,
+       74
+      ],
+      "lens": 22
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 8,
+    "end": true
+   },
+   "doc": {
+    "kind": "aurora",
+    "seed": 11,
+    "poles": {
+     "x": 6,
+     "start": 0,
+     "every": 26,
+     "count": 9
+    },
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       10,
+       -10,
+       8
+      ],
+      "aim": [
+       6,
+       120,
+       12
+      ],
+      "lens": 30
+     },
+     {
+      "u": 1,
+      "pos": [
+       10,
+       34,
+       9
+      ],
+      "aim": [
+       6,
+       200,
+       14
+      ],
+      "lens": 30
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 9,
+    "word": "And"
+   },
+   "doc": {
+    "kind": "telegraph",
+    "unplugged": true,
+    "dof": {
+     "focus": 1.62,
+     "fstop": 2.8
+    },
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       0.2,
+       -1.5,
+       0.85
+      ],
+      "aim": [
+       0.9,
+       0.35,
+       0.1
+      ],
+      "lens": 50
+     },
+     {
+      "u": 1,
+      "pos": [
+       0.35,
+       -1.3,
+       0.72
+      ],
+      "aim": [
+       0.9,
+       0.35,
+       0.1
+      ],
+      "lens": 50
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 9,
+    "end": true
+   },
+   "doc": {
+    "kind": "aurora",
+    "seed": 15,
+    "power": 4.6,
+    "poles": {
+     "x": 4,
+     "start": 0,
+     "every": 22,
+     "count": 8
+    },
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       -2,
+       -14,
+       3.0
+      ],
+      "aim": [
+       3,
+       30,
+       11
+      ],
+      "lens": 26
+     },
+     {
+      "u": 1,
+      "pos": [
+       -2,
+       -10,
+       2.8
+      ],
+      "aim": [
+       2,
+       60,
+       150
+      ],
+      "lens": 22
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 10,
+    "end": true
+   },
+   "doc": {
+    "kind": "globe",
+    "sun_dir": [
+     0.8,
+     -0.56,
+     0.2
+    ],
+    "view_u": [
+     [
+      0,
+      12,
+      20
+     ],
+     [
+      1,
+      14,
+      4
+     ]
+    ],
+    "cme": {
+     "hit_u": 0.8,
+     "to": [
+      -3.2,
+      3.0,
+      2.4
+     ],
+     "miss": true
+    },
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       0,
+       -5.4,
+       0.3
+      ],
+      "aim": [
+       0,
+       0,
+       0.3
+      ],
+      "lens": 40
+     },
+     {
+      "u": 1,
+      "pos": [
+       0,
+       -5.0,
+       0.3
+      ],
+      "aim": [
+       0,
+       0,
+       0.3
+      ],
+      "lens": 40
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": 11,
+    "end": true
+   },
+   "doc": {
+    "kind": "globe",
+    "sun_dir": [
+     -0.6,
+     0.76,
+     0.1
+    ],
+    "view_u": [
+     [
+      0,
+      38,
+      -92
+     ],
+     [
+      1,
+      38,
+      -86
+     ]
+    ],
+    "cloud": 0.35,
+    "lights_off_u": [
+     [
+      0.0,
+      1.0
+     ],
+     [
+      0.48,
+      1.0
+     ],
+     [
+      0.62,
+      0.0
+     ],
+     [
+      1.0,
+      0.0
+     ]
+    ],
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       0,
+       -2.2,
+       0.05
+      ],
+      "aim": [
+       0,
+       0,
+       0
+      ],
+      "lens": 44
+     },
+     {
+      "u": 1,
+      "pos": [
+       0,
+       -1.95,
+       0.05
+      ],
+      "aim": [
+       0,
+       0,
+       0
+      ],
+      "lens": 44
+     }
+    ],
+    "take": 1
+   }
+  },
+  {
+   "until": {
+    "line": null
+   },
+   "doc": {
+    "kind": "sun",
+    "flare_word": [
+     12,
+     "in..."
+    ],
+    "camera": [
+     {
+      "u": 0,
+      "pos": [
+       0,
+       -3.0,
+       0.3
+      ],
+      "aim": [
+       0,
+       0,
+       0.3
+      ],
+      "lens": 42
+     },
+     {
+      "u": 1,
+      "pos": [
+       0,
+       -2.4,
+       0.3
+      ],
+      "aim": [
+       0,
+       0,
+       0.3
+      ],
+      "lens": 42
+     }
+    ],
+    "take": 2
+   }
+  }
+ ],
+ "cards": [
+  {
+   "text": "1859",
+   "from": {
+    "line": 0,
+    "word": "In"
+   },
+   "to": {
+    "line": 0,
+    "word": "telegraph"
+   },
+   "y": 0.3,
+   "scale": 1.9,
+   "style": "year"
+  },
+  {
+   "text": "< 18 HOURS",
+   "from": {
+    "line": 2,
+    "word": "Less"
+   },
+   "to": {
+    "line": 2,
+    "end": true
+   },
+   "y": 0.3,
+   "scale": 1.5
+  },
+  {
+   "text": "2 HOURS",
+   "from": {
+    "line": 9,
+    "word": "two"
+   },
+   "to": {
+    "line": 9,
+    "end": true
+   },
+   "y": 0.3,
+   "scale": 1.7
+  },
+  {
+   "text": "9 DAYS",
+   "from": {
+    "line": 10,
+    "word": "nine"
+   },
+   "to": {
+    "line": 10,
+    "end": true
+   },
+   "y": 0.3,
+   "scale": 1.8
+  },
+  {
+   "text": "$2.6 TRILLION",
+   "from": {
+    "line": 11,
+    "word": "two"
+   },
+   "to": {
+    "line": 11,
+    "end": true
+   },
+   "y": 0.3,
+   "scale": 1.5
+  }
+ ],
+ "dropouts": [
+  {
+   "from": {
+    "line": 9,
+    "word": "batteries."
+   },
+   "to": {
+    "line": 9,
+    "word": "And",
+    "off": 0.1
+   }
+  },
+  {
+   "from": {
+    "line": 12,
+    "word": "in...",
+    "off": 0.1
+   },
+   "to": {
+    "line": null
+   }
+  }
+ ],
+ "ambience": [
+  {
+   "place": "snow_hill",
+   "until": {
+    "line": null
+   }
+  }
+ ],
+ "sfx": [
+  {
+   "tag": "morse",
+   "line": 0,
+   "word": "In",
+   "gain": 0.75
+  },
+  {
+   "tag": "hum",
+   "line": 0,
+   "word": "telegraph",
+   "gain": 0.3
+  },
+  {
+   "tag": "zap",
+   "line": 0,
+   "word": "working.",
+   "off": -0.3,
+   "gain": 0.4
+  },
+  {
+   "tag": "braam",
+   "line": 0,
+   "word": "kept",
+   "gain": 0.45
+  },
+  {
+   "tag": "solar_roar",
+   "line": 1,
+   "word": "September",
+   "gain": 0.55
+  },
+  {
+   "tag": "sub_hit",
+   "line": 1,
+   "word": "burst",
+   "gain": 0.9
+  },
+  {
+   "tag": "whoosh_fire",
+   "line": 1,
+   "word": "burst",
+   "off": 0.1,
+   "gain": 0.55
+  },
+  {
+   "tag": "impact_cine",
+   "line": 2,
+   "word": "reached",
+   "off": 0.5,
+   "gain": 0.85
+  },
+  {
+   "tag": "riser",
+   "line": 2,
+   "word": "Less",
+   "gain": 0.45
+  },
+  {
+   "tag": "sparks",
+   "line": 3,
+   "word": "Telegraph",
+   "gain": 0.45
+  },
+  {
+   "tag": "zap",
+   "line": 3,
+   "word": "sparks.",
+   "gain": 0.5
+  },
+  {
+   "tag": "zap",
+   "line": 4,
+   "word": "electric",
+   "gain": 0.55
+  },
+  {
+   "tag": "sparks",
+   "line": 4,
+   "word": "shocks.",
+   "gain": 0.4
+  },
+  {
+   "tag": "whoosh_fire",
+   "line": 5,
+   "word": "Some",
+   "gain": 0.65
+  },
+  {
+   "tag": "wind_howl",
+   "line": 6,
+   "word": "The",
+   "gain": 0.3
+  },
+  {
+   "tag": "drone",
+   "line": 7,
+   "word": "In",
+   "gain": 0.35
+  },
+  {
+   "tag": "morse",
+   "line": 8,
+   "word": "Then,",
+   "gain": 0.55
+  },
+  {
+   "tag": "heartbeat",
+   "line": 9,
+   "word": "disconnected",
+   "gain": 0.8
+  },
+  {
+   "tag": "clank",
+   "line": 9,
+   "word": "batteries.",
+   "gain": 0.65
+  },
+  {
+   "tag": "morse",
+   "line": 9,
+   "word": "And",
+   "gain": 0.7
+  },
+  {
+   "tag": "morse",
+   "line": 9,
+   "word": "talking,",
+   "gain": 0.45
+  },
+  {
+   "tag": "solar_roar",
+   "line": 10,
+   "word": "In",
+   "gain": 0.45
+  },
+  {
+   "tag": "whoosh_fire",
+   "line": 10,
+   "word": "crossed",
+   "gain": 0.6
+  },
+  {
+   "tag": "drone",
+   "line": 11,
+   "word": "A",
+   "gain": 0.35
+  },
+  {
+   "tag": "sub_hit",
+   "line": 11,
+   "word": "trillion",
+   "gain": 0.95
+  },
+  {
+   "tag": "boom_far",
+   "line": 11,
+   "word": "direct",
+   "off": 0.15,
+   "gain": 0.6
+  },
+  {
+   "tag": "heartbeat",
+   "line": 12,
+   "word": "So",
+   "gain": 0.6
+  },
+  {
+   "tag": "suck_in",
+   "line": 12,
+   "word": "in...",
+   "off": -1.1,
+   "gain": 0.7
+  }
+ ]
+}
