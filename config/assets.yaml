@@ -500,6 +500,7 @@ assets:
     kind: music
     source: url
     url: https://incompetech.com/music/royalty-free/mp3-royaltyfree/Lightless%20Dawn.mp3
+    size_bytes: 8863750
     sha256: 422375f5cc08d896f9c603091c4c9a18cd6ee370cd5d03b9d770069702010c40
     dest: audio/songs/lightless_dawn.mp3
     tags: [mysterious, dark, documentary]
