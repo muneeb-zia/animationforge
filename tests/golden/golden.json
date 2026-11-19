@@ -164,6 +164,7 @@
         "setups": [],
         "sfx": [],
         "shot": "",
+        "sing": [],
         "subject": "",
         "weather": ""
       },
@@ -226,6 +227,7 @@
         "setups": [],
         "sfx": [],
         "shot": "",
+        "sing": [],
         "subject": "",
         "weather": ""
       },
@@ -282,10 +284,12 @@
         "setups": [],
         "sfx": [],
         "shot": "",
+        "sing": [],
         "subject": "",
         "weather": ""
       }
     ],
+    "song": {},
     "style_guide": {
       "mood": "warm",
       "pace": "",

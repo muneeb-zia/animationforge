@@ -20,9 +20,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 WORKER = ROOT / "tools" / "critic" / "worker.py"
 MODEL_DIR = ROOT / "models" / "critic" / "qwen3-vl-2b-instruct"
-PEOPLE_PROMPT = ("Look carefully at the whole picture, its edges and corners too. Is any person, human face, head, hand or other "
-                 "part of a human body visible anywhere? Answer with one word: yes or no.")
-SIDE = 640  # px of the long side the model sees: a figure walking in at an edge is still plain at this size
+# Asked for one word, the 2B model said "no" to the man Wan walked into the empty ocean at every size (640-1024 px); asked
+# to describe the picture first, it found him every time ("On the far left, a person is visible") and stayed "no" on calm
+# frames. The golden test (tests/golden/test_golden_films.py) holds it to that.
+PEOPLE_PROMPT = ("Describe this picture in at most three short sentences, looking especially along its left and right edges. "
+                 "Then write a last line that says exactly PEOPLE: yes if any person, human head, face, shoulder, hand or other part of "
+                 "a human body is visible anywhere, or exactly PEOPLE: no if there is none.")
+SIDE = 768  # px of the long side the model sees
+RULE = "describe-then-answer@768"  # saved with every verdict: a verdict from an older rule is asked again
+ANSWER_TOKENS = 200  # room for the description and the answer line: cut at 90, the answer never came
 
 
 def _python() -> Path | None:
@@ -39,6 +45,14 @@ def available() -> bool:
 def says_yes(answer: str) -> bool:
     words = answer.strip().lower().replace(".", " ").replace(",", " ").split()
     return bool(words) and words[0] == "yes"
+
+
+def labelled(answer: str, label: str = "PEOPLE") -> bool | None:
+    """The yes or no on the answer's last ``LABEL:`` line; None when the model never wrote one."""
+    import re
+
+    found = re.findall(rf"{label}\s*:\s*\**\s*(yes|no)\b", answer, flags=re.IGNORECASE)
+    return found[-1].lower() == "yes" if found else None
 
 
 def ask(images: Sequence[Path], prompt: str, *, max_new_tokens: int = 6, timeout: float = 900.0) -> list[str]:
@@ -60,7 +74,9 @@ def ask(images: Sequence[Path], prompt: str, *, max_new_tokens: int = 6, timeout
 
 
 def people_in(images: Sequence[Path]) -> list[bool]:
-    return [says_yes(a) for a in ask(images, PEOPLE_PROMPT)]
+    """Is a person visible in each image. An answer with no PEOPLE line counts as no: a check that cannot tell must not
+    refuse a take on its own, and the director still looks at every moving shot."""
+    return [bool(labelled(a)) for a in ask(images, PEOPLE_PROMPT, max_new_tokens=ANSWER_TOKENS)]
 
 
-__all__ = ["MODEL_DIR", "PEOPLE_PROMPT", "available", "ask", "people_in", "says_yes"]
+__all__ = ["MODEL_DIR", "PEOPLE_PROMPT", "RULE", "available", "ask", "labelled", "people_in", "says_yes"]

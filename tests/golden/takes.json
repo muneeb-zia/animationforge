@@ -1,0 +1,85 @@
+[
+ {
+  "clip": "return_boat_e1d9de1efa59.mp4",
+  "plate": "return_boat_e1d9de1efa59.png",
+  "clip_sha256": "2b065300c0b57c0a6094b9f61b5a3fd5c604273267c4d8aefc03272f359469c7",
+  "plate_sha256": "f0caa1951e9e4611c9dc6d18eeebb5aef5a1331f5aa6e73918c84bfc1bdf597d",
+  "refused_by": [
+   "smooth new shape"
+  ],
+  "why": "pale blue orbs over the trees: passed every whole-picture check before the shape check"
+ },
+ {
+  "clip": "return_boat_5f2d590d7200.mp4",
+  "plate": "return_boat_5f2d590d7200.png",
+  "clip_sha256": "814cd94006eb2fc3f969687a6351f3e858c974f9f60b1d955481183a68d8a661",
+  "plate_sha256": "f0caa1951e9e4611c9dc6d18eeebb5aef5a1331f5aa6e73918c84bfc1bdf597d",
+  "refused_by": [
+   "melted"
+  ],
+  "why": "a soft, smeared boat: about half its detail gone"
+ },
+ {
+  "clip": "searchlight_ba3bea2d04c6.mp4",
+  "plate": "searchlight_ba3bea2d04c6.png",
+  "clip_sha256": "b4b8f871bb176ed39ec4240ff351502719a60031dd9039d76326d04783113cae",
+  "plate_sha256": "a7736b8d862ed3273b0799fca08f8f4db9880bda0a034601003528587089a381",
+  "refused_by": [
+   "smooth new shape"
+  ],
+  "why": "two pale blue orbs in the night sky"
+ },
+ {
+  "clip": "open_sea_69789fc7a995.mp4",
+  "plate": "open_sea_69789fc7a995.png",
+  "clip_sha256": "f644ab71025d0f08fc84478d49cf72879ee264a0b2bbda752e1695765c78ac8a",
+  "plate_sha256": "6a52e8974eded9c75d846e06658de295955b1c0ea71e7a6b0cf49f8fddaa3d3b",
+  "refused_by": [
+   "blew up",
+   "melted",
+   "no longer looks like",
+   "smooth new shape"
+  ],
+  "why": "blew up: the colours left the picture"
+ },
+ {
+  "clip": "storm_ship_15ce3a6d95c3.mp4",
+  "plate": "storm_ship_15ce3a6d95c3.png",
+  "clip_sha256": "0b1da935b4f9c3606b8f6c02595d65e0a16f0d25ad960bdc797797227207cf3f",
+  "plate_sha256": "9ddd6b2423d0977634449a414952f22ac713e1bda3cd10898d9ba9b4f927c409",
+  "refused_by": [],
+  "why": "good: big waves and spray, which the shape check must leave alone"
+ },
+ {
+  "clip": "sail_away_64e821b0cabd.mp4",
+  "plate": "sail_away_64e821b0cabd.png",
+  "clip_sha256": "4dd3c5f3ee1ac55ee8a8a73ce469736012a3fa6148f9b8460917c44d193994b9",
+  "plate_sha256": "0df82fc8095039754ec53b3d34b9f487e96ca10fb7b5e31df9abe937f71e1e49",
+  "refused_by": [],
+  "why": "good: a ship sailing off"
+ },
+ {
+  "clip": "island_38f60e78ae66.mp4",
+  "plate": "island_38f60e78ae66.png",
+  "clip_sha256": "7654f50c00c47847142475189a74135633d7b89d44ad50137a8e3ebce3468f54",
+  "plate_sha256": "5c3d84fcf4f8dfe3efa64162993981bb298d14c02a2f4192b567082754e7ad1c",
+  "refused_by": [],
+  "why": "good: an aerial island"
+ },
+ {
+  "clip": "atlantic_461e2363aecd.mp4",
+  "plate": "atlantic_461e2363aecd.png",
+  "clip_sha256": "d07d9a1e911568876a242c991a57518620516851165e04bedc709d4790a4daba",
+  "plate_sha256": "2ebcd1dd21bcd2501cbf4222e845e063d99d96800aa920372e3c04f03d3b59e4",
+  "refused_by": [],
+  "why": "good: open sea"
+ },
+ {
+  "clip": "sunset_24e757ce0e59.mp4",
+  "plate": "sunset_24e757ce0e59.png",
+  "clip_sha256": "b57f12d8a51575c778e9226c62e4469c042dc8970f554fcd68c60811618ff451",
+  "plate_sha256": "52a88cac9e5d90f6e26eb18515bf4bfe373ed1c335979e7f3d589f700389f5f3",
+  "refused_by": [],
+  "why": "good: a sunset with a plane"
+ }
+]

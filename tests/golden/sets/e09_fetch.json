@@ -1,0 +1,112 @@
+{
+ "episode": "e09_fetch",
+ "from_previs": "0bbeafd3-d83c-44ed-af7c-09048549d834",
+ "note": "world-space boxes of the set, read from that render's animatic; regenerate when the set changes",
+ "boxes": [
+  {
+   "name": "slide",
+   "min": [
+    -4.4,
+    1.5386,
+    0.0
+   ],
+   "max": [
+    -3.4,
+    4.1501,
+    2.2
+   ]
+  },
+  {
+   "name": "swing",
+   "min": [
+    2.4,
+    2.7521,
+    -0.0345
+   ],
+   "max": [
+    5.4,
+    4.2479,
+    2.6945
+   ]
+  },
+  {
+   "name": "tree",
+   "min": [
+    -3.58,
+    3.05,
+    0.0
+   ],
+   "max": [
+    -0.705,
+    5.35,
+    4.255
+   ]
+  },
+  {
+   "name": "tree",
+   "min": [
+    1.04,
+    3.7,
+    0.0
+   ],
+   "max": [
+    4.29,
+    6.3,
+    4.81
+   ]
+  },
+  {
+   "name": "tree",
+   "min": [
+    -6.8,
+    5.0,
+    0.0
+   ],
+   "max": [
+    -3.05,
+    8.0,
+    5.55
+   ]
+  },
+  {
+   "name": "tree",
+   "min": [
+    4.08,
+    5.4,
+    0.0
+   ],
+   "max": [
+    8.08,
+    8.6,
+    5.92
+   ]
+  },
+  {
+   "name": "bench",
+   "min": [
+    -0.6,
+    2.4,
+    0.0
+   ],
+   "max": [
+    1.0,
+    2.8687,
+    0.8688
+   ]
+  },
+  {
+   "name": "ball",
+   "min": [
+    4.74,
+    1.94,
+    0.0
+   ],
+   "max": [
+    5.06,
+    2.26,
+    0.32
+   ]
+  }
+ ],
+ "overlaps_then": []
+}

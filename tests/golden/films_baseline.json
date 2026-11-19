@@ -1,0 +1,46 @@
+{
+ "e01_the_red_ball": [],
+ "e02_count_to_three": [
+  "continuity: s#->s#: tobi jumps # m across the cut"
+ ],
+ "e03_not_yet": [
+  "continuity: s#->s#: biscuit jumps # m across the cut",
+  "continuity: s#->s#: mimi and biscuit swap sides of the screen across the cut (['mimi', 'biscuit'] then ['biscuit', 'mimi'])",
+  "continuity: s#->s#: mimi jumps # m across the cut",
+  "continuity: s#->s#: papa jumps # m across the cut"
+ ],
+ "e04_the_runaway_balloon": [
+  "continuity: s#->s#: leo jumps # m across the cut",
+  "continuity: s#->s#: mimi jumps # m across the cut",
+  "continuity: s#->s#: nana jumps # m across the cut"
+ ],
+ "e05_goodnight_little_star": [
+  "continuity: s#->s#: biscuit and mimi swap sides of the screen across the cut (['biscuit', 'mimi'] then ['mimi', 'biscuit'])",
+  "continuity: s#->s#: biscuit jumps # m across the cut",
+  "continuity: s#->s#: mimi and biscuit swap sides of the screen across the cut (['mimi', 'biscuit'] then ['biscuit', 'mimi'])",
+  "continuity: s#->s#: mimi jumps # m across the cut",
+  "continuity: s#->s#: papa and mimi swap sides of the screen across the cut (['papa', 'mimi'] then ['mimi', 'papa'])",
+  "continuity: s#->s#: papa jumps # m across the cut",
+  "s#: leo's R arm is inside their own head, # cm deep at # s",
+  "s#: mimi and papa: heads overlap, # cm deep at # s",
+  "s#: mimi's R arm is inside papa's head, # cm deep at # s",
+  "s#: papa stays bent over (# degrees) for # s from # s: a reach that cannot be made?",
+  "s#: papa's head is inside mimi's body, # cm deep at # s",
+  "s#: pip is inside mimi's head, # cm deep at # s"
+ ],
+ "e06_the_big_yellow_umbrella": [
+  "continuity: s#->s#: biscuit and mimi and nana and leo swap sides of the screen across the cut (['biscuit', 'mimi', 'nana', 'leo'] then ['mimi', 'biscuit', 'leo', 'nana'])",
+  "continuity: s#->s#: biscuit jumps # m across the cut",
+  "continuity: s#->s#: leo jumps # m across the cut",
+  "continuity: s#->s#: mimi and biscuit and leo and nana swap sides of the screen across the cut (['mimi', 'biscuit', 'leo', 'nana'] then ['biscuit', 'mimi', 'leo', 'nana'])",
+  "continuity: s#->s#: mimi and leo and nana swap sides of the screen across the cut (['mimi', 'leo', 'nana'] then ['nana', 'mimi', 'leo'])",
+  "continuity: s#->s#: mimi jumps # m across the cut",
+  "continuity: s#->s#: nana and mimi and leo swap sides of the screen across the cut (['nana', 'mimi', 'leo'] then ['mimi', 'nana', 'leo'])",
+  "continuity: s#->s#: nana jumps # m across the cut",
+  "s#: biscuit and mimi: heads overlap, # cm deep at # s",
+  "s#: mimi stays bent over (# degrees) for # s from # s: a reach that cannot be made?"
+ ],
+ "e07_oops_biscuit": [],
+ "e08_tidy_up_time": [],
+ "e09_fetch": []
+}

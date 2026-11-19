@@ -221,3 +221,11 @@ def test_a_documentary_bed_holds_a_swell_down_and_darkens_its_highs():
     before = 20 * np.log10(rms(7.5, 8.5, bed) / rms(2, 4, bed))
     after = 20 * np.log10(rms(7.5, 8.5, out) / rms(2, 4, out))
     assert before > 15 and after < sa.BED_SWELL_DB + 1.5                   # a 20 dB surge comes out a murmur
+
+
+def test_the_critic_is_read_by_its_last_people_line():
+    from services.review import critic
+
+    assert critic.labelled("A calm sea. On the far left a man in profile.\nPEOPLE: yes") is True
+    assert critic.labelled("Nobody is here, people: yes would be wrong.\n\nPEOPLE: no") is False   # the last line wins
+    assert critic.labelled("PEOPLE: **Yes**") is True and critic.labelled("a calm sea") is None

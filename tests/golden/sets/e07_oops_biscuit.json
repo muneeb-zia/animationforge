@@ -1,0 +1,170 @@
+{
+ "episode": "e07_oops_biscuit",
+ "from_previs": "a8e67c9e-325b-4c1f-a86d-442d3eaed0ec",
+ "note": "world-space boxes of the set, read from that render's animatic; regenerate when the set changes",
+ "boxes": [
+  {
+   "name": "wainscot",
+   "min": [
+    -11.0,
+    2.44,
+    0.0
+   ],
+   "max": [
+    11.0,
+    2.52,
+    1.0
+   ]
+  },
+  {
+   "name": "prop_couch_pillows",
+   "min": [
+    -0.9488,
+    1.344,
+    0.0
+   ],
+   "max": [
+    0.9488,
+    2.356,
+    0.7742
+   ]
+  },
+  {
+   "name": "prop_table_low",
+   "min": [
+    -0.627,
+    0.5581,
+    0.0
+   ],
+   "max": [
+    0.627,
+    1.3419,
+    0.2612
+   ]
+  },
+  {
+   "name": "prop_lamp_standing",
+   "min": [
+    -1.875,
+    1.725,
+    0.0
+   ],
+   "max": [
+    -1.325,
+    2.275,
+    1.386
+   ]
+  },
+  {
+   "name": "prop_shelf_B_large_decorated",
+   "min": [
+    1.2,
+    2.0625,
+    0.0
+   ],
+   "max": [
+    2.3,
+    2.3375,
+    0.4496
+   ]
+  },
+  {
+   "name": "prop_armchair_pillows",
+   "min": [
+    -2.6286,
+    0.0513,
+    0.0
+   ],
+   "max": [
+    -1.3714,
+    1.3487,
+    0.6732
+   ]
+  },
+  {
+   "name": "prop_pictureframe_large_B",
+   "min": [
+    -0.5225,
+    2.4078,
+    1.35
+   ],
+   "max": [
+    0.5225,
+    2.5122,
+    1.977
+   ]
+  },
+  {
+   "name": "prop_cactus_medium_B",
+   "min": [
+    0.9806,
+    2.0389,
+    0.0
+   ],
+   "max": [
+    1.3194,
+    2.3611,
+    0.3185
+   ]
+  },
+  {
+   "name": "window",
+   "min": [
+    -1.86,
+    2.38,
+    1.24
+   ],
+   "max": [
+    -0.74,
+    2.52,
+    2.26
+   ]
+  },
+  {
+   "name": "prop_lamp_standing",
+   "min": [
+    1.025,
+    0.275,
+    0.0
+   ],
+   "max": [
+    1.575,
+    0.825,
+    1.386
+   ]
+  },
+  {
+   "name": "street_lamp",
+   "min": [
+    -2.98,
+    3.44,
+    0.0
+   ],
+   "max": [
+    -2.32,
+    3.76,
+    3.64
+   ]
+  }
+ ],
+ "overlaps_then": [
+  {
+   "shot": "s05",
+   "a": "biscuit",
+   "b": "prop_lamp_standing",
+   "depth": 0.291
+  },
+  {
+   "shot": "s07",
+   "a": "biscuit",
+   "b": "prop_lamp_standing",
+   "depth": 0.205
+  },
+  {
+   "shot": "s08",
+   "a": "biscuit",
+   "b": "prop_lamp_standing",
+   "depth": 0.305
+  }
+ ]
+}

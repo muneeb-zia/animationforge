@@ -243,12 +243,16 @@ async def prepare_plates(mcp: Mcp, cfg: dict[str, Any], folder: Path) -> None:
 
 async def people_check(mcp: Mcp, clip: Path) -> bool:
     """Did a person walk in? Asked of the picture critic once per take and kept beside the clip (it costs about a minute)."""
+    from services.review.critic import RULE
+
     side = clip.with_suffix(".people.json")
     if side.is_file():
-        return bool(json.loads(side.read_text(encoding="utf-8"))["people"])
+        kept = json.loads(side.read_text(encoding="utf-8"))
+        if kept.get("rule") == RULE:  # the one-word rule of 2026-11-15 missed the man in the empty ocean: ask again
+            return bool(kept["people"])
     seen = await mcp.call("forge-plates", "look_for_people", clip=str(clip))
     if seen.get("available"):
-        side.write_text(json.dumps({"people": bool(seen["people"]), "frames": seen["frames"]}), encoding="utf-8")
+        side.write_text(json.dumps({"people": bool(seen["people"]), "frames": seen["frames"], "rule": RULE}), encoding="utf-8")
     return bool(seen.get("people"))
 
 
