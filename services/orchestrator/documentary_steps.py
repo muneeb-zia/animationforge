@@ -263,21 +263,23 @@ async def film_shots(ctx: StageContext) -> None:
                 chosen = int(before["chosen"])  # the reviewer's choice stands while the candidates are the same
             else:
                 chosen = film.least_bad(found["takes"])
-            row.update(takes=takes, chosen=chosen, clean=bool(found["clean"]))
+            row.update(takes=takes, chosen=chosen, clean=bool(found["clean"]), doubts=list(takes[chosen].get("doubts") or []))
             clip = ctx.dir / takes[chosen]["clip"]
         row["file"] = ctx.rel(await film.render_shot(tools, s, folder, cfg["resolution"], engine, clip, say))
         rows.append(row)
-    doubtful = [r for r in rows if not r["clean"]]
-    unchanged = all(previous.get(r["id"], {}).get("takes") == r["takes"] for r in doubtful)
-    if not doubtful or (ctx.state.approvals.get("takes") and unchanged):
-        ctx.state.approvals["takes"] = True  # nothing new to choose: the takes review passes by itself
+    to_review = [r for r in rows if not r["clean"] or r.get("doubts")]  # no clean take, or a kept take the checks doubted
+    unchanged = all(previous.get(r["id"], {}).get("takes") == r["takes"] for r in to_review)
+    if not to_review or (ctx.state.approvals.get("takes") and unchanged):
+        ctx.state.approvals["takes"] = True  # nothing new to look at: the takes review passes by itself
     else:
         ctx.state.approvals.pop("takes", None)
     ctx.state.shots = rows
     ctx.version("shots", bump=True)
     _replace_warnings(ctx, "No clean take: ", [f"{r['id']} ({r['image']}): {len(r['takes'])} takes, none passed the checks; "
                                                 f"take {r['chosen'] + 1} is the least bad. Choose at the takes review, or ask for more."
-                                                for r in doubtful])
+                                                for r in rows if not r["clean"]])
+    _replace_warnings(ctx, "Look at the take of ", [f"{r['id']} ({r['image']}): it passed the checks, but {'; '.join(r['doubts'])}"
+                                                     for r in rows if r["clean"] and r.get("doubts")])
     _replace_warnings(ctx, "Cannot refilm: ", unknown)
 
 

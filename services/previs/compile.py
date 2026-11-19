@@ -28,7 +28,7 @@ from forge_blender_runtime import footlock, framing, motion, rig
 from forge_blender_runtime import kinematics as k
 from services.motion.actors import shot_actors
 from services.previs import rigparts
-from services.previs.collisions import Overlap, analyze_shot
+from services.previs.collisions import Overlap, analyze_shot, body_size
 
 SCHEMA = "animationforge.previs/1"
 PREVIS_FPS = 12
@@ -144,7 +144,8 @@ def compile_previs(shots: Sequence[ShotInput], *, fps: int = PREVIS_FPS, size: t
         # overlaps are judged on a finer clock than the animatic's
         n = max(2, round(frames / fps * COLLISION_FPS))
         tracks = {a.id: _floor_track(a, n, COLLISION_FPS) for a in cast}
-        found = analyze_shot(tracks, 1 / COLLISION_FPS, inp.layout or [], shot=spec["id"], start=inp.start)
+        found = analyze_shot(tracks, 1 / COLLISION_FPS, inp.layout or [], shot=spec["id"], start=inp.start,
+                             sizes={a.id: body_size(a.scale) for a in cast})
         overlaps += found
         if inp.layout is None:
             warnings.append(f"shot {spec['id']}: no set layout available, so character-prop overlaps were not "

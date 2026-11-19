@@ -274,11 +274,14 @@ async def takes_for(tools: Tools, plate: Path, shot: dict[str, Any], folder: Pat
             done = await tools.call("forge-comfy", "animate_plate", image_path=str(plate), motion=doc["motion"], out_path=str(clip), seconds=shot["seconds"], seed=seed, fps=FPS)
             say(f"  motion for {doc['image']}: {done['frames']} frames in {done['metrics']['seconds']:.0f} s")
         take = await tools.call("forge-plates", "check_take", clip=str(clip), image=str(plate))
-        notes, badness = list(take["notes"]), float(take["badness"])
+        notes, badness, doubts = list(take["notes"]), float(take["badness"]), list(take.get("doubts") or [])
         if not notes and not people_ok and await people_check(tools, clip):
             notes, badness = ["a person walked into a shot that has nobody in it"], max(badness, 1.5)
-        takes.append({"attempt": attempt, "seed": seed, "clip": str(clip), "notes": notes, "badness": round(badness, 4)})
-        if not notes:
+        takes.append({"attempt": attempt, "seed": seed, "clip": str(clip), "notes": notes, "badness": round(badness, 4),
+                      "doubts": [] if notes else doubts})
+        if not notes:  # kept, doubts and all: a person looks at a doubted take before the film is cut
+            if doubts:
+                say(f"  take {attempt + 1} of {doc['image']} kept, but look at it: {'; '.join(doubts)}")
             return {"clean": str(clip), "takes": takes}
         say(f"  take {attempt + 1} of {doc['image']} refused: {'; '.join(notes)}")
     return {"clean": None, "takes": takes}
@@ -290,9 +293,12 @@ def least_bad(takes: list[dict[str, Any]]) -> int:
 
 
 async def motion_clip(tools: Tools, plate: Path, shot: dict[str, Any], folder: Path, doubtful: list[str], people_ok: bool = False, say: Say = _print) -> Path:
-    """The script's rule: the clean take, or else the least bad one, and the director is told to look at it."""
+    """The script's rule: the clean take, or else the least bad one; the director is told to look at that, and at a clean
+    take the checks doubted."""
     found = await takes_for(tools, plate, shot, folder, people_ok=people_ok, say=say)
     if found["clean"]:
+        if found["takes"][-1]["doubts"]:
+            doubtful.append(shot["doc"]["image"])
         return Path(found["clean"])
     doubtful.append(shot["doc"]["image"])
     return Path(found["takes"][least_bad(found["takes"])]["clip"])

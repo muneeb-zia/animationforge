@@ -131,6 +131,20 @@ def test_a_shot_with_no_clean_take_waits_for_the_reviewer_who_picks_one(tmp_path
     assert finished, "the shot is finished from the take the reviewer chose"
 
 
+def test_a_kept_take_the_checks_doubt_still_waits_for_a_person(tmp_path, monkeypatch):
+    forge = FakeForge(doubt={"ships"})
+    ctx = doc_ctx(tmp_path, monkeypatch, forge)
+    walk(ctx)
+    ctx.state.approvals["scenes"] = True
+    assert walk(ctx) == "takes"                                          # every take passed, but one is doubted
+    row = next(r for r in ctx.state.shots if r["image"] == "ships")
+    assert row["clean"] and len(row["takes"]) == 1 and row["doubts"] and "stripes" in row["doubts"][0]
+    assert any(w.startswith("Look at the take of s02 (ships)") for w in ctx.state.warnings)
+    assert forge.count["animate_plate"] == sum(1 for s in ctx.state.shots if s["takes"])   # no retake: a doubt is not a refusal
+    ctx.state.approvals["takes"] = True
+    assert walk(ctx) == "preview"
+
+
 def test_asking_for_more_takes_films_three_more_of_each_doubtful_shot(tmp_path, monkeypatch):
     forge = FakeForge(refuse={"island"})
     ctx = doc_ctx(tmp_path, monkeypatch, forge)

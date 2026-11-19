@@ -37,8 +37,8 @@ def _wav(path: str | Path, seconds: float = 0.5) -> str:
 
 
 class FakeForge:
-    def __init__(self, refuse: set[str] | None = None, flag: set[str] | None = None) -> None:
-        self.refuse, self.flag = set(refuse or ()), set(flag or ())
+    def __init__(self, refuse: set[str] | None = None, flag: set[str] | None = None, doubt: set[str] | None = None) -> None:
+        self.refuse, self.flag, self.doubt = set(refuse or ()), set(flag or ()), set(doubt or ())
         self.calls: list[tuple[str, dict[str, Any]]] = []
         self.count: dict[str, int] = defaultdict(int)
 
@@ -94,8 +94,9 @@ class FakeForge:
     def t_check_take(self, clip: str, image: str) -> dict[str, Any]:
         if Path(image).stem in self.refuse:
             seed = int(Path(clip).read_bytes().split()[-1])
-            return {"notes": ["the picture melted"], "badness": 1.0 + (seed % 7) / 10}
-        return {"notes": [], "badness": 0.1}
+            return {"notes": ["the picture melted"], "badness": 1.0 + (seed % 7) / 10, "doubts": []}
+        doubts = ["stripes: its rows ripple 3.2 times the picture's"] if Path(image).stem in self.doubt else []
+        return {"notes": [], "badness": 0.1, "doubts": doubts}
 
     def t_look_for_people(self, clip: str) -> dict[str, Any]:
         return {"available": True, "people": False, "frames": []}

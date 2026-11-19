@@ -151,7 +151,7 @@ async def main_async(a: argparse.Namespace) -> None:
     (a.out / f"{cfg['slug']}_upload.txt").write_text(film.upload_text(cfg), encoding="utf-8")
     report = done["qc"]
     print(json.dumps({"film": str(out), "seconds": clock.end, "qc": report.get("status"), "minutes": round((time.time() - t0) / 60, 1),
-                      "checks": [c for c in report.get("checks", []) if c.get("status") != "pass"], "no_clean_take": doubtful}, indent=1), flush=True)
+                      "checks": [c for c in report.get("checks", []) if c.get("status") != "pass"], "look_at_takes": doubtful}, indent=1), flush=True)
 
 
 def via_api(a: argparse.Namespace) -> None:
@@ -175,9 +175,9 @@ def via_api(a: argparse.Namespace) -> None:
     shutil.copyfile(root / made["video"], a.out / f"{slug}.mp4")
     shutil.copyfile(root / made["contact_sheet"], a.out / f"{slug}_contact_sheet.jpg")
     shutil.copyfile(root / made["upload_text"], a.out / f"{slug}_upload.txt")
-    doubtful = [r["id"] for r in status.get("shots") or [] if r.get("takes") and not r.get("clean")]
+    doubtful = [r["id"] for r in status.get("shots") or [] if r.get("takes") and (not r.get("clean") or r.get("doubts"))]
     print(json.dumps({"project": pid, "film": str(a.out / f"{slug}.mp4"), "seconds": made.get("duration"), "qc": (made.get("qc") or {}).get("status"),
-                      "minutes": round((time.time() - t0) / 60, 1), "no_clean_take": doubtful, "warnings": status.get("warnings") or []}, indent=1), flush=True)
+                      "minutes": round((time.time() - t0) / 60, 1), "look_at_takes": doubtful, "warnings": status.get("warnings") or []}, indent=1), flush=True)
 
 
 def main() -> None:

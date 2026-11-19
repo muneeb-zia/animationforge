@@ -86,6 +86,12 @@ async def test_a_short_goes_through_every_review_to_its_export(tmp_path, monkeyp
         assert r.status_code == 200 and r.content == b"the finished short"
         text = (await client.get(f"{API}/{pid}/files/{s['final_output']['upload_text']}")).text
         assert "Kevin MacLeod" in text and ROANOKE["title"] in text
+        report = (await client.get(f"{API}/{pid}/files/{s['final_output']['film_report']}")).json()
+        takes = next(c for c in report["checks"] if c["check"] == "takes")
+        assert report["verdict"] == s["final_output"]["verdict"] == "warn" and takes["status"] == "warn"   # s00 had no clean take
+        assert {r["gate"] for r in report["reviews"]} >= {"scenes", "takes", "preview"}
+        page = await client.get(f"{API}/{pid}/files/{s['final_output']['film_report_page']}")
+        assert page.status_code == 200 and "Verdict" in page.text
 
 
 async def test_an_episode_on_a_server_with_the_wrong_cast_fails_clearly_and_takes_a_corrected_document(tmp_path, monkeypatch):

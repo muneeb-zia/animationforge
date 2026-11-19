@@ -5,6 +5,18 @@
   "biscuit"
  ],
  "title": "Oops, Biscuit!",
+ "allow_walkthrough": [
+  {
+   "who": "biscuit",
+   "prop": "lamp",
+   "shots": [
+    "s05",
+    "s07",
+    "s08"
+   ],
+   "why": "the hiding gag: Biscuit hides (very badly) behind the standing lamp, his head 6-16 cm into the side of its shade, which the camera sees in front of him"
+  }
+ ],
  "logline": "Biscuit's happy dance flattens Mimi's tower. He hides, very badly, says sorry in puppy, and helps to build it again. Then Mimi knocks it down herself.",
  "lesson": "Everybody makes mistakes. Feeling named out loud: sad, and a little bit cross. A small thing to try: say sorry and help to fix it.",
  "music": {

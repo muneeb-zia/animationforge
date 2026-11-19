@@ -63,30 +63,21 @@ def test_an_episode_gains_no_new_fault(episode: Path) -> None:
     assert not new, f"{episode.stem}: {len(new)} new fault(s): {new[:5]}"
 
 
-def _walk_throughs(episode: Path, boxes: list[dict]) -> set[tuple[str, str, str]]:
-    from services.ir.camera_moves import path_of
-    from services.previs.collisions import analyze_shot
-
-    ep = json.loads(episode.read_text(encoding="utf-8"))
-    found: set[tuple[str, str, str]] = set()
-    for i, shot in enumerate(ep["shots"]):
-        marks = {c["character_id"]: c["mark"] for c in shot["characters"]}
-        beats = {c["character_id"]: c.get("acting", []) for c in shot["characters"]}
-        n = int(float(shot["duration"]) * 24)
-        tracks = {c: [path_of(c, marks, beats, j / 24)[:2] for j in range(n)] for c in marks}
-        found |= {(o.shot, o.a, o.b) for o in analyze_shot(tracks, 1 / 24, boxes, shot=f"s{i + 1:02d}")}
-    return found
-
-
 SETS = sorted((HERE / "sets").glob("*.json"))
 
 
+@pytest.mark.skipif(not LIBRARY.is_file(), reason="needs the motion library (assets_library/motion)")
 @pytest.mark.parametrize("fixture", SETS, ids=[s.stem for s in SETS])
 def test_nobody_walks_through_furniture_that_was_not_already_allowed(fixture: Path) -> None:
-    """E8 and E9 have none; E7's three are Biscuit hiding behind the thin lamp, the gag (he stands 0.37 m behind it)."""
+    """The previs compiler's own walk-through report (each character at its size, each prop's true footprint band by band)
+    against the sets as Blender laid them out (make_set_fixtures.py). E8 and E9 have none. E7's three are Biscuit hiding
+    behind the standing lamp, the gag: his head meets the lamp's shade by 6-16 cm (the episode allows it, with its reason)."""
+    from services.review.rehearsal import walkthroughs
+
     data = json.loads(fixture.read_text(encoding="utf-8"))
-    allowed = {(o["shot"], o["a"], o["b"]) for o in data["overlaps_then"]}
-    got = _walk_throughs(ROOT / "config" / "series" / "episodes" / f"{data['episode']}.json", data["boxes"])
+    allowed = {(o["shot"], o["a"], o["b"]) for o in data["allowed"]}
+    got = {(o["shot"], o["a"], o["b"]) for o in walkthroughs(ROOT / "config" / "series" / "episodes" / f"{data['episode']}.json", fixture)
+           if o["kind"] == "character-prop"}
     assert got <= allowed, f"new walk-throughs: {sorted(got - allowed)}"
 
 
@@ -104,13 +95,15 @@ ROWS = json.loads(TAKES.read_text(encoding="utf-8")) if TAKES.is_file() else []
 @pytest.mark.parametrize("row", ROWS, ids=[r["clip"] for r in ROWS])
 def test_a_real_take_keeps_its_verdict(row: dict) -> None:
     from services.render.plates import measure_take
-    from tests.golden.make_take_fixtures import kinds
+    from tests.golden.make_take_fixtures import DOUBTS, kinds
 
     clip, plate = STORE / "takes" / row["clip"], STORE / "takes" / row["plate"]
     if not clip.is_file() or not plate.is_file():
         pytest.skip(f"golden take not fetched: {clip} (python tests/golden/make_take_fixtures.py, or the artifact store)")
     assert _sha256(clip) == row["clip_sha256"] and _sha256(plate) == row["plate_sha256"], "the golden take changed on disk"
-    assert kinds(measure_take(clip, plate)["notes"]) == row["refused_by"], row["why"]
+    measured = measure_take(clip, plate)
+    assert kinds(measured["notes"]) == row["refused_by"], row["why"]
+    assert kinds(measured["doubts"], DOUBTS) == row["doubted_by"], row["why"]
 
 
 def test_the_critic_sees_the_man_wan_walked_into_an_empty_ocean() -> None:

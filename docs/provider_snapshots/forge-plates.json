@@ -22,7 +22,7 @@
       "name": "check_plates"
     },
     {
-      "description": "Did a generated clip stay the picture it was made from? Finds takes that blew up or melted. A ship that grows a new sail still passes, so look at the shot as well.",
+      "description": "Did a generated clip stay the picture it was made from? ``notes`` refuse a take that blew up, melted or grew a smooth new\nshape. ``doubts`` keep it but ask a person to look: stripes or smeared colours too faint to refuse on. A ship that grows a new\nsail still passes, so look at the shot as well.",
       "input_schema": {
         "properties": {
           "clip": {

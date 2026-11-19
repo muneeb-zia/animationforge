@@ -316,6 +316,23 @@ BLOB_GRID = (136, 240)
 BLOB_CELLS = 120
 BLOB_SOLIDITY = 0.9
 BLOB_TEXTURE = 8.0
+# Doubts: a take the checks keep but a person should look at. Wan 2.2 once broke an island into 16 px blocks and sideways
+# streaks (2026-11-19) and every refusal above passed it: stripes add fine detail instead of taking it away. On 94 takes of
+# ten Shorts, two numbers stood out for it without refusing a good take: the spread of its colours (2.40; good takes at
+# most 1.68 here, 1.96 in the first study) and how much its rows ripple against the picture's (3.16; its milder twin
+# 2.64; good takes at most 2.49). The margins are too thin to refuse a take on, which costs a nine-minute retake, and
+# wide enough to ask a person, which costs a glance at the takes review.
+DOUBT_SPREAD = 2.0
+DOUBT_RIPPLE = 2.6
+RIPPLE_SIGMA = 6.0   # rows: a ripple finer than this is a stripe, coarser is the picture's own shading
+RIPPLE_FLOOR = 0.05  # a plate with almost no ripple of its own (a smooth sky) counts as this much
+
+
+def ripple(image: np.ndarray) -> float:
+    """How much the rows' brightness ripples against its own smooth course: horizontal stripes and scan lines."""
+    rows = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY).astype(np.float32).mean(axis=1).reshape(-1, 1)
+    smooth = cv2.GaussianBlur(rows, (1, 0), RIPPLE_SIGMA)
+    return float(np.sqrt(((rows - smooth) ** 2).mean()))
 
 
 def frames_at(clip: Path, fractions: Sequence[float], folder: Path) -> list[Path]:
@@ -389,6 +406,8 @@ def measure_take(clip: Path, reference: Path) -> dict[str, Any]:
     plate_detail = max(detail_of(plate), 1.0)
     plate_spread = max(float(plate_lab[..., 1:].std()), 1.0)
     plate_blob = blob_grid(plate, 1.0)
+    plate_ripple = max(ripple(plate), RIPPLE_FLOOR)
+    ripples = [ripple(frame) / plate_ripple for frame in frames[::3]]  # every third frame, as the study measured it
     likeness, tint, spread, detail, blobs = [], [], [], [], []
     for frame in frames:
         lab = cv2.cvtColor(frame, cv2.COLOR_BGR2LAB).astype(np.float32)
@@ -410,7 +429,14 @@ def measure_take(clip: Path, reference: Path) -> dict[str, Any]:
         notes.append("no longer looks like its picture")
     badness = max(worst["tint"] / TAKE_TINT, worst["spread"] / TAKE_SPREAD, TAKE_DETAIL / max(worst["detail"], 0.01), (1.0 - worst["likeness"]) / (1.0 - TAKE_LIKENESS),
                   worst["blob"] / BLOB_CELLS)
-    return {"name": clip.stem, "frames": len(frames), **{k: round(v, 3) for k, v in worst.items()}, "badness": round(badness, 3), "notes": notes}
+    worst["ripple"] = max(ripples)
+    doubts = []
+    if not notes and worst["ripple"] >= DOUBT_RIPPLE:
+        doubts.append(f"stripes: its rows ripple {worst['ripple']:.1f} times the picture's; look for horizontal streaks or blocks")
+    if not notes and worst["spread"] >= DOUBT_SPREAD:
+        doubts.append(f"colours spread {worst['spread']:.1f} times the picture's; look for streaks or smears")
+    return {"name": clip.stem, "frames": len(frames), **{k: round(v, 3) for k, v in worst.items()}, "badness": round(badness, 3), "notes": notes,
+            "doubts": doubts}
 
 
 def measure(image: Path, depth: Path | None) -> dict[str, Any]:

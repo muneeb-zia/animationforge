@@ -36,9 +36,11 @@ Each rerun one real fault through the code that now catches it:
   its own (`scripts/episode_faults.py`): the rig reads `FORGE_SKELETON` once, at its first import, and
   `tests/conftest.py` sets it to `toy` for the older tests, so a rehearsal inside the shared pytest process was judged
   on the wrong bodies (CI's first run caught this as nine false failures);
-* walk-throughs against each episode's set as its animatic measured it (`tests/golden/sets/`);
-* nine real Wan takes against the take check (`tests/golden/takes.json`): the orbs, the soft boat and the blown-up sea
-  stay refused, the good takes stay accepted;
+* walk-throughs: the previs compiler's own report for each episode, every character at its size, against its set as
+  Blender lays it out with each prop's true footprint (`tests/golden/sets/`, recorded by `make_set_fixtures.py`;
+  E7's three are its allowed hiding gag);
+* eleven real Wan takes against the take check (`tests/golden/takes.json`): the orbs, the soft boat and the blown-up sea
+  stay refused, the good takes stay accepted and undoubted, and the two striped islands stay doubted;
 * the picture critic on the man Wan walked into an empty ocean. This gate found that the one-word question the critic
   was first given missed him; it now describes the picture first;
 * the music picker never starting a Short into Long Note Four's string burst.

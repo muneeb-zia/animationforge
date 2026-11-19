@@ -778,7 +778,7 @@ async def _plan_motion(ctx: StageContext, tl: dict[str, Any]) -> None:
         for a in res.get("assets_used") or []:
             ctx.state.models_used[f"asset:{a['id']}"] = {"model": a["id"], "license": a["license"]}
     if shots:
-        ctx.state.motion = {"shots": shots, "library_actors": library, "foot_qc_failed": failed,
+        ctx.state.motion = {**{k: v for k, v in ctx.state.motion.items() if k == "rehearsal"}, "shots": shots, "library_actors": library, "foot_qc_failed": failed,
                             "provider": next((r["_provider"] for r in plans if isinstance(r, dict)), None)}
     if failed:
         ctx.state.warnings.append("Foot-sliding QC failed for " + ", ".join(failed[:4])
@@ -1121,6 +1121,13 @@ def _licenses_report(ctx: StageContext) -> dict[str, Any]:
 async def complete(ctx: StageContext) -> None:
     if not ctx.state.final_output.get("video"):
         raise PipelineError("Pipeline finished without a final video")
+    from services.review import film_report
+
+    try:  # every check the film went through, stored with it; a report that cannot be written never loses the film
+        ctx.state.final_output.update(film_report.write(ctx))
+    except Exception as exc:
+        logger.exception("film_report.failed", project_id=ctx.project_id, error=str(exc))
+        _warn_once(ctx, f"The quality report could not be written ({str(exc)[:120]}).")
     publish(DomainEvent(event_type="animation.completed",
                         payload={"project_id": ctx.project_id, **ctx.state.final_output}))
 

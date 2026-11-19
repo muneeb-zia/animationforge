@@ -155,7 +155,9 @@ async def check_plates(images: list[str]) -> dict[str, Any]:
 @app.tool()
 @guard
 async def check_take(clip: str, image: str) -> dict[str, Any]:
-    """Did a generated clip stay the picture it was made from? Finds takes that blew up or melted. A ship that grows a new sail still passes, so look at the shot as well."""
+    """Did a generated clip stay the picture it was made from? ``notes`` refuse a take that blew up, melted or grew a smooth new
+    shape. ``doubts`` keep it but ask a person to look: stripes or smeared colours too faint to refuse on. A ship that grows a new
+    sail still passes, so look at the shot as well."""
     src = safe_path(clip, must_exist=True, argument="clip")
     plate = safe_path(image, must_exist=True, argument="image")
     row = await anyio.to_thread.run_sync(lambda: engine.measure_take(src, plate))

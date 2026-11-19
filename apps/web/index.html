@@ -75,6 +75,7 @@ const isVehicle = s => !!(s.brief && s.brief.kind === "vehicle");
 const isDoc = s => !!(s.brief && s.brief.kind === "documentary");
 const isEpisode = s => !!(s.brief && s.brief.kind === "episode");
 const DOC_KINDS = ["episode", "documentary"];
+const toReview = r => r.takes && r.takes.length && (!r.clean || (r.doubts && r.doubts.length));  // no clean take, or a kept take the checks doubted
 let apiKey = localStorage.getItem("af_key") || "";
 let current = null, poll = null, formDraft = null;
 
@@ -241,7 +242,7 @@ async function render() {
   else if (s.story.shots) v.append(storyCard(s, id));
   if (s.characters.length) v.append(charactersCard(s, id));
   if (s.scenes.length) v.append(scenesCard(s, id));
-  if (isDoc(s) && s.shots.some(r => r.takes && r.takes.length && !r.clean)) v.append(takesCard(s, id));
+  if (isDoc(s) && s.shots.some(toReview)) v.append(takesCard(s, id));
   if (s.artifacts.preview && s.run_state !== "completed") v.append(previewCard(s, id));
   if (s.run_state === "completed") v.append(finalCard(s, id));
   v.append(h("div", {class: "actions", style: "margin-top:30px"}, h("button", {class: "btn bad", onclick: async () => {
@@ -281,12 +282,12 @@ function docScriptCard(s, id) {
 function takesCard(s, id) {
   const pick = s.awaiting === "takes";
   const card = h("div", {class: "card"}, h("h2", {style: "margin-top:0"}, "Takes"),
-    h("div", {class: "muted"}, "No take of these shots passed the automatic checks. Watch each one and choose the take to use, or ask for more takes."));
-  for (const r of s.shots.filter(r => r.takes && r.takes.length && !r.clean)) {
+    h("div", {class: "muted"}, "These shots need a person: no take passed the automatic checks, or the take kept may have a fault the checks only doubt. Watch each one and choose the take to use, or ask for more takes."));
+  for (const r of s.shots.filter(toReview)) {
     card.append(h("div", {style: "margin:14px 0"}, h("b", {}, `${r.id} · ${r.image} · ${r.seconds.toFixed(1)} s`),
       h("div", {class: "grid", style: "margin-top:8px"}, r.takes.map((t, n) => h("div", {class: "shot"},
         h("video", {src: fileUrl(id, t.clip), controls: true, muted: true, loop: true, preload: "metadata", style: "max-height:360px"}),
-        h("div", {class: "t"}, h("b", {}, `Take ${n + 1}`), r.chosen === n ? " · in use" : "", h("div", {class: "muted"}, t.notes.join("; ") || "passed")),
+        h("div", {class: "t"}, h("b", {}, `Take ${n + 1}`), r.chosen === n ? " · in use" : "", h("div", {class: "muted"}, t.notes.join("; ") || "passed"), (t.doubts && t.doubts.length) ? h("div", {style: "color:var(--acc2)"}, "⚠ look: " + t.doubts.join("; ")) : null),
         pick ? h("div", {class: "opts", style: "padding:0 10px 10px"}, h("div", {class: "opt" + (r.chosen === n ? " on" : ""),
           onclick: () => act(`/api/v1/projects/${id}/takes/${r.id}/select`, {take: n})}, r.chosen === n ? "Chosen" : "Use this take")) : null)))));
   }
@@ -368,7 +369,7 @@ function finalCard(s, id) {
   return h("div", {class: "card"}, h("h2", {style: "margin-top:0"}, "🎬 Your animation is ready"),
     h("video", {src: fileUrl(id, f.video), controls: true, poster: fileUrl(id, f.thumbnail), style: "max-height:520px"}),
     h("div", {class: "actions"}, h("a", {href: dl, class: "btn", style: "text-decoration:none", download: ""}, "⬇ Download MP4"),
-      link(f.upload_text, "Upload text"), link(f.contact_report, "Dress rehearsal"), link(f.licenses, "Licences"),
+      link(f.film_report_page, "Quality report" + (f.verdict ? ": " + f.verdict : "")), link(f.upload_text, "Upload text"), link(f.contact_report, "Dress rehearsal"), link(f.licenses, "Licences"),
       h("button", {class: "btn sec", onclick: showForm}, "Make another")),
     h("div", {class: "muted", style: "margin-top:8px"}, (isVehicle(s) ? `${f.duration.toFixed(1)} s · engine and tyre sound: yes · music: ${s.audio.music ? "yes" : "no"}` : `${f.duration.toFixed(1)} s · voice: ${s.audio.voice ? "yes" : "no"} · music: ${s.audio.music ? "yes" : "no"}`)
       + (f.qc ? ` · quality check: ${f.qc.status}` : "")),

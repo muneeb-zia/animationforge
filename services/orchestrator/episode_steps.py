@@ -1,13 +1,14 @@
 """The episode line: a kids' series episode the director wrote -> a finished cartoon, as one API job.
 
     validate (the toon cast, the series bible) -> the storyboard from the episode + the dress rehearsal
-    -> [story] -> characters -> [characters] -> scenes -> [scenes] -> shots and voices -> preview
+    -> [story] -> characters -> [characters] -> scenes -> [scenes] -> shots and voices -> preview + walk-throughs
     -> [preview] -> final render -> mix -> export + contact sheet -> done
 
-It is the story line (graph.STEPS) with the story model replaced by the director's episode, and the contact check that
-scripts/make_episode.py used to run on the director's machine made a stage of the job: a body through a body refuses the
-job before anything is rendered (``force`` in the brief renders anyway, with the faults as warnings). The rehearsal
-report and the contact sheet are stored with the film.
+It is the story line (graph.STEPS) with the story model replaced by the director's episode and two checks made stages
+of the job: the dress rehearsal (a body through a body refuses the job before anything is rendered) and the walk-through
+gate on the animatic (a character through a prop refuses it before the final render; the episode may allow a deliberate
+one in ``allow_walkthrough``, with its reason). ``force`` in the brief renders anyway, with the faults as warnings.
+The rehearsal and walk-through reports and the contact sheet are stored with the film.
 """
 
 from __future__ import annotations
@@ -115,6 +116,47 @@ async def write_episode(ctx: StageContext) -> None:
         g._warn_once(ctx, f"Dress rehearsal: {f} (rendered anyway: force)")
 
 
+def _allowed(overlap: dict[str, Any], allowances: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """The episode's own allowance for a walk-through: ``{"who", "prop", "shots"?, "why"}``; ``prop`` may be part of
+    the set's name for it ("lamp" for prop_lamp_standing)."""
+    for a in allowances:
+        if a.get("who") == overlap["a"] and str(a.get("prop", "")).lower() in overlap["b"].lower() and a.get("prop") \
+                and (not a.get("shots") or overlap["shot"] in a["shots"]):
+            return a
+    return None
+
+
+async def preview_episode(ctx: StageContext) -> None:
+    """The story line's preview, and the walk-through gate on its animatic: a character walking through a prop, each at
+    its own size against the prop's true footprint (services/previs/collisions.py), refuses the job before the final
+    render. The episode may allow one, with its reason (``allow_walkthrough``); ``force`` renders anyway."""
+    await g.render_previews(ctx)
+    previs = ctx.state.previs
+    ctx.state.warnings = [w for w in ctx.state.warnings if not w.startswith(("Previs found", "Walk-through", "Walk-throughs not checked"))]
+    if previs.get("engine") != "godot":
+        g._warn_once(ctx, "Walk-throughs not checked: the animatic could not be made here (" + str(previs.get("reason", ""))[:120] + ").")
+        return
+    for w in previs.get("warnings") or []:  # a shot with no set layout (no Blender) was not checked against props
+        g._warn_once(ctx, f"Walk-throughs not checked in part: {w}")
+    allowances = list(_episode(ctx).get("allow_walkthrough") or [])
+    found = [o for o in previs.get("overlaps") or [] if o["kind"] == "character-prop"]
+    rows = [{**o, "allowed": (_allowed(o, allowances) or {}).get("why")} for o in found]
+    refused = [o for o in rows if o["allowed"] is None]
+    ver = ctx.version("preview")
+    report = ctx.dir / "qc" / f"walkthroughs_v{ver}.json"
+    report.parent.mkdir(parents=True, exist_ok=True)
+    report.write_text(json.dumps({"walkthroughs": rows, "forced": bool(ctx.state.brief.get("force"))}, indent=2), encoding="utf-8")
+    ctx.state.artifacts["walkthrough_report"] = ctx.asset("walkthrough_report", report, "previs", ver, refused=len(refused))
+    previs["walkthroughs"] = {"found": len(rows), "refused": len(refused), "report": ctx.rel(report)}
+    if refused and not ctx.state.brief.get("force"):
+        shown = "; ".join(f"{o['text']} in {o['shot']} at {o['t0']:.1f} s ({o['depth'] * 100:.0f} cm)" for o in refused[:SHOWN_FAULTS])
+        raise ValidationError(f"The animatic found {len(refused)} walk-through(s), so the final render was not started: {shown}. Move the "
+                              "marks or the set (PUT /source), allow a deliberate one in the episode (\"allow_walkthrough\": "
+                              "[{\"who\", \"prop\", \"why\"}]), or create the project with force.")
+    for o in refused[:SHOWN_FAULTS]:
+        g._warn_once(ctx, f"Walk-through: {o['text']} in {o['shot']} ({o['depth'] * 100:.0f} cm; rendered anyway: force)")
+
+
 async def export_episode(ctx: StageContext) -> None:
     """The story line's export, plus the contact sheet a director looks at before saying the film is good."""
     await g.export_video(ctx)
@@ -132,9 +174,10 @@ async def export_episode(ctx: StageContext) -> None:
 
 
 def _story_steps() -> list[Step]:
-    """The story line from its storyboard gate on, with the episode's export."""
+    """The story line from its storyboard gate on, with the episode's walk-through gate and export."""
     tail = g.STEPS[g.STEP_INDEX[PipelineStage.STORY_APPROVED]:]
-    return [Step(s.stage, export_episode, s.gate, s.label) if s.stage == PipelineStage.EXPORTED else s for s in tail]
+    own = {PipelineStage.PREVIEWS_RENDERED: preview_episode, PipelineStage.EXPORTED: export_episode}
+    return [Step(s.stage, own[s.stage], s.gate, s.label) if s.stage in own else s for s in tail]
 
 
 EPISODE_STEPS: list[Step] = [

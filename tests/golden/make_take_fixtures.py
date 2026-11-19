@@ -34,12 +34,20 @@ TAKES = [
     ("faceless-mary_celeste", "atlantic_461e2363aecd", "good: open sea"),
     ("faceless-flight19", "sunset_24e757ce0e59", "good: a sunset with a plane"),
 ]
+# Takes kept outside a Short's project: (clip, plate, stored as, why), relative to the repository.
+LOOSE = [
+    ("data/golden/pending/island_striped_melt.mp4", "data/golden/pending/island_striped_melt_plate.png", "island_striped_melt",
+     "the island broke into 16 px blocks and sideways streaks (2026-11-19); every refusal passed it, so it must stay doubted"),
+    ("data/projects/wan-check/island_script.mp4", "data/projects/wan-check/island.png", "island_faint_stripes",
+     "the same island, faint vertical streaks in the sky and a darkened forest: a milder break, doubted"),
+]
 KINDS = ("smooth new shape", "blew up", "melted", "no longer looks like")
+DOUBTS = ("stripes", "colours spread")
 
 
-def kinds(notes: list[str]) -> list[str]:
-    """The verdict without its numbers: which checks refused the take."""
-    return sorted({k for n in notes for k in KINDS if k in n})
+def kinds(notes: list[str], names: tuple[str, ...] = KINDS) -> list[str]:
+    """The verdict without its numbers: which checks refused (or doubted) the take."""
+    return sorted({k for n in notes for k in names if k in n})
 
 
 def sha256(path: Path) -> str:
@@ -53,19 +61,20 @@ def sha256(path: Path) -> str:
 def main() -> None:
     STORE.mkdir(parents=True, exist_ok=True)
     rows = []
-    for project, stem, why in TAKES:
-        folder = ROOT / "data" / "projects" / project
-        clip, plate = folder / "clips" / f"{stem}.mp4", folder / "plates" / f"{stem.rsplit('_', 1)[0]}.png"
+    sources = [(ROOT / "data" / "projects" / p / "clips" / f"{s}.mp4", ROOT / "data" / "projects" / p / "plates" / f"{s.rsplit('_', 1)[0]}.png", s, why)
+               for p, s, why in TAKES] + [(ROOT / c, ROOT / pl, s, why) for c, pl, s, why in LOOSE]
+    for clip, plate, stem, why in sources:
         if not clip.is_file() or not plate.is_file():
             print("missing", clip)
             continue
-        kept_clip, kept_plate = STORE / clip.name, STORE / f"{stem}.png"
+        kept_clip, kept_plate = STORE / f"{stem}.mp4", STORE / f"{stem}.png"
         shutil.copyfile(clip, kept_clip)
         shutil.copyfile(plate, kept_plate)
-        verdict = kinds(measure_take(kept_clip, kept_plate)["notes"])
+        measured = measure_take(kept_clip, kept_plate)
+        verdict, doubted = kinds(measured["notes"]), kinds(measured["doubts"], DOUBTS)
         rows.append({"clip": kept_clip.name, "plate": kept_plate.name, "clip_sha256": sha256(kept_clip),
-                     "plate_sha256": sha256(kept_plate), "refused_by": verdict, "why": why})
-        print(f"kept {stem}: {verdict or 'passes'}")
+                     "plate_sha256": sha256(kept_plate), "refused_by": verdict, "doubted_by": doubted, "why": why})
+        print(f"kept {stem}: {verdict or 'passes'}{' but doubted: ' + ', '.join(doubted) if doubted else ''}")
     MANIFEST.write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8")
 
 

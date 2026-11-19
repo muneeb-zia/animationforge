@@ -1394,15 +1394,37 @@ def set_layout(env: dict, collection: bpy.types.Collection) -> dict:
         TEMPLATES[template](kit, tod, accent, rng)
     _placed, unmapped = _feature_props(kit, list(env.get("props") or []), accent, rng, env.get("model_paths"))
     _obstacles(kit, list(env.get("obstacles") or []))
+    from forge_blender_runtime.footprint import bands_of
+
+    depsgraph = bpy.context.evaluated_depsgraph_get()
     boxes = []
     for o in kit.objects:
         if o.name.split(".")[0] in STRUCTURAL:
             continue
         pts = [o.matrix_world @ Vector(c) for c in o.bound_box]
-        boxes.append({"name": o.name.split(".")[0],
-                      "min": [round(min(p[i] for p in pts), 4) for i in range(3)],
-                      "max": [round(max(p[i] for p in pts), 4) for i in range(3)]})
+        box = {"name": o.name.split(".")[0],
+               "min": [round(min(p[i] for p in pts), 4) for i in range(3)],
+               "max": [round(max(p[i] for p in pts), 4) for i in range(3)]}
+        tris = _world_triangles(o, depsgraph)
+        if tris:  # the mesh's own outline, band by band (forge_blender_runtime/footprint.py); the box stays for the animatic
+            box["bands"] = bands_of(tris)
+        boxes.append(box)
     return {"template": template, "objects": boxes, "props_unmapped": unmapped}
+
+
+def _world_triangles(o: bpy.types.Object, depsgraph: bpy.types.Depsgraph) -> list[tuple[tuple[float, float, float], ...]]:
+    """Every triangle of an object's evaluated mesh (modifiers applied), in world space; none for a non-mesh."""
+    if o.type != "MESH":
+        return []
+    ev = o.evaluated_get(depsgraph)
+    mesh = ev.to_mesh()
+    try:
+        mesh.calc_loop_triangles()
+        m = o.matrix_world
+        verts = [tuple(m @ v.co) for v in mesh.vertices]
+        return [tuple(verts[i] for i in t.vertices) for t in mesh.loop_triangles]
+    finally:
+        ev.to_mesh_clear()
 
 
 def build_environment(scene: bpy.types.Scene, env: dict, style: str, collection: bpy.types.Collection,

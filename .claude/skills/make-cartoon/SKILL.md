@@ -40,6 +40,10 @@ Run it with `DATA_DIR` set to the absolute path of `data/toon` and `FORGE_SKELET
 **Rehearse before you render.** `scripts\rehearse.py <episode> --stills "3:0.5,1.2;7:2" --out data/rehearse/x --width 300 --cols 8`
 checks every frame for heads, hands and bodies going through each other and renders stills with no voices or app.
 The episode job runs the same check before its storyboard gate and refuses the job on a problem (`--force` overrides).
+After the preview it also checks walk-throughs: each character at its own size against each prop's real outline. A
+character through a prop refuses the job before the final render. Move the mark, or, for a deliberate gag, allow it in
+the episode with its reason: `"allow_walkthrough": [{"who": "biscuit", "prop": "lamp", "shots": ["s05"], "why": "..."}]`.
+Every finished film carries a quality report (`final/film_report_v<n>.html`): read its verdict with the contact sheet.
 
 **Touching things.** A beat can place a hand: `"reach": {"R": "mimi.hand.L", "L": "mouth"}, "reach_dur": 0.3` (a part such as
 `tummy`, `side.R`, `back_low`; `other.part`; `prop:name`; `[x, y, z]`; `{"rel": [x, y, z], "shape": "grip"}`), `"look": "papa"`,

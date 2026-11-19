@@ -1,7 +1,8 @@
 """The dress rehearsal of a kids' episode: every frame of its motion measured before a render is spent on it.
 
-Bodies through bodies, hands through heads, feet off the floor, a jump across a cut, a body held bent over. It runs in a
-process of its own (scripts/episode_faults.py) with the toon cast, whatever cast the calling process imported.
+Bodies through bodies, hands through heads, feet off the floor, a jump across a cut, a body held bent over; and, given
+the sets' layouts, characters walking through the furniture. It runs in a process of its own (scripts/episode_faults.py)
+with the toon cast, whatever cast the calling process imported.
 """
 
 from __future__ import annotations
@@ -11,6 +12,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 CHILD = ROOT / "scripts" / "episode_faults.py"
@@ -21,12 +23,30 @@ class RehearsalError(RuntimeError):
     """The rehearsal itself did not finish (not a fault in the episode)."""
 
 
+def _run(episode: Path, *extra: str, timeout: float = TIMEOUT_S) -> dict[str, Any]:
+    env = {**os.environ, "FORGE_SKELETON": "toon", "PYTHONUTF8": "1"}
+    done = subprocess.run([sys.executable, str(CHILD), str(episode), *extra], capture_output=True, text=True, encoding="utf-8",
+                          errors="replace", env=env, cwd=ROOT, stdin=subprocess.DEVNULL, timeout=timeout, check=False)
+    out: dict[str, Any] = {}
+    for line in done.stdout.splitlines():
+        label, _, rest = line.partition(" ")
+        if label in ("FAULTS", "WALKTHROUGHS", "ENVIRONMENTS"):
+            out[label] = json.loads(rest)
+    if "FAULTS" not in out:
+        raise RehearsalError(f"the rehearsal of {episode.name} did not finish: {(done.stderr or done.stdout)[-800:]}")
+    return out
+
+
 def faults(episode: Path, timeout: float = TIMEOUT_S) -> list[str]:
     """Every contact and continuity fault the rehearsal finds in *episode* (a series episode JSON file)."""
-    env = {**os.environ, "FORGE_SKELETON": "toon", "PYTHONUTF8": "1"}
-    done = subprocess.run([sys.executable, str(CHILD), str(episode)], capture_output=True, text=True, encoding="utf-8", errors="replace",
-                          env=env, cwd=ROOT, stdin=subprocess.DEVNULL, timeout=timeout, check=False)
-    line = next((ln for ln in done.stdout.splitlines() if ln.startswith("FAULTS ")), None)
-    if line is None:
-        raise RehearsalError(f"the rehearsal of {episode.name} did not finish: {(done.stderr or done.stdout)[-800:]}")
-    return [str(f) for f in json.loads(line[len("FAULTS "):])]
+    return [str(f) for f in _run(episode, timeout=timeout)["FAULTS"]]
+
+
+def walkthroughs(episode: Path, layouts: Path, timeout: float = TIMEOUT_S) -> list[dict[str, Any]]:
+    """The previs overlap report of *episode* against recorded set layouts (``{"layouts": {key: objects}}``)."""
+    return list(_run(episode, "--layouts", str(layouts), timeout=timeout)["WALKTHROUGHS"])
+
+
+def environments(episode: Path, timeout: float = TIMEOUT_S) -> dict[str, Any]:
+    """Each shot's set as the 3D compiler describes it, keyed as the layouts are."""
+    return dict(_run(episode, "--environments", timeout=timeout)["ENVIRONMENTS"])

@@ -134,11 +134,12 @@ STATURE = {"child": 0.66, "teen": 0.88, "adult": 1.0, "elder": 0.95}
 HEAD_GAIN = {"child": 1.22, "teen": 1.07, "adult": 1.0, "elder": 1.0}  # children read as children by head size
 
 
-def body_scale(ident: dict | None) -> float:
-    """The armature object scale of a character (``SCALE`` for an average adult)."""
+def body_scale(ident: dict | None, profile: str | None = None) -> float:
+    """The armature object scale of a character (``SCALE`` for an average adult). *profile* names the cast when it is not
+    this process's own (a check of toon episodes run where the toy cast was imported)."""
     ident = ident or {}
     if ident.get("kind", "human") != "human":
-        if PROFILE == "toon" and ident.get("kind") == "creature":  # a pet is pet-sized
+        if (profile or PROFILE) == "toon" and ident.get("kind") == "creature":  # a pet is pet-sized
             return round(SCALE * STATURE.get(str(ident.get("age", "adult")), 1.0) * 0.8, 4)
         return SCALE
     s = STATURE.get(str(ident.get("age", "adult")), 1.0)
