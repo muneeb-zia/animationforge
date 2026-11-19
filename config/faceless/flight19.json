@@ -1,0 +1,335 @@
+{
+ "slug": "flight19",
+ "title": "Five Warplanes Flew Out And Never Came Back",
+ "description": "On 5 December 1945 five US Navy Avenger torpedo bombers left Fort Lauderdale on a training flight and were lost over the Atlantic with all 14 men. A Mariner flying boat sent to search for them vanished too, with 13 more. No wreckage of either was ever found.",
+ "tags": [
+  "#history",
+  "#mystery",
+  "#unsolved",
+  "#bermudatriangle",
+  "#shorts"
+ ],
+ "sources": [
+  "https://en.wikipedia.org/wiki/Flight_19",
+  "https://www.history.com/news/the-mysterious-disappearance-of-flight-19"
+ ],
+ "pinned": "What do you think happened to them?",
+ "era": "1945",
+ "music": {
+  "mood": "tense",
+  "avoid": [
+   "music-lightless-dawn"
+  ]
+ },
+ "look": {
+  "gamma": 1.0,
+  "contrast": 1.05,
+  "saturation": 0.95,
+  "shadows": [
+   -0.02,
+   0.0,
+   0.03
+  ]
+ },
+ "plates": {
+  "formation": {
+   "seed": 47,
+   "prompt": "Five single-engine 1945 US Navy TBM Avenger torpedo bombers: one big propeller on the nose, a deep rounded body, a long glass canopy over three seats, a small round gun turret at the back of the canopy, plain dark sea-blue paint, each marked with the 1945 US insignia, a white star on a dark blue circle with white bars at the sides and no red anywhere, flying together in a loose formation over a blue-grey ocean, all five flying the same way, seen from slightly above, afternoon light, scattered clouds."
+  },
+  "airfield": {
+   "seed": 11,
+   "prompt": "Five single-engine 1945 US Navy TBM Avenger torpedo bombers: one big propeller on the nose, a deep rounded body, a long glass canopy over three seats, a small round gun turret at the back of the canopy, plain dark sea-blue paint, parked side by side on a concrete apron of a 1945 Navy air station in Florida, each marked with the 1945 US insignia, a white star on a dark blue circle with white bars at the sides and no red, palm trees and a hangar behind."
+  },
+  "cockpit": {
+   "seed": 603,
+   "prompt": "Inside the cockpit of a 1945 Avenger torpedo bomber, the metal instrument panel with round dials and a magnetic compass, the ocean and sky visible through the glass canopy, afternoon light, nobody in the seat."
+  },
+  "compass": {
+   "seed": 624,
+   "prompt": "Extreme close up of an old round aircraft magnetic compass in a scratched black instrument panel, a glass dome, the floating card marked only with tick marks and a big N, warm dim light."
+  },
+  "lone_plane": {
+   "seed": 83,
+   "prompt": "One of the single-engine 1945 US Navy TBM Avenger torpedo bombers: one big propeller on the nose, a deep rounded body, a long glass canopy over three seats, a small round gun turret at the back of the canopy, plain dark sea-blue paint, each marked with the 1945 US insignia, a white star on a dark blue circle with white bars at the sides and no red anywhere, flying alone over an endless grey ocean, side view from far away, its landing gear folded away into the wings so no wheels show, big clouds.",
+   "engine": "flux2_klein"
+  },
+  "rough_sea": {
+   "seed": 606,
+   "prompt": "A rough grey ocean with white caps under darkening clouds at dusk, seen from high above, nothing on the water."
+  },
+  "sunset": {
+   "seed": 607,
+   "prompt": "The sun setting behind heavy dark clouds over the Atlantic ocean, seen from an aircraft high above the sea, the last orange light."
+  },
+  "radio": {
+   "seed": 608,
+   "prompt": "A 1945 US Navy radio room at night, a heavy desk microphone, glowing dials and switches on grey metal radio sets, headphones on the desk, dim lamp light, nobody there."
+  },
+  "fuel": {
+   "seed": 629,
+   "prompt": "Extreme close up of a round 1940s aircraft fuel gauge, its white needle resting at the very bottom of a plain dial marked only with an E at the bottom and an F at the top, scratched glass, dim cockpit light."
+  },
+  "night_sea": {
+   "seed": 610,
+   "prompt": "The dark Atlantic ocean at night under low clouds, long swells, a faint grey glow on the horizon, nothing on the water."
+  },
+  "mariner": {
+   "seed": 29,
+   "prompt": "A big 1945 US Navy PBM Mariner flying boat resting on calm dark water at dusk: its long boat-shaped hull sits in the sea, high gull wings with two big engines, twin tail fins, small floats only at the wing tips."
+  },
+  "glow": {
+   "seed": 632,
+   "prompt": "Night at sea seen from the deck of a merchant ship of 1945: a distant orange glow of fire low on the horizon, its light reflected in a long path on the calm black water, the ship's rail faintly lit, deep blue night sky with stars."
+  },
+  "search": {
+   "seed": 633,
+   "prompt": "Grey Second World War US Navy destroyers of 1945 spread out across a vast calm ocean at dawn, searching, a propeller plane high in the pale sky."
+  },
+  "searchlight": {
+   "seed": 614,
+   "prompt": "A ship's searchlight beam sweeping across the dark ocean at night, the beam catching the tops of the waves, mist."
+  },
+  "empty_ocean": {
+   "seed": 615,
+   "prompt": "A vast empty calm ocean at dawn, pale gold light on the water, nothing in sight all the way to the horizon."
+  },
+  "dusk_field": {
+   "seed": 616,
+   "prompt": "An empty US Navy airfield in Florida at dusk in 1945, one row of parking places empty on the concrete, palm trees black against an orange sky, one lamp lit."
+  },
+  "canopy": {
+   "seed": 617,
+   "prompt": "The view forward through the glass canopy of a 1945 aircraft cockpit at dusk, nothing but endless grey clouds and sea ahead, the metal frame of the canopy, nobody visible."
+  },
+  "headphones": {
+   "seed": 648,
+   "prompt": "A 1940s military radio headset lying on a dark wooden desk: two small round black bakelite earphones on a thin bare metal headband, no cushions, a cloth-covered cord, a heavy old microphone beside it, the glowing dials of a 1940s radio set behind, dim, silent."
+  },
+  "horizon": {
+   "seed": 619,
+   "prompt": "An empty horizon over the Atlantic ocean at sunset, the sky fading from orange to grey, calm water, nothing in the sky or on the sea."
+  }
+ },
+ "lines": [
+  {
+   "text": "Five warplanes flew out over the ocean, and never came back.",
+   "caption": "Five warplanes flew out, and *never* came back.",
+   "lead": 0.15
+  },
+  {
+   "text": "December the fifth, nineteen forty-five. Florida.",
+   "caption": "5 December 1945. Florida."
+  },
+  {
+   "text": "Five Navy bombers take off on a training flight."
+  },
+  {
+   "text": "Fourteen men, on a simple route over the sea."
+  },
+  {
+   "text": "Then the leader becomes sure his compasses are wrong.",
+   "caption": "Then the leader is sure his *compasses* are wrong."
+  },
+  {
+   "text": "He thinks they are lost."
+  },
+  {
+   "text": "The sea turns rough. The light starts to fade."
+  },
+  {
+   "text": "Over the radio, his last plan is heard."
+  },
+  {
+   "text": "When the first plane drops below ten gallons, we all go down together.",
+   "caption": "\"When the first plane drops below ten gallons, we all go down together.\""
+  },
+  {
+   "text": "Then, silence."
+  },
+  {
+   "text": "A big flying boat takes off to find them, with thirteen men on board."
+  },
+  {
+   "text": "Minutes later, it disappears too.",
+   "caption": "Minutes later, it *disappears* too."
+  },
+  {
+   "text": "More than three hundred boats and planes search the ocean."
+  },
+  {
+   "text": "Not one piece of wreckage is ever found."
+  },
+  {
+   "text": "The Navy's verdict: causes unknown."
+  },
+  {
+   "text": "It became the most famous mystery of the Bermuda Triangle."
+  },
+  {
+   "text": "Five planes, twenty-seven men, and nobody knows why...",
+   "gap": 0.0
+  }
+ ],
+ "shots": [
+  {
+   "picture": "formation",
+   "until": [
+    0,
+    "and"
+   ],
+   "motion": "The five aircraft fly steadily forward together in the direction their noses point, each keeping its place. The sea moves slowly far below. The light does not change. The camera moves with them.",
+   "seed": 19
+  },
+  {
+   "picture": "horizon",
+   "until": [
+    0
+   ],
+   "move": "pull_out"
+  },
+  {
+   "picture": "airfield",
+   "until": [
+    1
+   ],
+   "move": "drift_right",
+   "weather": [
+    "haze"
+   ]
+  },
+  {
+   "picture": "lone_plane",
+   "until": [
+    2
+   ],
+   "move": "slow_push",
+   "sky": true
+  },
+  {
+   "picture": "cockpit",
+   "until": [
+    3
+   ],
+   "move": "slow_push"
+  },
+  {
+   "picture": "compass",
+   "until": [
+    4
+   ],
+   "move": "slow_push"
+  },
+  {
+   "picture": "canopy",
+   "until": [
+    5
+   ],
+   "move": "slow_push"
+  },
+  {
+   "picture": "rough_sea",
+   "until": [
+    6,
+    "light"
+   ],
+   "motion": "The rough grey waves roll slowly and keep their sharp white crests under the dark clouds. The colours and the light do not change. The camera holds still.",
+   "seed": 37
+  },
+  {
+   "picture": "sunset",
+   "until": [
+    6
+   ],
+   "motion": "The heavy clouds drift slowly in front of the setting sun. The ocean below does not change. The camera holds still."
+  },
+  {
+   "picture": "radio",
+   "until": [
+    7
+   ],
+   "move": "push_in",
+   "lamp": 0.05
+  },
+  {
+   "picture": "fuel",
+   "until": [
+    8,
+    "we"
+   ],
+   "move": "crash_in"
+  },
+  {
+   "picture": "night_sea",
+   "until": [
+    8
+   ],
+   "motion": "Long dark swells move slowly under the low clouds. The faint glow on the horizon does not change. The camera holds still."
+  },
+  {
+   "picture": "headphones",
+   "until": [
+    9
+   ],
+   "move": "hold",
+   "dim": 0.2
+  },
+  {
+   "picture": "mariner",
+   "until": [
+    10
+   ],
+   "move": "slow_push",
+   "weather": [
+    "haze"
+   ]
+  },
+  {
+   "picture": "glow",
+   "until": [
+    11
+   ],
+   "move": "vertigo"
+  },
+  {
+   "picture": "search",
+   "until": [
+    12
+   ],
+   "motion": "The grey ships move slowly across the calm ocean and the small aircraft drift across the pale sky. The light does not change. The camera holds still."
+  },
+  {
+   "picture": "searchlight",
+   "until": [
+    13
+   ],
+   "move": "drift_left",
+   "weather": [
+    "sea_spray"
+   ]
+  },
+  {
+   "picture": "dusk_field",
+   "until": [
+    14
+   ],
+   "move": "pull_out"
+  },
+  {
+   "picture": "empty_ocean",
+   "until": [
+    15
+   ],
+   "move": "slow_push",
+   "water": {
+    "from": 0.5,
+    "amount": 3
+   }
+  },
+  {
+   "picture": "formation",
+   "until": null,
+   "move": "pull_out",
+   "amount": 0.8
+  }
+ ]
+}

@@ -13,41 +13,17 @@ import argparse
 import difflib
 import json
 import re
-import subprocess
 import sys
-import tempfile
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
-WHISPER = ROOT / "models" / "whisper" / "Release" / "whisper-cli.exe"
-MODEL = ROOT / "models" / "whisper" / "ggml-base.en.bin"
+sys.path.insert(0, str(ROOT))
+
+from services.audio.align import available, transcribe  # noqa: E402,F401
+
 PASS_RATIO = 0.6       # how alike a heard line and its script must be (speech models mishear names)
 MAX_LATE = 0.45        # seconds a line may start away from where the picture expects it
-
-
-def available() -> bool:
-    return WHISPER.is_file() and MODEL.is_file()
-
-
-def transcribe(video: Path) -> list[dict[str, Any]]:
-    """[{"start", "end", "text"}] for a film's sound track."""
-    import imageio_ffmpeg
-
-    with tempfile.TemporaryDirectory() as tmp:
-        wav = Path(tmp) / "a.wav"
-        subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-loglevel", "error", "-y", "-i", str(video), "-vn", "-ac", "1",
-                        "-ar", "16000", str(wav)], check=True)
-        base = Path(tmp) / "out"
-        subprocess.run([str(WHISPER), "-m", str(MODEL), "-f", str(wav), "-oj", "-of", str(base), "-np", "-l", "en",
-                        "-ml", "1", "-sow"], check=True, capture_output=True)  # one word per segment: exact timing
-        doc = json.loads((base.with_suffix(".json")).read_text(encoding="utf-8", errors="replace"))
-    out = []
-    for seg in doc.get("transcription", []):
-        text = str(seg.get("text", "")).strip()
-        if text and not re.fullmatch(r"[\[(].*[\])]", text):  # "[MUSIC]" is not speech
-            out.append({"start": seg["offsets"]["from"] / 1000, "end": seg["offsets"]["to"] / 1000, "text": text})
-    return out
 
 
 def _words(s: str) -> str:

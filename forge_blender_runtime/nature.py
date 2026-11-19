@@ -536,7 +536,7 @@ def tufts(kit, item: dict, rng: random.Random) -> None:
         for i in range(int(item.get("n", 170))):
             a, r = rng.uniform(0, 6.283), radius * rng.uniform(0.0, 1.0) ** 0.5
             px, py = x + math.cos(a) * r, y + math.sin(a) * r
-            for blade in range(3):
+            for _blade in range(3):
                 h = rng.uniform(0.07, 0.16)
                 lean = rng.uniform(-22, 22)
                 turn = rng.uniform(0, 360)

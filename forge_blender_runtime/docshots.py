@@ -1078,16 +1078,17 @@ def build_doc_shot(scene: bpy.types.Scene, spec: dict[str, Any], fps: float) -> 
     """Build one documentary shot into *scene*: sets, lights, camera. Returns how many frames it has and what it made."""
     kind = spec["kind"]
     if kind not in BUILDERS:
-        from forge_blender_runtime import docworlds  # it builds on the helpers above
+        from forge_blender_runtime import docisle, docworlds  # they build on the helpers above
 
         BUILDERS.update(docworlds.BUILDERS)
+        BUILDERS.update(docisle.BUILDERS)
     if kind not in BUILDERS:
         raise ValueError(f"unknown documentary shot {kind!r}: {sorted(BUILDERS)}")
     frames = max(1, int(round(float(spec["seconds"]) * fps)))
     global HAZE_M
     HAZE_M = float(spec.get("haze", 620.0))
     info = BUILDERS[kind](scene, spec, fps, frames)
-    cam = _camera(scene, spec["camera"], fps, frames, [tuple(p) for p in spec.get("shake", ())])
+    cam = _camera(scene, spec.get("camera") or info["camera"], fps, frames, [tuple(p) for p in spec.get("shake", ())])  # a world may offer named views
     near, far = spec.get("clip") or info.get("clip") or (0.1, 9000.0)
     cam.data.clip_start, cam.data.clip_end = float(near), float(far)
     if spec.get("dof"):

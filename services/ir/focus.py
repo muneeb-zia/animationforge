@@ -49,7 +49,7 @@ def focus_notes(shots: list[dict[str, Any]]) -> list[str]:
                     (setup.get("to_pos", setup["pos"]), setup.get("to_aim", setup["aim"]), setup.get("to_lens", setup["lens"])))
             worst = 0.0
             for pos, aim, lens in ends:
-                ray = [a - p for a, p in zip(aim, pos)]
+                ray = [a - p for a, p in zip(aim, pos, strict=True)]
                 focus = math.hypot(*ray)
                 flat = math.hypot(ray[0], ray[1])
                 if flat < 1e-6 or focus > SCENERY_M:

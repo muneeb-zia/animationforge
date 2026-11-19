@@ -15,7 +15,8 @@ from pathlib import Path
 import bmesh
 import bpy
 
-from forge_blender_runtime import forest, vehicle_motion as vm
+from forge_blender_runtime import forest
+from forge_blender_runtime import vehicle_motion as vm
 from forge_blender_runtime.build import PartMesh, trs
 from forge_blender_runtime.colors import hex_to_linear
 from forge_blender_runtime.vehicles import _buckets, _ribbon, terrain_height

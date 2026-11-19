@@ -46,6 +46,17 @@ capabilities:
     progress: true
     path_args: [out_path, "voice_clips.*.path"]
     output_args: [out_path]
+  audio.align:
+    tool: align_words
+    timeout_s: 300
+    path_args: [wav_path]
+  music.pick:
+    tool: pick_music
+    timeout_s: 120
+  audio.measure_voice:
+    tool: voice_over_music
+    timeout_s: 120
+    path_args: [mix]
   audio.master:
     tool: master
     timeout_s: 120

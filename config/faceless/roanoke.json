@@ -1,0 +1,361 @@
+{
+ "slug": "roanoke",
+ "title": "A Whole Colony Vanished And Left One Word",
+ "description": "In 1590 John White returned to the English colony on Roanoke Island and found it deserted. The houses had been taken down, a palisade built, and one word carved on a post: CROATOAN. No cross, the agreed sign of danger. The colonists were never found.",
+ "tags": [
+  "#history",
+  "#mystery",
+  "#unsolved",
+  "#roanoke",
+  "#shorts"
+ ],
+ "sources": [
+  "https://www.nps.gov/articles/1590voyage.htm",
+  "https://www.history.com/articles/what-happened-to-the-lost-colony-of-roanoke"
+ ],
+ "pinned": "Where do you think they went?",
+ "era": "1587",
+ "music": {
+  "mood": "mysterious",
+  "avoid": [
+   "music-lightless-dawn"
+  ]
+ },
+ "look": {
+  "gamma": 1.0,
+  "contrast": 1.04,
+  "saturation": 0.92,
+  "shadows": [
+   -0.02,
+   0.0,
+   0.02
+  ]
+ },
+ "plates": {
+  "island": {
+   "seed": 521,
+   "prompt": "Aerial view at dusk of a low wild island covered in dark pine forest in a wide grey sound, the year 1587, untouched wilderness, empty sandy shores, three small wooden Elizabethan sailing ships at anchor offshore, mist on the water."
+  },
+  "word_post": {
+   "seed": 502,
+   "prompt": "Close up of one weathered grey wooden post in a wall of tall sharpened logs, the single word CROATOAN carved deep into the wood in large plain capital letters, dark pine forest behind, cold grey light."
+  },
+  "ships": {
+   "seed": 29,
+   "prompt": "Three small Elizabethan wooden sailing ships riding at anchor in deep grey water well offshore, their hulls in the sea, a long empty sandy beach in the foreground, low clouds, the year 1587.",
+   "engine": "flux2_klein"
+  },
+  "village": {
+   "seed": 524,
+   "prompt": "A tiny English settlement of the 1580s in a forest clearing by the sea: a few rough timber and wattle-and-daub cottages with steep reed-thatched roofs and small wooden shutters, thin smoke rising, vegetable plots, a dirt path, tall pine forest around it, soft morning mist, nobody in sight."
+  },
+  "sail_away": {
+   "seed": 505,
+   "prompt": "A single Elizabethan sailing ship sailing away across a wide grey ocean towards the horizon, seen from the shore, long low clouds."
+  },
+  "cradle": {
+   "seed": 526,
+   "prompt": "An empty hooded wooden rocking cradle of the 1580s, hand-made of rough dark oak, a coarse linen blanket folded inside, on the beaten earth floor of a rough timber hut, dim daylight through a small open wooden shutter, quiet."
+  },
+  "armada": {
+   "seed": 527,
+   "prompt": "A great sea battle of 1588 seen from far away: tall Spanish galleons and English warships under full sail, thick grey cannon smoke drifting over a grey sea, flags on the masts, overcast sky."
+  },
+  "return_boat": {
+   "seed": 508,
+   "prompt": "A small wooden rowing boat approaching the quiet sandy shore of a wooded island at dawn, mist on the water, the forest dark and silent."
+  },
+  "empty_clearing": {
+   "seed": 509,
+   "prompt": "An empty clearing in a pine forest where a village once stood, flattened grass, a few scattered timbers, no buildings left, morning mist, silent."
+  },
+  "timbers": {
+   "seed": 510,
+   "prompt": "Timbers and bundles of thatch from cottages that were carefully taken apart, stacked in neat piles in a forest clearing, morning mist, nothing broken or burnt."
+  },
+  "palisade": {
+   "seed": 511,
+   "prompt": "A tall wall of sharpened logs standing around an empty clearing in a pine forest, its gate open, mist between the trees, grey light, 1590."
+  },
+  "tree_cro": {
+   "seed": 512,
+   "prompt": "Close up of the bark of a large old tree with the three letters CRO carved into it in plain capital letters, forest light."
+  },
+  "south_island": {
+   "seed": 513,
+   "prompt": "A long thin sandy island with grassy dunes and breaking surf seen from the deck rail of an old wooden ship, a grey sky, the year 1590."
+  },
+  "post_close": {
+   "seed": 534,
+   "prompt": "Extreme close up of the deeply carved capital letters CRO in a weathered grey wooden post, sharp knife cuts, the grain of the old wood, raindrops running down."
+  },
+  "storm_ship": {
+   "seed": 515,
+   "prompt": "An Elizabethan wooden sailing ship in a violent storm at sea, huge dark waves, torn sails, a black sky, seen from far away."
+  },
+  "empty_beach": {
+   "seed": 516,
+   "prompt": "An empty sandy beach at dusk on a wooded island, gentle waves, the pine forest dark behind it, nobody there."
+  },
+  "forest_path": {
+   "seed": 517,
+   "prompt": "A narrow path disappearing into a dark misty pine forest, ferns, the last light of evening, silent."
+  },
+  "post_dusk": {
+   "seed": 538,
+   "prompt": "A tall wall of sharpened vertical logs in a pine forest at dusk, seen from a little distance, one post near the middle with the single word CROATOAN carved down it in large plain capital letters, the sky fading to deep blue."
+  }
+ },
+ "lines": [
+  {
+   "text": "A whole colony vanished from this island, and left just one word behind.",
+   "caption": "A whole colony *vanished* and left one word behind.",
+   "lead": 0.15
+  },
+  {
+   "text": "Roanoke, fifteen eighty-seven.",
+   "caption": "Roanoke, 1587."
+  },
+  {
+   "text": "More than a hundred English settlers build a village by the sea."
+  },
+  {
+   "text": "Their governor, John White, sails home for supplies."
+  },
+  {
+   "text": "He leaves behind his family, and his newborn granddaughter."
+  },
+  {
+   "text": "Then war with Spain keeps him away for three years."
+  },
+  {
+   "text": "When he finally comes back, the village is silent."
+  },
+  {
+   "text": "Nobody is there."
+  },
+  {
+   "text": "The houses have been taken down, piece by piece."
+  },
+  {
+   "text": "A tall wooden wall now stands around the place."
+  },
+  {
+   "text": "And on one post, carved in capital letters, is a single word."
+  },
+  {
+   "text": "Croatoan.",
+   "caption": "*CROATOAN.*"
+  },
+  {
+   "text": "The name of an island to the south."
+  },
+  {
+   "text": "They had agreed on a sign. Carve a cross if you are in danger."
+  },
+  {
+   "text": "There is no cross.",
+   "caption": "There is *no cross.*"
+  },
+  {
+   "text": "White sets sail for Croatoan, but a storm drives his ships away."
+  },
+  {
+   "text": "He never finds them."
+  },
+  {
+   "text": "And to this day, nobody knows where a whole colony went...",
+   "gap": 0.0
+  }
+ ],
+ "shots": [
+  {
+   "picture": "island",
+   "until": [
+    0,
+    "and"
+   ],
+   "weather": [
+    "haze"
+   ],
+   "motion": "The mist drifts slowly over the calm water and the small ships rock gently at anchor. The island and the forest do not change. The camera holds still."
+  },
+  {
+   "picture": "word_post",
+   "until": [
+    0
+   ],
+   "move": "crash_in"
+  },
+  {
+   "picture": "ships",
+   "until": [
+    1
+   ],
+   "motion": "The three small ships rock gently at anchor on the grey sea and their sails stir in a light wind. The light does not change. The camera holds still."
+  },
+  {
+   "picture": "village",
+   "until": [
+    2
+   ],
+   "move": "drift_right",
+   "weather": [
+    "haze"
+   ]
+  },
+  {
+   "picture": "sail_away",
+   "until": [
+    3
+   ],
+   "motion": "The sailing ship moves slowly forward in the direction its bow points and grows a little smaller as it sails off. It does not turn towards us. The grey sea moves gently. The camera holds still.",
+   "seed": 23
+  },
+  {
+   "picture": "cradle",
+   "until": [
+    4
+   ],
+   "move": "slow_push",
+   "weather": [
+    "dust"
+   ]
+  },
+  {
+   "picture": "armada",
+   "until": [
+    5
+   ],
+   "motion": "Cannon smoke drifts slowly across the grey water between the distant ships, the sea moves gently. The light does not change. The camera holds still."
+  },
+  {
+   "picture": "return_boat",
+   "until": [
+    6
+   ],
+   "move": "slow_push",
+   "weather": [
+    "mist"
+   ]
+  },
+  {
+   "picture": "empty_clearing",
+   "until": [
+    7
+   ],
+   "move": "pull_out",
+   "weather": [
+    "mist"
+   ]
+  },
+  {
+   "picture": "timbers",
+   "until": [
+    8
+   ],
+   "move": "drift_left",
+   "weather": [
+    "mist"
+   ]
+  },
+  {
+   "picture": "palisade",
+   "until": [
+    9
+   ],
+   "move": "rise",
+   "weather": [
+    "mist"
+   ]
+  },
+  {
+   "picture": "tree_cro",
+   "until": [
+    10,
+    "carved"
+   ],
+   "move": "push_in"
+  },
+  {
+   "picture": "word_post",
+   "until": [
+    10
+   ],
+   "move": "slow_push"
+  },
+  {
+   "picture": "post_close",
+   "until": [
+    11
+   ],
+   "move": "vertigo",
+   "weather": [
+    "light_rain"
+   ]
+  },
+  {
+   "picture": "south_island",
+   "until": [
+    12
+   ],
+   "motion": "The surf rolls gently onto the long sandy island and the dune grass sways in the wind. The light does not change. The camera holds still."
+  },
+  {
+   "picture": "post_close",
+   "until": [
+    13
+   ],
+   "move": "drift_right",
+   "weather": [
+    "light_rain"
+   ]
+  },
+  {
+   "picture": "word_post",
+   "until": [
+    14
+   ],
+   "move": "pull_out"
+  },
+  {
+   "picture": "storm_ship",
+   "until": [
+    15
+   ],
+   "weather": [
+    "rain"
+   ],
+   "lightning": [
+    0.5
+   ],
+   "move": "push_in"
+  },
+  {
+   "picture": "empty_beach",
+   "until": [
+    16
+   ],
+   "motion": "Gentle waves wash slowly up the empty beach and slide back. The forest and the light do not change. The camera holds still."
+  },
+  {
+   "picture": "forest_path",
+   "until": [
+    17,
+    "colony"
+   ],
+   "move": "push_in",
+   "weather": [
+    "mist"
+   ]
+  },
+  {
+   "picture": "post_dusk",
+   "until": null,
+   "move": "pull_out",
+   "weather": [
+    "haze"
+   ]
+  }
+ ]
+}

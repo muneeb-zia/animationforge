@@ -85,7 +85,7 @@ MIN_CAST_DISTANCE = 90.0  # RGB distance below which two costumes read as the sa
 def _rotate_hue(hex_color: str, turn: float) -> str:
     h, sat, val = _hsv(hex_color)
     r, g, b = colorsys.hsv_to_rgb((h + turn) % 1.0, max(sat, 0.5), max(val, 0.55))
-    return "#{:02X}{:02X}{:02X}".format(round(r * 255), round(g * 255), round(b * 255))
+    return f"#{round(r * 255):02X}{round(g * 255):02X}{round(b * 255):02X}"
 
 
 def distinct_cast(primaries: list[str]) -> list[str]:

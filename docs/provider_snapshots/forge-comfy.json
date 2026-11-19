@@ -2,6 +2,73 @@
   "server": "forge-comfy",
   "tools": [
     {
+      "description": "Real motion from one painted plate (Wan 2.2 TI2V 5B): the picture moves as ``motion`` says. About three minutes of machine time per second of video on a 4 GB card.",
+      "input_schema": {
+        "properties": {
+          "cfg": {
+            "default": 5.0,
+            "title": "Cfg",
+            "type": "number"
+          },
+          "fps": {
+            "default": 24.0,
+            "title": "Fps",
+            "type": "number"
+          },
+          "height": {
+            "default": 960,
+            "title": "Height",
+            "type": "integer"
+          },
+          "image_path": {
+            "title": "Image Path",
+            "type": "string"
+          },
+          "motion": {
+            "title": "Motion",
+            "type": "string"
+          },
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "seconds": {
+            "title": "Seconds",
+            "type": "number"
+          },
+          "seed": {
+            "default": 11,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "shift": {
+            "default": 8.0,
+            "title": "Shift",
+            "type": "number"
+          },
+          "steps": {
+            "default": 20,
+            "title": "Steps",
+            "type": "integer"
+          },
+          "width": {
+            "default": 544,
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "image_path",
+          "motion",
+          "out_path",
+          "seconds"
+        ],
+        "title": "animate_plateArguments",
+        "type": "object"
+      },
+      "name": "animate_plate"
+    },
+    {
       "description": "A painted backdrop (no people), 16:9 by default.",
       "input_schema": {
         "properties": {
@@ -127,6 +194,82 @@
         "type": "object"
       },
       "name": "list_workflows"
+    },
+    {
+      "description": "Paint a documentary Short's film stills: ``plates`` is ``[{\"name\", \"prompt\", \"seed\", \"people\"}]``, written to ``folder/<name>.png``.\n``people`` on a plate overrides the film's: a figure seen from behind or far off is fine, a face is not.\n\nOnly what changed is painted: a plate whose prompt, seed or settings are the same as last time is kept, and a changed prompt repaints by\nitself. ``era`` (\"1872\") keeps the period right. Each plate is painted at the model's own size, then sharpened to ``upscale_size``;\n``refine`` (0.2-0.45) instead repaints it larger at that strength, which adds real detail (about twice the time).",
+      "input_schema": {
+        "properties": {
+          "era": {
+            "default": "",
+            "title": "Era",
+            "type": "string"
+          },
+          "folder": {
+            "title": "Folder",
+            "type": "string"
+          },
+          "height": {
+            "default": 1472,
+            "title": "Height",
+            "type": "integer"
+          },
+          "people": {
+            "default": false,
+            "title": "People",
+            "type": "boolean"
+          },
+          "plates": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Plates",
+            "type": "array"
+          },
+          "refine": {
+            "default": 0.0,
+            "title": "Refine",
+            "type": "number"
+          },
+          "steps": {
+            "default": 8,
+            "title": "Steps",
+            "type": "integer"
+          },
+          "upscale": {
+            "default": true,
+            "title": "Upscale",
+            "type": "boolean"
+          },
+          "upscale_size": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Upscale Size"
+          },
+          "width": {
+            "default": 832,
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "plates",
+          "folder"
+        ],
+        "title": "paint_platesArguments",
+        "type": "object"
+      },
+      "name": "paint_plates"
     },
     {
       "description": "Re-paint one rendered frame, keeping its edges (Canny ControlNet). Needs tier T2 and the ControlNet weights.",
@@ -273,6 +416,38 @@
         "type": "object"
       },
       "name": "turnaround"
+    },
+    {
+      "description": "Restore fine detail in one picture (Real-ESRGAN x4plus) and fit it to ``width`` x ``height``.",
+      "input_schema": {
+        "properties": {
+          "height": {
+            "default": 2152,
+            "title": "Height",
+            "type": "integer"
+          },
+          "image_path": {
+            "title": "Image Path",
+            "type": "string"
+          },
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "width": {
+            "default": 1216,
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "image_path",
+          "out_path"
+        ],
+        "title": "upscale_plateArguments",
+        "type": "object"
+      },
+      "name": "upscale_plate"
     }
   ]
 }

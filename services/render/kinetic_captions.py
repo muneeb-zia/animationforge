@@ -8,6 +8,7 @@ back") and fades out over the last few frames of its beat. Pure Pillow + the bun
 from __future__ import annotations
 
 import subprocess
+import tempfile
 from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Any
@@ -174,12 +175,17 @@ def burn(video_in: Path, video_out: Path, captions: Sequence[dict[str, Any]], fo
 
     art = [(render_caption(c["text"], width, font_path), float(c["start"]), float(c["end"]))
            for c in captions if str(c.get("text") or "").strip()]
+    err = tempfile.TemporaryFile()  # a file, not a pipe: nothing reads it until the end, and a full pipe would stall ffmpeg
     enc = subprocess.Popen(
         [ffmpeg, "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{width}x{height}",
          "-r", str(fps), "-i", "-", "-i", str(video_in), "-map", "0:v:0", "-map", "1:a:0?", "-c:v", "libx264",
          "-crf", str(crf), "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart",
-         str(video_out)], stdin=subprocess.PIPE)
+         str(video_out)], stdin=subprocess.PIPE, stderr=err)
     assert enc.stdin is not None
+
+    def said() -> str:
+        err.seek(0)
+        return err.read().decode("utf-8", "replace").strip()[-600:] or "nothing"
     frames = 0
     cache: dict[tuple[int, int], Image.Image] = {}
     spoken = phrases(words) if words else []
@@ -225,13 +231,21 @@ def burn(video_in: Path, video_out: Path, captions: Sequence[dict[str, Any]], fo
                     piece = piece.resize((max(1, int(piece.width * s)), max(1, int(piece.height * s))), Image.BILINEAR)
                 frame.alpha_composite(piece, ((width - piece.width) // 2, int(height * WORDS_Y - piece.height / 2)))
                 break
-            enc.stdin.write(frame.convert("RGB").tobytes() if frame is not None else buf)
+            try:
+                enc.stdin.write(frame.convert("RGB").tobytes() if frame is not None else buf)
+            except (BrokenPipeError, OSError) as exc:
+                enc.wait()
+                raise RuntimeError(f"ffmpeg stopped while burning captions at frame {frames} (exit {enc.returncode}); it said: {said()}") from exc
             frames += 1
     finally:
-        enc.stdin.close()
+        try:
+            enc.stdin.close()
+        except OSError:
+            pass
         enc.wait()
     if enc.returncode != 0:
-        raise RuntimeError(f"ffmpeg failed while burning captions ({enc.returncode})")
+        raise RuntimeError(f"ffmpeg failed while burning captions ({enc.returncode}); it said: {said()}")
+    err.close()
     return {"path": str(video_out), "frames": frames, "captions": len(art), "overlays": len(overlays), "phrases": len(spoken)}
 
 

@@ -26,4 +26,5 @@ Layout
 # 0.6.2: rooms at night are lamp-lit (warm key/fill, practical over the story objects, cool rim).
 # 0.9.0: toy characters with painted faces (toon profile), cartoon key poses, whole-body squash and stretch.
 # 0.10.0: composed sets (compose), comedy moves (dash, spin, flip, tip), child's-eye camera.
-RUNTIME_VERSION = "0.15.0"
+# 0.16.2: a reach that bending cannot make is not bent for, and solver passes no longer add their bends together.
+RUNTIME_VERSION = "0.16.2"

@@ -10,8 +10,8 @@ from apps.worker.celery_app import celery_app
 @celery_app.task(bind=True, name="animationforge.run_pipeline", acks_late=True)
 def run_pipeline(self, project_id: str) -> dict:  # noqa: ANN001
     """Advance a project's pipeline until the next approval gate / completion."""
+    from apps.api.deps import get_router, init_mcp
     from apps.api.main import build_registry
-    from apps.api.deps import init_mcp, get_router
     from core.database import init_db, reset_engine
     from services.orchestrator import runner
 

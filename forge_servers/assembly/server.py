@@ -1,6 +1,6 @@
 """forge-assembly MCP server (architecture §10): mux, thumbnails, captions, concat/transitions, QC.
 
-Tools: health, mux, thumbnail, build_captions, burn_captions, assemble, qc.
+Tools: health, mux, thumbnail, build_captions, burn_captions, assemble, grade, fit_for_upload, contact_sheet, qc.
 
 NOTE: no ``from __future__ import annotations`` here — the MCP SDK inspects real annotations (see audio).
 """
@@ -299,6 +299,60 @@ async def assemble(ctx: Context, shots: list[str], out_path: str, transition: st
     await ctx.report_progress(0.1, 1.0, f"joining {len(files)} shot(s)")
     info = await anyio.to_thread.run_sync(build)
     return envelope({"path": str(out)}, VERSION, info, path=str(out), duration=info["duration"])
+
+
+@app.tool()
+@guard
+async def grade(video: str, out_path: str, width: int = 1080, height: int = 1920, look: dict[str, Any] | None = None, crf: int = 16) -> dict[str, Any]:
+    """Give a joined film its finish and final size: glow, colour cast, vignette (``services.render.grade``). The audio is copied unchanged."""
+    from services.render.grade import look_filter
+
+    v = safe_path(video, must_exist=True, argument="video")
+    out = safe_path(out_path, argument="out_path")
+    if not (64 <= width <= 3840 and 64 <= height <= 3840) or width % 2 or height % 2:
+        raise invalid("width and height must be even, up to 3840")
+    if not 0 <= crf <= 40:
+        raise invalid("crf must be 0-40")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    t0 = time.perf_counter()
+    await anyio.to_thread.run_sync(lambda: run_ffmpeg(["-i", str(v), "-vf", look_filter(look, width, height), "-c:v", "libx264", "-crf", str(crf), "-preset", "medium", "-pix_fmt", "yuv420p",
+                                                       "-c:a", "copy", "-movflags", "+faststart", str(out)], timeout=3600))
+    return envelope({"path": str(out)}, VERSION, {"seconds": round(time.perf_counter() - t0, 2)}, path=str(out), duration=probe_duration(str(out)))
+
+
+@app.tool()
+@guard
+async def fit_for_upload(video: str, out_path: str, max_mbps: float = 18.0) -> dict[str, Any]:
+    """Keep a film at a sensible upload size: grain and fine rain make huge files, and YouTube re-encodes anyway. A film already small enough is copied as it is."""
+    v = safe_path(video, must_exist=True, argument="video")
+    out = safe_path(out_path, argument="out_path")
+    if not 2 <= max_mbps <= 100:
+        raise invalid("max_mbps must be 2-100")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    seconds = probe_duration(str(v))
+    mbps = v.stat().st_size * 8 / max(seconds, 1.0) / 1_000_000
+    if mbps <= max_mbps + 2.0:
+        await anyio.to_thread.run_sync(lambda: out.write_bytes(v.read_bytes()))
+        return envelope({"path": str(out)}, VERSION, {"mbps": round(mbps, 1)}, path=str(out), reencoded=False)
+    rate = f"{max_mbps:g}M"
+    buffer = f"{2 * max_mbps:g}M"
+    await anyio.to_thread.run_sync(lambda: run_ffmpeg(["-i", str(v), "-c:v", "libx264", "-crf", "19", "-maxrate", rate, "-bufsize", buffer, "-preset", "slow", "-pix_fmt", "yuv420p", "-c:a", "copy",
+                                                       "-movflags", "+faststart", str(out)], timeout=3600))
+    return envelope({"path": str(out)}, VERSION, {"mbps": round(out.stat().st_size * 8 / max(seconds, 1.0) / 1_000_000, 1)}, path=str(out), reencoded=True)
+
+
+@app.tool()
+@guard
+async def contact_sheet(video: str, out_path: str, every: float = 4.0, cols: int = 8, width: int = 216) -> dict[str, Any]:
+    """One frame every ``every`` seconds on one sheet, to look over a whole film."""
+    v = safe_path(video, must_exist=True, argument="video")
+    out = safe_path(out_path, argument="out_path")
+    if every <= 0 or not 1 <= cols <= 16 or not 64 <= width <= 960:
+        raise invalid("every must be above 0, cols 1-16 and width 64-960")
+    rows = int(probe_duration(str(v)) / every / cols) + 1
+    out.parent.mkdir(parents=True, exist_ok=True)
+    await anyio.to_thread.run_sync(lambda: run_ffmpeg(["-i", str(v), "-vf", f"fps=1/{every:g},scale={width}:-1,tile={cols}x{rows}", "-frames:v", "1", str(out)]))
+    return envelope({"path": str(out)}, VERSION, {}, path=str(out))
 
 
 @app.tool()

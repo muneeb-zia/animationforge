@@ -15,9 +15,9 @@ import math
 import os
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import bpy
-from mathutils import Matrix, Vector
 
 from forge_blender_runtime import styles, toonface
 from forge_blender_runtime.build import PartMesh, trs
@@ -234,8 +234,10 @@ def _body(pm: PartMesh, plan: dict, style: str) -> None:
     furry = plan["kind"] == "creature"
 
     # torso + hips
-    pm.superellipsoid((tx, ty, tz), 0.62, trs((0, -0.012 if ty > 0.2 else 0, 0.845)), shirt, "spine", cuts=8)
-    pm.superellipsoid((tx * 0.93, ty * 0.96, 0.125), 0.7, trs((0, 0, 0.645)), legs if not furry else shirt, "hips", cuts=6)
+    chest = pm.superellipsoid((tx, ty, tz), 0.62, trs((0, -0.012 if ty > 0.2 else 0, 0.845)), shirt, "spine", cuts=8)
+    seat = pm.superellipsoid((tx * 0.93, ty * 0.96, 0.125), 0.7, trs((0, 0, 0.645)), legs if not furry else shirt, "hips", cuts=6)
+    pm.blend_weights(chest, "hips", "spine", 0.70, 0.80)  # a soft waist: chest and seat bend together, not as two blocks
+    pm.blend_weights(seat, "hips", "spine", 0.68, 0.80)
     pm.cylinder(0.075, 0.075, 0.1, trs((0, 0, 1.065)), skin if not furry else shirt, "neck", seg=16)
     y_front = -ty - 0.002
     if furry:
@@ -274,14 +276,17 @@ def _body(pm: PartMesh, plan: dict, style: str) -> None:
     arm_r = 0.078 * limb
     sleeve_to = 0.745 if long_sleeve else 0.835
     for side, s in (("L", 1), ("R", -1)):
+        # one soft tube from the shoulder to the wrist: it bends at the elbow like a vinyl toy's arm, never as two parts
+        shoulder, elbow, wrist = (s * 0.255, 0, 0.975), (s * 0.265, 0, 0.745), (s * 0.27, 0, 0.575)
+        sleeve_len = 0.975 - sleeve_to
         if top["style"] == "tank":
-            pm.capsule((s * 0.255, 0, 0.975), (s * 0.265, 0, 0.745), arm_r, skin, f"upper_arm.{side}")
+            profile, dress = [(0.0, arm_r), (0.23, arm_r * 0.94), (0.40, arm_r * 0.86)], [(1.0, skin)]
+        elif long_sleeve:
+            profile, dress = [(0.0, arm_r * 1.08), (0.23, arm_r * 1.0), (0.40, arm_r * 0.97)], [(1.0, shirt)]
         else:
-            pm.capsule((s * 0.255, 0, 0.975), (s * 0.262, 0, sleeve_to), arm_r * 1.08, shirt, f"upper_arm.{side}")
-            if not long_sleeve:
-                pm.capsule((s * 0.262, 0, sleeve_to), (s * 0.265, 0, 0.745), arm_r * 0.92, skin, f"upper_arm.{side}")
-        fore = shirt if long_sleeve else skin
-        pm.capsule((s * 0.265, 0, 0.745), (s * 0.27, 0, 0.575), arm_r * (1.0 if long_sleeve else 0.9), fore, f"forearm.{side}")
+            profile = [(0.0, arm_r * 1.08), (sleeve_len - 0.006, arm_r * 1.08), (sleeve_len + 0.012, arm_r * 0.92), (0.23, arm_r * 0.9), (0.40, arm_r * 0.86)]
+            dress = [(sleeve_len, shirt), (1.0, skin)]
+        pm.soft_limb([shoulder, elbow, wrist], profile, [f"upper_arm.{side}", f"forearm.{side}"], dress, root="spine", root_blend=0.07)
         hand = styles.material(style, "cloth", plan["belly"]) if furry else skin
         _hands(pm, side, s, hand)
 
@@ -290,16 +295,17 @@ def _body(pm: PartMesh, plan: dict, style: str) -> None:
     shorts = bottom["style"] in ("shorts", "skirt")
     hide_legs = top["style"] == "dress"
     for side, s in (("L", 1), ("R", -1)):
-        if shorts or hide_legs:
-            if shorts and not hide_legs and bottom["style"] == "shorts":
-                pm.capsule((s * 0.1, 0, 0.6), (s * 0.103, 0, 0.44), leg_r * 1.1, legs, f"thigh.{side}")
-            limb_mat = skin if not furry else shirt
-            pm.capsule((s * 0.1, 0, 0.52), (s * 0.1, 0, 0.33), leg_r * 0.86, limb_mat, f"thigh.{side}")
-            pm.capsule((s * 0.1, 0, 0.33), (s * 0.1, 0, 0.13), leg_r * 0.82, limb_mat, f"shin.{side}")
+        # one soft tube from the hip to the ankle, bending at the knee, its top held by the hips
+        hip, knee, ankle = (s * 0.1, 0, 0.6), (s * 0.1, 0, 0.33), (s * 0.1, 0, 0.13)
+        bare = skin if not furry else shirt
+        if shorts and not hide_legs and bottom["style"] == "shorts":
+            profile = [(0.0, leg_r * 1.1), (0.15, leg_r * 1.1), (0.175, leg_r * 0.88), (0.27, leg_r * 0.86), (0.47, leg_r * 0.8)]
+            dress = [(0.16, legs), (1.0, bare)]
+        elif shorts or hide_legs:
+            profile, dress = [(0.0, leg_r * 0.9), (0.27, leg_r * 0.86), (0.47, leg_r * 0.8)], [(1.0, bare)]
         else:
-            limb_mat = legs if not furry else shirt
-            pm.capsule((s * 0.1, 0, 0.6), (s * 0.1, 0, 0.33), leg_r, limb_mat, f"thigh.{side}")
-            pm.capsule((s * 0.1, 0, 0.33), (s * 0.1, 0, 0.14), leg_r * 0.94, limb_mat, f"shin.{side}")
+            profile, dress = [(0.0, leg_r), (0.27, leg_r * 0.97), (0.47, leg_r * 0.92)], [(1.0, legs if not furry else shirt)]
+        pm.soft_limb([hip, knee, ankle], profile, [f"thigh.{side}", f"shin.{side}"], dress, root="hips", root_blend=0.06)
         if not furry:
             pm.cylinder(leg_r * 0.95, leg_r * 0.95, 0.07, trs((s * 0.1, 0, 0.125)), sock, f"shin.{side}", seg=16)
         foot_mat = styles.material(style, "cloth", plan["belly"]) if furry else shoe
@@ -493,6 +499,7 @@ def build_toon(ident: dict, style: str, collection: bpy.types.Collection, armatu
     body = pm.to_object(f"{ident['id']}_body", collection)
     mod = body.modifiers.new("rig", "ARMATURE")
     mod.object = armature
+    mod.use_deform_preserve_volume = True  # dual-quaternion skinning: a soft limb keeps its thickness where it bends
     body.parent = armature
     for side in ("L", "R"):
         for shape in HAND_SHAPE_NAMES:
@@ -507,13 +514,19 @@ _VALUE = 'nodes["map_{}"].inputs["Location"].default_value'
 
 def bake_face(baker, rig: ToonRig, track: list[dict[str, str]], frame_start: int = 1) -> None:
     """Key the texture offsets. Stepped keys, written only when a cell changes: a swap is instant by design."""
-    last: dict[str, str] = {}
+    last: dict[str, Any] = {}
     for i, cells in enumerate(track):  # noqa: B007
+        lift = float(cells.get("lift", 0.0))
         for layer, cell in cells.items():
-            if last.get(layer) == cell:
+            if layer == "lift":
                 continue
-            last[layer] = cell
+            state = (cell, lift) if layer == "brows" else cell
+            if last.get(layer) == state:
+                continue
+            last[layer] = state
             ox, oy = toonface.cell_offset(layer, cell)
+            if layer == "brows" and lift:  # the brows rise inside their own cell (the texture slides down to lift them)
+                oy -= lift * toonface.BROW_SHIFT * toonface.cell_scale("brows")[1]
             baker.step(rig.face_tree, _VALUE.format(layer), 0, frame_start + i, ox)
             baker.step(rig.face_tree, _VALUE.format(layer), 1, frame_start + i, oy)
 

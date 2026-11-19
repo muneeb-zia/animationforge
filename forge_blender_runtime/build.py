@@ -96,6 +96,120 @@ class PartMesh:
         self.sphere(radius, Matrix.Translation(Vector(p0)), mat, bone, seg=seg, rings=seg // 2)
         self.sphere(r_end, Matrix.Translation(Vector(p1)), mat, bone, seg=seg, rings=seg // 2)
 
+    def soft_limb(self, joints, profile, bones, mats, *, seg: int | None = None, step: float = 0.012, blend: float = 0.05,
+                  root: str | None = None, root_blend: float = 0.0, cap_start: bool = True, cap_end: bool = True) -> list:
+        """One smooth tube through *joints* (shoulder, elbow, wrist) that bends at each joint instead of breaking.
+
+        Each ring is weighted between the bones on either side of the nearest joint over ``blend`` metres, so a bent elbow
+        is a curve, not two cylinders meeting (use it with dual-quaternion skinning, which keeps the volume).
+        ``profile`` [(metres along, radius)] shapes it; ``mats`` [(until metres along, material)] dresses it, a sleeve and
+        then skin; ``root`` takes part of the first ``root_blend`` metres, so a shoulder never comes away from the chest."""
+        pts = [Vector(p) for p in joints]
+        lengths = [0.0]
+        for a, b in zip(pts, pts[1:], strict=False):
+            lengths.append(lengths[-1] + (b - a).length)
+        total = lengths[-1]
+        seg = seg or self.limb_seg
+        ss = [min(total, k * step) for k in range(int(math.ceil(total / step)) + 1)]
+        ps, rs = [p for p, _ in profile], [r for _, r in profile]
+
+        def radius(s: float) -> float:
+            if s <= ps[0]:
+                return rs[0]
+            for (s0, r0), (s1, r1) in zip(profile, profile[1:], strict=False):
+                if s0 <= s <= s1:
+                    u = (s - s0) / max(1e-6, s1 - s0)
+                    return r0 + (r1 - r0) * u * u * (3 - 2 * u)
+            return rs[-1]
+
+        def point(s: float) -> tuple[Vector, Vector]:
+            for i in range(len(pts) - 1):
+                if s <= lengths[i + 1] or i == len(pts) - 2:
+                    d = pts[i + 1] - pts[i]
+                    u = (s - lengths[i]) / max(1e-6, d.length)
+                    return pts[i] + d * u, d.normalized()
+            return pts[-1], (pts[-1] - pts[-2]).normalized()
+
+        def weights(s: float) -> dict[str, float]:
+            seg_i = max(0, min(len(bones) - 1, next((i for i in range(len(pts) - 1) if s <= lengths[i + 1]), len(pts) - 2)))
+            w = {bones[seg_i]: 1.0}
+            for k in range(1, len(pts) - 1):
+                if abs(s - lengths[k]) < blend:
+                    t = (s - (lengths[k] - blend)) / (2 * blend)
+                    t = t * t * (3 - 2 * t)
+                    w = {bones[k - 1]: 1.0 - t, bones[k]: t}
+            if root and root_blend and s < root_blend:
+                r = 0.5 * (1.0 - (s / root_blend) ** 2)
+                w = {b: v * (1.0 - r) for b, v in w.items()}
+                w[root] = w.get(root, 0.0) + r
+            return w
+
+        def mat_at(s: float):
+            return next((m for until, m in mats if s <= until), mats[-1][1])
+
+        before = set(self.bm.verts)
+        rings: list[tuple[float, list]] = []
+        ref = Vector((1.0, 0.0, 0.0))
+
+        def ring(s: float, centre: Vector, axis: Vector, r: float) -> list:
+            side = ref - axis * ref.dot(axis)
+            if side.length < 1e-4:
+                side = Vector((0.0, 1.0, 0.0)) - axis * axis.y
+            side.normalize()
+            up = axis.cross(side)
+            return [self.bm.verts.new(centre + (side * math.cos(2 * math.pi * k / seg) + up * math.sin(2 * math.pi * k / seg)) * r)
+                    for k in range(seg)]
+
+        p0, a0 = point(0.0)
+        if cap_start:  # a rounded end, made of rings that close in
+            r0 = radius(0.0)
+            for i in range(5, 0, -1):
+                ang = math.pi / 2 * i / 6
+                rings.append((0.0, ring(0.0, p0 - a0 * r0 * math.sin(ang), a0, r0 * math.cos(ang))))
+        for s in ss:
+            c, a = point(s)
+            rings.append((s, ring(s, c, a, radius(s))))
+        p1, a1 = point(total)
+        if cap_end:
+            r1 = radius(total)
+            for i in range(1, 6):
+                ang = math.pi / 2 * i / 6
+                rings.append((total, ring(total, p1 + a1 * r1 * math.sin(ang), a1, r1 * math.cos(ang))))
+        for (s0, r0), (s1, r1) in zip(rings, rings[1:], strict=False):
+            mi = self._slot(mat_at((s0 + s1) / 2))
+            for k in range(seg):
+                f = self.bm.faces.new((r0[k], r0[(k + 1) % seg], r1[(k + 1) % seg], r1[k]))
+                f.material_index, f.smooth = mi, True
+        for end, outward in ((rings[0], -a0), (rings[-1], a1)):
+            s, ring_v = end
+            centre = sum((v.co for v in ring_v), Vector()) / len(ring_v) + outward * 0.002
+            pole = self.bm.verts.new(centre)
+            mi = self._slot(mat_at(s))
+            for k in range(seg):
+                f = self.bm.faces.new((ring_v[k], pole, ring_v[(k + 1) % seg]) if outward is a1 else (ring_v[(k + 1) % seg], pole, ring_v[k]))
+                f.material_index, f.smooth = mi, True
+            rings.append((s, [pole]))
+        for s, ring_v in rings:
+            for bone, w in weights(s).items():
+                gi = self._group(bone)
+                for v in ring_v:
+                    v[self.deform][gi] = w
+        made = [v for v in self.bm.verts if v not in before]
+        bmesh.ops.recalc_face_normals(self.bm, faces=list({f for v in made for f in v.link_faces}))  # the end caps face out
+        return made
+
+    def blend_weights(self, verts: list, bone_a: str, bone_b: str, z0: float, z1: float) -> None:
+        """Re-weight a rigid part between two bones by height: below *z0* all *bone_a*, above *z1* all *bone_b* (a waist)."""
+        ga, gb = self._group(bone_a), self._group(bone_b)
+        for v in verts:
+            t = min(1.0, max(0.0, (v.co.z - z0) / max(1e-6, z1 - z0)))
+            t = t * t * (3 - 2 * t)
+            layer = v[self.deform]
+            for key in list(layer.keys()):
+                del layer[key]
+            layer[ga] = 1.0 - t
+            layer[gb] = t
+
     def torus(self, major: float, minor: float, m: Matrix, mat, bone: str | None = None, seg: int = 32,
               ring: int = 12) -> list:
         before = set(self.bm.verts)

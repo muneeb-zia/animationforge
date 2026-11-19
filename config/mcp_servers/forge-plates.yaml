@@ -1,0 +1,69 @@
+# forge-plates — painted plates become filmed shots: depth maps, camera moves on depth, weather and light. Painting itself is forge-comfy.
+name: forge-plates
+version: 0.1.0
+transport: stdio
+command: ["${PYTHON}", "-m", "forge_servers.plates"]
+
+license:
+  class: permissive
+  spdx: MIT
+  engine: "OpenCV (Apache-2.0) in process; Depth Anything V2 Small in its own process; FFmpeg GPL-3.0 as a child process"
+  weights_class: permissive
+  weights_spdx: Apache-2.0
+
+cost_tier: free_local
+min_tier: T0              # a CPU fills the depth maps too, only more slowly
+max_concurrency: 1
+scores: {quality: 0.85, speed: 0.7, reliability: 0.9, consistency: 1.0}
+
+capabilities:
+  plate.depth:
+    tool: depth_maps
+    timeout_s: 1800
+    progress: true
+    path_args: ["images.*"]
+  plate.render:
+    tool: render_plate
+    timeout_s: 1200
+    progress: true
+    path_args: [image, out_path]
+    output_args: [out_path]
+  plate.finish_clip:
+    tool: finish_clip
+    timeout_s: 1200
+    progress: true
+    path_args: [clip, image, out_path]
+    output_args: [out_path]
+  plate.weather:
+    tool: lay_weather
+    timeout_s: 1200
+    progress: true
+    path_args: [clip, out_path]
+    output_args: [out_path]
+  plate.still:
+    tool: plate_still
+    timeout_s: 120
+    path_args: [image, out_path]
+    output_args: [out_path]
+  plate.check:
+    tool: check_plates
+    timeout_s: 120
+    path_args: ["images.*"]
+  plate.check_take:
+    tool: check_take
+    timeout_s: 300
+    path_args: [clip, image]
+  plate.look_for_people:
+    tool: look_for_people
+    timeout_s: 900
+    path_args: [clip]
+  plate.sheet:
+    tool: plate_sheet
+    timeout_s: 120
+    path_args: ["images.*", out_path]
+    output_args: [out_path]
+
+healthcheck: {tool: health, interval_s: 30}
+sandbox:
+  allowed_paths: ["${DATA_DIR}/projects"]
+  network: false

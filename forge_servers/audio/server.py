@@ -260,12 +260,79 @@ async def compose_music(out_path: str, duration: float, mood: str = "upbeat", te
     return envelope({"path": str(out)}, VERSION, {"duration": duration}, path=str(out), duration=duration)
 
 
+def _asset_paths() -> tuple[Path, Path]:
+    from core.config import get_settings
+
+    return Path(get_settings().config_dir) / "assets.yaml", Path(os.environ.get("ASSET_LIBRARY") or get_settings().asset_library)
+
+
+@app.tool()
+@guard
+async def align_words(wav_path: str, text: str) -> dict[str, Any]:
+    """When each word of ``text`` is said in a voice clip, heard by whisper; the spelling stays the script's. ``heard`` is the share of words actually recognised."""
+    from services.audio import align
+
+    wav = safe_path(wav_path, must_exist=True, argument="wav_path")
+    if not align.available():
+        raise unavailable("whisper.cpp is not installed under models/whisper")
+    if not text.strip():
+        raise invalid("text must not be empty")
+
+    def run() -> tuple[list[dict[str, Any]], float, float]:
+        total = align.seconds_of(wav)
+        words, heard = align.fit_words(text, align.transcribe(wav, ffmpeg_exe()), total)
+        return words, heard, total
+
+    words, heard, total = await anyio.to_thread.run_sync(run)
+    return envelope({}, VERSION, {"heard": heard}, words=words, heard=heard, seconds=round(total, 3))
+
+
+@app.tool()
+@guard
+async def pick_music(mood: str, seconds: float, avoid: list[str] | None = None) -> dict[str, Any]:
+    """Choose the one piece of music for a documentary Short: its file, where in it to start, and the credit line its licence requires."""
+    from services.audio import score
+    from services.audio.shorts_audio import decode
+
+    config, library = _asset_paths()
+    tracks = await anyio.to_thread.run_sync(lambda: score.catalogue(config, library))
+    chosen = score.choose(tracks, mood, avoid or [])
+    if chosen is None:
+        moods = sorted({t for tr in tracks for t in tr["tags"]} - {"documentary"})
+        raise invalid(f"no music tagged '{mood}'; available moods: {', '.join(moods)}")
+
+    def start_of() -> tuple[float, float]:
+        x = decode(library / chosen["file"], ffmpeg_exe()).mean(axis=1)
+        return score.steady_start(x, 44100, seconds), len(x) / 44100  # a bed under a narrator: no sudden swell
+
+    start, length = await anyio.to_thread.run_sync(start_of)
+    if length < seconds:
+        raise invalid(f"{chosen['id']} runs {length:.0f} s, shorter than the film's {seconds:.0f} s")
+    return envelope({}, VERSION, {"seconds": round(length, 1)}, **chosen, start=round(start, 2))
+
+
+@app.tool()
+@guard
+async def voice_over_music(mix: str, lines: list[list[float]]) -> dict[str, Any]:
+    """How far the music sits under the voice in a finished mix. ``lines`` is ``[[start, end], ...]`` of the speech."""
+    from services.audio import score
+    from services.audio.shorts_audio import decode
+
+    path = safe_path(mix, must_exist=True, argument="mix")
+    if not lines:
+        raise invalid("lines must not be empty")
+    spans = [(float(a), float(b)) for a, b in lines]
+    result = await anyio.to_thread.run_sync(lambda: score.under_voice_db(decode(path, ffmpeg_exe()).mean(axis=1), 44100, spans))
+    return envelope({}, VERSION, result, **result)
+
+
 @app.tool()
 @guard
 async def mix_shorts(ctx: Context, out_path: str, duration: float, voice_clips: list[dict[str, Any]] | None = None,
                      music_mood: str = "playful", cues: list[dict[str, Any]] | None = None, seed: int = 0,
                      target: str | float = "web", ambience: list[dict[str, Any]] | None = None,
-                     music_plan: list[dict[str, Any]] | None = None, song: dict[str, Any] | None = None) -> dict[str, Any]:
+                     music_plan: list[dict[str, Any]] | None = None, song: dict[str, Any] | None = None,
+                     style: str = "kids") -> dict[str, Any]:
     """A kids' Short soundtrack in STEREO: a real music bed from the free library chosen by mood (looped to length,
     ducked under speech), sound effects on cue (``[{"tag", "start", "gain"}]``: pop, whoosh, boing, ding, cheer,
     footsteps, jingle, sparkle, slide_up/down, drumroll, splash, splat, crash, balloon_pop, sad_trombone, harp_up ...),
@@ -274,12 +341,16 @@ async def mix_shorts(ctx: Context, out_path: str, duration: float, voice_clips: 
     ``ambience`` (``[{"t0", "t1", "place", "night", "extra"}]``) lays each place's background sound under its shots.
     ``music_plan`` (``[{"t0", "t1", "mood", "level"}]``) changes the music with the story; a voice clip's ``room`` gives
     it that room's acoustic. ``song`` lays parts of a sung recording (``file`` under the asset library) into the music where
-    nobody speaks, see services.audio.song. Returns the asset ids used (their licences and credits go into the film's LICENSES.json)."""
+    nobody speaks, see services.audio.song. ``style``: ``kids`` (lively, music springs back between lines) or
+    ``documentary`` (a steady bed a few dB under the narrator, breaths bridged, no saturation). Returns the asset ids used
+    (their licences and credits go into the film's LICENSES.json)."""
     from services.audio import ambience as amb
     from services.audio import shorts_audio as sa
 
     if not 0.5 <= duration <= 600:
         raise invalid("duration must be between 0.5 and 600 seconds")
+    if style not in ("kids", "documentary"):
+        raise invalid("style must be 'kids' or 'documentary'")
     lufs = loudness.resolve_target(target)
     out = safe_path(out_path, argument="out_path")
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -333,7 +404,7 @@ async def mix_shorts(ctx: Context, out_path: str, duration: float, voice_clips: 
             used.add(src or f"synth:{tag}")
         if song_file is not None and bed is not None:
             bed, place_bed, effects = sung.splice(bed, place_bed, effects, sa.decode(song_file, ff), song or {})
-        mixed = sa.mix_stereo(duration, voice=voice, music=bed, effects=effects, ambience=place_bed)
+        mixed = sa.mix_stereo(duration, voice=voice, music=bed, effects=effects, ambience=place_bed, style=style)
         pre = out.with_name(out.stem + ".premix.wav")
         try:
             sa.write_stereo(pre, mixed)

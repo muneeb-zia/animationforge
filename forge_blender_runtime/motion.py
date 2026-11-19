@@ -76,6 +76,7 @@ class Pose:
     squash: tuple[float, float, float] = (1.0, 1.0, 1.0)  # whole-body squash and stretch (``acting``)
     pitch: float = 0.0  # whole-body somersault / topple in degrees, + = forwards (``acting``)
     hands: tuple[str, str] = ("relax", "relax")  # which hand shape (L, R) the toy shows (``touch``)
+    gait: float = 0.0  # how much a walk or run cycle drives the legs (0..1): those frames are settled onto the floor
 
 
 # ── easing helpers ──────────────────────────────────────
@@ -129,7 +130,7 @@ def facing_yaw(mark: tuple[float, float, float], other: tuple[float, float, floa
 
 
 def walk_window(actor: Actor) -> tuple[float, float]:
-    walk = min(ENTRY_DISTANCE / WALK_SPEED, max(1.0, actor.duration * 0.55))
+    walk = min(ENTRY_DISTANCE / WALK_SPEED, max(1.0, actor.duration * 0.65))
     return 0.0, walk
 
 
@@ -139,26 +140,13 @@ def entry_side(actor: Actor) -> float:
 
 
 def _gait(j: dict[str, Euler], phase: float, amount: float, kind: str) -> tuple[float, float]:
-    """Leg/arm swing for gait *phase* (radians). Returns (hips drop, sway) in metres."""
-    knee = {"robot": 26.0, "creature": 48.0}.get(kind, 40.0)
-    swing = 27.0
-    s, c = math.sin(phase), math.cos(phase)
-    th_l, th_r = -swing * s, swing * s           # negative X = leg forward
-    _add(j, "thigh.L", th_l, w=amount)
-    _add(j, "thigh.R", th_r, w=amount)
-    _add(j, "shin.L", knee * max(0.0, c) ** 1.5, w=amount)   # knee bends during its swing phase
-    _add(j, "shin.R", knee * max(0.0, -c) ** 1.5, w=amount)
-    _add(j, "foot.L", -10 * max(0.0, -c), w=amount)
-    _add(j, "foot.R", -10 * max(0.0, c), w=amount)
-    _add(j, "upper_arm.L", 21 * s, w=amount)     # arms counter-swing the legs
-    _add(j, "upper_arm.R", -21 * s, w=amount)
-    _add(j, "forearm.L", -14, w=amount)
-    _add(j, "forearm.R", -14, w=amount)
-    _add(j, "spine", 3, 0, 5 * s, w=amount)      # slight forward lean, counter-twist
-    _add(j, "hips", 0, 0, -4 * s, w=amount)
-    drop = LEG_LENGTH * (1 - math.cos(math.radians(swing * abs(s)))) * amount
-    bounce = {"creature": 0.035, "robot": 0.008}.get(kind, 0.018) * abs(c) * amount
-    return drop - bounce, 0.0
+    """The keyed walk cycle (``gaits``) at gait *phase* (radians). Returns (hips drop, sway) in metres; the floor settle in
+    ``footlock`` then puts the planted foot on the floor, so the body rises and falls with the legs as a real one does."""
+    from forge_blender_runtime import gaits
+
+    offsets, (sway, _, bob) = gaits.cycle(phase / (2 * math.pi))
+    gaits.blend_into(j, offsets, amount)
+    return -bob * amount, sway * amount
 
 
 def _arm_raise(j: dict[str, Euler], side: str, abduct: float, forward: float, w: float) -> None:
@@ -468,6 +456,7 @@ def _procedural_pose(actor: Actor, t: float) -> Pose:
     lift = 0.0
     idle_amount = 1.0
     busy_arms = 0.0
+    gait_w = gait_sway = 0.0
 
     if actor.action == "walk_in" or actor.start is not None:
         w0, w1 = walk_window(actor)
@@ -475,15 +464,18 @@ def _procedural_pose(actor: Actor, t: float) -> Pose:
         start_x, start_y = (actor.start[0], actor.start[1]) if actor.start else (x + side * ENTRY_DISTANCE, y)
         if t < w1:
             u = clamp(t / w1)
-            # constant cruise with a short ease-out into the mark: (u * (2 - u)) is "ease-out quad"
-            eased = 0.35 * u + 0.65 * (u * (2 - u))
+            # a steady cruise, slowing only over the last quarter: a walker enters already walking and never at a run
+            cruise = 0.75
+            norm = 1.0 - (1.0 - cruise) / 2.0
+            eased = (u if u <= cruise else cruise + (u - cruise) - (u - cruise) ** 2 / (2 * (1.0 - cruise))) / norm
             cur_x = start_x + (x - start_x) * eased
             cur_y = start_y + (y - start_y) * eased
             travelled = math.hypot(cur_x - start_x, cur_y - start_y)
             phase = travelled / STRIDE * 6.283
             amount = 1.0 - smoothstep((u - 0.86) / 0.14)  # legs settle as the walker arrives
-            gd, _ = _gait(j, phase, amount, actor.kind)
+            gd, gait_sway = _gait(j, phase, amount, actor.kind)
             drop += gd
+            gait_w = amount
             # mostly profile, opened up so we still see the face; a cross heads along its own line
             travel_yaw = yaw_towards((start_x, start_y, 0.0), (x, y, 0.0)) if actor.start else -side * 68.0
             turn = smoothstep((u - 0.8) / 0.2)
@@ -520,7 +512,7 @@ def _procedural_pose(actor: Actor, t: float) -> Pose:
     _add(j, "head", *head)
     _add(j, "eye.L", *eyes)
     _add(j, "eye.R", *eyes)
-    return Pose(location=loc, yaw=yaw, joints=j, hips_offset=(sway, 0.0, -drop))
+    return Pose(location=loc, yaw=yaw, joints=j, hips_offset=(sway + gait_sway, 0.0, -drop), gait=gait_w)
 
 
 # ── blinks ──────────────────────────────────────────────

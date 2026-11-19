@@ -42,6 +42,21 @@ capabilities:
     progress: true
     path_args: ["shots.*", audio_path, out_path]
     output_args: [out_path]
+  video.grade:
+    tool: grade
+    timeout_s: 3600
+    path_args: [video, out_path]
+    output_args: [out_path]
+  video.fit_for_upload:
+    tool: fit_for_upload
+    timeout_s: 3600
+    path_args: [video, out_path]
+    output_args: [out_path]
+  video.contact_sheet:
+    tool: contact_sheet
+    timeout_s: 300
+    path_args: [video, out_path]
+    output_args: [out_path]
   qc.check:
     tool: qc
     timeout_s: 600

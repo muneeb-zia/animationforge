@@ -5,10 +5,12 @@ from pathlib import Path
 
 import numpy as np
 
-from scripts.make_faceless import Clock, cards_of, display_words, look_of, plan_shots, timed, upload_text
+from scripts.make_faceless import Clock, cards_of, display_words, plan_shots, timed, upload_text
 from services.audio import shorts_audio as sa
 from services.audio.doc_sfx import TAGS
+from services.render.grade import look_filter
 from services.render.kinetic_captions import phrases
+from services.story import doc_short
 
 CONFIG = Path(__file__).resolve().parents[2] / "config" / "faceless" / "tunguska.json"
 
@@ -84,9 +86,9 @@ def test_a_number_runs_up_to_its_total_and_then_holds():
 
 
 def test_each_film_can_have_its_own_finish():
-    plain = look_of({}, 1080, 1920)
+    plain = look_filter({}, 1080, 1920)
     assert "split" not in plain and "vignette" not in plain and "colorbalance" not in plain and plain.startswith("scale=1080:1920")
-    graded = look_of({"look": {"glow": 0.4, "vignette": 0.5, "lights": [0.05, 0.0, -0.04]}}, 1080, 1920)
+    graded = look_filter({"glow": 0.4, "vignette": 0.5, "lights": [0.05, 0.0, -0.04]}, 1080, 1920)
     assert "blend=all_mode=screen" in graded and "vignette" in graded and "rh=0.05" in graded
 
 
@@ -100,7 +102,7 @@ def test_every_anchor_in_every_film_exists_and_shots_run_forward():
     configs = sorted(CONFIG.parent.glob("*.json"))
     assert len(configs) >= 5
     for path in configs:
-        cfg = json.loads(path.read_text(encoding="utf-8"))
+        cfg = doc_short.expand(json.loads(path.read_text(encoding="utf-8")))
         lines = [line(ln["text"], seconds=len(ln["text"].split()) * 0.4, **{k: v for k, v in ln.items() if k != "text"}) for ln in cfg["lines"]]
         clock = Clock(lines)
         shots = plan_shots(cfg, clock)
@@ -141,3 +143,81 @@ def test_a_running_year_holds_steady_for_its_whole_moment():
     assert at(1.0).getbbox() is not None
     assert ImageChops.difference(at(1.0).convert("RGB"), at(1.19).convert("RGB")).getbbox() is None
     assert at(1.2).convert("L").getextrema() == (0, 0)
+
+
+def _narration(phrases: list[tuple[float, float]], seconds: float = 8.0) -> np.ndarray:
+    v = np.zeros(int(seconds * sa.SR), dtype=np.float32)
+    for a, b in phrases:
+        t = np.arange(int((b - a) * sa.SR)) / sa.SR
+        v[int(a * sa.SR):int(a * sa.SR) + len(t)] = 0.3 * np.sin(2 * np.pi * 180 * t)
+    return v
+
+
+def test_a_documentary_bed_stays_down_through_a_breath_and_comes_up_only_in_a_real_pause():
+    """The music surged between phrases: 13 dB of dip, sprung back in every breath."""
+    v = _narration([(0.5, 2.0), (2.4, 4.0), (6.5, 7.5)])  # a 0.4 s breath, then a 2.5 s pause
+    env = sa.documentary_duck(v, len(v))
+    at = lambda t: float(env[int(t * sa.SR)])  # noqa: E731
+    down = 10 ** (-sa.DOC_DUCK_DB / 20)
+    assert at(1.8) < down * 1.1 and at(2.2) < down * 1.15      # still down in the breath
+    assert at(6.2) > 0.85                                       # up again in the long pause
+    assert float(np.abs(np.diff(env)).max()) * sa.SR < 3.0      # it moves slowly: no pumping
+
+
+def test_a_documentary_mix_is_clean_while_a_kids_mix_keeps_its_soft_clipper():
+    v = _narration([(0.0, 1.0)], 1.0) * 4.0  # far too loud on purpose
+    music = np.zeros((len(v), 2), dtype=np.float32)
+    doc = sa.mix_stereo(1.0, voice=[(v, 0.0)], music=music, effects=[], style="documentary")
+    kids = sa.mix_stereo(1.0, voice=[(v, 0.0)], music=music, effects=[])
+    ratio = doc[:, 0] / np.maximum(np.abs(v * sa.VOICE_LIFT), 1e-6) * np.sign(v)
+    assert np.abs(doc).max() <= 0.97 + 1e-6 and np.std(ratio[np.abs(v) > 0.5]) < 1e-3  # one gain for the whole mix
+    assert np.abs(kids).max() < 0.97 and not np.allclose(kids[:, 0] / np.abs(kids[:, 0]).max(), doc[:, 0] / np.abs(doc[:, 0]).max(), atol=1e-3)
+
+
+def test_the_critic_is_read_by_its_first_word_only():
+    from services.review import critic
+
+    assert critic.says_yes("Yes.") and critic.says_yes("yes, a man at the left edge")
+    assert not critic.says_yes("No") and not critic.says_yes("no, nobody") and not critic.says_yes("")
+    assert not critic.says_yes("There is no person, yes the sea is empty")  # a sentence that is not an answer is not a yes
+
+
+def test_frames_are_taken_where_they_are_asked_for(tmp_path):
+    import cv2
+
+    from services.render import plates
+
+    clip = tmp_path / "ramp.mp4"
+    w = cv2.VideoWriter(str(clip), cv2.VideoWriter_fourcc(*"mp4v"), 12, (64, 64))
+    for i in range(24):
+        w.write(np.full((64, 64, 3), i * 10, np.uint8))
+    w.release()
+    first, last = plates.frames_at(clip, [0.0, 1.0], tmp_path)
+    assert float(cv2.imread(str(first)).mean()) < 20 < 200 < float(cv2.imread(str(last)).mean())
+
+
+def test_the_music_starts_where_it_stays_steady_not_before_a_burst_of_strings():
+    """Long Note Four: a low drone, then at 10 s high strings 25 dB louder; both Shorts began at 0 s, into it."""
+    from services.audio import score
+
+    sr = 8000
+    t = np.arange(60 * sr) / sr
+    x = 0.05 * np.sin(2 * np.pi * 110 * t).astype(np.float32)
+    burst = (t >= 10) & (t < 16)
+    x[burst] += 0.9 * np.sin(2 * np.pi * 2600 * t[burst])                # a high violin, very loud
+    start = score.steady_start(x.astype(np.float32), sr, 30.0)
+    assert start >= 16.0 or start + 31.0 <= 10.0                          # the film's whole window misses the burst
+    assert score.strong_start(x.astype(np.float32), sr, 30.0) < 10.0      # the old rule walked straight into it
+
+
+def test_a_documentary_bed_holds_a_swell_down_and_darkens_its_highs():
+    n = 12 * sa.SR
+    t = np.arange(n) / sa.SR
+    low = 0.05 * np.sin(2 * np.pi * 150 * t)
+    loud = np.where((t > 6) & (t < 9), 0.6, 0.0) * np.sin(2 * np.pi * 3500 * t)
+    bed = np.stack([low + loud, low + loud], axis=1).astype(np.float32)
+    out = sa.documentary_bed(bed)
+    rms = lambda a, b, x: float(np.sqrt(np.mean(x[int(a * sa.SR):int(b * sa.SR), 0] ** 2)))  # noqa: E731
+    before = 20 * np.log10(rms(7.5, 8.5, bed) / rms(2, 4, bed))
+    after = 20 * np.log10(rms(7.5, 8.5, out) / rms(2, 4, out))
+    assert before > 15 and after < sa.BED_SWELL_DB + 1.5                   # a 20 dB surge comes out a murmur

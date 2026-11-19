@@ -159,6 +159,151 @@ models:
     optional: true
     license: {class: permissive, spdx: MIT, engine: "ComfyUI loads the weights (external process)", weights_class: open-rail, weights_spdx: CreativeML-OpenRAIL-M}
 
+  # ── Painted plates for documentary Shorts (forge-comfy plate_* workflows, forge-plates) ──
+  # Comfy-Org's native single files: they load in ComfyUI's own nodes, so no custom node is ever installed.
+  - id: zimage-turbo-unet
+    title: Z-Image Turbo (int8 convrot)
+    purpose: forge-comfy plate_z_image workflow, 832x1472 film stills on a 4 GB card (about 90 s each)
+    url: https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/diffusion_models/z_image_turbo_int8_convrot.safetensors
+    sha256: be517ebd47c912a5626a588e1aeea43e6be4a43c0cdcd2b48a2a780d9f358635
+    sha256_source: release-digest
+    size_bytes: 6201001296
+    dest: comfy-models/unet/z_image_turbo_int8_convrot.safetensors
+    min_tier: T1
+    optional: true
+    license: {class: permissive, spdx: MIT, engine: "ComfyUI loads the weights (external process)", weights_class: permissive, weights_spdx: Apache-2.0}
+
+  - id: zimage-qwen-encoder
+    title: Qwen 3 4B text encoder (fp4 mixed)
+    purpose: Z-Image Turbo text encoder
+    url: https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/text_encoders/qwen_3_4b_fp4_mixed.safetensors
+    sha256: 7ca32dcf07dfe7692945d80fff86e3a74cb83c6206b9b223ac6836b939bb85d6
+    sha256_source: release-digest
+    size_bytes: 3479416193
+    dest: comfy-models/clip/qwen_3_4b_fp4_mixed.safetensors
+    min_tier: T1
+    optional: true
+    license: {class: permissive, spdx: MIT, engine: "ComfyUI loads the weights (external process)", weights_class: permissive, weights_spdx: Apache-2.0}
+
+  - id: zimage-vae
+    title: Z-Image VAE
+    purpose: Z-Image Turbo decoder
+    url: https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/vae/ae.safetensors
+    sha256: afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38
+    sha256_source: release-digest
+    size_bytes: 335304388
+    dest: comfy-models/vae/ae.safetensors
+    min_tier: T1
+    optional: true
+    license: {class: permissive, spdx: MIT, engine: "ComfyUI loads the weights (external process)", weights_class: permissive, weights_spdx: Apache-2.0}
+
+  - id: flux2-klein-4b-unet
+    title: FLUX.2 [klein] 4B distilled (fp8)
+    purpose: forge-comfy plate_flux2_klein workflow, 4-step film stills (R&D against Z-Image Turbo, 2026-11-15)
+    url: https://huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8/resolve/main/flux-2-klein-4b-fp8.safetensors
+    sha256: 97ed34fe0567e436200f2faee3939b88f2b5d99f8af2a4dc16532c4245c0ccb6
+    sha256_source: release-digest
+    size_bytes: 4070624520
+    dest: comfy-models/unet/flux-2-klein-4b-fp8.safetensors
+    min_tier: T1
+    optional: true
+    license: {class: permissive, spdx: MIT, engine: "ComfyUI loads the weights (external process)", weights_class: permissive, weights_spdx: Apache-2.0}
+
+  - id: flux2-vae
+    title: FLUX.2 VAE
+    purpose: FLUX.2 [klein] decoder. Comfy-Org's copy; the weights are Black Forest Labs' FLUX.2-VAE (Apache 2.0), checked identical tensor by tensor
+    url: https://huggingface.co/Comfy-Org/flux2-dev/resolve/main/split_files/vae/flux2-vae.safetensors
+    sha256: d64f3a68e1cc4f9f4e29b6e0da38a0204fe9a49f2d4053f0ec1fa1ca02f9c4b5
+    sha256_source: release-digest
+    size_bytes: 336213556
+    dest: comfy-models/vae/flux2-vae.safetensors
+    min_tier: T1
+    optional: true
+    license: {class: permissive, spdx: MIT, engine: "ComfyUI loads the weights (external process)", weights_class: permissive, weights_spdx: Apache-2.0}
+
+  - id: realesrgan-x4plus
+    title: Real-ESRGAN x4plus
+    purpose: forge-comfy plate_upscale workflow, sharper plates for 1080p
+    url: https://huggingface.co/Comfy-Org/Real-ESRGAN_repackaged/resolve/main/RealESRGAN_x4plus.safetensors
+    sha256: 37f9a931c215f040aa6d50f711f2cb115f713c46df1d0d6469a8bd7bfe9a60bb
+    sha256_source: release-digest
+    size_bytes: 66857836
+    dest: comfy-models/upscale_models/RealESRGAN_x4plus.safetensors
+    min_tier: T1
+    optional: true
+    license: {class: permissive, spdx: MIT, engine: "ComfyUI loads the weights (external process)", weights_class: permissive, weights_spdx: BSD-3-Clause}
+
+  # Real motion from a plate. Runs on a 4 GB card through ComfyUI's native offloading (measured: 49 frames at 544x960 in about 6.5 minutes), needs about 15 GB of system RAM.
+  - id: wan22-ti2v-5b
+    title: Wan 2.2 TI2V 5B
+    purpose: forge-comfy plate_wan_i2v workflow, real motion from one painted plate
+    url: https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors
+    sha256: 456f901338bd9eadbded3828b819109a9b68e8a525ca5cf8d0049a69fcfeca1e
+    sha256_source: release-digest
+    size_bytes: 9999658848
+    dest: comfy-models/unet/wan2.2_ti2v_5B_fp16.safetensors
+    min_tier: T1
+    optional: true
+    license: {class: permissive, spdx: MIT, engine: "ComfyUI loads the weights (external process)", weights_class: permissive, weights_spdx: Apache-2.0}
+
+  - id: wan-umt5-encoder
+    title: UMT5-XXL text encoder (fp8)
+    purpose: Wan 2.2 text encoder
+    url: https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors
+    sha256: c3355d30191f1f066b26d93fba017ae9809dce6c627dda5f6a66eaa651204f68
+    sha256_source: release-digest
+    size_bytes: 6735906897
+    dest: comfy-models/clip/umt5_xxl_fp8_e4m3fn_scaled.safetensors
+    min_tier: T1
+    optional: true
+    license: {class: permissive, spdx: MIT, engine: "ComfyUI loads the weights (external process)", weights_class: permissive, weights_spdx: Apache-2.0}
+
+  - id: wan22-vae
+    title: Wan 2.2 VAE
+    purpose: Wan 2.2 TI2V 5B decoder
+    url: https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/vae/wan2.2_vae.safetensors
+    sha256: e40321bd36b9709991dae2530eb4ac303dd168276980d3e9bc4b6e2b75fed156
+    sha256_source: release-digest
+    size_bytes: 1409400960
+    dest: comfy-models/vae/wan2.2_vae.safetensors
+    min_tier: T1
+    optional: true
+    license: {class: permissive, spdx: MIT, engine: "ComfyUI loads the weights (external process)", weights_class: permissive, weights_spdx: Apache-2.0}
+
+  # Only the Small size is Apache-2.0: Depth Anything V2 Base, Large and Giant are CC-BY-NC and must not be added here.
+  - id: depth-anything-v2-small
+    title: Depth Anything V2 Small
+    purpose: forge-plates depth maps, which give a painted plate its camera moves
+    url: https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf/resolve/main/model.safetensors
+    sha256: 3152477ce0d8d6978d76b995120de97cb5b928701fd0f817769f59e249a16b70
+    sha256_source: release-digest
+    size_bytes: 99173660
+    dest: depth/depth-anything-v2-small/model.safetensors
+    optional: true
+    license: {class: permissive, spdx: Apache-2.0, engine: "Transformers (Apache-2.0) in tools/music/.venv, run as a separate process"}
+
+  - id: depth-anything-v2-small-config
+    title: Depth Anything V2 Small (config)
+    purpose: model description for the depth weights
+    url: https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf/resolve/main/config.json
+    sha256: c56698d3643dde1f83ea2212759e6b31a22b8f827246a36dd007ee8a22b3ff75
+    sha256_source: release-digest
+    size_bytes: 950
+    dest: depth/depth-anything-v2-small/config.json
+    optional: true
+    license: {class: permissive, spdx: Apache-2.0, engine: "Transformers (Apache-2.0)"}
+
+  - id: depth-anything-v2-small-processor
+    title: Depth Anything V2 Small (image processor)
+    purpose: image settings for the depth weights
+    url: https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf/resolve/main/preprocessor_config.json
+    sha256: d41175c0d889477ca8fc67191e540faef14baf6275157b3fdecf78469e6bbf84
+    sha256_source: release-digest
+    size_bytes: 775
+    dest: depth/depth-anything-v2-small/preprocessor_config.json
+    optional: true
+    license: {class: permissive, spdx: Apache-2.0, engine: "Transformers (Apache-2.0)"}
+
   # FLUX.1-dev is catalogued ONLY so the licence gate has a real non-commercial model to refuse: its weights licence
   # (flux-1-dev-non-commercial-license) forbids commercial use, so fetch_models.py and forge-comfy both refuse it while
   # COMMERCIAL_MODE=true. The repository is gated (account + terms); it is never downloaded by the script, and the

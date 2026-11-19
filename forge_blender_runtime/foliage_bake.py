@@ -50,7 +50,7 @@ def main() -> None:
     scene.view_settings.view_transform = "Standard"
     scene.eevee.taa_render_samples = 32
     dist = span * 3
-    for v in (0,):  # these scans lay out their variations in a row across this view
+    for _ in (0,):  # these scans lay out their variations in a row across this view
         a = 0.0
         cam.location = centre + Vector((math.sin(a) * dist, -math.cos(a) * dist, 0.0))
         cam.rotation_euler = (math.pi / 2, 0.0, a)
@@ -59,7 +59,8 @@ def main() -> None:
         bpy.ops.render.render(write_still=True)
         print(f"[bake] wrote {r.filepath}", flush=True)
     with open(f"{out}/{name}.json", "w", encoding="utf-8") as f:
-        f.write('{"tall": %.3f, "wide": %.3f, "span": %.3f, "base": %.4f}' % (tall, wide, span, (lo.z - (centre.z - span / 2)) / span))
+        base = (lo.z - (centre.z - span / 2)) / span
+        f.write(f'{{"tall": {tall:.3f}, "wide": {wide:.3f}, "span": {span:.3f}, "base": {base:.4f}}}')
 
 
 if __name__ == "__main__":

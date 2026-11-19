@@ -146,8 +146,10 @@ def test_a_held_object_stays_in_the_palm_and_a_dropped_one_falls_to_the_floor_an
     obj = {"name": "bowl", "holder": "chef", "hand": "R", "half_h": 0.06,
            "events": [{"t": 1.5, "do": "drop", "by": "chef", "hand": "R", "spill": True}]}
     track = business.object_frames(obj, poses, {"chef": SCALE}, fps=fps, frames=frames)
+    grip = business.grip_world(poses["chef"][12], "R", SCALE, 0.06)
+    assert math.dist(track[12][0], grip) < 1e-6                     # in the fist, against the palm
     palm = business.palm_world(poses["chef"][12], "R", SCALE)
-    assert math.dist(track[12][0], palm) < 0.08                     # in the hand
+    assert math.dist(track[12][0], palm) < 0.16                     # and inside the hand's reach, not hanging below it
     land = business.landing(obj, track, fps)
     assert land is not None and 1.5 < land[0] < 2.2                 # falls under gravity: ~0.4 s from chest height
     assert all(p[2] >= 0.06 - 1e-6 for p, _ in track)                # never below the floor

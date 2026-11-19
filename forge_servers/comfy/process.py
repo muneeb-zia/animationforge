@@ -27,6 +27,7 @@ from typing import Any
 from core.comfy import FIX, ComfyInstall, find_comfyui, write_extra_model_paths
 from core.config import get_settings
 from core.errors import ErrorCode
+from core.hardware import Tier, worker_tier
 from core.logging import get_logger
 from forge_servers.comfy.client import ComfyClient, ComfyError
 from forge_servers.common.errors import ForgeToolError, unavailable
@@ -103,7 +104,8 @@ class ComfyRuntime:
         port = free_port()
         self._url = f"http://127.0.0.1:{port}"
         self._log = scratch / "comfyui.log"
-        cmd = launch_args(install, port=port, scratch=scratch, extra_models=extra_models, extra=settings.comfy_extra_args)
+        extra = settings.comfy_extra_args or ("--lowvram" if worker_tier() <= Tier.T1 else "")  # a 4 GB card only holds the big models in pieces
+        cmd = launch_args(install, port=port, scratch=scratch, extra_models=extra_models, extra=extra)
         env = minimal_env({"PYTHONNOUSERSITE": "1", "PYTHONUTF8": "1", "PYTHONUNBUFFERED": "1",
                            "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "DO_NOT_TRACK": "1",
                            "HF_HOME": str(scratch / "hf")})

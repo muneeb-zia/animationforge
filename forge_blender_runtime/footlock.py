@@ -65,7 +65,24 @@ def clamp_to_floor(pose: Pose) -> Pose:
     return replace(pose, hips_offset=(hx, hy, hz - low))
 
 
-POLE_MIN = 0.03         # armature units: a knee closer than this to the hip-ankle line counts as straight
+def settle(pose: Pose, grounded: bool = False, max_drop: float | None = None) -> Pose:
+    """Put the lowest sole on the floor while a walk or run drives the legs, or whenever the body stands on the ground
+    (*grounded*: no hop, no rise, no lift): a body that only ever rises to clear the floor floats whenever its knees bend,
+    and a toy that floats reads as walking in the air."""
+    if (pose.gait <= 0 and not grounded) or pose.pitch:
+        return pose
+    low = k.Posed(pose.joints, pose.hips_offset).lowest_contact()
+    if low <= 0 or (max_drop is not None and low > max_drop):  # a clip's real leap stays in the air
+        return pose
+    hx, hy, hz = pose.hips_offset
+    weight = 1.0 if grounded else min(1.0, pose.gait * 1.5)
+    return replace(pose, hips_offset=(hx, hy, hz - low * weight))
+
+
+CLIP_SETTLE = 0.08  # armature units: a library clip's feet this close above the floor are retargeting error or a bent-knee
+                    # pose on top of it (a "brace" floated a grown-up 5 cm), not a leap
+
+POLE_MIN = 0.03       # armature units: a knee closer than this to the hip-ankle line counts as straight
 REACH_TOLERANCE = 0.01  # a standing leg is already straight: a few mm beyond full length is not "unreachable"
 
 
@@ -197,7 +214,11 @@ def stabilize(poses: Sequence[Pose], report: dict | None = None, *, fps: float =
 
 
 def track(actor: motion.Actor, *, fps: float, frames: int, report: dict | None = None) -> list[Pose]:
-    """The poses a shot renders, frame by frame: library motion is stabilised, procedural motion is not (the
-    Phase-2 animator keeps its own behaviour; the QC reports on it like on everything else)."""
+    """The poses a shot renders, frame by frame. Library motion is stabilised; so is any walk or run of the acting layer
+    (settled onto the floor, then foot-locked), which used to skate. Poses with no gait are left exactly as they were."""
     raw = [motion.pose_at(actor, i / fps) for i in range(frames)]
-    return stabilize(raw, report, fps=fps, scale=actor.scale) if actor.motion else raw
+    floor = float(actor.mark[2]) if len(actor.mark) > 2 else 0.0
+    if actor.motion:  # a clip made for longer legs floats a toy a little: close small gaps, keep real leaps
+        return stabilize([settle(p, grounded=p.location[2] - floor < 0.003, max_drop=CLIP_SETTLE) for p in raw], report, fps=fps,
+                         scale=actor.scale)
+    return stabilize([settle(p, grounded=p.location[2] - floor < 0.003) for p in raw], report, fps=fps, scale=actor.scale)

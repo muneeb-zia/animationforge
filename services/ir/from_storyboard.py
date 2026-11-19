@@ -200,7 +200,7 @@ def _block(sb_shot: Shot, xs: list[float], last: dict[str, tuple[float, float]],
             out[cid]["mark"] = (x * CROSS_TO, 0.1)
             if out[cid]["start"] is None:
                 out[cid]["start"] = (x * CROSS_FROM, 0.15)
-    for cid, b in out.items():
+    for _cid, b in out.items():
         s, m = b.get("start"), b["mark"]
         if s is not None and math.hypot(s[0] - m[0], s[1] - m[1]) < MIN_MOVE:
             b["start"] = None

@@ -23,7 +23,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from forge_blender_runtime import kinematics as k
-from forge_blender_runtime.motion import HOLD_RAMP, Pose, forward, smoothstep, window
+from forge_blender_runtime.motion import HOLD_RAMP, Pose, smoothstep, window
 
 Vec = tuple[float, float, float]
 G = 9.81
@@ -150,17 +150,30 @@ def _held_at(obj: Mapping[str, Any], holder: str, hand: str, f: int, fps: float,
     track = poses[holder]
     pose = track[min(f, len(track) - 1)]
     single = hand if hand in ("L", "R") else "R"
-    p = palm_world(pose, single, scales[holder])
+    p = grip_world(pose, single, scales[holder], float(obj.get("half_w", obj.get("half_h", 0.08))))
     if obj.get("two_hands"):  # between both palms while the arms carry it; in the clip's hand while a clip acts
         t = f / fps
         both = max((window(t, float(h[0]), float(h[1]), HOLD_RAMP) for h in holds.get(holder, ()) if h[3]),
                    default=0.0)
         if both > 0:
             p = _lerp(p, palm_world(pose, "B", scales[holder]), both)
-    # the object sits in the palm: its centre a little below and in front of it
-    fx, fy = forward(pose.yaw)
-    drop = 0.35 * float(obj.get("half_h", 0.08))
-    return (p[0] + fx * 0.03, p[1] + fy * 0.03, p[2] - drop), pose.yaw
+    return p, pose.yaw
+
+
+GRIP_REST: dict[str, Vec] = {"L": (0.272, -0.006, 0.50), "R": (-0.272, -0.006, 0.50)}  # the middle of the fist (``touch.GRIP``)
+PALM_DEPTH = 0.035  # armature units from the middle of the fist to the inside of the palm
+
+
+def grip_world(pose: Pose, hand: str, scale: float, half_w: float) -> Vec:
+    """Where a held object's centre is: in the fist, against the palm (towards the body's midline), so the fingers
+    close over it. It moves with the wrist, the squash and any tumble, as the contact layer's hands do."""
+    from forge_blender_runtime import touch
+
+    s = 1.0 if hand == "L" else -1.0
+    gx, gy, gz = GRIP_REST[hand]
+    inward = PALM_DEPTH + min(half_w, 0.09) / max(scale, 1e-6) * 0.75  # big things sit a little out of the fist
+    posed = k.Posed(pose.joints, pose.hips_offset)
+    return touch.to_world(pose, posed.point(f"hand.{hand}", (gx - s * inward, gy, gz)), scale)
 
 
 def object_frames(obj: Mapping[str, Any], poses: Mapping[str, Sequence[Pose]], scales: Mapping[str, float], *,

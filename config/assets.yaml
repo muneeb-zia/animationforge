@@ -505,6 +505,42 @@ assets:
     dest: audio/songs/lightless_dawn.mp3
     tags: [mysterious, dark, documentary]
     license: {class: permissive, spdx: CC-BY-4.0, engine: "Kevin MacLeod, 'Lightless Dawn' (incompetech.com) - CREDIT REQUIRED"}
+  - id: music-long-note-four
+    kind: music
+    source: url
+    url: https://incompetech.com/music/royalty-free/mp3-royaltyfree/Long%20Note%20Four.mp3
+    size_bytes: 24210492
+    sha256: 146fc76ddebf0edc4c0152932e857b2d4076de13c3f1cfc752640ad2a3b43470
+    dest: audio/songs/long_note_four.mp3
+    tags: [mysterious, tense, ambient, documentary]
+    license: {class: permissive, spdx: CC-BY-4.0, engine: "Kevin MacLeod, 'Long Note Four' (incompetech.com) - CREDIT REQUIRED"}
+  - id: music-sad-trio
+    kind: music
+    source: url
+    url: https://incompetech.com/music/royalty-free/mp3-royaltyfree/Sad%20Trio.mp3
+    size_bytes: 10198774
+    sha256: b1a8322fb3aff1d27b320b21bdbec7ede1d6b00bb0007ddff58133e6fd237391
+    dest: audio/songs/sad_trio.mp3
+    tags: [sad, tragic, documentary]
+    license: {class: permissive, spdx: CC-BY-4.0, engine: "Kevin MacLeod, 'Sad Trio' (incompetech.com) - CREDIT REQUIRED"}
+  - id: music-dreamer
+    kind: music
+    source: url
+    url: https://incompetech.com/music/royalty-free/mp3-royaltyfree/Dreamer.mp3
+    size_bytes: 6532428
+    sha256: 615e65c9ca131c11f8e12970644ed74ef822ec4f643b1d9d0085a223600bcdfb
+    dest: audio/songs/dreamer.mp3
+    tags: [wonder, calm, documentary]
+    license: {class: permissive, spdx: CC-BY-4.0, engine: "Kevin MacLeod, 'Dreamer' (incompetech.com) - CREDIT REQUIRED"}
+  - id: music-comfortable-mystery-4
+    kind: music
+    source: url
+    url: https://incompetech.com/music/royalty-free/mp3-royaltyfree/Comfortable%20Mystery%204.mp3
+    size_bytes: 3124913
+    sha256: 0347ae5c582209574a44dccc87f7c65824dccbc332b29c77f4629361bc5dc420
+    dest: audio/songs/comfortable_mystery_4.mp3
+    tags: [curious, documentary]
+    license: {class: permissive, spdx: CC-BY-4.0, engine: "Kevin MacLeod, 'Comfortable Mystery 4' (incompetech.com) - CREDIT REQUIRED"}
   - id: music-spensierata-polka
     kind: music
     source: url
@@ -593,3 +629,229 @@ assets:
     dest: quaternius/universal-animation-library-2/
     tags: [humanoid, clips]
     license: {class: permissive, spdx: CC0-1.0, engine: "Quaternius 'Universal Animation Library 2' Standard (quaternius.com)"}
+  # The 3D island (Flannan Isles Short): Poly Haven, CC0
+  - id: tex-cliff-side-diff
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cliff_side/cliff_side_diff_2k.jpg
+    size_bytes: 3387348
+    md5: 6d129836144e271b30071281241e237d
+    dest: textures/cliff_side/diff.jpg
+    tags: [texture, island]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'cliff_side' (Cliff Side, polyhaven.com)"}
+  - id: tex-cliff-side-nor-gl
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cliff_side/cliff_side_nor_gl_2k.jpg
+    size_bytes: 3585856
+    md5: 8209033c3ad15185977d91c92cf5866f
+    dest: textures/cliff_side/nor_gl.jpg
+    tags: [texture, island]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'cliff_side' (Cliff Side, polyhaven.com)"}
+  - id: tex-cliff-side-rough
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cliff_side/cliff_side_rough_2k.jpg
+    size_bytes: 1765122
+    md5: 44abb195b6c4c7b6da902e97e5bbbef2
+    dest: textures/cliff_side/rough.jpg
+    tags: [texture, island]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'cliff_side' (Cliff Side, polyhaven.com)"}
+  - id: tex-aerial-grass-rock-diff
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_grass_rock/aerial_grass_rock_diff_2k.jpg
+    size_bytes: 2624635
+    md5: 024018554c0002620127749d1f585f3d
+    dest: textures/aerial_grass_rock/diff.jpg
+    tags: [texture, island]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'aerial_grass_rock' (Aerial Grass Rock, polyhaven.com)"}
+  - id: tex-aerial-grass-rock-nor-gl
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_grass_rock/aerial_grass_rock_nor_gl_2k.jpg
+    size_bytes: 3799025
+    md5: 0c5423ce365169df7c242933b5137696
+    dest: textures/aerial_grass_rock/nor_gl.jpg
+    tags: [texture, island]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'aerial_grass_rock' (Aerial Grass Rock, polyhaven.com)"}
+  - id: tex-aerial-grass-rock-rough
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_grass_rock/aerial_grass_rock_rough_2k.jpg
+    size_bytes: 1495844
+    md5: 8d181000237d420a73f99dfc260dab17
+    dest: textures/aerial_grass_rock/rough.jpg
+    tags: [texture, island]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'aerial_grass_rock' (Aerial Grass Rock, polyhaven.com)"}
+  - id: tex-whitewashed-brick-diff
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/whitewashed_brick/whitewashed_brick_diff_1k.jpg
+    size_bytes: 844123
+    md5: b5062dc5aea97d298593a79ebe35a04c
+    dest: textures/whitewashed_brick/diff.jpg
+    tags: [texture, island]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'whitewashed_brick' (Whitewashed Brick, polyhaven.com)"}
+  - id: tex-whitewashed-brick-nor-gl
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/whitewashed_brick/whitewashed_brick_nor_gl_1k.jpg
+    size_bytes: 946861
+    md5: 7e06ec2eb0d4750e9660481c1881f17b
+    dest: textures/whitewashed_brick/nor_gl.jpg
+    tags: [texture, island]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'whitewashed_brick' (Whitewashed Brick, polyhaven.com)"}
+  - id: tex-whitewashed-brick-rough
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/whitewashed_brick/whitewashed_brick_rough_1k.jpg
+    size_bytes: 206042
+    md5: 4f38e35a783a2270de029743c66f0c2b
+    dest: textures/whitewashed_brick/rough.jpg
+    tags: [texture, island]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'whitewashed_brick' (Whitewashed Brick, polyhaven.com)"}
+  - id: tex-roof-slates-02-diff
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_slates_02/roof_slates_02_diff_1k.jpg
+    size_bytes: 515626
+    md5: d7683ac63f6d46159790186f2e19919f
+    dest: textures/roof_slates_02/diff.jpg
+    tags: [texture, island]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'roof_slates_02' (Roof Slates 02, polyhaven.com)"}
+  - id: tex-roof-slates-02-nor-gl
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_slates_02/roof_slates_02_nor_gl_1k.jpg
+    size_bytes: 763206
+    md5: e661093ac3305df7de9159ad07ef5f75
+    dest: textures/roof_slates_02/nor_gl.jpg
+    tags: [texture, island]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'roof_slates_02' (Roof Slates 02, polyhaven.com)"}
+  - id: tex-roof-slates-02-rough
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_slates_02/roof_slates_02_rough_1k.jpg
+    size_bytes: 307076
+    md5: 90922aa9a6fe1bd6b6fc59548e476705
+    dest: textures/roof_slates_02/rough.jpg
+    tags: [texture, island]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'roof_slates_02' (Roof Slates 02, polyhaven.com)"}
+  - id: tex-brushed-concrete-diff
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brushed_concrete/brushed_concrete_diff_1k.jpg
+    size_bytes: 847278
+    md5: 731d450cd11906e926adeb2d5caa29f9
+    dest: textures/brushed_concrete/diff.jpg
+    tags: [texture, island]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'brushed_concrete' (Brushed Concrete , polyhaven.com)"}
+  - id: tex-brushed-concrete-nor-gl
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brushed_concrete/brushed_concrete_nor_gl_1k.jpg
+    size_bytes: 849228
+    md5: fc8c03e505d0f2acb932dde6deae557a
+    dest: textures/brushed_concrete/nor_gl.jpg
+    tags: [texture, island]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'brushed_concrete' (Brushed Concrete , polyhaven.com)"}
+  - id: tex-brushed-concrete-rough
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brushed_concrete/brushed_concrete_rough_1k.jpg
+    size_bytes: 701983
+    md5: e72fc05f68ea0a997a215d9701b16b2e
+    dest: textures/brushed_concrete/rough.jpg
+    tags: [texture, island]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'brushed_concrete' (Brushed Concrete , polyhaven.com)"}
+  - id: tex-wood-floor-worn-diff
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_floor_worn/wood_floor_worn_diff_1k.jpg
+    size_bytes: 629271
+    md5: 160b2c683907f592dee214a23d8dfa1e
+    dest: textures/wood_floor_worn/diff.jpg
+    tags: [texture, island]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'wood_floor_worn' (Wood Floor Worn, polyhaven.com)"}
+  - id: tex-wood-floor-worn-nor-gl
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_floor_worn/wood_floor_worn_nor_gl_1k.jpg
+    size_bytes: 636603
+    md5: b273afec89ec38d3b8e9f9790635f3eb
+    dest: textures/wood_floor_worn/nor_gl.jpg
+    tags: [texture, island]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'wood_floor_worn' (Wood Floor Worn, polyhaven.com)"}
+  - id: tex-wood-floor-worn-rough
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_floor_worn/wood_floor_worn_rough_1k.jpg
+    size_bytes: 290570
+    md5: cca134929e27d4de4637226e7135f89b
+    dest: textures/wood_floor_worn/rough.jpg
+    tags: [texture, island]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'wood_floor_worn' (Wood Floor Worn, polyhaven.com)"}
+  - id: tex-dark-wooden-planks-diff
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dark_wooden_planks/dark_wooden_planks_diff_1k.jpg
+    size_bytes: 701221
+    md5: 7ec8fe3e0b84289a4add3b10a54090bb
+    dest: textures/dark_wooden_planks/diff.jpg
+    tags: [texture, island]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'dark_wooden_planks' (Dark Wooden Planks, polyhaven.com)"}
+  - id: tex-dark-wooden-planks-nor-gl
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dark_wooden_planks/dark_wooden_planks_nor_gl_1k.jpg
+    size_bytes: 658444
+    md5: 4093b4023a4270b3a06b762076106d58
+    dest: textures/dark_wooden_planks/nor_gl.jpg
+    tags: [texture, island]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'dark_wooden_planks' (Dark Wooden Planks, polyhaven.com)"}
+  - id: tex-dark-wooden-planks-rough
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dark_wooden_planks/dark_wooden_planks_rough_1k.jpg
+    size_bytes: 673968
+    md5: 6eaec29bb24d157dde74d38bc5a63018
+    dest: textures/dark_wooden_planks/rough.jpg
+    tags: [texture, island]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'dark_wooden_planks' (Dark Wooden Planks, polyhaven.com)"}
+  - id: tex-castle-wall-slates-diff
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/castle_wall_slates/castle_wall_slates_diff_1k.jpg
+    size_bytes: 625282
+    md5: 0f32f47b63c6303ba0d2c79d6672a402
+    dest: textures/castle_wall_slates/diff.jpg
+    tags: [texture, island]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'castle_wall_slates' (Castle Wall Slates, polyhaven.com)"}
+  - id: tex-castle-wall-slates-nor-gl
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/castle_wall_slates/castle_wall_slates_nor_gl_1k.jpg
+    size_bytes: 1072473
+    md5: e2909f4123b3dce0a4774de14e5f8685
+    dest: textures/castle_wall_slates/nor_gl.jpg
+    tags: [texture, island]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'castle_wall_slates' (Castle Wall Slates, polyhaven.com)"}
+  - id: tex-castle-wall-slates-rough
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/castle_wall_slates/castle_wall_slates_rough_1k.jpg
+    size_bytes: 517739
+    md5: d8bf1af4754dea48327002d4ec417925
+    dest: textures/castle_wall_slates/rough.jpg
+    tags: [texture, island]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'castle_wall_slates' (Castle Wall Slates, polyhaven.com)"}
+  - id: polyhaven-kloofendal_overcast_puresky
+    kind: hdri
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kloofendal_overcast_puresky_2k.hdr
+    md5: 26462123fc5ce757a331553d05e4db37
+    size_bytes: 4335717
+    dest: hdri/kloofendal_overcast_puresky_2k.hdr
+    tags: [exterior, overcast]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven HDRI 'Kloofendal Overcast (Pure Sky)'"}

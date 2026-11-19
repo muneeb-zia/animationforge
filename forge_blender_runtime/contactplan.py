@@ -43,10 +43,16 @@ def planners(poses: Mapping[str, Any], bodies: Mapping[str, touch.Body], fps: fl
         pose = pose_at(who, t)
         return float(pose.yaw) if pose else 0.0
 
-    def palm_of(who: str, side: str, t: float) -> gagplan.Vec:
+    def palm_of(who: str, side: str, t: float, half: float = 0.0) -> gagplan.Vec:
+        """The middle of a hand; with *half* (a held thing's half size), where that thing's centre sits in the fist, against
+        the palm, so the fingers close over it instead of vanishing inside it."""
         pose = pose_at(who, t)
         if pose is None or who not in bodies:
             return (0.0, 0.0, 1.0)
+        if half > 0 and side in ("L", "R"):
+            from forge_blender_runtime import business
+
+            return remembered(f"grip{half:.3f}", who, side, t, lambda: business.grip_world(pose, side, bodies[who].scale, half))
         return remembered("palm", who, side, t, lambda: touch.palm_world(pose, side, bodies[who].scale))
 
     def face_of(who: str, t: float) -> gagplan.Vec:

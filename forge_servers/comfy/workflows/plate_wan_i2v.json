@@ -1,0 +1,41 @@
+{
+  "schema": "animationforge.workflow/1",
+  "id": "plate_wan_i2v",
+  "version": "1.0.0",
+  "min_tier": "T1",
+  "max_pixels": 950000,
+  "description": "Real motion from one painted plate (Wan 2.2 TI2V 5B). About 3 minutes of machine time per second of video at 544x960 on a 4 GB card.",
+  "models": [
+    {"id": "wan22-ti2v-5b", "file": "unet/wan2.2_ti2v_5B_fp16.safetensors"},
+    {"id": "wan-umt5-encoder", "file": "clip/umt5_xxl_fp8_e4m3fn_scaled.safetensors"},
+    {"id": "wan22-vae", "file": "vae/wan2.2_vae.safetensors"}
+  ],
+  "params": {
+    "prompt": {"type": "str", "required": true, "max_len": 1200, "bind": [["5", "text"]]},
+    "negative": {"type": "str", "default": "static, frozen, morphing, warping, distorted, flicker, text, watermark, people, low quality, blurry, splash, burst of spray, foam explosion, sudden flash, sudden change of light", "max_len": 600, "bind": [["6", "text"]]},
+    "image": {"type": "image", "required": true, "bind": [["7", "image"]]},
+    "seed": {"type": "int", "default": 11, "min": 0, "max": 4294967295, "bind": [["9", "seed"]]},
+    "steps": {"type": "int", "default": 20, "min": 8, "max": 40, "bind": [["9", "steps"]]},
+    "cfg": {"type": "float", "default": 5.0, "min": 1.0, "max": 8.0, "bind": [["9", "cfg"]]},
+    "shift": {"type": "float", "default": 8.0, "min": 1.0, "max": 12.0, "bind": [["4", "shift"]]},
+    "width": {"type": "int", "default": 544, "min": 256, "max": 960, "multiple_of": 32, "bind": [["8", "width"]]},
+    "height": {"type": "int", "default": 960, "min": 256, "max": 1280, "multiple_of": 32, "bind": [["8", "height"]]},
+    "length": {"type": "int", "default": 49, "min": 9, "max": 121, "bind": [["8", "length"]]}
+  },
+  "outputs": ["11"],
+  "post": [],
+  "graph": {
+    "1": {"class_type": "UNETLoader", "inputs": {"unet_name": "wan2.2_ti2v_5B_fp16.safetensors", "weight_dtype": "default"}},
+    "2": {"class_type": "CLIPLoader", "inputs": {"clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors", "type": "wan", "device": "default"}},
+    "3": {"class_type": "VAELoader", "inputs": {"vae_name": "wan2.2_vae.safetensors"}},
+    "4": {"class_type": "ModelSamplingSD3", "inputs": {"model": ["1", 0], "shift": 8.0}},
+    "5": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["2", 0], "text": ""}},
+    "6": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["2", 0], "text": ""}},
+    "7": {"class_type": "LoadImage", "inputs": {"image": "input.png"}},
+    "8": {"class_type": "Wan22ImageToVideoLatent", "inputs": {"vae": ["3", 0], "width": 544, "height": 960, "length": 49, "batch_size": 1, "start_image": ["7", 0]}},
+    "9": {"class_type": "KSampler", "inputs": {"model": ["4", 0], "positive": ["5", 0], "negative": ["6", 0], "latent_image": ["8", 0], "seed": 11, "steps": 20, "cfg": 5.0,
+                                               "sampler_name": "uni_pc", "scheduler": "simple", "denoise": 1.0}},
+    "10": {"class_type": "VAEDecodeTiled", "inputs": {"samples": ["9", 0], "vae": ["3", 0], "tile_size": 256, "overlap": 64, "temporal_size": 32, "temporal_overlap": 8}},
+    "11": {"class_type": "PreviewImage", "inputs": {"images": ["10", 0]}}
+  }
+}

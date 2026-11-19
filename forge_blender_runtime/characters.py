@@ -23,7 +23,16 @@ from forge_blender_runtime import styles
 from forge_blender_runtime.build import PartMesh, trs
 from forge_blender_runtime.colors import adjust, luminance
 from forge_blender_runtime.face import SHAPES
-from forge_blender_runtime.rig import HEAD_CENTER, HEAD_GAIN, HEAD_RADIUS, PROFILE, SCALE, SKELETON, TOON_EXTRA_BONES, body_scale
+from forge_blender_runtime.rig import (
+    HEAD_CENTER,
+    HEAD_GAIN,
+    HEAD_RADIUS,
+    PROFILE,
+    SCALE,
+    SKELETON,
+    TOON_EXTRA_BONES,
+    body_scale,
+)
 
 HC = Vector(HEAD_CENTER)
 ACCESSORY_WORDS = ("hat", "cap", "glasses", "tie", "bow", "scarf", "apron", "backpack", "headphone", "crown",

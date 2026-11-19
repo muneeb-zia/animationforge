@@ -1513,7 +1513,7 @@ def _build_capsite(scene: bpy.types.Scene, spec: dict[str, Any], fps: float, fra
             a = 2 * math.pi * i / 16
             _cylinder(f"bolt_{i}", 0.026, 0.03, (0.5 * math.cos(a), 0.5 * math.sin(a), 0.395), rust, col, seg=6)
         _cylinder("weld", 0.28, 0.02, (0.0, 0.0, 0.385), rust, col, seg=40)
-        for i in range(9):  # the ruins of the site
+        for _ in range(9):  # the ruins of the site
             xx, yy = float(rng.uniform(-32, 34)), float(rng.uniform(26, 90))
             _box_at(concrete, (float(rng.uniform(4, 14)), float(rng.uniform(4, 12)), float(rng.uniform(1.5, 9))), (xx, yy, 2.0), col)
         for i in range(3):

@@ -1,0 +1,351 @@
+{
+  "server": "forge-plates",
+  "tools": [
+    {
+      "description": "Measure what can be measured in each plate: too dark, blown out, flat, or too little depth to move. Passing says nothing about whether it looks right.",
+      "input_schema": {
+        "properties": {
+          "images": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Images",
+            "type": "array"
+          }
+        },
+        "required": [
+          "images"
+        ],
+        "title": "check_platesArguments",
+        "type": "object"
+      },
+      "name": "check_plates"
+    },
+    {
+      "description": "Did a generated clip stay the picture it was made from? Finds takes that blew up or melted. A ship that grows a new sail still passes, so look at the shot as well.",
+      "input_schema": {
+        "properties": {
+          "clip": {
+            "title": "Clip",
+            "type": "string"
+          },
+          "image": {
+            "title": "Image",
+            "type": "string"
+          }
+        },
+        "required": [
+          "clip",
+          "image"
+        ],
+        "title": "check_takeArguments",
+        "type": "object"
+      },
+      "name": "check_take"
+    },
+    {
+      "description": "Write ``<name>_depth.png`` (white is near) next to each picture. A picture repainted since its depth map was made gets a new one by itself.",
+      "input_schema": {
+        "properties": {
+          "images": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Images",
+            "type": "array"
+          }
+        },
+        "required": [
+          "images"
+        ],
+        "title": "depth_mapsArguments",
+        "type": "object"
+      },
+      "name": "depth_maps"
+    },
+    {
+      "description": "Make a generated clip sit with the painted shots: full size, the plate's colour held steady, the same grain and vignette, cut to exactly ``seconds``.\n``doc`` may lay the plates' weather on top: ``fx`` and ``flash`` (seconds), as in render_plate.",
+      "input_schema": {
+        "properties": {
+          "clip": {
+            "title": "Clip",
+            "type": "string"
+          },
+          "doc": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Doc"
+          },
+          "fps": {
+            "default": 24.0,
+            "title": "Fps",
+            "type": "number"
+          },
+          "height": {
+            "default": 1920,
+            "title": "Height",
+            "type": "integer"
+          },
+          "image": {
+            "title": "Image",
+            "type": "string"
+          },
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "seconds": {
+            "title": "Seconds",
+            "type": "number"
+          },
+          "width": {
+            "default": 1080,
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "clip",
+          "image",
+          "out_path",
+          "seconds"
+        ],
+        "title": "finish_clipArguments",
+        "type": "object"
+      },
+      "name": "finish_clip"
+    },
+    {
+      "description": "",
+      "input_schema": {
+        "properties": {},
+        "title": "healthArguments",
+        "type": "object"
+      },
+      "name": "health"
+    },
+    {
+      "description": "Lay the plates' weather over any finished clip (a 3D shot, say): ``doc`` takes ``fx`` and ``flash`` (seconds), as in render_plate.",
+      "input_schema": {
+        "properties": {
+          "clip": {
+            "title": "Clip",
+            "type": "string"
+          },
+          "doc": {
+            "additionalProperties": true,
+            "title": "Doc",
+            "type": "object"
+          },
+          "fps": {
+            "default": 24.0,
+            "title": "Fps",
+            "type": "number"
+          },
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "clip",
+          "out_path",
+          "doc"
+        ],
+        "title": "lay_weatherArguments",
+        "type": "object"
+      },
+      "name": "lay_weather"
+    },
+    {
+      "description": "Did a person walk into a shot that has none? The picture critic (Qwen3-VL-2B) looks at frames of ``clip`` at the\nfractions ``at`` (default the middle and the end). Wan once walked a man into Flight 19's empty ocean; the whole-picture\nchecks of ``check_take`` passed him. ``available`` is false when the critic is not installed: then nothing was looked at.",
+      "input_schema": {
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "At"
+          },
+          "clip": {
+            "title": "Clip",
+            "type": "string"
+          }
+        },
+        "required": [
+          "clip"
+        ],
+        "title": "look_for_peopleArguments",
+        "type": "object"
+      },
+      "name": "look_for_people"
+    },
+    {
+      "description": "Every plate on one labelled sheet, for the director to look at.",
+      "input_schema": {
+        "properties": {
+          "cols": {
+            "default": 6,
+            "title": "Cols",
+            "type": "integer"
+          },
+          "images": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Images",
+            "type": "array"
+          },
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "width": {
+            "default": 300,
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "images",
+          "out_path"
+        ],
+        "title": "plate_sheetArguments",
+        "type": "object"
+      },
+      "name": "plate_sheet"
+    },
+    {
+      "description": "One frame of a plate's shot, ``at`` a fraction of the way through, to look at before filming it.",
+      "input_schema": {
+        "properties": {
+          "at": {
+            "default": 0.6,
+            "title": "At",
+            "type": "number"
+          },
+          "doc": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Doc"
+          },
+          "fps": {
+            "default": 24.0,
+            "title": "Fps",
+            "type": "number"
+          },
+          "height": {
+            "default": 1920,
+            "title": "Height",
+            "type": "integer"
+          },
+          "image": {
+            "title": "Image",
+            "type": "string"
+          },
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "seconds": {
+            "title": "Seconds",
+            "type": "number"
+          },
+          "width": {
+            "default": 1080,
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "image",
+          "out_path",
+          "seconds"
+        ],
+        "title": "plate_stillArguments",
+        "type": "object"
+      },
+      "name": "plate_still"
+    },
+    {
+      "description": "Film one plate: camera move on its depth, then weather and light. ``doc`` is described in services.render.plates.",
+      "input_schema": {
+        "properties": {
+          "doc": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Doc"
+          },
+          "fps": {
+            "default": 24.0,
+            "title": "Fps",
+            "type": "number"
+          },
+          "height": {
+            "default": 1920,
+            "title": "Height",
+            "type": "integer"
+          },
+          "image": {
+            "title": "Image",
+            "type": "string"
+          },
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "seconds": {
+            "title": "Seconds",
+            "type": "number"
+          },
+          "width": {
+            "default": 1080,
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "image",
+          "out_path",
+          "seconds"
+        ],
+        "title": "render_plateArguments",
+        "type": "object"
+      },
+      "name": "render_plate"
+    }
+  ]
+}

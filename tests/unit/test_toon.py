@@ -252,10 +252,9 @@ def test_the_directors_acting_marks_and_stickers_survive_coercion() -> None:
 
 
 def test_every_named_set_is_valid_and_every_prop_exists() -> None:
+    from forge_servers.blender.schemas import SetSpec
     from services.assets.props import load_index
     from services.story.series import SETS, load_set
-
-    from forge_servers.blender.schemas import SetSpec
 
     names = sorted(p.stem for p in SETS.glob("*.json"))
     assert len(names) >= 6

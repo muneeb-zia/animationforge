@@ -9,7 +9,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from forge_blender_runtime import duel_cameras, vehicle_duel as vd
+from forge_blender_runtime import duel_cameras
+from forge_blender_runtime import vehicle_duel as vd
 from services.audio.engine_sound import SR, drive, engine, rotary
 from services.audio.eurobeat import track
 
@@ -41,7 +42,7 @@ def test_no_contact_on_any_film_frame(plan) -> None:
                 x0, y0 = shape[i]
                 x1, y1 = shape[(i + 1) % 4]
                 nx, ny = y1 - y0, x0 - x1
-                project = lambda pts: [(px - x0) * nx + (py - y0) * ny for px, py in pts]  # noqa: E731
+                project = lambda pts, x0=x0, y0=y0, nx=nx, ny=ny: [(px - x0) * nx + (py - y0) * ny for px, py in pts]  # noqa: E731
                 pa, pb = project(a), project(b)
                 if max(pa) < min(pb) or max(pb) < min(pa):
                     return True

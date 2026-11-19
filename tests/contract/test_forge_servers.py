@@ -62,7 +62,7 @@ async def assembly(tmp_path, work):
     await p.aclose()
 
 
-SERVERS = ["forge-audio", "forge-assembly", "forge-blender", "forge-comfy", "forge-motion", "forge-previs"]
+SERVERS = ["forge-audio", "forge-assembly", "forge-blender", "forge-comfy", "forge-motion", "forge-plates", "forge-previs"]
 
 
 def ok_statuses(server) -> tuple[str, ...]:

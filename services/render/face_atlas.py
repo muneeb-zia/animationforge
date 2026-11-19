@@ -15,8 +15,19 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-from forge_blender_runtime.toonface import (ATLAS_DIR, ATLAS_VERSION, BROWS, CELL_PX, DECALS, EXPRESSIONS, EXTRAS, EYES,
-                                            GRID, LAYERS, MOUTHS)
+from forge_blender_runtime.toonface import (
+    ATLAS_DIR,
+    ATLAS_VERSION,
+    BROWS,
+    CELL_PX,
+    DECALS,
+    EXPRESSIONS,
+    EXTRAS,
+    EYES,
+    GRID,
+    LAYERS,
+    MOUTHS,
+)
 
 SS = 4
 SIZE = CELL_PX * SS

@@ -140,7 +140,7 @@ def build_background(
             for _ in range(40):
                 d.ellipse([(x := rnd.random() * w), (y := rnd.random() * h * 0.3), x + 3 * u, y + 3 * u],
                           fill=(255, 255, 255, 200))
-        for layer, (base, hf) in enumerate(((shade(sky_b, 0.82), 0.40), (_lit((105, 110, 130), tod), 0.55))):
+        for _layer, (base, hf) in enumerate(((shade(sky_b, 0.82), 0.40), (_lit((105, 110, 130), tod), 0.55))):
             x = -20.0
             while x < w:
                 bw = rnd.uniform(70, 150) * u

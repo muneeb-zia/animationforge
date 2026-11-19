@@ -61,12 +61,13 @@ def plan_motion(spec: dict[str, Any]) -> dict[str, Any]:
         return spec
 
 
-def check(specs: list[dict[str, Any]]) -> tuple[list[str], list[str]]:
+def check(specs: list[dict[str, Any]], scenes: dict[str, str] | None = None) -> tuple[list[str], list[str]]:
     from forge_blender_runtime import gagplan, touch
     from forge_blender_runtime.contactplan import planners, touch_plan
 
     bad: list[str] = []
     notes: list[str] = []
+    cuts: list[dict[str, Any]] = []
     for spec in specs:
         frames = max(1, int(round(float(spec["duration_s"]) * FPS)))
         poses, report = touch_plan(spec, FPS, frames)
@@ -84,7 +85,67 @@ def check(specs: list[dict[str, Any]]) -> tuple[list[str], list[str]]:
         notes += [f"{spec['id']}: {line}" for line in report.unreached]
         if report.cleared_frames:
             notes.append(f"{spec['id']}: arms cleared of bodies: {report.cleared_frames}")
+        bad += [f"{spec['id']}: {n}" for n in ground_contact(poses, bodies)]
+        bad += [f"{spec['id']}: {n}" for n in held_bends(poses)]
+        cast = [c for c in poses if c in spec.get("characters", {}) and poses[c]]
+        keys = (spec.get("camera") or {}).get("keys") or []
+        cuts.append({"id": spec["id"], "scene": (scenes or {}).get(spec["id"]), "start": {c: poses[c][0].location for c in cast},
+                     "end": {c: poses[c][-1].location for c in cast}, "cam_first": keys[0] if keys else None,
+                     "cam_last": keys[-1] if keys else None})
+    from services.story.continuity import check as continuity
+
+    bad += [f"continuity: {n}" for n in continuity(cuts)]  # a body that jumps or swaps sides across a cut is a flaw
     return bad, notes
+
+
+BEND_LIMIT = 45.0    # degrees of forward bend in the spine...
+BEND_HOLD = 1.5      # ...held this long is a fault: picking a toy up bends past it for at most 0.6 s (E8, E9), while
+                     # the reach bug of 2026-11-15 held Mimi at about 70 degrees for a whole shot
+
+
+def held_bends(poses: dict[str, list[Any]]) -> list[str]:
+    """A body folded over for too long: an arm chasing a point it cannot reach bent the chest, and kept it bent."""
+    out: list[str] = []
+    for cid, track in poses.items():
+        run, worst, at, peak = 0, 0, 0, 0.0
+        for f, pose in enumerate(track):
+            bend = float(pose.joints.get("spine", (0.0, 0.0, 0.0))[0])
+            run = run + 1 if bend > BEND_LIMIT else 0
+            if run > worst:
+                worst, at = run, f - run + 1
+            peak = max(peak, bend if run else 0.0)
+        if worst / FPS > BEND_HOLD:
+            out.append(f"{cid} stays bent over ({peak:.0f} degrees) for {worst / FPS:.1f} s from {at / FPS:.2f} s: a reach that cannot be made?")
+    return out
+
+
+FLOAT_LIMIT = 0.015  # m: a sole further above the floor than this, on a frame the body should stand on it, is floating
+SINK_LIMIT = 0.008   # m: a sole further below the floor than this is in it
+
+
+def ground_contact(poses: dict[str, list[Any]], bodies: dict[str, Any]) -> list[str]:
+    """Feet on the floor, measured on every frame: when nobody is hopping, tumbling or being lifted, the lowest point of
+    the shoes must touch the floor. Returns one line per character that floats or sinks, with how far and when."""
+    from forge_blender_runtime.footlock import _contacts_world
+
+    out: list[str] = []
+    for cid, track in poses.items():
+        if cid not in bodies or not track:
+            continue
+        ground = min(p.location[2] for p in track)  # where this character's floor is in this shot
+        floats, sinks = [], []
+        for f, pose in enumerate(track):
+            low = min(pt[2] for foot in _contacts_world(pose, bodies[cid].scale).values() for pt in foot.values()) - ground
+            sinks.append((low, f))
+            if pose.location[2] - ground < 0.003 and not pose.pitch:  # standing, walking, squatting: not in the air
+                floats.append((low, f))
+        worst_float = max(floats, default=(0.0, 0))
+        worst_sink = min(sinks, default=(0.0, 0))
+        if worst_float[0] > FLOAT_LIMIT:
+            out.append(f"{cid}'s feet float {worst_float[0] * 100:.1f} cm above the floor at {worst_float[1] / FPS:.2f} s")
+        if -worst_sink[0] > SINK_LIMIT:
+            out.append(f"{cid}'s feet sink {-worst_sink[0] * 100:.1f} cm into the floor at {worst_sink[1] / FPS:.2f} s")
+    return out
 
 
 def stills(specs: list[dict[str, Any]], wanted: str, out: Path, width: int, quality: str) -> list[Path]:
@@ -153,6 +214,7 @@ def main() -> None:
     ap.add_argument("--shots", default="", help="only check these shots, for example 6,7")
     a = ap.parse_args()
     specs, context = specs_of(a.episode)
+    scenes = {spec["id"]: shot.get("scene_id") for spec, shot in zip(specs, context["storyboard"]["shots"], strict=False)}  # for continuity
     print(f"{len(specs)} shots, {sum(float(s['duration_s']) for s in specs):.1f} s")
     from services.ir.focus import focus_notes
 
@@ -162,7 +224,7 @@ def main() -> None:
     bad: list[str] = []
     if not a.no_check:
         wanted = [int(n) for n in a.shots.split(",") if n]
-        bad, notes = check([s for i, s in enumerate(specs) if not wanted or i + 1 in wanted])
+        bad, notes = check([s for i, s in enumerate(specs) if not wanted or i + 1 in wanted], scenes)
         for n in notes:
             print("  note:", n)
         print("contact:", "clean" if not bad else f"{len(bad)} problems")

@@ -62,7 +62,7 @@ def test_a_car_lying_along_y_is_understood_too():
 def test_without_four_clean_wheels_it_says_so_rather_than_guessing():
     welded = [i for i in _car() if i.key[1] < 10]
     assert carfit.find_wheels(welded) is None
-    three = [i for i in _car() if not (i.key[1] in (10, 11, 12))]
+    three = [i for i in _car() if i.key[1] not in (10, 11, 12)]
     assert carfit.find_wheels(three) is None
 
 

@@ -146,11 +146,19 @@
        "t": 2.5,
        "pose": null,
        "to": [
-        -3.1,
-        0.3
+        -1.15,
+        -0.42
        ],
-       "dur": 0.9,
+       "dur": 0.32,
        "face": "happy"
+      },
+      {
+       "t": 2.82,
+       "to": [
+        -3.1,
+        -0.42
+       ],
+       "dur": 0.62
       }
      ]
     }
@@ -199,7 +207,7 @@
      "character_id": "biscuit",
      "mark": [
       2.8,
-      0.15
+      -0.48
      ],
      "emotion": "happy",
      "acting": [
@@ -407,11 +415,27 @@
       {
        "t": 1.75,
        "to": [
-        1.3,
-        0.82
+        0.93,
+        0.36
        ],
-       "dur": 0.5,
+       "dur": 0.3,
        "speed": "snappy"
+      },
+      {
+       "t": 2.05,
+       "to": [
+        0.92,
+        0.8
+       ],
+       "dur": 0.15
+      },
+      {
+       "t": 2.2,
+       "to": [
+        1.3,
+        0.92
+       ],
+       "dur": 0.15
       },
       {
        "t": 2.4,
@@ -443,7 +467,7 @@
      "move": "drift"
     },
     {
-     "at": 2.3,
+     "at": 2.4,
      "size": "medium",
      "move": "push",
      "subject": "biscuit"
@@ -477,7 +501,7 @@
      "character_id": "mimi",
      "mark": [
       -3.1,
-      0.05
+      -0.42
      ],
      "emotion": "happy",
      "acting": [
@@ -499,10 +523,19 @@
       {
        "t": 0.2,
        "to": [
+        -1.2,
+        -0.42
+       ],
+       "dur": 1.3,
+       "gait": "walk"
+      },
+      {
+       "t": 1.5,
+       "to": [
         -0.8,
         0.05
        ],
-       "dur": 1.7,
+       "dur": 0.5,
        "gait": "walk"
       },
       {
@@ -644,7 +677,7 @@
      "character_id": "biscuit",
      "mark": [
       1.3,
-      0.82
+      0.92
      ],
      "emotion": "worried",
      "acting": [
@@ -738,20 +771,38 @@
      "character_id": "biscuit",
      "mark": [
       1.3,
-      0.82
+      0.92
      ],
      "emotion": "sad",
      "acting": [
       {
        "t": 0.2,
        "to": [
-        -0.12,
-        -0.12
+        0.92,
+        0.62
        ],
-       "dur": 2.2,
+       "dur": 0.6,
        "gait": "walk",
        "face": "sad",
        "look": "mimi"
+      },
+      {
+       "t": 0.8,
+       "to": [
+        0.95,
+        0.15
+       ],
+       "dur": 0.6,
+       "gait": "walk"
+      },
+      {
+       "t": 1.4,
+       "to": [
+        -0.12,
+        -0.12
+       ],
+       "dur": 1.0,
+       "gait": "walk"
       },
       {
        "t": 3.9,
@@ -858,7 +909,7 @@
   {
    "scene_id": "home",
    "duration": 7.4,
-   "beat": "A very small woof. The narrator translates. Mimi's face melts, and she pats his head.",
+   "beat": "A very small woof. The narrator translates. Mimi's face melts, and she pats his head. Then he dashes off.",
    "characters": [
     {
      "character_id": "biscuit",
@@ -877,6 +928,15 @@
        "t": 5.0,
        "face": "love",
        "hop": 0.08
+      },
+      {
+       "t": 6.25,
+       "to": [
+        2.5,
+        -0.34
+       ],
+       "dur": 1.0,
+       "face": "excited"
       }
      ]
     },
@@ -933,6 +993,13 @@
          "biscuit"
         ]
        ]
+      },
+      {
+       "t": 6.0,
+       "reach": {
+        "L": null
+       },
+       "reach_dur": 0.3
       }
      ]
     }
@@ -972,6 +1039,13 @@
       "mimi",
       "biscuit"
      ]
+    },
+    {
+     "at": 6.2,
+     "size": "wide",
+     "move": "follow",
+     "follow": "biscuit",
+     "amount": 1.2
     }
    ],
    "gags": [
@@ -1028,7 +1102,7 @@
      "character_id": "biscuit",
      "mark": [
       2.5,
-      0.12
+      -0.34
      ],
      "emotion": "happy",
      "acting": [
@@ -1053,8 +1127,8 @@
     {
      "character_id": "mimi",
      "mark": [
-      -0.5,
-      0.3
+      -0.6,
+      0.2
      ],
      "emotion": "happy",
      "acting": [
@@ -1063,9 +1137,9 @@
        "reach": {
         "L": {
          "rel": [
-          0.34,
-          -0.04,
-          0.42
+          0.26,
+          -0.2,
+          0.62
          ],
          "shape": "open"
         }

@@ -1,0 +1,37 @@
+{
+ "schema": "animationforge.workflow/1",
+ "id": "plate_flux2_klein",
+ "version": "1.0.0",
+ "min_tier": "T1",
+ "max_pixels": 1300000,
+ "description": "A photographic vertical film still for a documentary Short (FLUX.2 [klein] 4B distilled, Apache 2.0, 4 steps, no negative prompt). Shares Z-Image's Qwen3-4B text encoder.",
+ "models": [
+  {"id": "flux2-klein-4b-unet", "file": "unet/flux-2-klein-4b-fp8.safetensors"},
+  {"id": "zimage-qwen-encoder", "file": "clip/qwen_3_4b_fp4_mixed.safetensors"},
+  {"id": "flux2-vae", "file": "vae/flux2-vae.safetensors"}
+ ],
+ "params": {
+  "prompt": {"type": "str", "required": true, "max_len": 1800, "bind": [["5", "text"]]},
+  "seed": {"type": "int", "default": 7, "min": 0, "max": 4294967295, "bind": [["9", "noise_seed"]]},
+  "steps": {"type": "int", "default": 4, "min": 2, "max": 12, "bind": [["8", "steps"]]},
+  "width": {"type": "int", "default": 832, "min": 512, "max": 1472, "multiple_of": 16, "bind": [["7", "width"], ["8", "width"]]},
+  "height": {"type": "int", "default": 1472, "min": 512, "max": 1472, "multiple_of": 16, "bind": [["7", "height"], ["8", "height"]]}
+ },
+ "outputs": ["13"],
+ "post": [],
+ "graph": {
+  "1": {"class_type": "UNETLoader", "inputs": {"unet_name": "flux-2-klein-4b-fp8.safetensors", "weight_dtype": "default"}},
+  "2": {"class_type": "CLIPLoader", "inputs": {"clip_name": "qwen_3_4b_fp4_mixed.safetensors", "type": "flux2", "device": "default"}},
+  "3": {"class_type": "VAELoader", "inputs": {"vae_name": "flux2-vae.safetensors"}},
+  "5": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["2", 0], "text": ""}},
+  "6": {"class_type": "ConditioningZeroOut", "inputs": {"conditioning": ["5", 0]}},
+  "7": {"class_type": "EmptyFlux2LatentImage", "inputs": {"width": 832, "height": 1472, "batch_size": 1}},
+  "8": {"class_type": "Flux2Scheduler", "inputs": {"steps": 4, "width": 832, "height": 1472}},
+  "9": {"class_type": "RandomNoise", "inputs": {"noise_seed": 7}},
+  "10": {"class_type": "KSamplerSelect", "inputs": {"sampler_name": "euler"}},
+  "11": {"class_type": "CFGGuider", "inputs": {"model": ["1", 0], "positive": ["5", 0], "negative": ["6", 0], "cfg": 1.0}},
+  "12": {"class_type": "SamplerCustomAdvanced", "inputs": {"noise": ["9", 0], "guider": ["11", 0], "sampler": ["10", 0], "sigmas": ["8", 0], "latent_image": ["7", 0]}},
+  "14": {"class_type": "VAEDecode", "inputs": {"samples": ["12", 0], "vae": ["3", 0]}},
+  "13": {"class_type": "PreviewImage", "inputs": {"images": ["14", 0]}}
+ }
+}

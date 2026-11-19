@@ -173,6 +173,120 @@
       "name": "burn_captions"
     },
     {
+      "description": "One frame every ``every`` seconds on one sheet, to look over a whole film.",
+      "input_schema": {
+        "properties": {
+          "cols": {
+            "default": 8,
+            "title": "Cols",
+            "type": "integer"
+          },
+          "every": {
+            "default": 4.0,
+            "title": "Every",
+            "type": "number"
+          },
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "video": {
+            "title": "Video",
+            "type": "string"
+          },
+          "width": {
+            "default": 216,
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "video",
+          "out_path"
+        ],
+        "title": "contact_sheetArguments",
+        "type": "object"
+      },
+      "name": "contact_sheet"
+    },
+    {
+      "description": "Keep a film at a sensible upload size: grain and fine rain make huge files, and YouTube re-encodes anyway. A film already small enough is copied as it is.",
+      "input_schema": {
+        "properties": {
+          "max_mbps": {
+            "default": 18.0,
+            "title": "Max Mbps",
+            "type": "number"
+          },
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "video": {
+            "title": "Video",
+            "type": "string"
+          }
+        },
+        "required": [
+          "video",
+          "out_path"
+        ],
+        "title": "fit_for_uploadArguments",
+        "type": "object"
+      },
+      "name": "fit_for_upload"
+    },
+    {
+      "description": "Give a joined film its finish and final size: glow, colour cast, vignette (``services.render.grade``). The audio is copied unchanged.",
+      "input_schema": {
+        "properties": {
+          "crf": {
+            "default": 16,
+            "title": "Crf",
+            "type": "integer"
+          },
+          "height": {
+            "default": 1920,
+            "title": "Height",
+            "type": "integer"
+          },
+          "look": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Look"
+          },
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "video": {
+            "title": "Video",
+            "type": "string"
+          },
+          "width": {
+            "default": 1080,
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "video",
+          "out_path"
+        ],
+        "title": "gradeArguments",
+        "type": "object"
+      },
+      "name": "grade"
+    },
+    {
       "description": "",
       "input_schema": {
         "properties": {},

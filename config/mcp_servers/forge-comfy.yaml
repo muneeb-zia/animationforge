@@ -56,6 +56,23 @@ capabilities:
     path_args: [image_path, out_path]
     output_args: [out_path]
     content_args: [image_path]
+  image.plates:
+    tool: paint_plates
+    timeout_s: 14400     # a whole Short's stills, about 90 s each on a 4 GB card
+    progress: true
+    path_args: [folder]
+  video.animate_plate:
+    tool: animate_plate
+    timeout_s: 3600
+    progress: true
+    path_args: [image_path, out_path]
+    output_args: [out_path]
+  image.upscale:
+    tool: upscale_plate
+    timeout_s: 900
+    progress: true
+    path_args: [image_path, out_path]
+    output_args: [out_path]
   workflow.run:
     tool: run_workflow
     timeout_s: 900

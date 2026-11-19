@@ -46,7 +46,7 @@ def configure(router: MCPRouter) -> None:
 
 
 def _now() -> dt.datetime:
-    return dt.datetime.now(dt.timezone.utc)
+    return dt.datetime.now(dt.UTC)
 
 
 # ── persistence helpers ──────────────────────────────────

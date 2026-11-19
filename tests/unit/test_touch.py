@@ -100,6 +100,30 @@ def test_a_hand_follows_a_moving_person() -> None:
         assert math.dist(touch.palm_world(poses["a"][f], "R", bodies["a"].scale), point) < 0.08
 
 
+def test_a_reach_nobody_can_make_is_not_bowed_after_shot_after_shot() -> None:
+    """E7: Mimi's hand stayed on Biscuit as he ran off; each solver pass bent her chest 48 degrees more, into a heap."""
+    poses, _ = _two_people([{"t": -1.0, "reach": {"R": "b.waist.L"}, "reach_dur": 0.01}], [], gap=3.0)
+    raw = _standing(BODIES["child"]).joints["spine"][0]
+    assert all(p.joints["spine"][0] - raw < 1.0 for p in poses["a"])  # stand and stretch: a bow cannot get there
+
+
+def test_a_reach_a_bend_can_make_bends_once_however_many_passes() -> None:
+    from dataclasses import replace
+
+    body = BODIES["child"]
+    pose = _standing(body)
+    sx, sy, sz = pose.joints["spine"]
+    stooped = replace(pose, joints={**pose.joints, "spine": (sx + 30.0, sy, sz)})
+    stretched, _ = touch.solve_arm(stooped, "R", (0.2, -1.5, 0.2))  # the arm straight out from a 30 degree stoop
+    low = touch.grip_point(k.Posed(stretched.joints, stretched.hips_offset), "R")
+    assert touch.solve_arm(pose, "R", low)[1] > 0  # standing straight, the arm alone falls short
+    bent, miss = touch.lean_to_reach(pose, "R", low)
+    lean = bent.joints["spine"][0] - pose.joints["spine"][0]
+    assert miss <= 0.0 and 0.0 < lean <= touch.LEAN_MAX
+    again, _ = touch.lean_to_reach(bent, "R", low, leaned=lean)
+    assert again.joints["spine"][0] - pose.joints["spine"][0] <= touch.LEAN_MAX + 1e-6
+
+
 def test_a_reach_shows_a_hand_that_is_doing_it() -> None:
     poses, _ = _two_people([{"t": -1.0, "reach": {"R": "b.hand.L"}, "reach_dur": 0.01}], [{"t": 1.0, "reach": {"L": "chest"}, "reach_dur": 0.2}])
     assert poses["a"][0].hands[1] == "grip"  # holding someone's hand is a grip

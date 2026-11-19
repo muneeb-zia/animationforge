@@ -229,3 +229,62 @@ async def test_list_workflows_reports_what_can_run_here(comfy):
     assert rows["concept_art_sd15"]["available"] and not rows["restyle_controlnet_sd15"]["available"]
     assert "COMMERCIAL_MODE" in rows["concept_art_flux_dev"]["reason"]
     assert rows["concept_art_sd15"]["params"]["steps"]["max"] == 60
+
+
+PLATE_WEIGHTS = ("unet/z_image_turbo_int8_convrot.safetensors", "clip/qwen_3_4b_fp4_mixed.safetensors", "vae/ae.safetensors", "upscale_models/RealESRGAN_x4plus.safetensors")
+
+
+def plate_weights(tmp_path):
+    for rel in PLATE_WEIGHTS:
+        f = tmp_path / "models" / "comfy-models" / rel
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(b"weights")
+
+
+async def test_plates_are_painted_sharpened_and_only_repainted_when_their_prompt_changes(tmp_path, comfy, work, fake):
+    plate_weights(tmp_path)
+    folder = work / "plates"
+    plates = [{"name": "door", "prompt": "A heavy door.", "seed": 3}, {"name": "sea", "prompt": "An empty sea.", "seed": 4}]
+    first = await comfy.invoke("image.plates", {"plates": plates, "folder": str(folder), "era": "1872", "width": 256 * 2, "height": 256 * 2, "upscale": True, "upscale_size": [512, 512]})
+    assert first["painted"] == ["door", "sea"] and (folder / "door.png").is_file()
+    paint = fake.submitted[0]
+    assert paint["5"]["inputs"]["text"].endswith("A heavy door.") and "1872 period accurate" in paint["5"]["inputs"]["text"] and "no people" in paint["5"]["inputs"]["text"]
+    assert paint["8"]["inputs"]["seed"] == 3 and paint["8"]["inputs"]["cfg"] == 1.0
+    assert any(g["3"]["class_type"] == "ImageUpscaleWithModel" for g in fake.submitted if "3" in g)
+    n = len(fake.submitted)
+    again = await comfy.invoke("image.plates", {"plates": plates, "folder": str(folder), "era": "1872", "width": 512, "height": 512, "upscale": True, "upscale_size": [512, 512]})
+    assert again["painted"] == [] and sorted(again["kept"]) == ["door", "sea"] and len(fake.submitted) == n
+    plates[1]["prompt"] = "A calm sea."
+    third = await comfy.invoke("image.plates", {"plates": plates, "folder": str(folder), "era": "1872", "width": 512, "height": 512, "upscale": True, "upscale_size": [512, 512]})
+    assert third["painted"] == ["sea"] and third["kept"] == ["door"]
+
+
+async def test_plate_names_cannot_climb_out_of_the_folder(tmp_path, comfy, work):
+    plate_weights(tmp_path)
+    with pytest.raises(ProviderInvocationError):
+        await comfy.invoke("image.plates", {"plates": [{"name": "../evil", "prompt": "x"}], "folder": str(work / "plates")})
+
+
+WAN_WEIGHTS = ("unet/wan2.2_ti2v_5B_fp16.safetensors", "clip/umt5_xxl_fp8_e4m3fn_scaled.safetensors", "vae/wan2.2_vae.safetensors")
+
+
+@pytest.mark.parametrize(("seconds", "frames"), [(1.0, 29), (2.0, 53), (0.2, 9)])
+async def test_a_plate_gets_real_motion_at_a_length_wan_can_make(tmp_path, comfy, work, fake, seconds, frames):
+    for rel in WAN_WEIGHTS:
+        f = tmp_path / "models" / "comfy-models" / rel
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(b"weights")
+    Image.new("RGB", (544, 960), (40, 50, 60)).save(work / "ship.png")
+    out = await comfy.invoke("video.animate_plate", {"image_path": str(work / "ship.png"), "motion": "The sails flap.", "out_path": str(work / "clip.mp4"), "seconds": seconds, "seed": 5})
+    assert (work / "clip.mp4").stat().st_size > 100 and out["frames"] >= 1 and out["workflow"] == "plate_wan_i2v@1.0.0"
+    graph = fake.submitted[-1]
+    assert graph["8"]["inputs"]["length"] == frames and (frames - 1) % 4 == 0
+    assert graph["5"]["inputs"]["text"].startswith("The sails flap.") and graph["9"]["inputs"]["seed"] == 5
+
+
+async def test_motion_needs_its_weights_and_a_description(comfy, work):
+    Image.new("RGB", (544, 960), (40, 50, 60)).save(work / "ship.png")
+    with pytest.raises(ProviderInvocationError, match="model files missing"):
+        await comfy.invoke("video.animate_plate", {"image_path": str(work / "ship.png"), "motion": "The sails flap.", "out_path": str(work / "c.mp4"), "seconds": 1.0})
+    with pytest.raises(ProviderInvocationError, match="what moves"):
+        await comfy.invoke("video.animate_plate", {"image_path": str(work / "ship.png"), "motion": "  ", "out_path": str(work / "c.mp4"), "seconds": 1.0})

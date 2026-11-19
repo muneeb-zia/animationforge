@@ -40,6 +40,22 @@ _NEGATIVE = {
 }
 
 
+PLATE_MAX = 1200
+_PLATE_LOOK = ("Cinematic 35mm film still, photorealistic, moody natural light, deep shadows, rich texture and fine detail, shallow haze, anamorphic look, ")
+
+
+def plate(subject: str, era: str = "", people: bool = False) -> str:
+    """A documentary plate's whole prompt. Z-Image Turbo takes sentences and has no negative prompt, so what must stay out is said here."""
+    subject = " ".join(subject.split())
+    if not subject:
+        raise invalid("prompt must not be empty")
+    if len(subject) > PLATE_MAX:
+        raise invalid(f"prompt is {len(subject)} characters; the limit is {PLATE_MAX}")
+    period = f"{era} period accurate, nothing modern, " if era else ""
+    crowd = "" if people else "no people, "
+    return f"{_PLATE_LOOK}{period}{crowd}no text, no watermark. {subject}"
+
+
 def compose(kind: Kind, subject: str, style: str = DEFAULT_STYLE) -> tuple[str, str]:
     """(positive prompt, negative prompt) for *subject* in *style*."""
     subject = " ".join(subject.split())

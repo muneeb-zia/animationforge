@@ -33,7 +33,8 @@ from starlette.websockets import WebSocket, WebSocketDisconnect
 KNOWN_NODES = {"CheckpointLoaderSimple", "CLIPTextEncode", "EmptyLatentImage", "KSampler", "VAEDecode",
                "PreviewImage", "SaveImage", "LoadImage", "VAEEncode", "ControlNetLoader", "Canny",
                "ControlNetApplyAdvanced", "UNETLoader", "DualCLIPLoader", "VAELoader", "FluxGuidance",
-               "EmptySD3LatentImage"}
+               "EmptySD3LatentImage", "CLIPLoader", "ModelSamplingAuraFlow", "ConditioningZeroOut", "UpscaleModelLoader",
+               "ImageUpscaleWithModel", "ImageScale", "ModelSamplingSD3", "Wan22ImageToVideoLatent", "VAEDecodeTiled"}
 
 
 def fake_image(graph: dict[str, Any]) -> Image.Image:

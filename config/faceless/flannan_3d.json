@@ -1,0 +1,362 @@
+{
+ "slug": "flannan_3d",
+ "title": "Three Men Vanished From This Lighthouse",
+ "description": "In December 1900 a relief boat reached the Flannan Isles lighthouse in Scotland and found the gate and door shut, the lamp ready, and all three keepers gone. They were never found.",
+ "tags": [
+  "#history",
+  "#mystery",
+  "#unsolved",
+  "#scotland",
+  "#shorts"
+ ],
+ "sources": [
+  "https://en.wikipedia.org/wiki/Flannan_Isles_Lighthouse",
+  "https://www.mentalfloss.com/history/mystery/115-year-old-mystery-flannan-lighthouses-missing-keepers"
+ ],
+ "pinned": "Why would he leave without his coat?",
+ "credits": [
+  "Music: \"Lightless Dawn\" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0. https://creativecommons.org/licenses/by/4.0/"
+ ],
+ "score": {
+  "file": "audio/songs/lightless_dawn.wav",
+  "level": 2.2,
+  "start": 6.0
+ },
+ "look": {
+  "gamma": 1.0,
+  "contrast": 1.03,
+  "saturation": 0.95,
+  "shadows": [
+   -0.02,
+   0.0,
+   0.03
+  ],
+  "lights": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "lines": [
+  {
+   "text": "Three men vanished from this lighthouse, and the door was still shut.",
+   "caption": "Three men *vanished* from this lighthouse, and the door was still shut.",
+   "lead": 0.15
+  },
+  {
+   "text": "December, nineteen hundred. The Flannan Isles, a speck of rock off Scotland.",
+   "caption": "December 1900. The Flannan Isles, a speck of rock off Scotland."
+  },
+  {
+   "text": "A passing ship notices something wrong. The light is out.",
+   "caption": "A passing ship notices something wrong. The light is *out.*"
+  },
+  {
+   "text": "Eleven days later, a relief boat finally reaches the island."
+  },
+  {
+   "text": "One man goes ashore alone."
+  },
+  {
+   "text": "The gate is shut."
+  },
+  {
+   "text": "The door is shut."
+  },
+  {
+   "text": "Inside, the beds are unmade."
+  },
+  {
+   "text": "The clock has stopped."
+  },
+  {
+   "text": "The lamp is clean, and ready for the night."
+  },
+  {
+   "text": "But the keepers are gone."
+  },
+  {
+   "text": "Then he sees it."
+  },
+  {
+   "text": "One set of oilskins, still inside.",
+   "caption": "One set of *oilskins,* still inside."
+  },
+  {
+   "text": "In heavy rain, on this rock, one man walked out in his shirt sleeves."
+  },
+  {
+   "text": "And the rules said one man must always stay with the light."
+  },
+  {
+   "text": "So what made him leave?"
+  },
+  {
+   "text": "On the west side, iron railings were bent over."
+  },
+  {
+   "text": "A box of ropes, thirty three metres above the sea, was smashed open.",
+   "caption": "A box of ropes, 33 metres above the sea, was smashed open."
+  },
+  {
+   "text": "The inspector blamed one giant wave."
+  },
+  {
+   "text": "But no body was ever found."
+  },
+  {
+   "text": "And to this day, nobody knows why...",
+   "gap": 0.0
+  }
+ ],
+ "cards": [
+  {
+   "text": "1900",
+   "from": {
+    "line": 1,
+    "word": "December,"
+   },
+   "to": {
+    "line": 1,
+    "word": "The"
+   },
+   "y": 0.3,
+   "scale": 1.9,
+   "style": "year"
+  },
+  {
+   "text": "11 DAYS",
+   "from": {
+    "line": 3,
+    "word": "Eleven"
+   },
+   "to": {
+    "line": 3,
+    "end": true
+   },
+   "y": 0.3,
+   "scale": 1.7
+  }
+ ],
+ "shots": [
+  {
+   "view": "hero",
+   "until": [
+    0,
+    "and"
+   ],
+   "weather": [
+    "rain",
+    "sea_spray"
+   ],
+   "lightning": [
+    0.2
+   ]
+  },
+  {
+   "view": "door_out",
+   "until": [
+    0
+   ],
+   "weather": [
+    "rain"
+   ]
+  },
+  {
+   "view": "sea",
+   "until": [
+    1,
+    "The"
+   ],
+   "weather": [
+    "sea_spray"
+   ]
+  },
+  {
+   "view": "aerial",
+   "until": [
+    1
+   ]
+  },
+  {
+   "view": "steamer",
+   "until": [
+    2,
+    "The"
+   ]
+  },
+  {
+   "view": "dark_lantern",
+   "until": [
+    2
+   ]
+  },
+  {
+   "view": "tender",
+   "until": [
+    3,
+    "finally"
+   ],
+   "weather": [
+    "sea_spray",
+    "light_rain"
+   ]
+  },
+  {
+   "view": "climb",
+   "until": [
+    4
+   ],
+   "weather": [
+    "light_rain"
+   ]
+  },
+  {
+   "view": "gate",
+   "until": [
+    5
+   ],
+   "weather": [
+    "light_rain"
+   ]
+  },
+  {
+   "view": "door_reach",
+   "until": [
+    6
+   ],
+   "weather": [
+    "light_rain"
+   ]
+  },
+  {
+   "view": "room:beds",
+   "until": [
+    7
+   ],
+   "weather": [
+    "dust"
+   ]
+  },
+  {
+   "view": "room:clock",
+   "until": [
+    8
+   ],
+   "weather": [
+    "dust"
+   ]
+  },
+  {
+   "view": "room:lamp",
+   "until": [
+    9
+   ]
+  },
+  {
+   "view": "room:kitchen",
+   "until": [
+    10
+   ],
+   "weather": [
+    "dust"
+   ]
+  },
+  {
+   "view": "room:hall",
+   "until": [
+    11
+   ],
+   "weather": [
+    "dust"
+   ]
+  },
+  {
+   "view": "room:oilskin",
+   "until": [
+    12
+   ],
+   "weather": [
+    "dust"
+   ]
+  },
+  {
+   "view": "storm_path",
+   "until": [
+    13,
+    "one"
+   ],
+   "weather": [
+    "rain",
+    "sea_spray"
+   ]
+  },
+  {
+   "view": "walk_out",
+   "until": [
+    13
+   ],
+   "weather": [
+    "rain"
+   ]
+  },
+  {
+   "view": "rule",
+   "until": [
+    14
+   ]
+  },
+  {
+   "view": "room:stairs",
+   "until": [
+    15
+   ]
+  },
+  {
+   "view": "railings",
+   "until": [
+    16
+   ],
+   "weather": [
+    "rain"
+   ]
+  },
+  {
+   "view": "box",
+   "until": [
+    17
+   ],
+   "weather": [
+    "light_rain"
+   ]
+  },
+  {
+   "view": "wave",
+   "until": [
+    18
+   ],
+   "weather": [
+    "sea_spray"
+   ],
+   "lightning": [
+    0.3
+   ]
+  },
+  {
+   "view": "calm",
+   "until": [
+    19
+   ]
+  },
+  {
+   "view": "hero_out",
+   "until": null,
+   "weather": [
+    "rain",
+    "sea_spray"
+   ]
+  }
+ ],
+ "made_with": "Animated in 3D with Blender (Poly Haven and Quaternius CC0 assets). Narrated with a synthetic voice.",
+ "ai_note": "the voice is AI generated"
+}

@@ -522,11 +522,85 @@ SFX_DUCK = 0.45    # sound effects step back while someone speaks, without vanis
 END_FADE = 1.6     # seconds over which the music and the place's air go down at the very end of a film
 
 
+DOC_DUCK_DB = 7.0     # a documentary bed dips this far under the narrator, no more: 13 dB of dip read as pumping
+DOC_BRIDGE = 1.2      # s: a pause shorter than this keeps the music down, so it does not surge between two phrases
+DOC_ATTACK = 0.3      # s for the bed to go down when the narrator starts
+DOC_RELEASE = 1.2     # s for it to come back after a real pause
+
+
+BED_SWELL_DB = 3.0      # a documentary bed may rise this far above its own usual level, no further
+BED_SHELF = (2000.0, 4000.0, 0.5)  # Hz where the bed's highs start and finish going down, and how far (-6 dB): room for the voice
+
+
+def documentary_bed(music: np.ndarray) -> np.ndarray:
+    """A music bed made steady for a narrator: highs above ~3 kHz down 6 dB (where the voice lives and where a sudden
+    violin cuts through), and any swell held to BED_SWELL_DB over the bed's usual level, slowly, so it never pumps.
+    The user heard "a sudden high violin" when Long Note Four's strings burst in 25 dB louder; this keeps a surprise in
+    any track to a murmur."""
+    if music.size == 0:
+        return music
+    m = music.astype(np.float32)
+    spec = np.fft.rfft(m, axis=0)
+    freqs = np.fft.rfftfreq(len(m), 1 / SR)
+    lo, hi, floor = BED_SHELF
+    shelf = np.clip(1.0 - (freqs - lo) / (hi - lo), 0.0, 1.0) * (1.0 - floor) + floor
+    m = np.fft.irfft(spec * shelf[:, None], n=len(m), axis=0).astype(np.float32)
+    hop = SR // 100
+    n = len(m) // hop
+    if n < 10:
+        return m
+    power = (m[: n * hop] ** 2).mean(axis=1).reshape(n, hop).mean(axis=1)
+    win = 150  # 1.5 s of frames: the bed's short-term level
+    level = np.sqrt(np.convolve(power, np.ones(win, dtype=np.float32) / win, mode="same")) + 1e-9
+    usual = float(np.median(level[level > level.max() * 1e-3])) if (level > level.max() * 1e-3).any() else float(level.max())
+    want = np.minimum(1.0, usual * 10 ** (BED_SWELL_DB / 20) / level).astype(np.float32)
+    env = np.empty(n, dtype=np.float32)
+    g = 1.0
+    down, up = 1 - np.exp(-1 / 20.0), 1 - np.exp(-1 / 150.0)  # 0.2 s to hold a swell, 1.5 s to let go
+    for k in range(n):
+        g += (want[k] - g) * (down if want[k] < g else up)
+        env[k] = g
+    gain = np.interp(np.arange(len(m), dtype=np.float32), np.arange(n, dtype=np.float32) * hop + hop / 2, env)
+    return (m * gain[:, None]).astype(np.float32)
+
+
+def documentary_duck(v: np.ndarray, total: int) -> np.ndarray:
+    """The music's gain under a narrator: 1 in real pauses, DOC_DUCK_DB down while he speaks, short breaths bridged,
+    slow to move both ways. Worked at 100 frames a second, then spread back over the samples."""
+    hop = SR // 100
+    n = (total + hop - 1) // hop
+    pad = np.zeros(n * hop, dtype=np.float32)
+    pad[:total] = np.abs(v[:total])
+    speaking = pad.reshape(n, hop).max(axis=1) > 0.02
+    gap = int(DOC_BRIDGE * 100)
+    i = 0
+    while i < n:  # fill the breaths between phrases
+        if not speaking[i]:
+            j = i
+            while j < n and not speaking[j]:
+                j += 1
+            if 0 < i and j < n and j - i < gap:
+                speaking[i:j] = True
+            i = j
+        else:
+            i += 1
+    want = np.where(speaking, 10 ** (-DOC_DUCK_DB / 20), 1.0).astype(np.float32)
+    env = np.empty(n, dtype=np.float32)
+    level = 1.0
+    down, up = 1 - np.exp(-1 / (DOC_ATTACK * 100)), 1 - np.exp(-1 / (DOC_RELEASE * 100))
+    for k in range(n):
+        level += (want[k] - level) * (down if want[k] < level else up)
+        env[k] = level
+    # a straight line between the frame values: a gain held in 10 ms steps would buzz (zipper noise)
+    return np.interp(np.arange(total, dtype=np.float32), np.arange(n, dtype=np.float32) * hop + hop / 2, env).astype(np.float32)
+
+
 def mix_stereo(duration: float, *, voice: Sequence[tuple[np.ndarray, float]], music: np.ndarray | None,
                effects: Sequence[tuple[np.ndarray, float, float, float]], music_gain: float = 0.42,
-               duck_gain: float = 0.09, ambience: np.ndarray | None = None) -> np.ndarray:
+               duck_gain: float = 0.09, ambience: np.ndarray | None = None, style: str = "kids") -> np.ndarray:
     """Stereo mix. ``voice``: (mono samples, start); ``effects``: (stereo samples, start, gain, pan -1..1);
-    ``ambience``: the place's bed (stereo), which sinks under speech (``ambience.duck``)."""
+    ``ambience``: the place's bed (stereo), which sinks under speech (``ambience.duck``). ``style="documentary"`` lays the
+    music as a steady bed under a narrator (``documentary_duck``) and leaves out the soft clipper."""
     total = int(duration * SR)
     v = np.zeros(total, dtype=np.float32)
     for data, start in voice:
@@ -545,10 +619,14 @@ def mix_stereo(duration: float, *, voice: Sequence[tuple[np.ndarray, float]], mu
     if music is not None:
         m = np.zeros((total, 2), dtype=np.float32)
         m[: min(total, len(music))] = music[:total]
-        act = (np.abs(v) > 0.02).astype(np.float32)
-        win = int(SR * 0.35)
-        act = np.convolve(act, np.ones(win, dtype=np.float32) / win, mode="same")
-        gain = music_gain + (duck_gain - music_gain) * np.clip(act * 2, 0, 1)
+        if style == "documentary":
+            m = documentary_bed(m)
+            gain = music_gain * documentary_duck(v, total)
+        else:
+            act = (np.abs(v) > 0.02).astype(np.float32)
+            win = int(SR * 0.35)
+            act = np.convolve(act, np.ones(win, dtype=np.float32) / win, mode="same")
+            gain = music_gain + (duck_gain - music_gain) * np.clip(act * 2, 0, 1)
         out += m * (gain * ending)[:, None]
     if ambience is not None:
         from services.audio.ambience import duck
@@ -566,6 +644,9 @@ def mix_stereo(duration: float, *, voice: Sequence[tuple[np.ndarray, float]], mu
         fx[s:e, 0] += data[: e - s, 0] * left
         fx[s:e, 1] += data[: e - s, 1] * right
     out += fx * (1 - SFX_DUCK * talking)[:, None]
+    if style == "documentary":  # clean: the loudness step and the true-peak limiter after it do the rest, no saturation
+        peak = float(np.abs(out).max()) if len(out) else 0.0
+        return out * (0.97 / peak) if peak > 0.97 else out
     return np.tanh(out * 1.05) * 0.97  # a soft limiter that can never exceed full scale
 
 

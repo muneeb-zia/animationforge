@@ -59,6 +59,7 @@ process it is loaded into, and the gateway talks to servers over a pipe, not by 
 |---|---|---|
 | `forge-audio` | our code (MIT) + kokoro-onnx (MIT) + Kokoro weights (Apache-2.0) + **phonemizer (GPL-3.0)** and **espeak-ng (GPL-3.0, via espeakng-loader)** loaded *in this process*; Rhubarb (MIT) and FFmpeg (GPL-3.0 build) as child processes | `copyleft` |
 | `forge-assembly` | our code (MIT); FFmpeg GPL-3.0 build as a child process | `permissive` (engine noted) |
+| `forge-plates` | our code (MIT) + OpenCV (Apache-2.0) in this process; Depth Anything V2 Small (Apache-2.0, the Base, Large and Giant sizes are CC-BY-NC and must not be used) in its own process; FFmpeg GPL-3.0 build as a child process | `permissive` (engine noted) |
 | `forge-blender` | our code (MIT); **Blender 5.2.2 LTS (GPL-2.0-or-later) as a child process** — launched with `--factory-startup`, nothing of Blender is imported or linked into our packages. The runtime scripts we run *inside* Blender (`forge_blender_runtime/`) use Blender's Python API and are distributed as our own MIT-licensed files, separate from Blender's binaries | `permissive` (engine noted) |
 
 Consequences: the API process, the orchestrator and every other server are *not* combined with GPL code. Shipping

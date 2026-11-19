@@ -25,18 +25,24 @@ from forge_blender_runtime.animate import Baker, bake_character, pose_static
 from forge_blender_runtime.build import PartMesh, new_collection, reset_scene, trs
 from forge_blender_runtime.camera import build_camera
 from forge_blender_runtime.cast import framing_marks, make_actor, marks_of, scales_of
-from forge_blender_runtime.contactplan import touch_plan
-from forge_blender_runtime.gags import stage_gags
-from forge_blender_runtime.stagecraft import stage_objects
 from forge_blender_runtime.characters import build_character, yaw_matrix
-from forge_blender_runtime.environments import (Kit, build_environment, build_held, build_held_model, holdable,
-                                                set_layout)
+from forge_blender_runtime.contactplan import touch_plan
+from forge_blender_runtime.environments import (
+    Kit,
+    build_environment,
+    build_held,
+    build_held_model,
+    holdable,
+    set_layout,
+)
+from forge_blender_runtime.gags import stage_gags
 from forge_blender_runtime.ingest import job_ingest_motion
-from forge_blender_runtime.toon import set_static_face
 from forge_blender_runtime.kit import build_kit_character
 from forge_blender_runtime.kitplan import CLIPS as KIT_CLIPS
 from forge_blender_runtime.kitplan import kit_installed, plan_kit
 from forge_blender_runtime.propwords import classify, held_kind
+from forge_blender_runtime.stagecraft import stage_objects
+from forge_blender_runtime.toon import set_static_face
 
 
 def emit(tag: str, payload) -> None:
@@ -123,7 +129,7 @@ def _cast(spec: dict, scene: bpy.types.Scene, style: str, frames: int, fps: floa
         if r.accessories_unmapped and kit_rig is None:
             info["accessories_unmapped"][cid] = r.accessories_unmapped
         own = [ln for ln in lines if ln["character"] == cid]
-        if not a.get("holds") and not (a.get("business") or {}).get("object") in handled:
+        if not a.get("holds") and (a.get("business") or {}).get("object") not in handled:
             info.setdefault("held", {})[cid] = _give_prop(spec, a, r, style, col)
         actor = make_actor(spec, a, duration=frames / fps, kind=r.kind)
         poses[cid] = solved[cid] if cid in solved else footlock.track(actor, fps=fps, frames=frames)
@@ -214,13 +220,17 @@ def build_shot(job: dict) -> tuple[bpy.types.Scene, int, dict]:
     handled = {o["name"] for o in spec.get("objects", [])}
     if handled:  # the story's objects are on stage with the cast (in hands, on a stand), not in the set dressing
         env = {**env, "props": [p for p in env.get("props", []) if p not in handled]}
-    env_info = build_environment(scene, env, style, new_collection("set"), job.get("hdri"))
+    set_col = new_collection("set")
+    env_info = build_environment(scene, env, style, set_col, job.get("hdri"))
     baker = Baker()
     cast = _cast(spec, scene, style, frames, fps, baker)
     build_camera(scene, spec["camera"], framing_marks(spec), fps=fps, frames=frames, width=width, height=height,
                  collection=new_collection("camera"), baker=baker, style=style, seed=len(spec.get("id", "")),
                  scales=scales_of(spec))
     baker.write()
+    from forge_blender_runtime.sightlines import clear_sightlines
+
+    cleared = clear_sightlines(scene, set_col, frames)  # a lamp that crosses a face is moved out of shot, as on a film set
     scene.frame_start, scene.frame_end = 1, frames
     styles.configure_render(scene, style=style, quality=job.get("quality", "final"), width=width, height=height,
                             fps=fps)
@@ -231,6 +241,8 @@ def build_shot(job: dict) -> tuple[bpy.types.Scene, int, dict]:
             "build_seconds": round(time.perf_counter() - t0, 3)}
     if cast.get("objects"):
         info["objects"] = cast["objects"]
+    if cleared:
+        info["cleared_from_shot"] = cleared
     return scene, frames, info
 
 
@@ -308,11 +320,14 @@ def job_doc(job: dict) -> dict:
     made = build_doc_shot(scene, spec, fps)
     styles.configure_render(scene, style="pixar_like", quality=job.get("quality", "final"), width=width, height=height, fps=fps)
     ee = scene.eevee
-    ee.taa_render_samples = 32 if job.get("quality", "final") == "final" else 12  # dithered leaves and dust need the samples
+    final = job.get("quality", "final") == "final"
+    ee.taa_render_samples = (int(made.get("samples") or 32) if final else 12)  # dithered leaves and dust need the samples; a world may need fewer
     if hasattr(ee, "use_raytracing"):
-        ee.use_raytracing = False
+        ee.use_raytracing = bool(made.get("raytrace"))  # the sea's reflections want it; the forest does not
     if hasattr(ee, "use_fast_gi"):
         ee.use_fast_gi = False
+    if "exposure" in made:
+        scene.view_settings.exposure = float(made["exposure"])
     scene.render.use_motion_blur = bool(made.get("motion_blur"))  # off by default: the forest is rewritten every frame and has no motion vectors
     if made.get("volumes"):  # real smoke: finer cells, shadows inside it, and only as far as it reaches
         ee.volumetric_end = float(made["volumes"].get("end", 4000.0))

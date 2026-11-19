@@ -24,7 +24,7 @@ FIX = "run: python scripts/fetch_models.py --only comfyui   (or set COMFYUI_DIR 
 _VERSION = re.compile(r"""__version__\s*=\s*["']([^"']+)["']""")
 # Folder names ComfyUI looks for, mapped to the sub-folders of our model store (``models/comfy-models``).
 MODEL_FOLDERS = {"checkpoints": "checkpoints/", "controlnet": "controlnet/", "unet": "unet/", "clip": "clip/",
-                 "vae": "vae/", "loras": "loras/"}
+                 "vae": "vae/", "loras": "loras/", "upscale_models": "upscale_models/"}
 
 
 @dataclass(frozen=True)

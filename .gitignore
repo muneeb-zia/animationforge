@@ -28,3 +28,6 @@ tools/music/takes/
 tools/music/.cache/
 tools/music/takes_score/
 tools/music/takes_score.log
+
+# tool caches (ACE-Step and others write here)
+.cache/

@@ -10,9 +10,9 @@ _repo_root = str(Path(__file__).resolve().parent.parent.parent)
 if _repo_root not in sys.path:
     sys.path.insert(0, _repo_root)
 
-from celery import Celery
+from celery import Celery  # noqa: E402  (the repo root goes on sys.path first)
 
-from core.config import get_settings
+from core.config import get_settings  # noqa: E402
 
 settings = get_settings()
 

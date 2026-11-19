@@ -66,8 +66,9 @@ def contact_gate(episode: Path) -> list[str]:
     """Measure the finished motion before spending a render on it: what passes through what, on any frame."""
     from scripts import rehearse
 
-    specs, _ = rehearse.specs_of(episode)
-    bad, _notes = rehearse.check([rehearse.plan_motion(s) for s in specs])
+    specs, context = rehearse.specs_of(episode)
+    scenes = {spec["id"]: shot.get("scene_id") for spec, shot in zip(specs, context["storyboard"]["shots"], strict=False)}
+    bad, _notes = rehearse.check([rehearse.plan_motion(s) for s in specs], scenes)  # contact, and continuity within a scene
     return bad
 
 

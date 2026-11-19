@@ -20,10 +20,10 @@ import bpy
 from mathutils import Vector
 
 from forge_blender_runtime import styles
-from forge_blender_runtime.rig import PROFILE
 from forge_blender_runtime.build import PartMesh, trs
 from forge_blender_runtime.colors import adjust, hex_to_linear
 from forge_blender_runtime.propwords import TABLETOP, classify
+from forge_blender_runtime.rig import PROFILE
 
 INTERIOR = {"cafe", "office", "home", "kitchen", "lab", "generic"}
 

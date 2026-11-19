@@ -31,6 +31,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from typing import Any
 
+from forge_blender_runtime import gaits
 from forge_blender_runtime.rig import LEG_LENGTH
 
 Euler = tuple[float, float, float]
@@ -347,29 +348,20 @@ def dash_state(t: float, beats: Sequence[Beat], mark: Sequence[float]) -> tuple[
     return x, y, run, heading
 
 
-def _walking_legs(j: dict[str, Euler], phase: float, w: float) -> float:
-    """An easy stroll: smaller steps and free arms, so a hand can be held. Returns the bounce (m)."""
-    s, c = math.sin(phase), math.cos(phase)
-    for side, sign in (("L", 1.0), ("R", -1.0)):
-        for joint, (ex, ey, ez) in ((f"thigh.{side}", (-27 * sign * s - 3, 0.0, 0.0)), (f"shin.{side}", (18 + 18 * sign * c, 0.0, 0.0))):
-            x, y, z = j.get(joint, (0.0, 0.0, 0.0))
-            j[joint] = (x + (ex - x) * w, y + (ey - y) * w, z + (ez - z) * w)
-    return 0.016 * abs(c) * w
+def _walking_legs(j: dict[str, Euler], phase: float, w: float, arms: Mapping[str, float] | None = None) -> float:
+    """A stroll: the keyed walk cycle (``gaits``), arms swinging only where they are free, so a held hand stays held.
+    Returns the bounce (m)."""
+    offsets, (_, _, bob) = gaits.cycle(phase / (2 * math.pi), arms=arms)
+    gaits.blend_into(j, offsets, w)
+    return bob * w
 
 
-def _running_legs(j: dict[str, Euler], t: float, w: float) -> float:
-    """Cartoon sprint: big knees, pumping arms. Returns the bounce (m)."""
-    s, c = math.sin(t * 22.0), math.cos(t * 22.0)
-    for side, sign in (("L", 1.0), ("R", -1.0)):
-        for joint, (ex, ey, ez) in ((f"thigh.{side}", (-58 * sign * s - 14, 0.0, 0.0)),
-                                    (f"shin.{side}", (46 + 46 * sign * c, 0.0, 0.0)),
-                                    (f"upper_arm.{side}", (52 * sign * s, -sign * 14, 0.0)),
-                                    (f"forearm.{side}", (-82, 0.0, 0.0))):
-            x, y, z = j.get(joint, (0.0, 0.0, 0.0))
-            j[joint] = (x + (ex - x) * w, y + (ey - y) * w, z + (ez - z) * w)
-    x, y, z = j.get("spine", (0.0, 0.0, 0.0))
-    j["spine"] = (x + 16 * w, y, z)
-    return 0.05 * abs(c) * w
+def _running_legs(j: dict[str, Euler], phase: float, w: float, arms: Mapping[str, float] | None = None) -> float:
+    """A run: the keyed run cycle, its phase from the ground really covered, so the feet do not skate.
+    Returns the bounce (m)."""
+    offsets, (_, _, bob) = gaits.cycle(phase / (2 * math.pi), run=True, arms=arms)
+    gaits.blend_into(j, offsets, w)
+    return bob * w
 
 
 def whole_body(t: float, beats: Sequence[Beat]) -> tuple[float, float, float]:
@@ -474,8 +466,15 @@ def apply(pose: Any, beats: Sequence[Beat], t: float, *, arm_free: Mapping[str, 
     yaw = yaw_state(t, beats, pose.yaw) + turn + was_turn
     start_mark = (x, y)
     x, y, run, heading = dash_state(t, beats, start_mark)
+    gait_w = pose.gait
     if run > 0:
-        extra_lift += _walking_legs(joints, walk_phase(t, beats, start_mark, scale), run) if walking(t, beats) else _running_legs(joints, t, run)
+        free = {s: (arm_free or {}).get(s, 1.0) for s in ("L", "R")}
+        ground = walk_phase(t, beats, start_mark, scale)  # radians of walk cycle covered: the run's are longer strides
+        if walking(t, beats):
+            extra_lift += _walking_legs(joints, ground, run, free)
+        else:
+            extra_lift += _running_legs(joints, ground * gaits.WALK_STRIDE / gaits.RUN_STRIDE, run, free)
+        gait_w = run
         if heading is not None:
             yaw += (max(-70.0, min(70.0, heading)) - yaw) * run
     spin, flip, tipped = whole_body(t, beats)
@@ -490,7 +489,7 @@ def apply(pose: Any, beats: Sequence[Beat], t: float, *, arm_free: Mapping[str, 
     if tipped:  # lying down, the body's thickness keeps it on the floor
         z += abs(math.sin(math.radians(tipped))) * 0.17 * scale
     return replace(pose, joints=joints, location=(x, y, z + hop + lift + extra_lift + rise_state(t, beats)), yaw=yaw, pitch=pitch,
-                   hips_offset=(hx + sway, hy, hz - crouch - drop), squash=(wide, wide, squash))
+                   hips_offset=(hx + sway, hy, hz - crouch - drop), squash=(wide, wide, squash), gait=gait_w if not (flip or tipped or hop > 0) else 0.0)
 
 
 # ── a performance for storyboards that do not author one ──

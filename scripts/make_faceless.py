@@ -1,23 +1,23 @@
-"""Make a faceless documentary Short, speaking real MCP to forge-audio, forge-blender and forge-assembly.
+"""Make a faceless documentary Short. Every step is a tool call to a forge-* MCP server; this file only decides the order.
 
-    python scripts/make_faceless.py config/faceless/tunguska.json                 the whole film
-    python scripts/make_faceless.py config/faceless/tunguska.json --stills        one frame of every shot, to look at first
-    python scripts/make_faceless.py config/faceless/tunguska.json --stills --only 2,3 --at 0.6
+    python scripts/make_faceless.py config/faceless/flannan.json --check     the story review, offline
+    python scripts/make_faceless.py config/faceless/flannan.json --plates    paint the pictures and stop, to look at them first
+    python scripts/make_faceless.py config/faceless/flannan.json --stills    one frame of every shot
+    python scripts/make_faceless.py config/faceless/flannan.json             the whole film
 
-The voice comes first, because every cut and explosion lands on a spoken word: a shot ends "until" a word of a line.
-Shots already rendered are reused. Output: ``episodes/faceless/<slug>.mp4``, a contact sheet, and the upload text.
+forge-comfy paints, forge-plates gives depth and films each shot, forge-audio speaks, times the words, picks and mixes the music, forge-assembly
+joins, grades, captions and checks. Every cut lands on a spoken word: a shot ends "until" a word of a line. Work already done is reused.
+Output: ``episodes/faceless/<slug>.mp4``, a contact sheet, and the upload text. How to write a film: services/story/doc_short.py.
 """
 
 from __future__ import annotations
 
 import argparse
 import asyncio
-import difflib
 import hashlib
 import json
 import re
 import shutil
-import subprocess
 import sys
 import time
 from collections.abc import Sequence
@@ -29,8 +29,9 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 FPS = 24
+MAX_TAKES = 3  # of one moving shot, before the least bad is used and the director is told to look at it
 TAIL = 0.6    # the picture holds a moment after the last line
-PLATE_ENGINE = 1  # bump when services/render/plates.py changes what it draws
+UNDER_VOICE_DB = 20.0   # how far the music sits under the narrator (17 dB pumped between phrases: too much)
 
 
 def norm(w: str) -> str:
@@ -51,6 +52,8 @@ class Mcp:
 
         cfg = json.loads((ROOT / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]
         for name in self.names:
+            if name not in cfg:
+                raise SystemExit(f"{name} is not in .mcp.json: run scripts/write_mcp_json.py")
             c = cfg[name]
             params = StdioServerParameters(command=c["command"], args=c.get("args", []), env={**c.get("env", {}), "PYTHONUTF8": "1", "SYSTEMROOT": "C:\\Windows"}, cwd=str(ROOT))
             pipe = stdio_client(params)
@@ -73,49 +76,6 @@ class Mcp:
         if isinstance(res.structured_content, dict):
             return dict(res.structured_content)
         return json.loads(res.content[0].text)
-
-
-def ffmpeg() -> str:
-    import imageio_ffmpeg
-
-    return imageio_ffmpeg.get_ffmpeg_exe()
-
-
-def seconds_of(path: Path) -> float:
-    with __import__("wave").open(str(path), "rb") as w:
-        return w.getnframes() / w.getframerate()
-
-
-def word_times(spoken: str, wav: Path) -> list[dict[str, Any]]:
-    """Every word of the script with when it is said, from what whisper heard, so spelling stays the script's."""
-    import hear
-
-    heard = hear.transcribe(wav)
-    want = [w for w in spoken.split()]
-    a, b = [norm(w) for w in want], [norm(h["text"]) for h in heard]
-    times: list[tuple[float, float] | None] = [None] * len(want)
-    for m in difflib.SequenceMatcher(None, a, b, autojunk=False).get_matching_blocks():
-        for k in range(m.size):
-            times[m.a + k] = (float(heard[m.b + k]["start"]), float(heard[m.b + k]["end"]))
-    total = seconds_of(wav)
-    known = [i for i, x in enumerate(times) if x is not None]
-    if not known:
-        step = total / max(1, len(want))
-        return [{"text": w, "start": i * step, "end": (i + 1) * step} for i, w in enumerate(want)]
-    out = []
-    for i, w in enumerate(want):
-        if times[i] is not None:
-            s, e = times[i]  # type: ignore[misc]
-        else:  # not heard: between the neighbours that were
-            before = max((k for k in known if k < i), default=None)
-            after = min((k for k in known if k > i), default=None)
-            lo = times[before][1] if before is not None else 0.0  # type: ignore[index]
-            hi = times[after][0] if after is not None else total  # type: ignore[index]
-            span_a, span_b = (before if before is not None else -1), (after if after is not None else len(want))
-            s = lo + (hi - lo) * (i - span_a - 1) / max(1, span_b - span_a - 1)
-            e = lo + (hi - lo) * (i - span_a) / max(1, span_b - span_a - 1)
-        out.append({"text": w, "start": round(s, 3), "end": round(max(e, s + 0.08), 3)})
-    return out
 
 
 def display_words(line: dict[str, Any], words: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -170,7 +130,7 @@ def timed(doc: dict[str, Any], seconds: float, start: float, clock: Clock) -> di
     if d.get("camera"):  # a painted plate has no 3D camera
         d["camera"] = [{**{k: v for k, v in c.items() if k != "u"}, "t": round(c["u"] * seconds, 3)} for c in d["camera"]]
     if isinstance(d.get("shake"), list):  # on a plate, shake is one number of pixels
-        d["shake"] =[[round(u * seconds, 3), a] for u, a in d["shake"]]
+        d["shake"] = [[round(u * seconds, 3), a] for u, a in d["shake"]]
     if "blast_u" in d:
         d["blast_at"] = round(d.pop("blast_u") * seconds, 3)
     if d.get("fireball"):
@@ -203,24 +163,16 @@ def _resolve_u(node: Any, seconds: float) -> None:
 
 async def voices(mcp: Mcp, cfg: dict[str, Any], folder: Path) -> list[dict[str, Any]]:
     v = cfg["voice"]
-    reference = ROOT / "assets_library" / "voices" / f"{v['character']}.wav"
-    if not reference.is_file():
-        raw = folder / "reference.wav"
-        await mcp.call("forge-audio", "synthesize", text="It was a cold and quiet morning at the edge of the world. Nobody knew what was coming. "
-                       "For a few seconds, the whole sky burned. And then, silence. Even now, more than a century later, we are still asking why.",
-                       out_path=str(raw), voice=v["kokoro"], speed=0.94)
-        subprocess.run([ffmpeg(), "-loglevel", "error", "-y", "-i", str(raw), "-ar", "24000", "-ac", "1", str(reference)], check=True)
-        print("made the narrator's reference voice", flush=True)
     out = []
     for i, ln in enumerate(cfg["lines"]):
         path = folder / f"line_{i:02d}_{hashlib.sha1((ln['text'] + json.dumps(v, sort_keys=True)).encode()).hexdigest()[:8]}.wav"
         if not path.is_file():
             await mcp.call("forge-audio", "synthesize", text=ln["text"], out_path=str(path), character=v["character"], exaggeration=v["exaggeration"],
                            cfg_weight=v["cfg_weight"], temperature=v["temperature"], post_speed=v["post_speed"], seed=11 + i)
-        seconds = seconds_of(path)
-        spoken = word_times(ln["text"], path)
-        out.append({**ln, "path": str(path), "seconds": round(seconds, 3), "words": spoken, "shown": display_words(ln, spoken)})
-        print(f"line {i:2d}: {seconds:5.2f} s  {ln['text'][:70]}", flush=True)
+        timing = await mcp.call("forge-audio", "align_words", wav_path=str(path), text=ln["text"])
+        out.append({**ln, "path": str(path), "seconds": timing["seconds"], "words": timing["words"], "shown": display_words(ln, timing["words"])})
+        warn = "  <-- the narrator may have fluffed this line" if timing["heard"] < 0.6 else ""
+        print(f"line {i:2d}: {timing['seconds']:5.2f} s  heard {timing['heard']:.0%}  {ln['text'][:60]}{warn}", flush=True)
     return out
 
 
@@ -230,25 +182,9 @@ def plan_shots(cfg: dict[str, Any], clock: Clock) -> list[dict[str, Any]]:
         end = frames_of(clock(s["until"]))
         if end <= start:
             raise SystemExit(f"shot {i} ends before it starts: {s['until']}")
-        out.append({"index": i, "start": start, "seconds": round(end - start, 4), "doc": timed(s["doc"], end - start, start, clock)})
+        out.append({"index": i, "start": start, "seconds": round(end - start, 4), "doc": timed(s["doc"], end - start, start, clock), **({"overlay": s["overlay"]} if s.get("overlay") else {})})
         start = end
     return out
-
-
-def look_of(cfg: dict[str, Any], w: int, h: int) -> str:
-    """The film's finish: glow around whatever is bright, its own colour cast, and a darker edge. Each film names its own, so they do not all look alike."""
-    g = {"glow": 0.0, "gamma": 1.12, "contrast": 1.0, "saturation": 1.0, "shadows": [0.0, 0.0, 0.0], "lights": [0.0, 0.0, 0.0], "vignette": 0.0, **cfg.get("look", {})}  # the shots are already bloomed and vignetted once
-    rs, gs, bs = g["shadows"]
-    rh, gh, bh = g["lights"]
-    parts = [f"scale={w}:{h}:flags=lanczos"]
-    if g["glow"]:
-        parts.append(f"format=gbrp,split[a][b];[b]curves=all='0/0 0.62/0 1/1',gblur=sigma={h / 58:.1f}[c];[a][c]blend=all_mode=screen:all_opacity={g['glow']}")
-    parts.append(f"eq=gamma={g['gamma']}:contrast={g['contrast']}:saturation={g['saturation']}")
-    if any(g["shadows"]) or any(g["lights"]):
-        parts.append(f"colorbalance=rs={rs}:gs={gs}:bs={bs}:rh={rh}:gh={gh}:bh={bh}")
-    if g["vignette"]:
-        parts.append(f"vignette=angle={g['vignette']}")
-    return ",".join([*parts, "unsharp=5:5:0.3", "format=yuv420p"])
 
 
 def cards_of(cfg: dict[str, Any], clock: Clock) -> list[dict[str, Any]]:
@@ -272,16 +208,6 @@ def cards_of(cfg: dict[str, Any], clock: Clock) -> list[dict[str, Any]]:
     return out
 
 
-def size_for_upload(final: Path, seconds: float) -> Path:
-    """Grain and fine smoke make huge files; YouTube re-encodes anyway, so anything over about 18 Mbit/s only slows the upload."""
-    if final.stat().st_size * 8 / max(seconds, 1.0) <= 20_000_000:
-        return final
-    out = final.with_name("final_sized.mp4")
-    subprocess.run([ffmpeg(), "-loglevel", "error", "-y", "-i", str(final), "-c:v", "libx264", "-crf", "19", "-maxrate", "18M", "-bufsize", "36M", "-preset", "slow", "-pix_fmt", "yuv420p",
-                    "-c:a", "copy", "-movflags", "+faststart", str(out)], check=True)
-    return out
-
-
 def upload_text(cfg: dict[str, Any]) -> str:
     title = f"{cfg['title']} {cfg['tags'][-1]}"
     credit = "\n".join(cfg.get("credits", []))
@@ -291,27 +217,120 @@ def upload_text(cfg: dict[str, Any]) -> str:
             + (f"\nPINNED COMMENT\n{cfg['pinned']}\n" if cfg.get("pinned") else ""))
 
 
-def plate_files(folder: Path, doc: dict[str, Any]) -> tuple[Path, Path]:
+def plate_files(folder: Path, doc: dict[str, Any]) -> Path:
     image = folder / "plates" / f"{doc['image']}.png"
     if not image.is_file():
-        raise SystemExit(f"plate {doc['image']} is not painted yet: run scripts/gen_plates.py")
-    return image, image.with_name(image.stem + "_depth.png")
+        raise SystemExit(f"plate {doc['image']} is not painted")
+    return image
 
 
-def contact_sheet(film: Path, sheet: Path) -> None:
-    subprocess.run([ffmpeg(), "-loglevel", "error", "-y", "-i", str(film), "-vf", "fps=1/4,scale=216:-1,tile=8x2", "-frames:v", "1", str(sheet)], check=True)
+async def prepare_plates(mcp: Mcp, cfg: dict[str, Any], folder: Path) -> None:
+    """Paint what changed, give it depth, measure it, and lay it all on one sheet for the director."""
+    root = folder / "plates"
+    plates = [{"name": name, "prompt": p["prompt"], "seed": int(p.get("seed", 7)), **({"people": bool(p["people"])} if "people" in p else {}),
+               **({"engine": str(p["engine"])} if p.get("engine") else {})} for name, p in cfg["plates"].items()]
+    done = await mcp.call("forge-comfy", "paint_plates", plates=plates, folder=str(root), era=cfg.get("era", ""), people=bool(cfg.get("people")), upscale=bool(cfg.get("upscale", True)))
+    print(f"plates: painted {len(done['painted'])}, kept {len(done['kept'])}, {done['metrics']['seconds']:.0f} s", flush=True)
+    images = [str(root / f"{p['name']}.png") for p in plates]
+    depth = await mcp.call("forge-plates", "depth_maps", images=images)
+    measured = await mcp.call("forge-plates", "check_plates", images=images)
+    for row in measured["plates"]:
+        if row["notes"]:
+            print(f"  look at {row['name']}: {', '.join(row['notes'])}", flush=True)
+    sheet = await mcp.call("forge-plates", "plate_sheet", images=images, out_path=str(folder / "plates_sheet.jpg"))
+    print(f"depth maps made: {len(depth['made'])}; sheet: {sheet['path']}", flush=True)
+
+
+async def people_check(mcp: Mcp, clip: Path) -> bool:
+    """Did a person walk in? Asked of the picture critic once per take and kept beside the clip (it costs about a minute)."""
+    side = clip.with_suffix(".people.json")
+    if side.is_file():
+        return bool(json.loads(side.read_text(encoding="utf-8"))["people"])
+    seen = await mcp.call("forge-plates", "look_for_people", clip=str(clip))
+    if seen.get("available"):
+        side.write_text(json.dumps({"people": bool(seen["people"]), "frames": seen["frames"]}), encoding="utf-8")
+    return bool(seen.get("people"))
+
+
+async def motion_clip(mcp: Mcp, plate: Path, shot: dict[str, Any], folder: Path, doubtful: list[str], people_ok: bool = False) -> Path:
+    """Real motion for one shot, checked. A take that blew up or melted is made again from another seed; each take is kept, because it costs minutes and finishing costs seconds."""
+    doc = shot["doc"]
+    best: tuple[float, Path] | None = None
+    for attempt in range(MAX_TAKES):
+        seed = doc["motion_seed"] + attempt * 101
+        key = hashlib.sha1(json.dumps([doc["motion"], seed, shot["seconds"], plate.stat().st_mtime_ns], sort_keys=True).encode()).hexdigest()[:12]
+        clip = folder / "clips" / f"{doc['image']}_{key}.mp4"
+        if not clip.is_file():
+            done = await mcp.call("forge-comfy", "animate_plate", image_path=str(plate), motion=doc["motion"], out_path=str(clip), seconds=shot["seconds"], seed=seed, fps=FPS)
+            print(f"  motion for {doc['image']}: {done['frames']} frames in {done['metrics']['seconds']:.0f} s", flush=True)
+        take = await mcp.call("forge-plates", "check_take", clip=str(clip), image=str(plate))
+        if not take["notes"] and not people_ok and await people_check(mcp, clip):
+            take = {**take, "notes": ["a person walked into a shot that has nobody in it"], "badness": max(float(take["badness"]), 1.5)}
+        if not take["notes"]:
+            return clip
+        print(f"  take {attempt + 1} of {doc['image']} refused: {'; '.join(take['notes'])}", flush=True)
+        if best is None or take["badness"] < best[0]:
+            best = (take["badness"], clip)
+    assert best is not None
+    doubtful.append(doc["image"])
+    return best[1]
+
+
+async def choose_score(mcp: Mcp, cfg: dict[str, Any], folder: Path, seconds: float) -> dict[str, Any]:
+    """The film's one piece of music. The choice is kept, so a re-render keeps its music."""
+    if cfg.get("score"):
+        return dict(cfg["score"])
+    kept = folder / "music.json"
+    want = cfg["music"]
+    saved = json.loads(kept.read_text(encoding="utf-8")) if kept.is_file() else {}
+    # a choice saved before the steady rule began at the track's first strong second: Long Note Four's string burst
+    if saved.get("mood") != want["mood"] or saved.get("start_rule") != "steady":
+        picked = await mcp.call("forge-audio", "pick_music", mood=want["mood"], seconds=seconds, avoid=want.get("avoid", []))
+        saved = {"mood": want["mood"], "id": picked["id"], "file": picked["file"], "start": picked["start"], "credit": picked["credit"],
+                 "level": float(want.get("level", 2.2)), "start_rule": "steady"}
+        kept.write_text(json.dumps(saved, indent=1), encoding="utf-8")
+    cfg.setdefault("credits", [])
+    if saved["credit"] not in cfg["credits"]:
+        cfg["credits"].append(saved["credit"])
+    print(f"music: {saved['id']} from {saved['start']:.1f} s", flush=True)
+    return saved
 
 
 async def main_async(a: argparse.Namespace) -> None:
-    cfg = json.loads(a.config.read_text(encoding="utf-8"))
+    from services.story import doc_short
+
+    cfg = doc_short.expand(json.loads(a.config.read_text(encoding="utf-8")))
+    must, notes = doc_short.review(cfg)
+    print("story review:", "ready to shoot" if not must and not notes else "")
+    for n in must:
+        print("  MUST FIX:", n)
+    for n in notes:
+        print("  -", n)
+    if a.check:
+        return
+    if must:
+        raise SystemExit("fix the story review first")
     folder = ROOT / "data" / "projects" / f"faceless-{cfg['slug']}"
     (folder / "shots").mkdir(parents=True, exist_ok=True)
     t0 = time.time()
-    async with Mcp(["forge-audio", "forge-blender", "forge-assembly"]) as mcp:
+    kinds = {s["doc"]["kind"] for s in cfg["shots"]}
+    moving = any(s["doc"].get("motion") for s in cfg["shots"])
+    weathered = any(s.get("overlay") for s in cfg["shots"])
+    servers = ["forge-audio", "forge-assembly", *(["forge-comfy"] if moving else []), *(["forge-plates"] if "plate" in kinds or weathered else []),
+               *(["forge-blender"] if kinds - {"plate"} else [])]
+    if "plate" in kinds:  # each GPU stage gets a session of its own: ending it is what gives the 4 GB card back
+        async with Mcp(["forge-comfy", "forge-plates"]) as mcp:
+            await prepare_plates(mcp, cfg, folder)
+    if a.plates:
+        return
+    async with Mcp(["forge-audio"]) as mcp:
         cfg["lines"] = await voices(mcp, cfg, folder)
+    async with Mcp(servers) as mcp:
         clock = Clock(cfg["lines"])
         shots = plan_shots(cfg, clock)
         print(f"film: {clock.end:.1f} s, {len(shots)} shots", flush=True)
+        for n in doc_short.pacing(shots):
+            print("  pacing:", n, flush=True)
         (folder / "plan.json").write_text(json.dumps({"end": clock.end, "shots": shots, "lines": cfg["lines"]}, indent=1), encoding="utf-8")
         only = {int(x) for x in a.only.split(",")} if a.only else None
         size = cfg["resolution"]
@@ -322,37 +341,42 @@ async def main_async(a: argparse.Namespace) -> None:
                     out.parent.mkdir(exist_ok=True)
                     t = time.time()
                     if s["doc"]["kind"] == "plate":
-                        from services.render.plates import plate_still
-
-                        image, depth = plate_files(folder, s["doc"])
-                        plate_still(image, depth, out, s["seconds"], FPS, tuple(size), s["doc"], a.at)
+                        await mcp.call("forge-plates", "plate_still", image=str(plate_files(folder, s["doc"])), out_path=str(out), seconds=s["seconds"], doc=s["doc"], at=a.at, fps=FPS, width=size[0], height=size[1])
                     else:
                         await mcp.call("forge-blender", "render_doc_shot", doc=s["doc"], out_path=str(out), quality="preview" if a.quick else "final", resolution=size, still_at=a.at * s["seconds"])
                     print(f"still {s['index']:2d} {s['doc']['kind']:10s} {time.time() - t:5.1f} s", flush=True)
             return
-        files = []
+        files: list[str] = []
+        doubtful: list[str] = []
+        engine = (await mcp.call("forge-plates", "health"))["provider_version"] if "plate" in kinds else ""
         for s in shots:
             plate = plate_files(folder, s["doc"]) if s["doc"]["kind"] == "plate" else None
-            stamp = [plate[0].stat().st_mtime_ns, PLATE_ENGINE] if plate else []  # repainting a plate must re-render its shot
-            key = hashlib.sha1(json.dumps([s["doc"], size, FPS, *stamp], sort_keys=True).encode()).hexdigest()[:12]
+            stamp = [plate.stat().st_mtime_ns, engine] if plate else []  # repainting a plate, or a new engine, must re-film its shot
+            key = hashlib.sha1(json.dumps([s["doc"], size, FPS, *stamp, *([s["overlay"]] if s.get("overlay") else [])], sort_keys=True).encode()).hexdigest()[:12]
             out = folder / "shots" / f"s{s['index']:02d}_{key}.mp4"
             if not out.is_file():
                 t = time.time()
-                if plate:
-                    from services.render.plates import render_plate
-
-                    render_plate(plate[0], plate[1], out, s["seconds"], FPS, tuple(size), s["doc"], ffmpeg())
+                if plate and s["doc"].get("motion"):
+                    people_ok = bool(cfg["plates"].get(s["doc"]["image"], {}).get("people", cfg.get("people", False)))
+                    clip = await motion_clip(mcp, plate, s, folder, doubtful, people_ok)
+                    on_top = {k: s["doc"][k] for k in ("fx", "flash") if k in s["doc"]}
+                    await mcp.call("forge-plates", "finish_clip", clip=str(clip), image=str(plate), out_path=str(out), seconds=s["seconds"], fps=FPS, width=size[0], height=size[1], doc=on_top)
+                elif plate:
+                    await mcp.call("forge-plates", "render_plate", image=str(plate), out_path=str(out), seconds=s["seconds"], doc=s["doc"], fps=FPS, width=size[0], height=size[1])
                 else:
-                    await mcp.call("forge-blender", "render_doc_shot", doc=s["doc"], out_path=str(out), resolution=size, fps=FPS)
+                    raw = out.with_name(f"{out.stem}_raw.mp4") if s.get("overlay") else out
+                    await mcp.call("forge-blender", "render_doc_shot", doc=s["doc"], out_path=str(raw), resolution=size, fps=FPS)
+                    if s.get("overlay"):  # rain and mist laid on the 3D shot, the same layer the painted shots get
+                        await mcp.call("forge-plates", "lay_weather", clip=str(raw), out_path=str(out), doc=s["overlay"], fps=FPS)
                 print(f"shot {s['index']:2d} {s['doc']['kind']:10s} {s['seconds']:5.2f} s in {time.time() - t:6.1f} s", flush=True)
             files.append(str(out))
         picture = folder / "picture.mp4"
         await mcp.call("forge-assembly", "assemble", shots=files, out_path=str(picture), transition="cut", crf=15, preset="medium")
-        await finish(mcp, cfg, clock, shots, folder, picture, a.out, t0)
+        await finish(mcp, cfg, clock, shots, folder, picture, a.out, t0, doubtful)
 
 
-async def finish(mcp: Mcp, cfg: dict[str, Any], clock: Clock, shots: list[dict[str, Any]], folder: Path, picture: Path, out_dir: Path, t0: float) -> None:
-    score = cfg["score"]
+async def finish(mcp: Mcp, cfg: dict[str, Any], clock: Clock, shots: list[dict[str, Any]], folder: Path, picture: Path, out_dir: Path, t0: float, doubtful: list[str]) -> None:
+    score = await choose_score(mcp, cfg, folder, clock.end)
     pieces = []
     cursor = 0.0
     offset = float(score.get("start", 0.0))  # where in the recording the film starts
@@ -370,15 +394,22 @@ async def finish(mcp: Mcp, cfg: dict[str, Any], clock: Clock, shots: list[dict[s
         beds.append({"t0": start, "t1": end, "place": amb["place"], "night": False, "extra": []})
         start = end
     mix = folder / "mix.wav"
-    await mcp.call("forge-audio", "mix_shorts", out_path=str(mix), duration=clock.end, voice_clips=[{"path": ln["path"], "start": ln["at"]} for ln in cfg["lines"]],
-                   music_mood="tender", cues=cues, ambience=beds, music_plan=[{"t0": 0.0, "t1": clock.end, "mood": "tender", "level": 0.0}],
-                   song={"file": score["file"], "level": score["level"], "pieces": pieces}, seed=3)
+    spans = [[ln["at"], ln["end_at"]] for ln in cfg["lines"]]
+    target, level = float(score.get("under_voice", UNDER_VOICE_DB)), float(score["level"])
+    for attempt in range(4):
+        await mcp.call("forge-audio", "mix_shorts", out_path=str(mix), duration=clock.end, voice_clips=[{"path": ln["path"], "start": ln["at"]} for ln in cfg["lines"]],
+                       music_mood="tender", cues=cues, ambience=beds, music_plan=[{"t0": 0.0, "t1": clock.end, "mood": "tender", "level": 0.0}],
+                       song={"file": score["file"], "level": level, "pieces": pieces}, seed=3, style="documentary")
+        heard = await mcp.call("forge-audio", "voice_over_music", mix=str(mix), lines=spans)
+        print(f"mix {attempt + 1}: music level {level:.2f}, {heard['difference_db']:.1f} dB under the voice", flush=True)
+        if abs(heard["difference_db"] - target) <= 1.0:
+            break
+        level = float(min(8.0, max(0.1, level * 10 ** ((heard["difference_db"] - target) / 20))))
     muxed = folder / "muxed.mp4"
     await mcp.call("forge-assembly", "mux", video=str(picture), audio=str(mix), out_path=str(muxed))
     w, h = cfg["output"]
     big = folder / "big.mp4"
-    subprocess.run([ffmpeg(), "-loglevel", "error", "-y", "-i", str(muxed), "-vf", look_of(cfg, w, h), "-c:v", "libx264", "-crf", "16", "-preset", "medium",
-                    "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart", str(big)], check=True)
+    await mcp.call("forge-assembly", "grade", video=str(muxed), out_path=str(big), width=w, height=h, look=cfg.get("look", {}))
     words = [{**w2, "start": round(ln["at"] + w2["start"], 3), "end": round(ln["at"] + w2["end"], 3)} for ln in cfg["lines"] for w2 in ln["shown"]]
     overlays = []
     for c in cfg.get("counters", []):
@@ -390,22 +421,27 @@ async def finish(mcp: Mcp, cfg: dict[str, Any], clock: Clock, shots: list[dict[s
             overlays.append({"kind": "year", "text": str(first + k), "t0": round(a + (b - a) * k / n, 3), "t1": round(a + (b - a) * (k + 1) / n + hold, 3),
                              "track": [[0.0, 0.5, c["y"]]], "scale": 1.4})
     overlays += cards_of(cfg, clock)
+    burned = folder / "burned.mp4"
+    await mcp.call("forge-assembly", "burn_captions", video=str(big), captions=[], words=words, overlays=overlays, font=cfg["font"], out_path=str(burned), crf=20)
     final = folder / "final.mp4"
-    await mcp.call("forge-assembly", "burn_captions", video=str(big), captions=[], words=words, overlays=overlays, font=cfg["font"], out_path=str(final), crf=20)
-    final = size_for_upload(final, clock.end)
+    await mcp.call("forge-assembly", "fit_for_upload", video=str(burned), out_path=str(final))
     report = await mcp.call("forge-assembly", "qc", video=str(final), expect_duration=clock.end)
+    sheet = folder / "contact_sheet.jpg"
+    await mcp.call("forge-assembly", "contact_sheet", video=str(final), out_path=str(sheet))
     out_dir.mkdir(parents=True, exist_ok=True)
     film = out_dir / f"{cfg['slug']}.mp4"
     shutil.copyfile(final, film)
-    contact_sheet(film, out_dir / f"{cfg['slug']}_contact_sheet.jpg")
+    shutil.copyfile(sheet, out_dir / f"{cfg['slug']}_contact_sheet.jpg")
     (out_dir / f"{cfg['slug']}_upload.txt").write_text(upload_text(cfg), encoding="utf-8")
     print(json.dumps({"film": str(film), "seconds": clock.end, "qc": report.get("status"), "minutes": round((time.time() - t0) / 60, 1),
-                      "checks": [c for c in report.get("checks", []) if c.get("status") != "pass"]}, indent=1), flush=True)
+                      "checks": [c for c in report.get("checks", []) if c.get("status") != "pass"], "no_clean_take": doubtful}, indent=1), flush=True)
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("config", type=Path)
+    ap.add_argument("--check", action="store_true", help="the story review only")
+    ap.add_argument("--plates", action="store_true", help="paint and measure the pictures, then stop")
     ap.add_argument("--stills", action="store_true")
     ap.add_argument("--quick", action="store_true", help="preview quality for the stills")
     ap.add_argument("--only", default="")

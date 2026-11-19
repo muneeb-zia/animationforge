@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SERVERS = ("forge-blender", "forge-motion", "forge-previs", "forge-audio", "forge-assembly")
+SERVERS = ("forge-blender", "forge-motion", "forge-previs", "forge-audio", "forge-assembly", "forge-comfy", "forge-plates")
 
 
 def main() -> int:

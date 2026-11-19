@@ -1,0 +1,35 @@
+{
+  "schema": "animationforge.workflow/1",
+  "id": "plate_z_image",
+  "version": "1.0.0",
+  "min_tier": "T1",
+  "max_pixels": 1300000,
+  "description": "A photographic vertical film still for a documentary Short (Z-Image Turbo, 8 steps, no negative prompt).",
+  "models": [
+    {"id": "zimage-turbo-unet", "file": "unet/z_image_turbo_int8_convrot.safetensors"},
+    {"id": "zimage-qwen-encoder", "file": "clip/qwen_3_4b_fp4_mixed.safetensors"},
+    {"id": "zimage-vae", "file": "vae/ae.safetensors"}
+  ],
+  "params": {
+    "prompt": {"type": "str", "required": true, "max_len": 1800, "bind": [["5", "text"]]},
+    "seed": {"type": "int", "default": 7, "min": 0, "max": 4294967295, "bind": [["8", "seed"]]},
+    "steps": {"type": "int", "default": 8, "min": 4, "max": 12, "bind": [["8", "steps"]]},
+    "width": {"type": "int", "default": 832, "min": 512, "max": 1472, "multiple_of": 16, "bind": [["7", "width"]]},
+    "height": {"type": "int", "default": 1472, "min": 512, "max": 1472, "multiple_of": 16, "bind": [["7", "height"]]}
+  },
+  "outputs": ["10"],
+  "post": [],
+  "graph": {
+    "1": {"class_type": "UNETLoader", "inputs": {"unet_name": "z_image_turbo_int8_convrot.safetensors", "weight_dtype": "default"}},
+    "2": {"class_type": "CLIPLoader", "inputs": {"clip_name": "qwen_3_4b_fp4_mixed.safetensors", "type": "lumina2", "device": "default"}},
+    "3": {"class_type": "VAELoader", "inputs": {"vae_name": "ae.safetensors"}},
+    "4": {"class_type": "ModelSamplingAuraFlow", "inputs": {"model": ["1", 0], "shift": 3.0}},
+    "5": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["2", 0], "text": ""}},
+    "6": {"class_type": "ConditioningZeroOut", "inputs": {"conditioning": ["5", 0]}},
+    "7": {"class_type": "EmptySD3LatentImage", "inputs": {"width": 832, "height": 1472, "batch_size": 1}},
+    "8": {"class_type": "KSampler", "inputs": {"model": ["4", 0], "positive": ["5", 0], "negative": ["6", 0], "latent_image": ["7", 0], "seed": 7, "steps": 8, "cfg": 1.0,
+                                               "sampler_name": "euler", "scheduler": "simple", "denoise": 1.0}},
+    "9": {"class_type": "VAEDecode", "inputs": {"samples": ["8", 0], "vae": ["3", 0]}},
+    "10": {"class_type": "PreviewImage", "inputs": {"images": ["9", 0]}}
+  }
+}

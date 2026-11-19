@@ -113,6 +113,7 @@ class Workflow:
     post: tuple[str, ...] = ()
     experimental: bool = False
     source: str = ""
+    max_pixels: int = 0  # a model built for a size above the tier's SD 1.5 budget says so itself (0: the tier's budget)
     raw: dict[str, Any] = field(default_factory=dict, repr=False, compare=False)
 
     # ── hardware ──────────────────────────────────────
@@ -138,7 +139,7 @@ class Workflow:
             else:
                 resolved[name] = spec.default
         if "width" in resolved and "height" in resolved:
-            budget = PIXEL_BUDGET[tier]
+            budget = self.max_pixels or PIXEL_BUDGET[tier]
             if resolved["width"] * resolved["height"] > budget:
                 raise invalid(f"workflow '{self.id}': {resolved['width']}x{resolved['height']} exceeds the "
                               f"{budget:,}-pixel budget of tier {tier.name}")
@@ -257,7 +258,7 @@ def _parse(doc: dict[str, Any], source: str) -> Workflow:
     models = tuple(ModelRef(m["id"], m["file"]) for m in doc.get("models", []))
     return Workflow(id=wid, version=str(version), description=str(doc.get("description", "")), min_tier=tier,
                     models=models, params=params, outputs=outputs, graph=graph, post=tuple(doc.get("post", ())),
-                    experimental=bool(doc.get("experimental", False)), source=source, raw=doc)
+                    experimental=bool(doc.get("experimental", False)), source=source, max_pixels=int(doc.get("max_pixels", 0)), raw=doc)
 
 
 class Catalog:

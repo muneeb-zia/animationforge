@@ -13,7 +13,7 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 
-class PipelineStage(str, Enum):
+class PipelineStage(str, Enum):  # noqa: UP042  (job state stores str() of a stage: StrEnum would change it)
     """All possible stages of the animation pipeline."""
 
     CREATED = "CREATED"

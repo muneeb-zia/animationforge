@@ -141,9 +141,13 @@ def frames_track(frames: int, fps: float, *, emotion: str, beats: Sequence[Mappi
     default = EMOTION_FACE.get(emotion, "neutral")
     out: list[dict[str, str]] = []
     mouth_now, mouth_since = "", -99
+    faces = [_face_at(beats, i / fps, default) for i in range(frames)]
+    # a change of expression happens behind a blink, as an animator hides a swap: the thought lands with the eyes shut
+    blinks = list(blinks) + [i / fps - 0.06 for i in range(1, frames) if faces[i] != faces[i - 1]
+                             and expression(faces[i])[0] in OPEN_EYES and expression(faces[i - 1])[0] in OPEN_EYES]
     for i in range(frames):
         t = i / fps
-        eyes, brows, mouth, extras = expression(_face_at(beats, t, default))
+        eyes, brows, mouth, extras = expression(faces[i])
         said = _speech_cell(t, lines, seed)
         if said is not None and eyes == "content":  # nobody talks for seconds with their eyes shut
             eyes = "open"
@@ -159,8 +163,23 @@ def frames_track(frames: int, fps: float, *, emotion: str, beats: Sequence[Mappi
         want = said if said is not None else mouth
         if want != mouth_now and i - mouth_since >= MIN_MOUTH_FRAMES:
             mouth_now, mouth_since = want, i
-        out.append({"eyes": eyes, "brows": brows, "mouth": mouth_now or want, "extras": extras})
+        out.append({"eyes": eyes, "brows": brows, "mouth": mouth_now or want, "extras": extras, "lift": brow_lift(t, lines, faces[i])})
     return out
+
+
+BROW_SHIFT = 0.035  # of a brows cell's height: how far the brows rise at full lift
+LIFTING_FACES = ("surprised", "shocked", "excited", "starstruck", "scared")
+
+
+def brow_lift(t: float, lines: Sequence[Mapping[str, Any]], face: str) -> float:
+    """How far the brows are raised (0..1, in thirds so it keys cleanly): up as a line starts, as people's are when they
+    begin to speak, and up for a surprise."""
+    lift = 0.67 if face in LIFTING_FACES else 0.0
+    for ln in lines:
+        u = t - float(ln["start"]) + 0.08
+        if 0.0 <= u < 0.62:
+            lift = max(lift, 1.0 if u < 0.42 else 1.0 - (u - 0.42) / 0.2)
+    return round(lift * 3) / 3
 
 
 def face_point(u: float, v: float, half_w: float, half_h: float, center_z: float) -> tuple[float, float]:

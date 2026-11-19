@@ -457,6 +457,11 @@ def prop(gag: Mapping[str, Any], frames: int, fps: float, head_of: HeadOf, yaw_o
         holder = frame["on"]
         if holder and frame["hand"] and palm_of is not None:
             base = palm_of(holder, frame["hand"], t)
+            if frame["hand"] in ("L", "R") and pos == ZERO and gag.get("shape") != "pip":  # "in the hand": in the fist, not through it
+                try:
+                    base = palm_of(holder, frame["hand"], t, float(gag.get("size", 0.12)) / 2)
+                except TypeError:  # a caller that only knows the middle of the hand
+                    pass
             if on_face:
                 dx, dy = _in_face_frame(yaw_of(holder, t), pos[0], pos[1])
                 pos = (dx, dy, pos[2])
@@ -643,7 +648,7 @@ def tether(gag: Mapping[str, Any], frames: int, fps: float, *, palm_of: PalmOf |
     knot = n_cord
     bobs: list[int] = []
     sizes: list[float] = []
-    for bi, b in enumerate(balloons):
+    for _bi, b in enumerate(balloons):
         length = float(b.get("len", 0.0))
         dx, dy = (b.get("dir") or [0.0, 0.0])[:2]
         size = float(b.get("size", 0.22))

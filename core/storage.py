@@ -8,7 +8,6 @@ from io import BytesIO
 from pathlib import Path
 from typing import TYPE_CHECKING, BinaryIO
 
-
 from core.config import get_settings
 from core.logging import get_logger
 from core.security import safe_join
@@ -18,10 +17,10 @@ if TYPE_CHECKING:
 
 logger = get_logger(__name__)
 
-_client: "Minio | None" = None
+_client: Minio | None = None
 
 
-def get_storage_client() -> "Minio":
+def get_storage_client() -> Minio:
     """Return a (lazy-initialized) Minio client singleton."""
     global _client
     if _client is None:

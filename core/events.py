@@ -19,7 +19,7 @@ class DomainEvent(BaseModel):
     event_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     event_type: str
     timestamp: str = Field(
-        default_factory=lambda: dt.datetime.now(dt.timezone.utc).isoformat()
+        default_factory=lambda: dt.datetime.now(dt.UTC).isoformat()
     )
     payload: dict[str, Any] = Field(default_factory=dict)
 

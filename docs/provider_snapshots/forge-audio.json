@@ -2,6 +2,28 @@
   "server": "forge-audio",
   "tools": [
     {
+      "description": "When each word of ``text`` is said in a voice clip, heard by whisper; the spelling stays the script's. ``heard`` is the share of words actually recognised.",
+      "input_schema": {
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "wav_path": {
+            "title": "Wav Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "wav_path",
+          "text"
+        ],
+        "title": "align_wordsArguments",
+        "type": "object"
+      },
+      "name": "align_words"
+    },
+    {
       "description": "Procedural, royalty-free background music (deterministic for a given seed).",
       "input_schema": {
         "properties": {
@@ -195,7 +217,7 @@
       "name": "mix"
     },
     {
-      "description": "A kids' Short soundtrack in STEREO: a real music bed from the free library chosen by mood (looped to length,\nducked under speech), sound effects on cue (``[{\"tag\", \"start\", \"gain\"}]``: pop, whoosh, boing, ding, cheer,\nfootsteps, jingle, sparkle, slide_up/down, drumroll, splash, splat, crash, balloon_pop, sad_trombone, harp_up ...),\nvoices in the middle; normalised to -14 LUFS.\n\n``ambience`` (``[{\"t0\", \"t1\", \"place\", \"night\", \"extra\"}]``) lays each place's background sound under its shots.\n``music_plan`` (``[{\"t0\", \"t1\", \"mood\", \"level\"}]``) changes the music with the story; a voice clip's ``room`` gives\nit that room's acoustic. ``song`` lays parts of a sung recording (``file`` under the asset library) into the music where\nnobody speaks, see services.audio.song. Returns the asset ids used (their licences and credits go into the film's LICENSES.json).",
+      "description": "A kids' Short soundtrack in STEREO: a real music bed from the free library chosen by mood (looped to length,\nducked under speech), sound effects on cue (``[{\"tag\", \"start\", \"gain\"}]``: pop, whoosh, boing, ding, cheer,\nfootsteps, jingle, sparkle, slide_up/down, drumroll, splash, splat, crash, balloon_pop, sad_trombone, harp_up ...),\nvoices in the middle; normalised to -14 LUFS.\n\n``ambience`` (``[{\"t0\", \"t1\", \"place\", \"night\", \"extra\"}]``) lays each place's background sound under its shots.\n``music_plan`` (``[{\"t0\", \"t1\", \"mood\", \"level\"}]``) changes the music with the story; a voice clip's ``room`` gives\nit that room's acoustic. ``song`` lays parts of a sung recording (``file`` under the asset library) into the music where\nnobody speaks, see services.audio.song. ``style``: ``kids`` (lively, music springs back between lines) or\n``documentary`` (a steady bed a few dB under the narrator, breaths bridged, no saturation). Returns the asset ids used\n(their licences and credits go into the film's LICENSES.json).",
       "input_schema": {
         "properties": {
           "ambience": {
@@ -277,6 +299,11 @@
             "default": null,
             "title": "Song"
           },
+          "style": {
+            "default": "kids",
+            "title": "Style",
+            "type": "string"
+          },
           "target": {
             "anyOf": [
               {
@@ -314,6 +341,43 @@
         "type": "object"
       },
       "name": "mix_shorts"
+    },
+    {
+      "description": "Choose the one piece of music for a documentary Short: its file, where in it to start, and the credit line its licence requires.",
+      "input_schema": {
+        "properties": {
+          "avoid": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Avoid"
+          },
+          "mood": {
+            "title": "Mood",
+            "type": "string"
+          },
+          "seconds": {
+            "title": "Seconds",
+            "type": "number"
+          }
+        },
+        "required": [
+          "mood",
+          "seconds"
+        ],
+        "title": "pick_musicArguments",
+        "type": "object"
+      },
+      "name": "pick_music"
     },
     {
       "description": "Speak *text* into a 44.1 kHz mono WAV at *out_path*.\n\n``voice`` is male/female/neutral or a Kokoro voice id. ``slot``/``speaker`` make the choice stable per\ncharacter. ``rate`` (-10..10) is the MVP's speed knob; ``speed`` overrides it directly.\n\nThe acting voice: when ``character`` has a reference clip and Chatterbox is installed, the line is acted with\n``exaggeration`` (0-2: how dramatic), ``cfg_weight`` (lower = freer pacing) and ``temperature``; otherwise Kokoro says it.\nEither way ``post_speed``, ``pitch`` (semitones) and ``gain_db`` shape it after.",
@@ -420,6 +484,34 @@
         "type": "object"
       },
       "name": "synthesize"
+    },
+    {
+      "description": "How far the music sits under the voice in a finished mix. ``lines`` is ``[[start, end], ...]`` of the speech.",
+      "input_schema": {
+        "properties": {
+          "lines": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "mix": {
+            "title": "Mix",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mix",
+          "lines"
+        ],
+        "title": "voice_over_musicArguments",
+        "type": "object"
+      },
+      "name": "voice_over_music"
     }
   ]
 }

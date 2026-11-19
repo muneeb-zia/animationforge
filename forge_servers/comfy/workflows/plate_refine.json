@@ -1,0 +1,42 @@
+{
+  "schema": "animationforge.workflow/1",
+  "id": "plate_refine",
+  "version": "1.0.0",
+  "min_tier": "T1",
+  "max_pixels": 2200000,
+  "description": "A second painting pass on a documentary plate: enlarged, then repainted at low strength by Z-Image Turbo from the same prompt, so it gains real detail (an upscaler only sharpens what is there), then sized for the camera moves.",
+  "models": [
+    {"id": "zimage-turbo-unet", "file": "unet/z_image_turbo_int8_convrot.safetensors"},
+    {"id": "zimage-qwen-encoder", "file": "clip/qwen_3_4b_fp4_mixed.safetensors"},
+    {"id": "zimage-vae", "file": "vae/ae.safetensors"}
+  ],
+  "params": {
+    "image": {"type": "image", "required": true, "bind": [["11", "image"]]},
+    "prompt": {"type": "str", "required": true, "max_len": 1800, "bind": [["5", "text"]]},
+    "seed": {"type": "int", "default": 7, "min": 0, "max": 4294967295, "bind": [["8", "seed"]]},
+    "steps": {"type": "int", "default": 8, "min": 4, "max": 12, "bind": [["8", "steps"]]},
+    "denoise": {"type": "float", "default": 0.32, "min": 0.1, "max": 0.6, "bind": [["8", "denoise"]]},
+    "width": {"type": "int", "default": 1088, "min": 512, "max": 1216, "multiple_of": 16, "bind": [["12", "width"]]},
+    "height": {"type": "int", "default": 1920, "min": 512, "max": 2160, "multiple_of": 16, "bind": [["12", "height"]]},
+    "out_width": {"type": "int", "default": 1216, "min": 512, "max": 2160, "multiple_of": 8, "bind": [["13", "width"]]},
+    "out_height": {"type": "int", "default": 2152, "min": 512, "max": 3840, "multiple_of": 8, "bind": [["13", "height"]]}
+  },
+  "outputs": ["10"],
+  "post": [],
+  "graph": {
+    "1": {"class_type": "UNETLoader", "inputs": {"unet_name": "z_image_turbo_int8_convrot.safetensors", "weight_dtype": "default"}},
+    "2": {"class_type": "CLIPLoader", "inputs": {"clip_name": "qwen_3_4b_fp4_mixed.safetensors", "type": "lumina2", "device": "default"}},
+    "3": {"class_type": "VAELoader", "inputs": {"vae_name": "ae.safetensors"}},
+    "4": {"class_type": "ModelSamplingAuraFlow", "inputs": {"model": ["1", 0], "shift": 3.0}},
+    "5": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["2", 0], "text": ""}},
+    "6": {"class_type": "ConditioningZeroOut", "inputs": {"conditioning": ["5", 0]}},
+    "11": {"class_type": "LoadImage", "inputs": {"image": "input.png"}},
+    "12": {"class_type": "ImageScale", "inputs": {"image": ["11", 0], "upscale_method": "lanczos", "width": 1088, "height": 1920, "crop": "disabled"}},
+    "7": {"class_type": "VAEEncode", "inputs": {"pixels": ["12", 0], "vae": ["3", 0]}},
+    "8": {"class_type": "KSampler", "inputs": {"model": ["4", 0], "positive": ["5", 0], "negative": ["6", 0], "latent_image": ["7", 0], "seed": 7, "steps": 8, "cfg": 1.0,
+                                               "sampler_name": "euler", "scheduler": "simple", "denoise": 0.32}},
+    "9": {"class_type": "VAEDecode", "inputs": {"samples": ["8", 0], "vae": ["3", 0]}},
+    "13": {"class_type": "ImageScale", "inputs": {"image": ["9", 0], "upscale_method": "lanczos", "width": 1216, "height": 2152, "crop": "disabled"}},
+    "10": {"class_type": "PreviewImage", "inputs": {"images": ["13", 0]}}
+  }
+}

@@ -22,9 +22,9 @@ from forge_blender_runtime.rig import body_scale
 from services.ir.from_storyboard import storyboard_to_ir
 
 SEAT_HEIGHT = 0.27  # armature units: the seated loop's thighs rest this high (hips 0.35, minus the thigh's thickness)
-from services.ir.models import AnimationIR, Transform
-from services.motion.vocabulary import ACTION_OF_CLIP, procedural_for
-from services.story.schemas import Storyboard
+from services.ir.models import AnimationIR, Transform  # noqa: E402
+from services.motion.vocabulary import ACTION_OF_CLIP, procedural_for  # noqa: E402
+from services.story.schemas import Storyboard  # noqa: E402
 
 STYLES_3D = ("pixar_like", "toon", "clay", "vinyl_toy")
 IDENTITY_KEYS = ("kind", "primary", "secondary", "accent", "skin", "hair", "hair_style", "accessories", "seed",

@@ -533,9 +533,7 @@ def derive_business(chars: list[Character], scenes: list[Scene], shots: list[Sho
     """Fill in what each character does with the story's objects (``services.story.business``): the model's own
     ``business``/``object``/``to`` first, else what the beat says; then run the film's inventory (who holds what as
     each shot starts) and put every handled object in its scene's props, so a real model is found for it."""
-    from services.story.business import aliases, business_from_beat, run_inventory
-
-    from services.story.business import PRIORITY, handleable
+    from services.story.business import PRIORITY, aliases, business_from_beat, handleable, run_inventory
 
     def in_brief(name: str) -> str:
         """What the client's brief says right after a character's name ("Nadia: Sami's mom, early thirties"): small
@@ -548,9 +546,13 @@ def derive_business(chars: list[Character], scenes: list[Scene], shots: list[Sho
     worn = {a.lower() for c in chars for a in c.accessories}
     props_of = {s.id: [p for p in s.props if handleable(p, worn)] for s in scenes}
     docs = []
+    animated = {str(g.get("name", "")).lower() for sh in shots for g in (getattr(sh, "gags", None) or []) if isinstance(g, dict) and g.get("name")}
     for sh in shots:
         cast = [p.character_id for p in sh.characters]
         found = business_from_beat(sh.beat, cast, names, props_of.get(sh.scene_id, []))
+        # an object the director animates by hand (a gag prop of that name) is theirs: guessing business for it from the
+        # prose would build a second copy of it and walk people to it, which reads as objects and bodies swapping
+        found = {cid: b for cid, b in found.items() if str(b.get("object", "")).lower() not in animated}
         biz = {}
         for p in sh.characters:
             own = None
@@ -573,7 +575,7 @@ def derive_business(chars: list[Character], scenes: list[Scene], shots: list[Sho
                     keep_this = giver == cast[-1]  # no word either way: the later-listed one (the reply)
                 del biz[b["to"] if keep_this else giver]
                 break
-        for giver, b in list(biz.items()):  # someone being handed a thing receives it: no grab of their own
+        for _giver, b in list(biz.items()):  # someone being handed a thing receives it: no grab of their own
             if b["do"] == "give" and b.get("to") in biz and biz[b["to"]]["object"] == b["object"] \
                     and biz[b["to"]]["do"] in ("grab", "hold"):
                 del biz[b["to"]]

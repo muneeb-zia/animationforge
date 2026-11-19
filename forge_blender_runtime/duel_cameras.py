@@ -70,7 +70,6 @@ def _key(kind: str, h: Any, r: Any, road: Any, u: float, anchor: float, sign: in
     """The ideal camera for frame *h*, *r*. *u*: how far through the shot (0-1); *anchor*: the road position a roadside camera stands at; *sign*: which side the
     corner's inside is on, +1 left."""
     half = road.width / 2
-    both = _lift(_mid(h, r), 0.55)
     hero = _lift(h.pos, 0.6)
     rival = _lift(r.pos, 0.6)
     fx, fy = math.cos(h.heading), math.sin(h.heading)

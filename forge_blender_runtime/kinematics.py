@@ -189,6 +189,12 @@ CONTACT_POINTS: dict[str, dict[str, Vec]] = {
     "foot.L": {"heel": (0.095, 0.075, 0.0), "toe": (0.095, -0.165, 0.0)},
     "foot.R": {"heel": (-0.095, 0.075, 0.0), "toe": (-0.095, -0.165, 0.0)},
 }
+if PROFILE == "toon":  # the toon shoe's sole (``toon._body``): 0.162 m half-length centred 5 cm in front of the ankle, its
+    # bottom 2 mm up. The toy's numbers were 4-5 cm short at each end, so a rolling foot sank its tip into the floor.
+    CONTACT_POINTS = {
+        "foot.L": {"heel": (0.1, 0.1, 0.002), "toe": (0.1, -0.2, 0.002)},
+        "foot.R": {"heel": (-0.1, 0.1, 0.002), "toe": (-0.1, -0.2, 0.002)},
+    }
 if PROFILE == "kit":  # the kit's boot: heel 6 cm behind the ankle, toe tip 28 cm in front (measured on the meshes)
     CONTACT_POINTS = {
         "foot.L": {"heel": (0.114, 0.095, 0.0), "toe": (0.114, -0.245, 0.0)},

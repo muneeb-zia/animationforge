@@ -38,7 +38,7 @@ def _hue_shift(h: str, degrees: float) -> str:
     r, g, b = (c / 255 for c in hex_rgb(h))
     hue, light, sat = colorsys.rgb_to_hls(r, g, b)
     r2, g2, b2 = colorsys.hls_to_rgb((hue + degrees / 360) % 1.0, light, max(sat, 0.35) if sat > 0.05 else sat)
-    return "#{:02X}{:02X}{:02X}".format(round(r2 * 255), round(g2 * 255), round(b2 * 255))
+    return f"#{round(r2 * 255):02X}{round(g2 * 255):02X}{round(b2 * 255):02X}"
 
 
 def luminance(h: str) -> float:

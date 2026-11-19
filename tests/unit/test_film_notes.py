@@ -138,7 +138,7 @@ def test_a_small_hop_is_a_small_squash():
 def test_a_hop_has_no_step_in_it():
     for hop, most in ((0.05, 0.04), (0.12, 0.08), (0.24, 0.15)):  # it used to step by a quarter of the body in one frame, at any size
         heights = _squash_over(hop)
-        assert max(abs(a - b) for a, b in zip(heights, heights[1:])) < most
+        assert max(abs(a - b) for a, b in zip(heights, heights[1:], strict=False)) < most
 
 
 def test_a_fade_is_a_kind_the_storyboard_can_ask_for():

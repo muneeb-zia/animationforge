@@ -180,8 +180,8 @@ async def render_doc_shot(ctx: Context, doc: dict[str, Any], out_path: str, qual
     and what that kind takes (``forge_blender_runtime.docshots``): a forest's ``blast_at``, ``state``, ``fireball``, ``winters``."""
     if not 1 <= fps <= 60 or not 0 <= crf <= 40:
         raise invalid("fps must be 1-60 and crf 0-40")
-    if not doc.get("kind") or not doc.get("camera") or float(doc.get("seconds") or 0) <= 0:
-        raise invalid("doc needs kind, seconds and camera")
+    if not doc.get("kind") or not (doc.get("camera") or doc.get("view")) or float(doc.get("seconds") or 0) <= 0:
+        raise invalid("doc needs kind, seconds and a camera (or a named view of a world that has them)")
     out = safe_path(out_path, argument="out_path")
     out.parent.mkdir(parents=True, exist_ok=True)
     size = _resolution(resolution or [720, 1280])

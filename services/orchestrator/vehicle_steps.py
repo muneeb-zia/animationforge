@@ -62,11 +62,10 @@ def _soundtrack_from_physics(ctx: StageContext, spec: dict[str, Any], plan: vm.V
                              with_music: bool) -> None:
     """The real thing: the engine, tyres and exhaust the physics asked for, heard from each camera, under original drift music whose
     drop lands on the moment the car first breaks loose."""
+    from core.config import get_settings
     from services.audio.engine_sound import drive
     from services.audio.eurobeat import track
     from services.audio.shorts_audio import write_stereo
-
-    from core.config import get_settings
 
     recorded = sorted(p for p in (Path(get_settings().asset_library) / "audio" / "tyres").glob("*") if p.suffix.lower() in (".wav", ".mp3", ".ogg", ".flac"))
     tyre_file = recorded[0] if recorded else None

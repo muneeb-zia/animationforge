@@ -43,6 +43,34 @@ checks every frame for heads, hands and bodies going through each other and rend
 `tummy`, `side.R`, `back_low`; `other.part`; `prop:name`; `[x, y, z]`; `{"rel": [x, y, z], "shape": "grip"}`), `"look": "papa"`,
 `"hand": {"R": "grip"}`. A hand on a child's shoulder enters the head: use `side`, `back` or `waist`.
 
+**The quality checklist (since 2026-11-14), all enforced by the tools:**
+- **Bodies.** Arms and legs are one soft tube each (`PartMesh.soft_limb`), skinned across the elbow, knee, shoulder and hip with
+  dual-quaternion skinning, so a limb bends instead of showing two parts. Bump `RUNTIME_VERSION` after any body change.
+- **Walking.** Walks and runs are keyed cycles (`gaits.py`: contact, down, passing, up, heel strike, toe-off, pelvis twist,
+  arms swinging clear of the body), phased by the ground really covered, settled onto the floor and foot-locked. A walk-in
+  never outpaces a walk. Keep dashes short: a toy runs about 3 m/s.
+- **Feet on the floor.** Every frame on which a body stands, walks or squats is lowered until its lowest sole touches the
+  floor (`footlock.settle`); the clamp stops it sinking; the toon shoe's real heel and toe are the contact points.
+  `rehearse.py` measures it on every frame and fails a film whose feet float more than 1.5 cm or sink more than 0.8 cm.
+  Hops, rises, tumbles and a library clip's real leap (over 8 cm) stay in the air.
+- **Continuity.** `rehearse.py` fails a film when someone jumps more than 0.35 m between two shots of a scene, or two people
+  swap sides of the screen across a cut. Start every shot where the last one ended; move people inside a shot, on screen.
+- **Props in front of faces.** The renderer hides any set piece that crosses the line from the camera to a face in that
+  shot (`sightlines.py`), as a crew would. It reports what it moved (`cleared_from_shot`).
+- **Picking up and putting down.** Use the hand nearer the target. Put the toy 0.12 m to that hand's side and 0.18 m in
+  front of the feet; `squat`, reach `prop:name` with `"off": [0, 0, 0.04]` (from the top), key the prop into the hand only
+  when the reach arrives and let it rise with the hand over 0.2 s. The chest leans in by itself when the arm alone cannot
+  reach (`touch.lean_to_reach`). A held prop sits in the fist against the palm (`business.grip_world`), not through the hand.
+  `config/series/episodes/e08_tidy_up_time.json` (written by a small generator) does all of this.
+- **Faces.** A change of expression happens behind a blink, and the brows lift as a line starts and on a surprise.
+- **Cameras for pick-ups.** A `medium` that follows someone who squats becomes a close-up of the top of their head: use a
+  `wide` follow or a `two_shot`. A plain `wide` frames every mark in the shot: keep the walks short or the people go tiny.
+  A set-up frames everyone wherever they go during it (the far end of an errand too, `marks_during`), so split a long
+  errand into a follow and then a two-shot at the cut. A `wide` follow never comes closer than the wide (`amount` under 1
+  is ignored there): it shows the feet. Drift slides at most 0.5 m.
+- **Walk-throughs.** The animatic's "walks through" warning is a fault, never noise: move the toy or the mark until the
+  report has none. The depth of each overlap is in the project's `previs/previs_v1.json` under `overlaps`.
+
 **What full viewings have found.** Look for these in the frames:
 - A free camera (`{"at", "pos", "to_pos", "aim", "to_aim", "lens", "to_lens"}`) can stand behind a fence or under a tree. Check its first frame.
 - `size`/`subject` set-ups choose their own side and height. For an important face, place the camera by hand on the side the light comes from.

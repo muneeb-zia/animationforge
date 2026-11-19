@@ -85,7 +85,7 @@ class Body:
 
 def _hair_spheres(plan: Mapping[str, Any], gain: float) -> tuple[tuple[float, float, float, float], ...]:
     h = plan["head"]
-    rx, ry, rz, z = h["rx"], h["ry"], h["rz"], h["z"]
+    rx, rz, z = h["rx"], h["rz"], h["z"]
     top = z + rz
     base = k.REST_HEAD["head"][2]
     raw: list[tuple[float, float, float, float]] = []
@@ -234,6 +234,42 @@ def solve_arm(pose: Pose, side: str, target: Vec, pole: Vec | None = None) -> tu
     joints[upper] = k.matrix_to_euler(k.mul(k.transpose(wp), wu), near=tuple(joints.get(upper, (0.0, 0.0, 0.0))))
     joints[fore] = k.matrix_to_euler(k.mul(k.transpose(wu), wf), near=tuple(joints.get(fore, (0.0, 0.0, 0.0))))
     return replace(pose, joints=joints), max(0.0, want - (l1 + l2))
+
+
+LEAN_MAX = 48.0  # degrees: how far forward the chest may bend to bring a hand to something the arm alone cannot reach
+LEAN_GIVEUP = 0.08  # armature metres still short after the full bend: then the bend is not taken at all (it would only bow)
+
+
+def lean_to_reach(pose: Pose, side: str, target: Vec, pole: Vec | None = None, *, leaned: float = 0.0) -> tuple[Pose, float]:
+    """``solve_arm``, but when the arm alone falls short the chest bends forward just enough (found by halving, so it is
+    smooth from frame to frame), as a child bends over to pick a toy off the floor. Returns the pose and what is still short.
+    *leaned* is how far this pose already bends for the other hand: the two together never pass ``LEAN_MAX``."""
+    new, miss = solve_arm(pose, side, target, pole)
+    room = LEAN_MAX - max(0.0, leaned)
+    if miss <= 0 or room <= 0.0:
+        return new, miss
+
+    def bent(a: float) -> tuple[Pose, float]:
+        j = dict(pose.joints)
+        sx, sy, sz = j.get("spine", (0.0, 0.0, 0.0))
+        j["spine"] = (sx + a, sy, sz)
+        hx, hy, hz = j.get("head", (0.0, 0.0, 0.0))
+        j["head"] = (hx - a * 0.45, hy, hz)  # the eyes stay on the thing being picked up
+        return solve_arm(replace(pose, joints=j), side, target, pole)
+
+    full = bent(room)
+    if full[1] > LEAN_GIVEUP:  # bending cannot get there (someone ran off, a point out of reach): stand up and stretch
+        return new, miss
+    if full[1] > 0:
+        return full
+    lo, hi = 0.0, room
+    for _ in range(12):
+        mid = (lo + hi) / 2
+        if bent(mid)[1] > 0:
+            lo = mid
+        else:
+            hi = mid
+    return bent(hi)
 
 
 # ── an arm against its own body ─────────────────────────
@@ -623,20 +659,29 @@ def solve_shot(actors: Mapping[str, motion.Actor], raw: Mapping[str, Sequence[Po
                 fk_palm[(cid, side)] = [palm_world(p, side, bodies[cid].scale) for p in poses[cid]]
     busy = [(cid, side) for cid in actors for side in "LR" if schedules[cid][side]]
     misses: dict[tuple[str, str], float] = {}
-    for _ in range(3 if busy else 0):  # people reaching for each other: each pass closes the gap
+    # every pass solves from the unreached pose: solving on top of the last pass bent an unreachable reach 48 degrees
+    # more each time, and folded Mimi in half after Biscuit ran off with her hand still on him (E7, 2026-11-15)
+    base = {cid: list(poses[cid]) for cid in {c for c, _ in busy}}
+    passes = 3 if busy else 0
+    for n in range(passes):  # people reaching for each other: each pass closes the gap
+        last = n == passes - 1
         for f in range(frames):
             t = f / fps
+            fresh: dict[str, Pose] = {}
             for cid, side in busy:
                 target, pole = _target_at(schedules[cid][side], t, f, cid, side, fk_palm[(cid, side)][f], poses, bodies, anchor_of, schedules)
                 if target is None:
                     continue
-                pose = poses[cid][f]
-                new, miss = solve_arm(pose, side, to_local(pose, target, bodies[cid].scale), pole)
-                poses[cid][f] = new
+                pose = fresh.get(cid, base[cid][f])
+                leaned = pose.joints.get("spine", (0.0, 0.0, 0.0))[0] - base[cid][f].joints.get("spine", (0.0, 0.0, 0.0))[0]
+                new, miss = lean_to_reach(pose, side, to_local(pose, target, bodies[cid].scale), pole, leaned=leaned)
+                fresh[cid] = new
                 miss_m = miss * bodies[cid].scale
-                if miss_m > REACH_SLACK:
+                if last and miss_m > REACH_SLACK:
                     key = (cid, side)
                     misses[key] = max(misses.get(key, 0.0), miss_m)
+            for cid, new in fresh.items():
+                poses[cid][f] = new
     for (cid, side), miss in misses.items():
         report.unreached.append(f"{cid}'s {side} hand falls {miss:.2f} m short of its target")
     for cid in actors:

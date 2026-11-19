@@ -1,0 +1,25 @@
+{
+  "schema": "animationforge.workflow/1",
+  "id": "plate_upscale",
+  "version": "1.0.0",
+  "min_tier": "T1",
+  "max_pixels": 4000000,
+  "description": "Restore fine detail in a painted plate (Real-ESRGAN x4plus), then fit it to the size the camera moves need.",
+  "models": [
+    {"id": "realesrgan-x4plus", "file": "upscale_models/RealESRGAN_x4plus.safetensors"}
+  ],
+  "params": {
+    "image": {"type": "image", "required": true, "bind": [["1", "image"]]},
+    "width": {"type": "int", "default": 1216, "min": 512, "max": 2160, "multiple_of": 8, "bind": [["4", "width"]]},
+    "height": {"type": "int", "default": 2152, "min": 512, "max": 3840, "multiple_of": 8, "bind": [["4", "height"]]}
+  },
+  "outputs": ["5"],
+  "post": [],
+  "graph": {
+    "1": {"class_type": "LoadImage", "inputs": {"image": "input.png"}},
+    "2": {"class_type": "UpscaleModelLoader", "inputs": {"model_name": "RealESRGAN_x4plus.safetensors"}},
+    "3": {"class_type": "ImageUpscaleWithModel", "inputs": {"upscale_model": ["2", 0], "image": ["1", 0]}},
+    "4": {"class_type": "ImageScale", "inputs": {"image": ["3", 0], "upscale_method": "lanczos", "width": 1216, "height": 2152, "crop": "disabled"}},
+    "5": {"class_type": "PreviewImage", "inputs": {"images": ["4", 0]}}
+  }
+}

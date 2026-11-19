@@ -27,6 +27,8 @@ SIZES = ("wide", "medium", "close_up", "two_shot", "over_shoulder", "extreme_clo
 FOLLOW_LAG = 0.28       # share of the gap the camera closes each frame: an operator catching up, not a rigid rod
 CRASH_TIME = 0.26       # seconds of a crash zoom
 WHIP_TIME = 0.22        # seconds the look-at takes to arrive
+PATH_STEP = 0.2         # s between samples of where someone goes during a set-up
+DRIFT_MAX = 0.5         # m: the whole slide of a drift; 30% of a 4 m two-shot slid both children off the left edge (E8)
 
 
 def plan_setups(setups: Sequence[Mapping[str, Any]], duration: float, ids: Sequence[str]) -> list[Segment]:
@@ -102,6 +104,13 @@ def marks_during(seg: Segment, ids: Sequence[str], marks: Mapping[str, Sequence[
         x1, y1, _ = path_of(c, marks, beats, seg.t1)
         if abs(x1 - x) + abs(y1 - y) > 0.05:
             out[f"{c}~end"] = (x1, y1)
+        # a child who walks out to fetch a toy and comes back is at neither end at the far point: sample the stretch,
+        # or the wide frames the start and the end and cuts them in half at the toy (found in E8 shot 5)
+        steps = max(2, int((seg.t1 - seg.t0) / PATH_STEP))
+        path = [path_of(c, marks, beats, seg.t0 + (seg.t1 - seg.t0) * i / steps)[:2] for i in range(steps + 1)]
+        for tag, p in (("~left", min(path, key=lambda q: q[0])), ("~right", max(path, key=lambda q: q[0]))):
+            if all(abs(p[0] - q[0]) + abs(p[1] - q[1]) > 0.05 for q in [(x, y), (x1, y1)]):
+                out[f"{c}{tag}"] = p
     return out
 
 
@@ -141,7 +150,9 @@ def apply_move(seg: Segment, base: Sequence[Mapping[str, Any]], marks: Mapping[s
     aim: k.Vec = rig.target_point(str(fitted["look_at"]), dict(full), scales)
     view = k.sub(start, aim)
     if move == "follow":  # amount = how far back: 1 frames the runner alone, 1.8 leaves room for a chaser and a balloon
-        view = k.scale(view, amount)
+        # a wide shows the whole body: nearer than that, a toon wide's high aim cut the walk off at the knees and put the
+        # camera behind the runner (E8 shot 1, E9's fetch). A tighter follow is a medium, said as one.
+        view = k.scale(view, max(amount, 1.0) if seg.size == "wide" else amount)
         start = k.add(aim, view)
     dist = k.norm(view) or 1.0
     right = k.unit((-view[1], view[0], 0.0))
@@ -164,7 +175,7 @@ def apply_move(seg: Segment, base: Sequence[Mapping[str, Any]], marks: Mapping[s
             f = 1.0 + 0.95 * amount * (1.0 - _ease((t - seg.t0) / CRASH_TIME))
             pos = k.add(aim, k.scale(view, f - 0.06 * u))
         elif move == "drift":  # a slow slide past the scene: near and far things separate, and the set reads as deep
-            side = (u - 0.5) * 0.3 * dist * amount
+            side = (u - 0.5) * min(0.3 * dist, DRIFT_MAX) * amount
             pos = k.add(start, k.scale(right, side))
             target = k.add(aim, k.scale(right, side * 0.45))
         elif move == "orbit":

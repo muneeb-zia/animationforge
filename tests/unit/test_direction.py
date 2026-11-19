@@ -306,6 +306,26 @@ def test_a_set_up_frames_people_where_they_are_during_it():
     assert "papa~end" in during and "nana" not in during  # only who it was asked to show, and only this stretch of the run
 
 
+def test_a_wide_frames_the_far_point_of_an_errand_not_just_where_it_starts_and_ends():
+    beats = {"mimi": [{"t": 0.2, "to": [-0.9, 0.4], "dur": 1.0}, {"t": 2.2, "to": [-0.4, 0.0], "dur": 1.0}]}
+    seg = plan_setups([{"at": 0.0, "size": "wide"}], 3.5, ["mimi"])[0]
+    during = marks_during(seg, ["mimi"], {"mimi": (-0.4, 0.0)}, beats)
+    assert min(m[0] for m in during.values()) == pytest.approx(-0.9, abs=0.02)  # where she picks the toy up (E8 shot 5)
+
+
+def test_a_drift_slides_a_little_however_far_back_the_camera_is():
+    far = {"mimi": (-0.4, 0.0), "papa": (3.0, 0.0)}
+    seg = plan_setups([{"at": 0.0, "size": "two_shot", "move": "drift"}], 3.0, list(far))[0]
+    keys = apply_move(seg, segment_keys(seg, far, HEIGHTS, STATURES, kit=False, size=(720, 1280)), far, {}, STATURES)
+    assert math.dist(keys[0]["pos"][:2], keys[-1]["pos"][:2]) <= 0.5 + 1e-6
+
+
+def test_a_wide_follow_never_comes_closer_than_the_wide_itself():
+    near = _keys({"at": 0.0, "size": "wide", "move": "follow", "follow": "mimi", "amount": 0.6})
+    full = _keys({"at": 0.0, "size": "wide", "move": "follow", "follow": "mimi", "amount": 1.0})
+    assert near[0]["pos"] == full[0]["pos"]  # a closer follow is a medium: the wide keeps the feet in the frame
+
+
 def test_retakes_catch_words_the_voice_invented():
     from services.audio import takes
 
