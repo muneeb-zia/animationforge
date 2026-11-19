@@ -14,14 +14,16 @@ GATES: dict[str, dict[str, str]] = {
     "story": {"label": "Storyboard", "after": "STORY_DRAFTED"},
     "characters": {"label": "Characters", "after": "CHARACTERS_GENERATED"},
     "scenes": {"label": "Scenes", "after": "SCENES_GENERATED"},
+    "takes": {"label": "Takes", "after": "SHOTS_PLANNED"},  # documentary: a shot with no take that passed its checks
     "preview": {"label": "Preview cut", "after": "PREVIEWS_RENDERED"},
 }
 
-# Where to rewind when a gate is rejected / regenerated.
+# Where to rewind when a gate is rejected / regenerated. A line may name its own (services/orchestrator/lines.py).
 REWIND_TO: dict[str, str] = {
     "story": "BRIEF_VALIDATED",
     "characters": "STORY_APPROVED",
     "scenes": "CHARACTERS_APPROVED",
+    "takes": "SCENES_APPROVED",
     "preview": "SCENES_APPROVED",
 }
 

@@ -604,8 +604,8 @@ async def _provide_objects(ctx: StageContext, tl: dict[str, Any]) -> None:
     from core.config import get_settings
     from services.assets.objects import ObjectLibrary, ollama_chooser
 
-    if not get_settings().object_library:
-        return
+    if not get_settings().object_library or ctx.state.brief.get("kind") == "episode":
+        return  # a series episode's toy sets use their built-in props: realistic models clash with the style
 
     names = sorted({p for sh in tl["shots"] for p in sh["shot3d"]["environment"].get("props") or []})
     if not names:

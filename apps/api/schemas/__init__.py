@@ -6,7 +6,7 @@ import uuid
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 # ── Projects ─────────────────────────────────────────────
 
@@ -40,11 +40,24 @@ class VehicleOptions(BaseModel):
     seed: int | None = Field(default=None, ge=0, le=999_999)
 
 
+MAX_DOCUMENT_BYTES = 512_000  # an episode or a Short's document; the longest real one is about 20 kB
+
+
+def _document_size(doc: dict[str, Any] | None, what: str) -> None:
+    import json
+
+    if doc is not None and len(json.dumps(doc)) > MAX_DOCUMENT_BYTES:
+        raise ValueError(f"the {what} document is larger than {MAX_DOCUMENT_BYTES // 1000} kB")
+
+
 class ProjectCreate(BaseModel):
-    """POST /api/v1/projects request body (section 6, stage 1)."""
+    """POST /api/v1/projects request body (section 6, stage 1).
+
+    A story or vehicle film is made from ``brief``. An ``episode`` (a series episode, config/series/episodes/*.json) or a
+    ``documentary`` Short (config/faceless/*.json) is made from its document, and ``brief`` may be left empty."""
 
     name: str = Field(..., min_length=1, max_length=120)
-    brief: str = Field(..., min_length=1, max_length=4000)
+    brief: str = Field(default="", max_length=4000)
     format: Literal["16:9", "9:16", "1:1"] = "16:9"
     duration_seconds: float = Field(default=15, ge=5, le=600)
     style: str | None = Field(default=None, max_length=200)
@@ -52,9 +65,31 @@ class ProjectCreate(BaseModel):
     brand: Brand = Field(default_factory=Brand)
     voice: bool = True
     music: bool = True
-    # "auto" picks a vehicle shot when the brief is about a car (and has no characters), else a story film
-    kind: Literal["auto", "story", "vehicle"] = "auto"
+    # "auto" picks the line from what was sent: a document's own line, a vehicle shot when the brief is about a car (and has
+    # no characters), else a story film
+    kind: Literal["auto", "story", "vehicle", "episode", "documentary"] = "auto"
     vehicle: VehicleOptions | None = None
+    episode: dict[str, Any] | None = None
+    documentary: dict[str, Any] | None = None
+    force: bool = False  # episode: render even though the dress rehearsal found a body passing through a body
+
+    @model_validator(mode="after")
+    def _the_document_fits_the_kind(self) -> ProjectCreate:
+        _document_size(self.episode, "episode")
+        _document_size(self.documentary, "documentary")
+        if self.episode is not None and self.documentary is not None:
+            raise ValueError("send an episode or a documentary document, not both")
+        if self.kind == "auto" and self.episode is not None:
+            self.kind = "episode"
+        elif self.kind == "auto" and self.documentary is not None:
+            self.kind = "documentary"
+        if self.kind == "episode" and not self.episode:
+            raise ValueError("an episode project needs the episode document in 'episode'")
+        if self.kind == "documentary" and not self.documentary:
+            raise ValueError("a documentary project needs the Short's document in 'documentary'")
+        if self.kind not in ("episode", "documentary") and not self.brief.strip():
+            raise ValueError("brief is required: describe the animation in a sentence or two")
+        return self
 
 
 class ProjectResponse(BaseModel):
@@ -90,6 +125,12 @@ class RegenerateRequest(BaseModel):
 
 class VariantSelect(BaseModel):
     variant: int = Field(ge=0, le=2)
+
+
+class TakeSelect(BaseModel):
+    """The take a documentary shot uses, by its place in the shot's ``takes`` (0 = the first)."""
+
+    take: int = Field(ge=0, le=99)
 
 
 # ── Status ───────────────────────────────────────────────

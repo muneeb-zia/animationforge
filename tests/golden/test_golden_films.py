@@ -48,16 +48,11 @@ def normalise(fault: str) -> str:
 
 
 def episode_faults(episode: Path) -> list[str]:
-    """The rehearsal's faults, from a process of its own (see episode_faults.py: the rig must be the toon one)."""
-    import subprocess
+    """The rehearsal's faults, from a process of its own (services/review/rehearsal.py: the rig must be the toon one).
+    It is the same check an episode job runs before its storyboard gate."""
+    from services.review.rehearsal import faults
 
-    env = {**os.environ, "FORGE_SKELETON": "toon", "PYTHONUTF8": "1"}
-    done = subprocess.run([sys.executable, str(HERE / "episode_faults.py"), str(episode)], capture_output=True, text=True,
-                          encoding="utf-8", errors="replace", env=env, stdin=subprocess.DEVNULL, timeout=900, check=False)
-    line = next((ln for ln in done.stdout.splitlines() if ln.startswith("FAULTS ")), None)
-    if line is None:
-        raise AssertionError(f"the rehearsal of {episode.stem} did not finish: {(done.stderr or done.stdout)[-800:]}")
-    return list(json.loads(line[len("FAULTS "):]))
+    return faults(episode)
 
 
 @pytest.mark.skipif(not LIBRARY.is_file(), reason="needs the motion library (assets_library/motion)")

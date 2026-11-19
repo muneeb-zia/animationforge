@@ -28,9 +28,9 @@ from core.logging import get_logger
 from core.models import Asset, Job, Project
 from forge_gateway.router import MCPRouter
 from services.orchestrator.graph import StageContext
-from services.orchestrator.policies import GATES, REWIND_TO
+from services.orchestrator.lines import gate_order, kind_of, rewind_for, steps_for
+from services.orchestrator.policies import GATES
 from services.orchestrator.states import PipelineStage, PipelineState
-from services.orchestrator.vehicle_steps import steps_for
 
 logger = get_logger(__name__)
 
@@ -130,18 +130,20 @@ async def approve(project_id: str, gate: str) -> None:
 
 
 async def regenerate(project_id: str, gate: str, feedback: str = "") -> None:
-    """Reject a gate's artifact: rewind, bump version, and re-run that stage."""
-    if gate not in REWIND_TO:
-        raise ValidationError(f"Unknown stage '{gate}'. Valid: {', '.join(REWIND_TO)}")
+    """Reject a gate's artifact: rewind, bump version, and re-run that stage.
+
+    The note is kept even when empty: a line may act on the rejection itself (a documentary repaints the plates its picture
+    check flagged), and an old note must not be read as the new one."""
     project, state = await load_state(project_id)
+    order = gate_order(state.brief or project.brief)
+    if gate not in order:
+        raise ValidationError(f"Unknown stage '{gate}'. Valid: {', '.join(order)}")
     if is_running(project_id):
         raise PipelineError("Wait for the current step to finish first.")
-    order = list(GATES)
     for g in order[order.index(gate):]:
         state.approvals.pop(g, None)
-    if feedback:
-        state.feedback[gate] = feedback
-    state.stage = PipelineStage(REWIND_TO[gate])
+    state.feedback[gate] = feedback
+    state.stage = PipelineStage(rewind_for(state.brief or project.brief, gate))
     state.error = None
     await save_state(project_id, state, run_state="running", awaiting=None)
     launch(project_id)
@@ -285,6 +287,8 @@ async def update_story(project_id: str, raw: dict[str, Any]) -> dict[str, Any]:
     project, state = await load_state(project_id)
     if project.awaiting != "story":
         raise PipelineError("The storyboard can only be edited while it is awaiting approval.")
+    if kind_of(state.brief or project.brief) in SOURCE_KEYS:  # an edit here would skip the dress rehearsal
+        raise PipelineError("This project's storyboard comes from its document: send a corrected version (PUT /source).")
     brand = (state.brief.get("brand") or {}).get("colors") or []
     sb = coerce_storyboard(raw, duration=float(state.brief["duration_seconds"]),
                            brief_text=str(state.brief.get("brief", "")), brand_colors=brand)
@@ -301,6 +305,49 @@ async def update_story(project_id: str, raw: dict[str, Any]) -> dict[str, Any]:
         "checksum": sha256_file(path), "version": ver, "metadata": {"edited": True}}])
     await save_state(project_id, state, run_state="awaiting_approval", awaiting="story")
     return state.story
+
+
+async def select_take(project_id: str, shot_id: str, take: int) -> dict[str, Any]:
+    """The reviewer's choice among a documentary shot's takes, while the takes review waits."""
+    project, state = await load_state(project_id)
+    if project.awaiting != "takes":
+        raise PipelineError("A take can only be chosen while the takes review is waiting.")
+    row = next((r for r in state.shots if r.get("id") == shot_id), None)
+    if row is None or not row.get("takes"):
+        raise ValidationError(f"Shot '{shot_id}' has no takes to choose from.")
+    if not 0 <= take < len(row["takes"]):
+        raise ValidationError(f"take must be 0..{len(row['takes']) - 1}")
+    row["chosen"] = take
+    await save_state(project_id, state, run_state="awaiting_approval", awaiting="takes")
+    publish(DomainEvent(event_type="take.selected", payload={"project_id": project_id, "shot": shot_id, "take": take}))
+    return row
+
+
+SOURCE_KEYS = {"episode": "episode", "documentary": "documentary"}  # the line -> the brief key holding its document
+
+
+async def replace_source(project_id: str, document: dict[str, Any]) -> None:
+    """A new version of the document an episode or a Short is made from: the run starts again from its first step.
+
+    Work already done is reused where it still fits (painted plates, recorded lines, takes and renders are kept on disk and
+    found again by their contents); versions keep counting, so nothing earlier is overwritten."""
+    project, state = await load_state(project_id)
+    if is_running(project_id):
+        raise PipelineError("Wait for the current step to finish first.")
+    brief = dict(state.brief or project.brief)
+    key = SOURCE_KEYS.get(kind_of(brief))
+    if key is None:
+        raise ValidationError("Only an episode or a documentary project is made from a document.")
+    brief[key] = document
+    state.brief = brief
+    state.stage = PipelineStage.CREATED
+    state.approvals, state.feedback, state.error, state.failed_step = {}, {}, None, None
+    state.warnings = []
+    async with get_session_factory()() as s:
+        await s.execute(update(Project).where(Project.id == uuid.UUID(project_id)).values(brief=brief))
+        await s.commit()
+    await save_state(project_id, state, run_state="idle", awaiting=None)
+    publish(DomainEvent(event_type="source.replaced", payload={"project_id": project_id, "kind": kind_of(brief)}))
 
 
 async def select_variant(project_id: str, character_id: str, variant: int) -> None:

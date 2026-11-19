@@ -1,10 +1,10 @@
-"""Print one episode's rehearsal faults as JSON, in a process of its own.
+"""Print one episode's dress-rehearsal faults as JSON, in a process of its own (services/review/rehearsal.py starts it).
 
-The rig reads FORGE_SKELETON once, when it is first imported, and tests/conftest.py sets it to "toy" for the MVP tests:
-rehearsed inside a pytest process that had already imported the rig, the toon episodes were judged on the wrong bodies.
+The rig reads FORGE_SKELETON once, when it is first imported: a process that had already imported it for another cast
+(tests/conftest.py sets "toy"; an API server may run any cast) would judge the toon episodes on the wrong bodies.
 A fresh process with FORGE_SKELETON=toon cannot inherit that.
 
-    python tests/golden/episode_faults.py config/series/episodes/e08_tidy_up_time.json
+    python scripts/episode_faults.py config/series/episodes/e08_tidy_up_time.json
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 os.environ["FORGE_SKELETON"] = "toon"
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 

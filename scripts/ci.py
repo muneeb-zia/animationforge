@@ -1,7 +1,8 @@
 """Continuous integration, run the same way on a laptop and on a CI server: every gate, in order, one summary.
 
-    python scripts/ci.py                    lint, types, unit and contract tests (about 10 minutes)
-    python scripts/ci.py --golden           ...and the films' golden gates (about 8 more: episodes, takes, critic, music)
+    python scripts/ci.py                    lint, types, unit, contract and production-line API tests (about 10 minutes)
+    python scripts/ci.py --golden           ...and every end-to-end pipeline (about 20 more) and the films' golden gates
+                                            (about 8 more: episodes, takes, critic, music)
     python scripts/ci.py --golden --renders ...and the nightly golden render (GPU: real frames against references)
     python scripts/ci.py --only lint,types  some gates
     python scripts/ci.py --update-types     accept today's type errors as the baseline (after fixing some, to lower it)
@@ -88,7 +89,8 @@ def pytest_gate(args: list[str], timeout: int) -> tuple[bool, str]:
 GATES = {
     "lint": lambda a: lint(),
     "types": lambda a: types(a.update_types),
-    "tests": lambda a: pytest_gate(["tests/unit", "tests/contract"], 2400),
+    "tests": lambda a: pytest_gate(["tests/unit", "tests/contract", "tests/e2e/test_production_lines_api.py"], 2400),
+    "e2e": lambda a: pytest_gate(["tests/e2e", "-rfs"], 3600),  # every line through the API, real engines where installed
     "golden": lambda a: pytest_gate(["-m", "golden", "tests/golden", "-rfs"], 3600),
     "renders": lambda a: renders(),
 }
@@ -109,7 +111,7 @@ def main() -> None:
     ap.add_argument("--only", default="", help="comma-separated gates: " + ",".join(GATES))
     ap.add_argument("--update-types", action="store_true", help="write the type-error baseline from today's errors")
     a = ap.parse_args()
-    wanted = [g for g in (a.only.split(",") if a.only else ["lint", "types", "tests"] + (["golden"] if a.golden else []) + (["renders"] if a.renders else [])) if g]
+    wanted = [g for g in (a.only.split(",") if a.only else ["lint", "types", "tests"] + (["e2e", "golden"] if a.golden else []) + (["renders"] if a.renders else [])) if g]
     unknown = [g for g in wanted if g not in GATES]
     if unknown:
         raise SystemExit(f"unknown gate(s) {unknown}; choose from {list(GATES)}")

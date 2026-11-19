@@ -28,7 +28,9 @@ in this session, you can call them directly to test a single step. If they are n
 1. Write `config/series/episodes/eNN_slug.json`. Copy `e01_the_red_ball.json`: it uses every feature below.
 2. Check it: `.venv\Scripts\python.exe scripts\director.py check <file> --seconds N`
 3. Make it: `.venv\Scripts\python.exe scripts\make_episode.py <file>`
-   Output goes to `ANIMATIONS_BUILDER/episodes/`: the MP4, a contact sheet and a report. A 36 s film takes about 15 minutes.
+   Output goes to `ANIMATIONS_BUILDER/episodes/`: the MP4, a contact sheet, the rehearsal report and a report. A 36 s film
+   takes about 15 minutes. It runs as an `episode` job of the product's API (docs/PRODUCTION_LINES.md), on an app it starts
+   on port 8010; the same job can be made and reviewed gate by gate in the web app.
 4. **Look at the contact sheet before saying it is good.** Then list what is wrong and fix it. Tests never found the flaws
    that real frames found.
 
@@ -37,7 +39,7 @@ Run it with `DATA_DIR` set to the absolute path of `data/toon` and `FORGE_SKELET
 
 **Rehearse before you render.** `scripts\rehearse.py <episode> --stills "3:0.5,1.2;7:2" --out data/rehearse/x --width 300 --cols 8`
 checks every frame for heads, hands and bodies going through each other and renders stills with no voices or app.
-`make_episode.py` runs the same check first and stops on a problem (`--force` overrides).
+The episode job runs the same check before its storyboard gate and refuses the job on a problem (`--force` overrides).
 
 **Touching things.** A beat can place a hand: `"reach": {"R": "mimi.hand.L", "L": "mouth"}, "reach_dur": 0.3` (a part such as
 `tummy`, `side.R`, `back_low`; `other.part`; `prop:name`; `[x, y, z]`; `{"rel": [x, y, z], "shape": "grip"}`), `"look": "papa"`,

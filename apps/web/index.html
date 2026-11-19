@@ -70,7 +70,11 @@ dialog::backdrop{background:#000a}
 const $ = (s) => document.querySelector(s);
 const GATES = [["story","Storyboard"],["characters","Characters"],["scenes","Scenes"],["preview","Preview"],["done","Final MP4"]];
 const GATES_V = [["plan","Shot plan"],["preview","Preview"],["done","Final MP4"]];
+const GATES_D = [["script","Script & narration"],["scenes","Pictures"],["takes","Takes"],["preview","Finished cut"],["done","Delivered"]];
 const isVehicle = s => !!(s.brief && s.brief.kind === "vehicle");
+const isDoc = s => !!(s.brief && s.brief.kind === "documentary");
+const isEpisode = s => !!(s.brief && s.brief.kind === "episode");
+const DOC_KINDS = ["episode", "documentary"];
 let apiKey = localStorage.getItem("af_key") || "";
 let current = null, poll = null, formDraft = null;
 
@@ -135,17 +139,26 @@ function showForm() {
     quality: h("select", {}, h("option", {value: "final"}, "Final quality (24 fps, best)"), h("option", {value: "preview"}, "Draft (faster)")),
     res: h("select", {}, h("option", {value: "1280x720"}, "720p"), h("option", {value: "1920x1080"}, "1080p"), h("option", {value: "854x480"}, "480p")),
     auto: h("input", {type: "checkbox"}),
-    kind: h("select", {}, h("option", {value: "auto"}, "Auto-detect"), h("option", {value: "story"}, "Story film (characters, dialogue)"), h("option", {value: "vehicle"}, "Vehicle shot (a car on a road: mountain, city, desert, snow, coast)")),
+    kind: h("select", {}, h("option", {value: "auto"}, "Auto-detect"), h("option", {value: "story"}, "Story film (characters, dialogue)"), h("option", {value: "vehicle"}, "Vehicle shot (a car on a road: mountain, city, desert, snow, coast)"),
+      h("option", {value: "episode"}, "Kids' series episode (from its episode document)"), h("option", {value: "documentary"}, "Documentary Short (from its script document)")),
+    doc: h("textarea", {placeholder: "Episode or Short: paste its JSON document here, or choose the file below.", style: "min-height:140px;font-family:ui-monospace,monospace;font-size:12px"}, d.doc || ""),
+    file: h("input", {type: "file", accept: ".json,application/json"}),
+    force: h("input", {type: "checkbox"}),
     vtime: h("select", {}, ...[["", "from the brief"], ["morning", "Dawn"], ["day", "Day"], ["evening", "Dusk"], ["night", "Night"]].map(([v, t]) => h("option", {value: v}, t))),
     vcam: h("select", {}, ...[["", "from the brief"], ["cinematic", "Cinematic cuts"], ["chase", "Chase"], ["roadside", "Roadside fly-by"], ["side_track", "Side tracking"], ["front_low", "Low front"], ["aerial", "Aerial"]].map(([v, t]) => h("option", {value: v}, t))),
     vmode: h("select", {}, ...[["", "from the brief"], ["drift", "Drift"], ["race", "Race"], ["cruise", "Cruise"]].map(([v, t]) => h("option", {value: v}, t))),
     vloc: h("select", {}, ...[["", "from the brief"], ["mountain", "Mountain pass"], ["city", "Neon city"], ["desert", "Desert"], ["snow", "Snowy pass"], ["coast", "Coast road"]].map(([v, t]) => h("option", {value: v}, t))),
   };
+  f.file.onchange = async () => { const file = f.file.files[0]; if (file) f.doc.value = await file.text(); };
+  const docBox = h("div", {style: "display:none"}, h("label", {}, "Document"), f.doc, h("div", {style: "margin-top:8px"}, f.file),
+    h("label", {}, h("span", {}, f.force, " Episode: render even if the dress rehearsal finds a body passing through a body")));
+  f.kind.onchange = () => { docBox.style.display = DOC_KINDS.includes(f.kind.value) ? "" : "none"; };
   $("#view").replaceChildren(
-    h("h1", {}, "New animation"), h("div", {class: "sub"}, "Describe your idea: a story with characters, or a vehicle shot (\"a white hatchback drifting through a mountain road at dusk\"). You review a preview before the final render."),
+    h("h1", {}, "New animation"), h("div", {class: "sub"}, "Describe your idea: a story with characters, or a vehicle shot (\"a white hatchback drifting through a mountain road at dusk\"). Or make a kids' episode or a documentary Short from its document. You review each stage before the final render."),
     h("div", {class: "card"},
       h("label", {}, "Project name"), f.name, h("label", {}, "Your brief"), f.brief,
       h("div", {class: "row"}, h("div", {}, h("label", {}, "Type"), f.kind), h("div", {}, h("label", {}, "Vehicle: time of day"), f.vtime), h("div", {}, h("label", {}, "Vehicle: location"), f.vloc)),
+      docBox,
       h("div", {class: "row"}, h("div", {}, h("label", {}, "Vehicle: camera"), f.vcam), h("div", {}, h("label", {}, "Vehicle: driving"), f.vmode)),
       h("div", {class: "row"}, h("div", {}, h("label", {}, "Length (seconds)"), f.dur), h("div", {}, h("label", {}, "Format"), f.fmt)),
       h("div", {class: "row"}, h("div", {}, h("label", {}, "Visual style"), f.style), h("div", {}, h("label", {}, "Audience (optional)"), f.audience)),
@@ -158,10 +171,16 @@ function showForm() {
         e.target.disabled = true;
         try {
           const brand = f.useBrand.checked ? {colors: [f.c1.value.toUpperCase(), f.c2.value.toUpperCase()]} : {};
-          const p = await api("/api/v1/projects", {method: "POST", body: JSON.stringify({
+          const body = {
             name: f.name.value.trim() || "Untitled", brief: f.brief.value.trim(), format: f.fmt.value, duration_seconds: +f.dur.value || 15,
             style: f.style.value.trim() || null, audience: f.audience.value.trim() || null, brand, voice: f.voice.checked, music: f.music.checked,
-            kind: f.kind.value, vehicle: Object.fromEntries([["time_of_day", f.vtime.value], ["location", f.vloc.value], ["camera", f.vcam.value], ["mode", f.vmode.value]].filter(([, v]) => v))})});
+            kind: f.kind.value, vehicle: Object.fromEntries([["time_of_day", f.vtime.value], ["location", f.vloc.value], ["camera", f.vcam.value], ["mode", f.vmode.value]].filter(([, v]) => v))};
+          if (DOC_KINDS.includes(f.kind.value)) {
+            let doc; try { doc = JSON.parse(f.doc.value); } catch (err) { throw new Error("The document is not valid JSON: " + err.message); }
+            body[f.kind.value] = doc; body.force = f.force.checked; body.format = "9:16"; delete body.vehicle;
+            if (!body.name || body.name === "Untitled") body.name = doc.title || "Untitled";
+          }
+          const p = await api("/api/v1/projects", {method: "POST", body: JSON.stringify(body)});
           await api(`/api/v1/projects/${p.id}/generate`, {method: "POST", body: JSON.stringify({quality: f.quality.value, resolution: f.res.value, auto_approve: f.auto.checked})});
           formDraft = null; openProject(p.id);
         } catch (err) { toast(err.message); e.target.disabled = false; }
@@ -172,6 +191,16 @@ function showForm() {
 async function openProject(id) { current = id; history.replaceState(null, "", "#p=" + id); clearInterval(poll); await render(); poll = setInterval(render, 1500); refreshList(); }
 
 function gateIndex(s) {
+  if (isDoc(s)) {
+    if (s.run_state === "completed") return 4;
+    const i = GATES_D.findIndex(g => g[0] === s.awaiting); if (i >= 0) return i;
+    const st = s.project_status;
+    if (["CREATED","BRIEF_VALIDATED"].includes(st)) return 0;
+    if (["STORY_DRAFTED","SCENES_GENERATED"].includes(st)) return 1;
+    if (st === "SCENES_APPROVED") return 2;
+    if (["SHOTS_PLANNED","PREVIEWS_RENDERED"].includes(st)) return 3;
+    return 4;
+  }
   if (isVehicle(s)) {
     if (s.run_state === "completed") return 2;
     if (s.awaiting === "preview" || ["PREVIEWS_RENDERED", "FINAL_RENDERING", "AUDIO_MIXED", "EXPORTED"].includes(s.project_status)) return 1;
@@ -191,11 +220,11 @@ async function render() {
   if (!current) return;
   let s; try { s = await api(`/api/v1/projects/${current}/status`); } catch (e) { return; }
   const editing = document.activeElement && ["INPUT","TEXTAREA"].includes(document.activeElement.tagName) && $("#view").contains(document.activeElement);
-  const sig = JSON.stringify([s.run_state, s.awaiting, s.project_status, Math.round(s.progress * 100), s.error, s.artifacts, s.shots.length]);
+  const sig = JSON.stringify([s.run_state, s.awaiting, s.project_status, Math.round(s.progress * 100), s.error, s.artifacts, s.shots.length, s.shots.map(r => r.chosen)]);
   if (sig === lastSig || editing) return; lastSig = sig;
   const gi = gateIndex(s), id = s.project_id, v = h("div", {});
   v.append(h("h1", {}, s.project_name), h("div", {class: "sub"}, (s.brief.brief || "")));
-  v.append(h("div", {class: "steps"}, (isVehicle(s) ? GATES_V : GATES).map((g, i) => h("div", {class: "step" + (i < gi ? " done" : i === gi ? " now" : "")}, (i < gi ? "✓ " : "") + g[1]))));
+  v.append(h("div", {class: "steps"}, (isVehicle(s) ? GATES_V : isDoc(s) ? GATES_D : GATES).map((g, i) => h("div", {class: "step" + (i < gi ? " done" : i === gi ? " now" : "")}, (i < gi ? "✓ " : "") + g[1]))));
   const running = s.run_state === "running";
   v.append(h("div", {class: "card"}, h("div", {style: "display:flex;justify-content:space-between;margin-bottom:8px"},
     h("b", {}, running ? "⏳ " + s.step_label : s.step_label || STATE_TXT[s.run_state]), h("span", {class: "muted"}, Math.round(s.progress * 100) + "%")),
@@ -204,12 +233,15 @@ async function render() {
   if (s.run_state === "failed" || s.run_state === "interrupted") {
     v.append(h("div", {class: "err"}, s.error || "The run was interrupted."), h("div", {class: "actions"},
       h("button", {class: "btn", onclick: () => act(`/api/v1/projects/${id}/resume`)}, "Resume")));
+    if (DOC_KINDS.includes(s.brief.kind)) v.append(sourceCard(s, id));
   }
   if (s.run_state === "idle") v.append(h("div", {class: "actions"}, h("button", {class: "btn", onclick: () => act(`/api/v1/projects/${id}/generate`, {quality: "final", resolution: "1280x720", auto_approve: false})}, "Start generation")));
   if (isVehicle(s)) { if (s.story.vehicle) v.append(vehicleCard(s)); }
+  else if (isDoc(s)) { if (s.story.lines) v.append(docScriptCard(s, id)); }
   else if (s.story.shots) v.append(storyCard(s, id));
   if (s.characters.length) v.append(charactersCard(s, id));
   if (s.scenes.length) v.append(scenesCard(s, id));
+  if (isDoc(s) && s.shots.some(r => r.takes && r.takes.length && !r.clean)) v.append(takesCard(s, id));
   if (s.artifacts.preview && s.run_state !== "completed") v.append(previewCard(s, id));
   if (s.run_state === "completed") v.append(finalCard(s, id));
   v.append(h("div", {class: "actions", style: "margin-top:30px"}, h("button", {class: "btn bad", onclick: async () => {
@@ -219,17 +251,50 @@ async function render() {
 }
 async function act(path, body) { try { await api(path, {method: "POST", body: body ? JSON.stringify(body) : undefined}); lastSig = ""; await render(); } catch (e) { toast(e.message); } }
 
-function reviewBar(s, id, gate, approveLabel) {
+function reviewBar(s, id, gate, approveLabel, hint) {
   if (s.awaiting !== gate) return null;
-  const fb = h("input", {type: "text", placeholder: "What should change? (optional) — then press “Request changes”"});
+  const fb = h("input", {type: "text", placeholder: hint || "What should change? (optional) — then press “Request changes”"});
   return h("div", {}, h("div", {class: "actions"},
     h("button", {class: "btn", onclick: () => act(`/api/v1/projects/${id}/artifacts/${gate}/approve`)}, approveLabel),
     h("button", {class: "btn sec", onclick: () => act(`/api/v1/projects/${id}/artifacts/${gate}/reject`, {feedback: fb.value})}, "Request changes / regenerate")),
     h("div", {style: "margin-top:10px"}, fb));
 }
 
+function sourceCard(s, id) {
+  const box = h("textarea", {placeholder: "Paste the corrected document (JSON) here.", style: "min-height:120px;font-family:ui-monospace,monospace;font-size:12px"});
+  return h("div", {class: "card"}, h("h2", {style: "margin-top:0"}, isEpisode(s) ? "Send a corrected episode" : "Send a corrected script"),
+    h("div", {class: "muted"}, "The run starts again from the first step. Pictures, voices and takes that still fit are reused."), box,
+    h("div", {class: "actions"}, h("button", {class: "btn", onclick: async () => {
+      let doc; try { doc = JSON.parse(box.value); } catch (e) { toast("The document is not valid JSON: " + e.message); return; }
+      try { await api(`/api/v1/projects/${id}/source`, {method: "PUT", body: JSON.stringify(doc)});
+        await act(`/api/v1/projects/${id}/generate`, {quality: "final", resolution: "1280x720", auto_approve: false}); } catch (e) { toast(e.message); }
+    }}, "Replace and start again")));
+}
+function docScriptCard(s, id) {
+  const st = s.story;
+  return h("div", {class: "card"}, h("h2", {style: "margin-top:0"}, "Script · " + st.title), h("div", {class: "muted"}, st.logline),
+    h("div", {style: "margin-top:10px"}, st.lines.map(ln => h("div", {style: "margin:8px 0"},
+      h("span", {class: "pill", style: "margin-right:8px"}, ln.at != null ? `${ln.at.toFixed(1)} s` : `line ${ln.index + 1}`), ln.text,
+      ln.audio ? h("audio", {src: fileUrl(id, ln.audio), controls: true, preload: "none", style: "display:block;height:30px;margin-top:4px"}) : null))),
+    st.seconds ? h("div", {class: "muted", style: "margin-top:8px"}, `${st.seconds.toFixed(1)} s · ${st.shot_count} shots · ${st.plates.length} pictures`) : null);
+}
+function takesCard(s, id) {
+  const pick = s.awaiting === "takes";
+  const card = h("div", {class: "card"}, h("h2", {style: "margin-top:0"}, "Takes"),
+    h("div", {class: "muted"}, "No take of these shots passed the automatic checks. Watch each one and choose the take to use, or ask for more takes."));
+  for (const r of s.shots.filter(r => r.takes && r.takes.length && !r.clean)) {
+    card.append(h("div", {style: "margin:14px 0"}, h("b", {}, `${r.id} · ${r.image} · ${r.seconds.toFixed(1)} s`),
+      h("div", {class: "grid", style: "margin-top:8px"}, r.takes.map((t, n) => h("div", {class: "shot"},
+        h("video", {src: fileUrl(id, t.clip), controls: true, muted: true, loop: true, preload: "metadata", style: "max-height:360px"}),
+        h("div", {class: "t"}, h("b", {}, `Take ${n + 1}`), r.chosen === n ? " · in use" : "", h("div", {class: "muted"}, t.notes.join("; ") || "passed")),
+        pick ? h("div", {class: "opts", style: "padding:0 10px 10px"}, h("div", {class: "opt" + (r.chosen === n ? " on" : ""),
+          onclick: () => act(`/api/v1/projects/${id}/takes/${r.id}/select`, {take: n})}, r.chosen === n ? "Chosen" : "Use this take")) : null)))));
+  }
+  if (pick) card.append(reviewBar(s, id, "takes", "Use these takes →", "Name shots to film again (e.g. s03), or leave empty for all of them"));
+  return card;
+}
 function storyCard(s, id) {
-  const sb = s.story, edit = s.awaiting === "story", fields = [];
+  const sb = s.story, edit = s.awaiting === "story" && !isEpisode(s), fields = [];
   const card = h("div", {class: "card"}, h("h2", {style: "margin-top:0"}, "Storyboard · " + sb.title), h("div", {class: "muted"}, sb.logline),
     h("div", {style: "margin:10px 0"}, sb.characters.map(c => h("span", {class: "pill", style: "margin-right:6px"}, `${c.name} (${c.kind})`)),
       sb.scenes.map(c => h("span", {class: "pill", style: "margin-right:6px"}, `📍 ${c.name}: ${c.environment}`))));
@@ -251,6 +316,12 @@ function storyCard(s, id) {
     }}, "Save edits")));
     card.append(reviewBar(s, id, "story", "Approve storyboard →"));
   }
+  if (isEpisode(s) && s.awaiting === "story") {
+    const rep = s.artifacts.contact_report;
+    card.append(h("div", {class: "muted", style: "margin-top:10px"}, "The storyboard is the episode's own; to change it, send a corrected episode. ",
+      rep ? h("a", {href: fileUrl(id, rep), target: "_blank", style: "color:var(--acc)"}, "Dress rehearsal report") : null));
+    card.append(reviewBar(s, id, "story", "Approve storyboard →"));
+  }
   return card;
 }
 function charactersCard(s, id) {
@@ -266,9 +337,10 @@ function charactersCard(s, id) {
   return card;
 }
 function scenesCard(s, id) {
-  const card = h("div", {class: "card"}, h("h2", {style: "margin-top:0"}, "Scenes"),
-    h("div", {class: "grid"}, s.scenes.map(sc => h("div", {class: "shot"}, h("img", {class: "pic", src: fileUrl(id, sc.concept_image)}), h("div", {class: "t"}, h("b", {}, sc.name), h("div", {class: "muted"}, sc.description))))));
-  if (s.awaiting === "scenes") card.append(reviewBar(s, id, "scenes", "Approve scenes →"));
+  const card = h("div", {class: "card"}, h("h2", {style: "margin-top:0"}, isDoc(s) ? "Pictures" : "Scenes"),
+    h("div", {class: "grid"}, s.scenes.map(sc => h("div", {class: "shot"}, h("img", {class: "pic", src: fileUrl(id, sc.concept_image)}), h("div", {class: "t"}, h("b", {}, sc.name),
+      (sc.notes && sc.notes.length) ? h("div", {style: "color:var(--acc2)"}, "⚠ " + sc.notes.join("; ")) : null, h("div", {class: "muted"}, sc.description))))));
+  if (s.awaiting === "scenes") card.append(isDoc(s) ? reviewBar(s, id, "scenes", "Approve pictures → film the shots", "Name pictures to paint again (e.g. door, ships), or “all”") : reviewBar(s, id, "scenes", "Approve scenes →"));
   return card;
 }
 function vehicleCard(s) {
@@ -283,18 +355,24 @@ function vehicleCard(s) {
     h("div", {class: "muted"}, "A procedural car (no brand, no logos) is driven along a generated road: tyre smoke, skid marks, motion blur and camera cuts, with engine, tyre and music sound. Request changes on the preview, e.g. \"make it night\" or \"red car\"."));
 }
 function previewCard(s, id) {
-  const card = h("div", {class: "card"}, h("h2", {style: "margin-top:0"}, "Preview cut"), h("video", {src: fileUrl(id, s.artifacts.preview), controls: true, style: "max-height:480px"}),
-    h("div", {class: "muted", style: "margin-top:6px"}, isVehicle(s) ? "Low-resolution preview with sound. Approve to render the final high-quality video, or request a change." : "Low-resolution preview with voice and music. Approve to render the final high-quality video."));
-  if (s.awaiting === "preview") card.append(reviewBar(s, id, "preview", "Approve → render final MP4"));
+  const card = h("div", {class: "card"}, h("h2", {style: "margin-top:0"}, isDoc(s) ? "Finished cut" : "Preview cut"), h("video", {src: fileUrl(id, s.artifacts.preview), controls: true, style: "max-height:480px"}),
+    h("div", {class: "muted", style: "margin-top:6px"}, isDoc(s) ? "The whole Short at full quality: narration, music, captions. Approve to deliver it, or name shots to film again." :
+      isVehicle(s) ? "Low-resolution preview with sound. Approve to render the final high-quality video, or request a change." : "Low-resolution preview with voice and music. Approve to render the final high-quality video."),
+    isDoc(s) && s.artifacts.contact_sheet ? h("img", {class: "pic", src: fileUrl(id, s.artifacts.contact_sheet), style: "margin-top:10px"}) : null);
+  if (s.awaiting === "preview") card.append(isDoc(s) ? reviewBar(s, id, "preview", "Approve → deliver", "Name shots to film again (e.g. s04), or leave empty to cut again") : reviewBar(s, id, "preview", "Approve → render final MP4"));
   return card;
 }
 function finalCard(s, id) {
   const f = s.final_output, dl = `/api/v1/projects/${id}/export` + (apiKey ? `?api_key=${encodeURIComponent(apiKey)}` : "");
+  const link = (rel, text) => rel ? h("a", {href: fileUrl(id, rel), target: "_blank", class: "btn sec", style: "text-decoration:none"}, text) : null;
   return h("div", {class: "card"}, h("h2", {style: "margin-top:0"}, "🎬 Your animation is ready"),
     h("video", {src: fileUrl(id, f.video), controls: true, poster: fileUrl(id, f.thumbnail), style: "max-height:520px"}),
     h("div", {class: "actions"}, h("a", {href: dl, class: "btn", style: "text-decoration:none", download: ""}, "⬇ Download MP4"),
+      link(f.upload_text, "Upload text"), link(f.contact_report, "Dress rehearsal"), link(f.licenses, "Licences"),
       h("button", {class: "btn sec", onclick: showForm}, "Make another")),
-    h("div", {class: "muted", style: "margin-top:8px"}, isVehicle(s) ? `${f.duration.toFixed(1)} s · engine and tyre sound: yes · music: ${s.audio.music ? "yes" : "no"}` : `${f.duration.toFixed(1)} s · voice: ${s.audio.voice ? "yes" : "no"} · music: ${s.audio.music ? "yes" : "no"}`));
+    h("div", {class: "muted", style: "margin-top:8px"}, (isVehicle(s) ? `${f.duration.toFixed(1)} s · engine and tyre sound: yes · music: ${s.audio.music ? "yes" : "no"}` : `${f.duration.toFixed(1)} s · voice: ${s.audio.voice ? "yes" : "no"} · music: ${s.audio.music ? "yes" : "no"}`)
+      + (f.qc ? ` · quality check: ${f.qc.status}` : "")),
+    f.contact_sheet ? h("img", {class: "pic", src: fileUrl(id, f.contact_sheet), style: "margin-top:12px"}) : null);
 }
 
 $("#newBtn").onclick = showForm;

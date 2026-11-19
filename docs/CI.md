@@ -6,7 +6,8 @@ Every change goes through the same gates on a laptop and on a CI server: `python
 |---|---|---|---|
 | `lint` | Any ruff finding (`E F I UP B`) | seconds | every change |
 | `types` | A **new** mypy error (ratchet, see below) | under a minute | every change |
-| `tests` | A failing unit or contract test (1,300+) | about 10 min | every change |
+| `tests` | A failing unit or contract test (1,300+), or a production line that no longer runs through the API | about 10 min | every change |
+| `e2e` | Any pipeline that no longer finishes through the API, with real engines where installed (30 tests) | about 20 min | `--golden`, nightly |
 | `golden` | A film fault the pipeline once shipped or nearly shipped (see below) | about 8 min | `--golden`, nightly |
 | `renders` | A real frame that no longer matches its reference | about 20 min, GPU | `--renders`, nightly |
 
@@ -30,8 +31,9 @@ Two gates hold old debt without letting it grow:
 Each rerun one real fault through the code that now catches it:
 
 * every episode through the dress rehearsal: bodies through bodies, feet off the floor, jumps across a cut, a body
-  held bent over 45 degrees for 1.5 s (the reach bug that folded Mimi in half). Each rehearsal runs in a process of
-  its own (`tests/golden/episode_faults.py`): the rig reads `FORGE_SKELETON` once, at its first import, and
+  held bent over 45 degrees for 1.5 s (the reach bug that folded Mimi in half). This is the same rehearsal an episode
+  job runs before its storyboard gate (`services/review/rehearsal.py`). Each runs in a process of
+  its own (`scripts/episode_faults.py`): the rig reads `FORGE_SKELETON` once, at its first import, and
   `tests/conftest.py` sets it to `toy` for the older tests, so a rehearsal inside the shared pytest process was judged
   on the wrong bodies (CI's first run caught this as nine false failures);
 * walk-throughs against each episode's set as its animatic measured it (`tests/golden/sets/`);

@@ -8,6 +8,8 @@ PUT    /api/v1/projects/{id}/storyboard               edit storyboard (at the st
 POST   /api/v1/projects/{id}/artifacts/{gate}/approve approve story|characters|scenes|preview
 POST   /api/v1/projects/{id}/artifacts/{gate}/reject  reject + regenerate with feedback
 POST   /api/v1/projects/{id}/characters/{cid}/select  choose a concept variant
+POST   /api/v1/projects/{id}/takes/{shot}/select      choose a documentary shot's take (at the takes gate)
+PUT    /api/v1/projects/{id}/source                   a new version of an episode's or a Short's document
 POST   /api/v1/projects/{id}/resume                   retry after failure / restart
 GET    /api/v1/projects/{id}/export                   download final MP4
 GET    /api/v1/projects/{id}/files/{path}             serve a project artifact
@@ -34,6 +36,7 @@ from apps.api.schemas import (
     ProjectCreate,
     ProjectResponse,
     RegenerateRequest,
+    TakeSelect,
     VariantSelect,
 )
 from core.database import get_db
@@ -44,8 +47,8 @@ from core.models import Asset, Job, Project
 from core.security import require_api_key
 from core.storage import delete_project_files, project_dir, resolve_project_file
 from services.orchestrator import runner
+from services.orchestrator.lines import steps_for
 from services.orchestrator.states import PipelineStage, PipelineState
-from services.orchestrator.vehicle_steps import steps_for
 from services.vehicle.brief import looks_like_vehicle_brief
 
 logger = get_logger(__name__)
@@ -81,6 +84,10 @@ async def create_project(body: ProjectCreate, db: AsyncSession = Depends(get_db)
     }
     if brief["kind"] == "vehicle":
         brief["vehicle"] = body.vehicle.model_dump(exclude_none=True) if body.vehicle else {}
+    elif brief["kind"] == "episode":  # the first step reads the length, title and look from the episode itself
+        brief.update({"episode": body.episode, "force": body.force, "format": "9:16"})
+    elif brief["kind"] == "documentary":
+        brief.update({"documentary": body.documentary, "format": "9:16"})
     project = Project(name=body.name, brief=brief, status="CREATED", run_state="idle", state={})
     db.add(project)
     # Commit before answering: the session dependency commits only after the handler returns, and a client that
@@ -186,6 +193,36 @@ async def select_character_variant(project_id: uuid.UUID, character_id: str, bod
     except AnimationForgeError as exc:
         raise _domain_error(exc) from exc
     return GenerateResponse(project_id=project_id, status="awaiting_approval", message="Option selected.")
+
+
+@router.post("/{project_id}/takes/{shot_id}/select")
+async def select_take(project_id: uuid.UUID, shot_id: str, body: TakeSelect,
+                      db: AsyncSession = Depends(get_db)) -> dict[str, Any]:
+    await _get_project(db, project_id)
+    await db.commit()
+    try:
+        return await runner.select_take(str(project_id), shot_id, body.take)
+    except AnimationForgeError as exc:
+        raise _domain_error(exc) from exc
+
+
+@router.put("/{project_id}/source", response_model=GenerateResponse)
+async def replace_source(project_id: uuid.UUID, body: dict[str, Any],
+                         db: AsyncSession = Depends(get_db)) -> GenerateResponse:
+    """A new version of the episode or Short this project is made from. The run starts again; press generate."""
+    import json as _json
+
+    from apps.api.schemas import MAX_DOCUMENT_BYTES
+
+    await _get_project(db, project_id)
+    await db.commit()
+    if len(_json.dumps(body)) > MAX_DOCUMENT_BYTES:
+        raise HTTPException(status_code=413, detail=f"The document is larger than {MAX_DOCUMENT_BYTES // 1000} kB.")
+    try:
+        await runner.replace_source(str(project_id), body)
+    except AnimationForgeError as exc:
+        raise _domain_error(exc) from exc
+    return GenerateResponse(project_id=project_id, status="idle", message="Document replaced. Start generation to make it.")
 
 
 # ── status ───────────────────────────────────────────────

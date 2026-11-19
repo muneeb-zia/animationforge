@@ -16,7 +16,7 @@ You are the director. You write one JSON file and look at what comes back. The t
 | Music | Name the mood | forge-audio `pick_music`, `mix_shorts`, `voice_over_music` |
 | Finish | Look at the contact sheet | forge-assembly `assemble`, `mux`, `grade`, `burn_captions`, `fit_for_upload`, `contact_sheet`, `qc` |
 
-`scripts/make_faceless.py` speaks real MCP to all of these and does no media work itself. Everything already done is reused, and a changed prompt repaints only that picture.
+`scripts/make_faceless.py` speaks real MCP to all of these and does no media work itself. Everything already done is reused, and a changed prompt repaints only that picture. The filming is `services/story/doc_film.py`, which the product's API also runs as a `documentary` job with review gates (pictures, takes, finished cut; docs/PRODUCTION_LINES.md): `--api` makes the film that way, on an app it starts on port 8010.
 
 ## Make one
 

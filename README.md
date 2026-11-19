@@ -70,6 +70,10 @@ app on port 8000 is not touched. Learn how it works in `docs/GUIDE_KIDS_CARTOONS
 choices is in `docs/RESEARCH_TOOLS_AND_MCPS.md`. In a Claude Code session, the `make-cartoon` skill runs it all from a
 brief.
 
+Episodes and documentary Shorts are jobs of the API, like every other film: in the web app choose Type "Kids' series
+episode" or "Documentary Short" and give it the document, then review it gate by gate (a documentary has a picture
+review, a takes review and a finished-cut review). See `docs/PRODUCTION_LINES.md`.
+
 ## Any object a story names
 
 Story objects are real 3D models: the planner searches the free CC0 library of Poly Haven (521 models: furniture,

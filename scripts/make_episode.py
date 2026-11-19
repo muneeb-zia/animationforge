@@ -1,17 +1,18 @@
-"""One command from a series episode to a finished film: storyboard -> gates -> MP4 + contact sheet + QC report.
+"""One command from a series episode to a finished film, as an ``episode`` job of the product's API.
 
     python scripts/make_episode.py config/series/episodes/e01_the_red_ball.json [more episodes ...] [--out ../episodes]
 
-Each film goes through the whole pipeline (every forge-* MCP server), so a batch is just a list of files. It uses its
-own app instance on --port with the toy characters and its own data folder, and never touches an app already running
-on the usual port. Stills, gates and revisions stay available afterwards through ``scripts/director.py``.
+The job does the whole film on the server (services/orchestrator/episode_steps.py): the storyboard from the episode, the
+dress rehearsal that refuses a body through a body before anything renders, every forge-* MCP server, the contact sheet.
+This script only starts an app if none is running on --port (its own data folder, the toon cast), approves each gate as it
+comes, and copies the film, its contact sheet, licences and a report to --out. It never touches an app already running
+on the usual port. The same job can be made and reviewed from the web app instead: Type "Kids' series episode".
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-import math
 import os
 import shutil
 import subprocess
@@ -23,8 +24,10 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "toon"
 os.environ.update({"FORGE_SKELETON": "toon", "STORY_MODE": "director", "DATA_DIR": str(DATA), "PYTHONUTF8": "1", "MAX_DURATION_SECONDS": "600",
-                   "OBJECT_LIBRARY": "false"})  # toy sets use built-in props: realistic models clash with the style
+                   "OBJECT_LIBRARY": "false"})
 sys.path.insert(0, str(ROOT))
+
+GATES = ("story", "characters", "scenes", "preview")
 
 
 def _healthy(port: int) -> bool:
@@ -51,6 +54,9 @@ def ensure_app(port: int) -> subprocess.Popen[bytes] | None:
 
 
 def contact_sheet(video: Path, dest: Path, every: float = 1.0) -> Path:
+    """A frame a second, nine to a row (scripts/make_car_clip.py; an episode job makes its own on the server)."""
+    import math
+
     import imageio_ffmpeg
 
     from services.audio.shorts_audio import media_seconds
@@ -62,64 +68,50 @@ def contact_sheet(video: Path, dest: Path, every: float = 1.0) -> Path:
     return dest
 
 
-def contact_gate(episode: Path) -> list[str]:
-    """Measure the finished motion before spending a render on it: what passes through what, on any frame."""
-    from scripts import rehearse
-
-    specs, context = rehearse.specs_of(episode)
-    scenes = {spec["id"]: shot.get("scene_id") for spec, shot in zip(specs, context["storyboard"]["shots"], strict=False)}
-    bad, _notes = rehearse.check([rehearse.plan_motion(s) for s in specs], scenes)  # contact, and continuity within a scene
-    return bad
+def run_job(api: Any, body: dict[str, Any], gates: tuple[str, ...]) -> tuple[str, dict[str, Any]]:
+    """Create the project, start it, approve each gate as the job reaches it; the finished project's status."""
+    r = api.c.post(api.base, json=body)
+    if r.status_code >= 400:
+        raise SystemExit(f"the project was refused: {r.status_code} {r.text[:600]}")
+    pid = r.json()["id"]
+    api.post(f"/{pid}/generate", {"quality": "final", "auto_approve": False})
+    while True:
+        status = api.wait(pid)
+        if status.get("run_state") == "failed":
+            raise SystemExit(f"{body['name']} failed: {status.get('error')}")
+        gate = status.get("awaiting")
+        if not gate:
+            break
+        if gate not in gates:
+            raise SystemExit(f"{body['name']} waits at an unexpected gate: {gate}")
+        api.post(f"/{pid}/artifacts/{gate}/approve")
+    if status.get("run_state") != "completed":
+        raise SystemExit(f"{body['name']} did not finish: {status.get('run_state')} {status.get('error')}")
+    return pid, status
 
 
 def make(api: Any, episode: Path, out_dir: Path, *, force: bool = False) -> dict[str, Any]:
-    from scripts.director import files_dir, review_file
+    from scripts.director import files_dir
     from services.story.series import expand_episode
 
-    problems = contact_gate(episode)
-    for line in problems:
-        print("  contact:", line, flush=True)
-    if problems and not force:
-        raise SystemExit(f"{episode.name}: {len(problems)} contact problems. Fix the blocking, or --force to render anyway.")
     raw = json.loads(episode.read_text(encoding="utf-8"))
-    story = expand_episode(raw)
-    seconds = sum(float(sh.get("duration") or 3) for sh in story["shots"])
-    title = str(story.get("title") or episode.stem)
-    brief = str(story.get("logline") or title)
+    title = str(expand_episode(json.loads(json.dumps(raw))).get("title") or episode.stem)
     t0 = time.time()
-    r = api.c.post(api.base, json={"name": title, "brief": brief, "duration_seconds": seconds, "format": "9:16",
-                                   "style": "vinyl_toy"})
-    r.raise_for_status()
-    pid = r.json()["id"]
-    api.post(f"/{pid}/generate", {"quality": "final", "auto_approve": False})
-    status = api.wait(pid)
-    _, notes = review_file(episode, seconds, brief)
-    r = api.c.put(f"{api.base}/{pid}/storyboard", json=story)
-    if r.status_code >= 400:
-        raise SystemExit(f"storyboard rejected: {r.status_code} {r.text[:400]}")
-    for gate in ("story", "characters", "scenes", "preview"):
-        status = api.status(pid)
-        if status.get("awaiting") != gate:
-            status = api.wait(pid)
-        if status.get("run_state") == "failed":
-            raise SystemExit(f"failed before {gate}: {status.get('error')}")
-        api.post(f"/{pid}/artifacts/{gate}/approve")
-        status = api.wait(pid)
-    if status.get("run_state") != "completed":
-        raise SystemExit(f"{title} did not finish: {status.get('run_state')} {status.get('error')}")
-    root = files_dir(pid)
-    video = root / status["final_output"]["video"]
+    pid, status = run_job(api, {"name": title, "kind": "episode", "episode": raw, "force": force}, GATES)
+    root, made = files_dir(pid), status["final_output"]
     out_dir.mkdir(parents=True, exist_ok=True)
     slug = episode.stem
     final = out_dir / f"{slug}.mp4"
-    shutil.copyfile(video, final)
-    sheet = contact_sheet(final, out_dir / f"{slug}_contact_sheet.jpg")
-    credits_file = next(iter(sorted(video.parent.glob("*LICENSES*.json"))), None)
-    if credits_file:
-        shutil.copyfile(credits_file, out_dir / f"{slug}_licenses.json")
-    report = {"project": pid, "film": str(final), "sheet": str(sheet), "minutes": round((time.time() - t0) / 60, 1),
-              "qc": (status["final_output"].get("qc") or {}).get("status"), "story_notes": notes, "contact_problems": problems,
-              "warnings": status.get("warnings") or []}
+    shutil.copyfile(root / made["video"], final)
+    copied = {"sheet": (made.get("contact_sheet"), f"{slug}_contact_sheet.jpg"), "licenses": (made.get("licenses"), f"{slug}_licenses.json"),
+              "rehearsal": (made.get("contact_report"), f"{slug}_rehearsal.json")}
+    paths = {}
+    for key, (rel, name) in copied.items():
+        if rel:
+            shutil.copyfile(root / rel, out_dir / name)
+            paths[key] = str(out_dir / name)
+    report = {"project": pid, "film": str(final), **paths, "minutes": round((time.time() - t0) / 60, 1),
+              "qc": (made.get("qc") or {}).get("status"), "warnings": status.get("warnings") or []}
     (out_dir / f"{slug}_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     return report
 
@@ -129,7 +121,7 @@ def main() -> None:
     ap.add_argument("episodes", type=Path, nargs="+")
     ap.add_argument("--port", type=int, default=8010)
     ap.add_argument("--out", type=Path, default=ROOT.parent / "episodes")
-    ap.add_argument("--force", action="store_true", help="render even if the contact check finds a body passing through a body")
+    ap.add_argument("--force", action="store_true", help="render even if the dress rehearsal finds a body passing through a body")
     a = ap.parse_args()
     from scripts.director import Api
 

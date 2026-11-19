@@ -5,8 +5,7 @@ licence report), with the story/character/scene stages replaced by one planning 
 
     validate brief -> plan the shot (spec + soundtrack) -> preview -> [approve] -> final render -> mix -> export
 
-``steps_for`` is what the runner and the status route call: a brief marked ``kind: "vehicle"`` walks
-``VEHICLE_STEPS``, everything else walks the story ``STEPS``.
+A brief marked ``kind: "vehicle"`` walks ``VEHICLE_STEPS`` (services/orchestrator/lines.py picks every line).
 """
 
 from __future__ import annotations
@@ -206,6 +205,8 @@ VEHICLE_INDEX = {s.stage: i for i, s in enumerate(VEHICLE_STEPS)}
 
 
 def steps_for(brief: dict[str, Any] | None) -> tuple[list[Step], dict[PipelineStage, int]]:
-    """The step list and stage index for a project's brief."""
-    return (VEHICLE_STEPS, VEHICLE_INDEX) if is_vehicle(brief) else (g.STEPS, g.STEP_INDEX)
+    """The step list and stage index for a project's brief (every line: services/orchestrator/lines.py)."""
+    from services.orchestrator.lines import steps_for as line_steps
+
+    return line_steps(brief)
 

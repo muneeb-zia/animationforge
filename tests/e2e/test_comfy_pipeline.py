@@ -76,14 +76,21 @@ async def test_the_character_gate_offers_three_ai_options_each_with_a_palette(tm
         pid, s = await reach_characters_gate(client)
         chars = s["characters"]
         assert len(chars) >= 2
-        for ch in chars:
+        for i, ch in enumerate(chars):
             assert ch["concept_source"] == "ai" and len(ch["concept_options"]) == 3
             assert len({o["seed"] for o in ch["concept_options"]}) == 3
             img = await client.get(f"/api/v1/projects/{pid}/files/{ch['concept_image']}")
             assert img.status_code == 200 and img.content[:4] == b"\x89PNG"
-            for variant, option in zip(ch["variants"], ch["concept_options"], strict=True):
-                # the option's palette IS the variant's colour scheme (after the readability repair)
-                assert variant == apply_palette(variant, option["palette"], ch["kind"])
+            for v, (variant, option) in enumerate(zip(ch["variants"], ch["concept_options"], strict=True)):
+                # the option's palette IS the variant's colour scheme (after the readability repair), except that a later
+                # character's main colour moves when it would match an earlier one's (graph._distinct_from), and its
+                # readable trim follows it. The fake engine's random pictures collide now and then: this test failed
+                # about one run in four when it expected the first character's rule of every character.
+                expected = apply_palette(variant, option["palette"], ch["kind"])
+                if i > 0:
+                    expected.update({k: variant[k] for k in ("primary", "secondary", "accent")})
+                assert variant == expected
+                assert variant["primary"] not in {c["variants"][v]["primary"] for c in chars[:i]}
         seeds = [g["5"]["inputs"]["seed"] for g in fake.submitted]
         assert len(seeds) == 3 * len(chars) and len(set(seeds)) == len(seeds)  # nobody shares a picture
         assert not any("AI concept art" in w for w in s["warnings"])
