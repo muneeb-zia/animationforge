@@ -49,14 +49,64 @@ def seconds_of(wav_path: Path) -> float:
         return w.getnframes() / w.getframerate()
 
 
+_ONES = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen "
+         "nineteen").split()
+_TENS = ("", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety")
+
+
+def _under_100(n: int) -> list[str]:
+    return [_ONES[n]] if n < 20 else [_TENS[n // 10]] + ([_ONES[n % 10]] if n % 10 else [])
+
+
+def _cardinal(n: int) -> list[str]:
+    if n < 100:
+        return _under_100(n)
+    if n < 1000:
+        return [_ONES[n // 100], "hundred"] + (["and", *_under_100(n % 100)] if n % 100 else [])
+    rest = n % 1000
+    return [*_cardinal(n // 1000), "thousand"] + ((["and"] if rest < 100 else []) + _cardinal(rest) if rest else [])
+
+
+def spelled(token: str) -> list[str]:
+    """How a narrator says a number whisper wrote in digits: a year as people read it ("1845" is "eighteen forty five",
+    "2014" is "twenty fourteen"), any other number as a cardinal. Anything that is not a plain number comes back as itself."""
+    digits = norm(token)
+    if not digits.isdigit() or len(digits) > 6:
+        return [digits]
+    n = int(digits)
+    if len(digits) == 4 and (1100 <= n <= 1999 or 2010 <= n <= 2099):
+        head, tail = divmod(n, 100)
+        return _under_100(head) + (["hundred"] if tail == 0 else ["oh", _ONES[tail]] if tail < 10 else _under_100(tail))
+    return _cardinal(n)
+
+
 def fit_words(spoken: str, heard: list[dict[str, Any]], total: float) -> tuple[list[dict[str, Any]], float]:
-    """Every word of the script with when it is said, from what whisper heard, so the spelling stays the script's. Also how much of it was heard, 0-1."""
+    """Every word of the script with when it is said, from what whisper heard, so the spelling stays the script's. Also how much of it was heard, 0-1.
+
+    Both sides are compared word by word after spelling out what whisper wrote in digits and splitting hyphens: the
+    script says "eighteen forty-five", whisper writes "1845", and before this every line with a year read as fluffed."""
     want = spoken.split()
-    a, b = [norm(w) for w in want], [norm(h["text"]) for h in heard]
+    a: list[str] = []
+    a_of: list[int] = []
+    for i, w in enumerate(want):
+        for part in w.split("-"):
+            if norm(part):
+                a.append(norm(part))
+                a_of.append(i)
+    b: list[str] = []
+    b_of: list[int] = []
+    for j, h in enumerate(heard):
+        for part in (p for w in str(h["text"]).split("-") for p in spelled(w)):
+            if part:
+                b.append(part)
+                b_of.append(j)
     times: list[tuple[float, float] | None] = [None] * len(want)
     for m in difflib.SequenceMatcher(None, a, b, autojunk=False).get_matching_blocks():
         for k in range(m.size):
-            times[m.a + k] = (float(heard[m.b + k]["start"]), float(heard[m.b + k]["end"]))
+            i, h = a_of[m.a + k], heard[b_of[m.b + k]]
+            s, e = float(h["start"]), float(h["end"])
+            got = times[i]
+            times[i] = (min(s, got[0]), max(e, got[1])) if got else (s, e)
     known = [i for i, x in enumerate(times) if x is not None]
     share = len(known) / max(1, len(want))
     if not known:

@@ -2,28 +2,28 @@
  {
   "name": "e07_mimi_upright",
   "file": "e07_mimi_upright.png",
-  "sha256": "6580ff7fd9e56bcdc956b3249896a583a42bbf78f3488e1107d97c6f25b927c8",
+  "sha256": "bb6a8d9c12f87446a60f097802c579e32487fab2ae550888c7f3cbe3082cf642",
   "repeat_ssim": 1.0,
   "pass_mark": 0.97
  },
  {
   "name": "e08_walk_in",
   "file": "e08_walk_in.png",
-  "sha256": "3e3c3072465156425966534e3f613a1915c1629abe833785a522c955e086f22d",
+  "sha256": "59040d165c05d41b419afe9739effa740ded8b361d966e121793bb281c58c657",
   "repeat_ssim": 1.0,
   "pass_mark": 0.97
  },
  {
   "name": "e08_red_block",
   "file": "e08_red_block.png",
-  "sha256": "9b9c315bb43e8c60fc509ac98d08c1c465f7679ef01cf50cc8ffcb6a513254d0",
+  "sha256": "499258571d8cc7014025f9e6e67f23dda9d67c2ac9a2875ba1dc7007c095f79e",
   "repeat_ssim": 1.0,
   "pass_mark": 0.97
  },
  {
   "name": "e09_fetch",
   "file": "e09_fetch.png",
-  "sha256": "a4381f6c7ded3e0cf12803a363b693d144d19548db164049aaad48bb8c77e8c4",
+  "sha256": "3db1397c11f4e3eb341af9d5214db44f4b6711185fffbf000d37303b05b7e397",
   "repeat_ssim": 1.0,
   "pass_mark": 0.97
  },

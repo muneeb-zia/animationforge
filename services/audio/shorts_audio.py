@@ -522,6 +522,11 @@ SFX_DUCK = 0.45    # sound effects step back while someone speaks, without vanis
 END_FADE = 1.6     # seconds over which the music and the place's air go down at the very end of a film
 
 
+KIDS_BED = 0.36       # the kids music bed overall (-9 dB): at 0.45 the voices sat 9 dB over it (E8, 1080p); TV keeps about 12
+KIDS_DUCK_DB = 8.0    # and it dips this far more while someone speaks
+KIDS_BRIDGE = 0.8     # s: a pause shorter than this keeps it down
+KIDS_ATTACK = 0.15    # s to go down when a line starts (lines in a cartoon come quick)
+KIDS_RELEASE = 0.7    # s to come back after a real pause
 DOC_DUCK_DB = 7.0     # a documentary bed dips this far under the narrator, no more: 13 dB of dip read as pumping
 DOC_BRIDGE = 1.2      # s: a pause shorter than this keeps the music down, so it does not surge between two phrases
 DOC_ATTACK = 0.3      # s for the bed to go down when the narrator starts
@@ -564,7 +569,8 @@ def documentary_bed(music: np.ndarray) -> np.ndarray:
     return (m * gain[:, None]).astype(np.float32)
 
 
-def documentary_duck(v: np.ndarray, total: int) -> np.ndarray:
+def documentary_duck(v: np.ndarray, total: int, *, duck_db: float = DOC_DUCK_DB, bridge: float = DOC_BRIDGE, attack: float = DOC_ATTACK,
+                     release: float = DOC_RELEASE) -> np.ndarray:
     """The music's gain under a narrator: 1 in real pauses, DOC_DUCK_DB down while he speaks, short breaths bridged,
     slow to move both ways. Worked at 100 frames a second, then spread back over the samples."""
     hop = SR // 100
@@ -572,7 +578,7 @@ def documentary_duck(v: np.ndarray, total: int) -> np.ndarray:
     pad = np.zeros(n * hop, dtype=np.float32)
     pad[:total] = np.abs(v[:total])
     speaking = pad.reshape(n, hop).max(axis=1) > 0.02
-    gap = int(DOC_BRIDGE * 100)
+    gap = int(bridge * 100)
     i = 0
     while i < n:  # fill the breaths between phrases
         if not speaking[i]:
@@ -584,10 +590,10 @@ def documentary_duck(v: np.ndarray, total: int) -> np.ndarray:
             i = j
         else:
             i += 1
-    want = np.where(speaking, 10 ** (-DOC_DUCK_DB / 20), 1.0).astype(np.float32)
+    want = np.where(speaking, 10 ** (-duck_db / 20), 1.0).astype(np.float32)
     env = np.empty(n, dtype=np.float32)
     level = 1.0
-    down, up = 1 - np.exp(-1 / (DOC_ATTACK * 100)), 1 - np.exp(-1 / (DOC_RELEASE * 100))
+    down, up = 1 - np.exp(-1 / (attack * 100)), 1 - np.exp(-1 / (release * 100))
     for k in range(n):
         level += (want[k] - level) * (down if want[k] < level else up)
         env[k] = level
@@ -623,10 +629,10 @@ def mix_stereo(duration: float, *, voice: Sequence[tuple[np.ndarray, float]], mu
             m = documentary_bed(m)
             gain = music_gain * documentary_duck(v, total)
         else:
-            act = (np.abs(v) > 0.02).astype(np.float32)
-            win = int(SR * 0.35)
-            act = np.convolve(act, np.ones(win, dtype=np.float32) / win, mode="same")
-            gain = music_gain + (duck_gain - music_gain) * np.clip(act * 2, 0, 1)
+            # a steady bed under the voices, like a TV show's: it dipped 13 dB under every line and jumped back in every
+            # pause, so between lines it sat only 4-5 dB under the voices and pumped (measured on E7 and E8, 2026-11-20)
+            gain = music_gain * KIDS_BED * documentary_duck(v, total, duck_db=KIDS_DUCK_DB, bridge=KIDS_BRIDGE, attack=KIDS_ATTACK,
+                                                            release=KIDS_RELEASE)
         out += m * (gain * ending)[:, None]
     if ambience is not None:
         from services.audio.ambience import duck

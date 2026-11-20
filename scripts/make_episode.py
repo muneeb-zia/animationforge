@@ -68,13 +68,13 @@ def contact_sheet(video: Path, dest: Path, every: float = 1.0) -> Path:
     return dest
 
 
-def run_job(api: Any, body: dict[str, Any], gates: tuple[str, ...]) -> tuple[str, dict[str, Any]]:
+def run_job(api: Any, body: dict[str, Any], gates: tuple[str, ...], resolution: str = "1920x1080") -> tuple[str, dict[str, Any]]:
     """Create the project, start it, approve each gate as the job reaches it; the finished project's status."""
     r = api.c.post(api.base, json=body)
     if r.status_code >= 400:
         raise SystemExit(f"the project was refused: {r.status_code} {r.text[:600]}")
     pid = r.json()["id"]
-    api.post(f"/{pid}/generate", {"quality": "final", "auto_approve": False})
+    api.post(f"/{pid}/generate", {"quality": "final", "auto_approve": False, "resolution": resolution})  # 1080 x 1920: what YouTube shows best
     while True:
         status = api.wait(pid)
         if status.get("run_state") == "failed":

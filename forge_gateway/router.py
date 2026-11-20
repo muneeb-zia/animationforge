@@ -108,6 +108,7 @@ class MCPRouter:
         if exclude:
             providers = [p for p in providers if p.name not in set(exclude)]
         errors: list[str] = []
+        codes: list[str] = []  # one per failed or skipped provider, "" when the error carried no code
         in_hash = _hash(payload)
 
         for i, provider in enumerate(providers):
@@ -120,6 +121,7 @@ class MCPRouter:
             if not breaker.allow() and not last_resort:
                 stats["skipped"] += 1
                 errors.append(f"{provider.name}: circuit open (retry in {breaker.retry_after():.0f}s)")
+                codes.append("CIRCUIT_OPEN")
                 continue
 
             spec = provider.cache_spec(capability) if use_cache else None
@@ -156,6 +158,7 @@ class MCPRouter:
                     breaker.record_failure()
                 stats["failures"] += 1
                 errors.append(f"{provider.name}: {exc}")
+                codes.append(code or "")
                 await _record(project_id, provider.name, capability, ms, False, in_hash, None, str(exc))
                 nxt = providers[i + 1].name if i + 1 < len(providers) else None
                 if nxt:
@@ -178,7 +181,7 @@ class MCPRouter:
         raise ProviderInvocationError(
             f"All providers failed for capability '{capability}': {'; '.join(errors)}"[:600] if providers
             else f"No provider registered for capability '{capability}'",
-            details={"errors": errors},
+            details={"errors": errors, "codes": codes},  # callers decide by code, never by parsing the message
         )
 
     async def health_all(self) -> dict[str, Any]:

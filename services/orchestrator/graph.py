@@ -128,7 +128,8 @@ class PrevisUnavailable(Exception):
 
 
 class Render3DUnavailable(Exception):
-    """The 3D path cannot produce this film; the caller falls back to the 2D renderer with a warning."""
+    """The 3D engine is not there (no Blender, no server); the caller falls back to the 2D renderer with a warning.
+    A shot Blender refuses or fails on is a PipelineError instead: the step stops and says why."""
 
 
 # ── Stage handlers ───────────────────────────────────────
@@ -635,13 +636,33 @@ def _error_code(exc: BaseException) -> str:
     return m.group(1) if m else ""
 
 
+def _codes(exc: BaseException) -> list[str]:
+    """The error code of every provider that failed the call (the router's ``details["codes"]``), else the one written
+    in the message as ``[CODE]``."""
+    details = getattr(exc, "details", None)
+    codes = details.get("codes") if isinstance(details, dict) else None
+    if codes:
+        return [str(c or "") for c in codes]
+    return [_error_code(exc)] if _error_code(exc) else []
+
+
+def engine_missing(exc: BaseException) -> bool:
+    """True when the 3D engine is simply not there (no Blender, no server): the only case where a film may fall back
+    to 2D. A shot Blender refused (bad input) or broke on is a real failure and must stop the step."""
+    if "No provider" in str(exc):
+        return True
+    codes = _codes(exc)
+    return bool(codes) and all(c in ("ENGINE_UNAVAILABLE", "CIRCUIT_OPEN") for c in codes)
+
+
 async def _render_3d(ctx: StageContext, tl: dict[str, Any], *, final: bool, out: Path,
                      audio: Path | None, ver: int) -> str:
     """Render every shot in 3D (in parallel, bounded by the gateway) and join them with their transitions.
 
     Shots are the unit of caching: each spec carries everything that affects its pixels, so after an edit
     only the shots whose spec changed are rendered again; the rest are result-cache hits.
-    Raises ``Render3DUnavailable`` when the film cannot be made in 3D; the caller falls back to 2D.
+    Raises ``Render3DUnavailable`` when the 3D engine is missing (the caller falls back to 2D), and ``PipelineError``
+    when Blender is there but a shot fails.
     """
     fmt = ctx.state.brief["format"]
     w, h = _final_dims(ctx) if final else resolution_for(fmt, PREVIEW_SHORT_SIDE)
@@ -666,13 +687,20 @@ async def _render_3d(ctx: StageContext, tl: dict[str, Any], *, final: bool, out:
                 return result
             except Exception as exc:
                 last = exc
-                if "No provider" in str(exc) or _error_code(exc) in ("ENGINE_UNAVAILABLE", "INVALID_INPUT"):
+                if engine_missing(exc) or "INVALID_INPUT" in _codes(exc):  # retrying cannot help
                     break
-        raise Render3DUnavailable(f"shot {sh['id']}: {last}")
+        if last is None or engine_missing(last):
+            raise Render3DUnavailable(f"shot {sh['id']}: {last}")
+        # Blender is there but refused or broke on this shot: a bug in the film or the engine, not a missing engine.
+        # Falling back to 2D here once delivered a whole 1080p episode in the wrong look with QC "pass" (E7, 2026-11-20).
+        raise PipelineError(f"3D render of shot {sh['id']} failed: {str(last)[:400]}")
 
     with tracker:
         results = await asyncio.gather(*(one(sh) for sh in tl["shots"]), return_exceptions=True)
     failed = [r for r in results if isinstance(r, BaseException)]
+    broken = [r for r in failed if not isinstance(r, Render3DUnavailable)]
+    if broken:
+        raise broken[0]
     if failed:
         raise Render3DUnavailable(str(failed[0])) from failed[0]
     rendered = [r for r in results if isinstance(r, dict)]

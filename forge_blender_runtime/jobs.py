@@ -105,7 +105,7 @@ def _cast(spec: dict, scene: bpy.types.Scene, style: str, frames: int, fps: floa
     col = new_collection("cast")
     marks = marks_of(spec)
     lines = spec.get("dialogue", [])
-    info = {"accessories_unmapped": {}}
+    info: dict[str, Any] = {"accessories_unmapped": {}, "heads": {}}  # heads: each character's rig, for the camera's focus
     poses, holds = {}, {}
     handled = {o["name"] for o in spec.get("objects", [])}
     toon_cast = rig.PROFILE == "toon"
@@ -126,6 +126,7 @@ def _cast(spec: dict, scene: bpy.types.Scene, style: str, frames: int, fps: floa
                 info["accessories_unmapped"][cid] = kit_rig.plan.unmapped
         else:
             r = build_character({**ident, "id": cid}, style, col)
+        info["heads"][cid] = r.armature
         if r.accessories_unmapped and kit_rig is None:
             info["accessories_unmapped"][cid] = r.accessories_unmapped
         own = [ln for ln in lines if ln["character"] == cid]
@@ -226,7 +227,7 @@ def build_shot(job: dict) -> tuple[bpy.types.Scene, int, dict]:
     cast = _cast(spec, scene, style, frames, fps, baker)
     build_camera(scene, spec["camera"], framing_marks(spec), fps=fps, frames=frames, width=width, height=height,
                  collection=new_collection("camera"), baker=baker, style=style, seed=len(spec.get("id", "")),
-                 scales=scales_of(spec))
+                 scales=scales_of(spec), heads=cast.get("heads"))
     baker.write()
     from forge_blender_runtime.sightlines import clear_sightlines
 

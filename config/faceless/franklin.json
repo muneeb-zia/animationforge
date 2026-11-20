@@ -1,0 +1,354 @@
+{
+ "slug": "franklin",
+ "title": "Two Ships Sailed Into The Ice And No One Came Home",
+ "description": "In 1845 Sir John Franklin led HMS Erebus and HMS Terror into the Arctic to find the Northwest Passage. The ships were trapped in the ice off King William Island, Franklin died in June 1847, and in April 1848 the 105 survivors abandoned the ships and set out on foot. None made it home. A note left in a stone cairn was found in 1859. Guided by Inuit knowledge, searchers found Erebus in 2014 and Terror in 2016.",
+ "tags": [
+  "#history",
+  "#mystery",
+  "#arctic",
+  "#franklinexpedition",
+  "#shorts"
+ ],
+ "sources": [
+  "https://www.britannica.com/event/Franklin-expedition",
+  "https://www.rmg.co.uk/stories/topics/what-happened-to-erebus-terror-crew-true-story",
+  "https://parks.canada.ca/lhn-nhs/nu/epaveswrecks",
+  "https://www.smithsonianmag.com/history/the-shipwrecks-from-john-franklins-doomed-arctic-expedition-were-exactly-where-the-inuit-said-they-would-be-180986627/",
+  "https://www.cbc.ca/news/canada/north/sammy-kogvik-hms-terror-franklin-1.3763653"
+ ],
+ "pinned": "What do you think happened to the 105?",
+ "era": "1845",
+ "music": {
+  "mood": "mysterious",
+  "avoid": [
+   "music-lightless-dawn"
+  ]
+ },
+ "look": {
+  "gamma": 1.0,
+  "contrast": 1.05,
+  "saturation": 0.88,
+  "shadows": [
+   -0.02,
+   0.0,
+   0.03
+  ]
+ },
+ "plates": {
+  "ice_ships": {
+   "seed": 611,
+   "engine": "flux2_klein",
+   "prompt": "Two black three-masted Royal Navy sailing ships of the 1840s locked fast in flat Arctic sea ice, both facing to the right, sails furled, snow on the decks and rigging, white ice to the horizon under a low grey sky, thin cold mist, nobody in sight."
+  },
+  "dock": {
+   "seed": 612,
+   "engine": "flux2_klein",
+   "prompt": "Two three-masted wooden sailing ships of the 1840s at a stone quay on the river Thames on a grey spring morning, sails furled, Royal Navy flags, calm brown water, old brick warehouses, nobody in sight."
+  },
+  "floes": {
+   "seed": 613,
+   "engine": "flux2_klein",
+   "prompt": "Two three-masted wooden sailing ships of the 1840s, both sailing to the right, under full sail through dark calm Arctic water between drifting white ice floes, low grey sky, cold mist, nobody in sight."
+  },
+  "frozen_hull": {
+   "seed": 614,
+   "prompt": "Close view of the dark wooden hull of an old sailing ship gripped by thick cracked sea ice, snow drifted against the planks, grey light, nobody in sight."
+  },
+  "aurora": {
+   "seed": 615,
+   "prompt": "Two old sailing ships frozen in Arctic sea ice at night under faint green aurora, snow on the ice, a few dim lantern glows on deck, deep blue night, nobody in sight."
+  },
+  "sledge": {
+   "seed": 616,
+   "people": true,
+   "prompt": "Far away across an endless snowfield, a long line of small dark figures dragging a heavy wooden sledge, seen from far behind so no face is visible, 1848, blowing snow haze, low grey sky."
+  },
+  "cairn": {
+   "seed": 617,
+   "prompt": "A small cairn of piled stones on a bleak snowy gravel shore of King William Island in the Arctic, grey sea ice beyond, low grey sky, nobody in sight."
+  },
+  "note": {
+   "seed": 618,
+   "prompt": "An old folded paper note with faded unreadable handwriting lying on a small rusted tin cylinder among grey stones and snow, close view, soft grey daylight."
+  },
+  "empty_ice": {
+   "seed": 619,
+   "prompt": "Endless flat snowfield and sea ice under a pale empty sky, a broken old wooden sledge half buried in the snow in the foreground, nobody in sight."
+  },
+  "wreck": {
+   "seed": 620,
+   "engine": "flux2_klein",
+   "prompt": "The wreck of a 19th-century wooden sailing ship resting upright on the sea floor in cold green water, its masts broken off, kelp and silt on the deck, soft beams of light from above, nobody in sight."
+  },
+  "mast": {
+   "seed": 631,
+   "prompt": "Only the broken top of a single weathered wooden ship's mast sticking up a little out of calm grey water in a quiet Arctic bay, no boat and no hull visible, low brown hills on the far shore, summer, nobody in sight."
+  },
+  "found": {
+   "seed": 622,
+   "prompt": "Divers' lights on the carved wooden ship's bell of an old sailing ship wreck under cold green water, close view, silt drifting, nobody's face visible."
+  },
+  "deck": {
+   "seed": 623,
+   "prompt": "The snow-covered deck of an old wooden three-masted sailing ship of the 1840s frozen in the Arctic ice, ropes and furled sails stiff with frost, grey Arctic light, nobody in sight."
+  },
+  "cabin": {
+   "seed": 624,
+   "prompt": "A single lit oil lantern on a wooden table in a dark cramped ship's cabin of the 1840s, frost on the small window, an empty wooden chair, warm dim glow, nobody in sight."
+  },
+  "leaving": {
+   "seed": 625,
+   "prompt": "Seen from far across the ice, two small dark sailing ships left behind frozen in the sea ice, and in the foreground deep sledge tracks leading away through the snow, low grey sky, nobody in sight."
+  },
+  "aerial_ice": {
+   "seed": 632,
+   "prompt": "Aerial view looking straight down at two tiny dark three-masted sailing ships of the 1840s trapped in endless white cracked sea ice, long blue shadows, nobody in sight."
+  },
+  "research_ship": {
+   "seed": 633,
+   "prompt": "A modern red-hulled Canadian Coast Guard icebreaker on calm grey Arctic water in late summer, low brown hills behind, seen from a distance, 2014, nobody in sight."
+  },
+  "terror_bay": {
+   "seed": 634,
+   "prompt": "A quiet bay on King William Island in the Arctic in summer, calm grey water, low brown tundra hills, a small aluminium boat drifting far away, seen from the shore, nobody in sight."
+  }
+ },
+ "lines": [
+  {
+   "text": "Two ships sailed into the Arctic, and not one man came home.",
+   "caption": "Two ships sailed into the Arctic. *Not one* man came home.",
+   "lead": 0.15
+  },
+  {
+   "text": "England, eighteen forty-five.",
+   "caption": "England, 1845."
+  },
+  {
+   "text": "Sir John Franklin takes HMS Erebus and HMS Terror to find the Northwest Passage."
+  },
+  {
+   "text": "In the autumn of eighteen forty-six, the ice closes around them.",
+   "caption": "In the autumn of 1846, the ice closes around them."
+  },
+  {
+   "text": "Summer comes, but the ice never lets go."
+  },
+  {
+   "text": "In June eighteen forty-seven, Franklin dies.",
+   "caption": "In June 1847, Franklin *dies*."
+  },
+  {
+   "text": "In April eighteen forty-eight, the men abandon the ships.",
+   "caption": "In April 1848, the men abandon the ships."
+  },
+  {
+   "text": "A hundred and five of them set out across the ice on foot.",
+   "caption": "*105* of them set out across the ice on foot."
+  },
+  {
+   "text": "Not one of them ever made it home."
+  },
+  {
+   "text": "Eleven years later, searchers find their note in a stone cairn."
+  },
+  {
+   "text": "For over a century and a half, the ships stay lost."
+  },
+  {
+   "text": "Then Inuit memory leads the search to Erebus, in twenty fourteen.",
+   "caption": "Then Inuit memory leads the search to *Erebus*, in 2014."
+  },
+  {
+   "text": "And to Terror, in twenty sixteen, after a man remembers a mast rising from the water.",
+   "caption": "And to *Terror*, in 2016, after a man remembers a mast rising from the water."
+  },
+  {
+   "text": "The ships were found at last. Most of the men never were.",
+   "caption": "The ships were found at last. Most of the men *never were*."
+  }
+ ],
+ "shots": [
+  {
+   "picture": "ice_ships",
+   "until": [
+    0,
+    "and"
+   ],
+   "weather": [
+    "snow"
+   ],
+   "motion": "Snow falls slowly and thin mist drifts across the flat ice. The ships do not move. The light does not change. The camera holds still."
+  },
+  {
+   "picture": "empty_ice",
+   "until": [
+    0
+   ],
+   "move": "crash_in",
+   "weather": [
+    "snow"
+   ]
+  },
+  {
+   "picture": "dock",
+   "until": [
+    1
+   ],
+   "move": "drift_right",
+   "weather": [
+    "haze"
+   ]
+  },
+  {
+   "picture": "deck",
+   "until": [
+    2,
+    "Terror"
+   ],
+   "move": "drift_left",
+   "weather": [
+    "snow"
+   ]
+  },
+  {
+   "picture": "floes",
+   "until": [
+    2
+   ],
+   "motion": "The two ships sail slowly forward through calm dark water and the ice floes drift gently past. They do not turn. The light does not change. The camera holds still."
+  },
+  {
+   "picture": "frozen_hull",
+   "until": [
+    3,
+    "ice"
+   ],
+   "move": "slow_push",
+   "weather": [
+    "snow"
+   ]
+  },
+  {
+   "picture": "aerial_ice",
+   "until": [
+    3
+   ],
+   "move": "pull_out"
+  },
+  {
+   "picture": "aurora",
+   "until": [
+    4
+   ],
+   "move": "rise"
+  },
+  {
+   "picture": "cabin",
+   "until": [
+    5
+   ],
+   "move": "slow_push"
+  },
+  {
+   "picture": "leaving",
+   "until": [
+    6
+   ],
+   "move": "pull_out",
+   "weather": [
+    "snow"
+   ]
+  },
+  {
+   "picture": "sledge",
+   "until": [
+    7
+   ],
+   "move": "slow_push",
+   "weather": [
+    "snow"
+   ]
+  },
+  {
+   "picture": "empty_ice",
+   "until": [
+    8
+   ],
+   "move": "pull_out",
+   "weather": [
+    "snow"
+   ]
+  },
+  {
+   "picture": "cairn",
+   "until": [
+    9,
+    "searchers"
+   ],
+   "move": "push_in",
+   "weather": [
+    "snow"
+   ]
+  },
+  {
+   "picture": "note",
+   "until": [
+    9
+   ],
+   "move": "slow_push"
+  },
+  {
+   "picture": "wreck",
+   "until": [
+    10
+   ],
+   "motion": "Small specks of silt drift slowly through the cold green water and the beams of light sway gently. The wreck does not move. The camera holds still."
+  },
+  {
+   "picture": "research_ship",
+   "until": [
+    11,
+    "search"
+   ],
+   "move": "drift_right"
+  },
+  {
+   "picture": "found",
+   "until": [
+    11
+   ],
+   "move": "push_in"
+  },
+  {
+   "picture": "terror_bay",
+   "until": [
+    12,
+    "man"
+   ],
+   "move": "drift_left"
+  },
+  {
+   "picture": "mast",
+   "until": [
+    12
+   ],
+   "move": "slow_push"
+  },
+  {
+   "picture": "wreck",
+   "until": [
+    13,
+    "Most"
+   ],
+   "move": "push_in"
+  },
+  {
+   "picture": "ice_ships",
+   "until": null,
+   "move": "pull_out",
+   "weather": [
+    "snow"
+   ]
+  }
+ ]
+}

@@ -198,6 +198,41 @@ def add_outline(obj: bpy.types.Object, thickness: float = 0.012) -> None:
     mod.material_offset_rim = len(obj.data.materials) - 1
 
 
+GRADE = {"bloom_threshold": 0.9, "bloom": 0.3, "vignette": 0.35, "vignette_size": 0.92, "vignette_soft": 0.17}
+
+
+def _socket(sockets, identifier: str):  # noqa: ANN001, ANN202
+    return next(s for s in sockets if s.identifier == identifier)
+
+
+def finishing_grade(scene: bpy.types.Scene) -> None:
+    """The finishing a TV show's frames get: highlights bloom softly and the edges fall off a little (a vignette), so
+    the eye goes to the faces in the middle. Blender 5's compositor, as a node group on the scene."""
+    ng = bpy.data.node_groups.new("forge_grade", "CompositorNodeTree")
+    ng.interface.new_socket(name="Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+    layers = ng.nodes.new("CompositorNodeRLayers")
+    glare = ng.nodes.new("CompositorNodeGlare")
+    glare.inputs["Type"].default_value = "Bloom"
+    glare.inputs["Threshold"].default_value = GRADE["bloom_threshold"]
+    glare.inputs["Strength"].default_value = GRADE["bloom"]
+    mask = ng.nodes.new("CompositorNodeEllipseMask")
+    mask.inputs["Size"].default_value = (GRADE["vignette_size"], GRADE["vignette_size"])
+    blur = ng.nodes.new("CompositorNodeBlur")
+    soft = int(GRADE["vignette_soft"] * max(scene.render.resolution_x, scene.render.resolution_y))
+    blur.inputs["Size"].default_value = (soft, soft)
+    mix = ng.nodes.new("ShaderNodeMix")
+    mix.data_type, mix.blend_type = "RGBA", "MULTIPLY"
+    _socket(mix.inputs, "Factor_Float").default_value = GRADE["vignette"]
+    out = ng.nodes.new("NodeGroupOutput")
+    ng.links.new(layers.outputs["Image"], glare.inputs["Image"])
+    ng.links.new(mask.outputs["Mask"], blur.inputs["Image"])
+    ng.links.new(glare.outputs["Image"], _socket(mix.inputs, "A_Color"))
+    ng.links.new(blur.outputs["Image"], _socket(mix.inputs, "B_Color"))
+    ng.links.new(_socket(mix.outputs, "Result_Color"), out.inputs[0])
+    scene.compositing_node_group = ng
+    scene.render.use_compositing = True
+
+
 def configure_render(scene: bpy.types.Scene, *, style: str, quality: str, width: int, height: int,
                      fps: float) -> None:
     q = QUALITY.get(quality, QUALITY["final"])
@@ -228,6 +263,8 @@ def configure_render(scene: bpy.types.Scene, *, style: str, quality: str, width:
     else:
         vs.view_transform = "AgX"
         vs.look = "AgX - Punchy" if style in ("pixar_like", "vinyl_toy") else "AgX - Base Contrast"
+    if style == "vinyl_toy" and hasattr(scene, "compositing_node_group"):
+        finishing_grade(scene)
     if style == "vinyl_toy":  # fast action reads as motion, not as a strobe of sharp poses
         r.use_motion_blur = True
         r.motion_blur_shutter = 0.2 if PROFILE == "toon" else 0.4  # a face must not smear on every hop
