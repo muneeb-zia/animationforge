@@ -56,7 +56,7 @@ def main() -> None:
                 effects.append((data, max(0.0, start - lead), gain, 0.0))
                 if tag in orchestra.HITS:
                     hits.append(start)
-                chord = orchestra.chord_at(bed, start)
+                chord = orchestra.key_at(bed, start) if tag in orchestra.HOME else orchestra.chord_at(bed, start)
                 lines.append(f"{start:5.2f} s  {tag:13} in {NAMES[chord[0]]}{'' if chord[1] else 'm'}")
                 continue
             data, _ = sa.sfx_audio(library, tag, ff, seed=i)

@@ -382,3 +382,28 @@ async def test_the_best_take_never_keeps_an_unclean_take_and_falls_back_to_the_p
     monkeypatch.setattr(takes, "listen", lambda wav: "look")
     res = await graph._best_take(Ctx(), {"text": "Look!", "character": "mimi"}, "Look!", out, None)
     assert res["engine"] == "chatterbox" and len(calls) == 1
+
+
+def test_whispers_spellings_of_the_same_word_are_not_wrong_words():
+    from services.audio import takes
+
+    # all heard on Chatterbox Turbo takes that said the line right (first-word test, 2026-11-24)
+    assert takes.score("One block in!", "1 block in.") == 1.0
+    assert takes.score("Whoa! It's a giant bubble!", "Woah, it's a giant bubble.") == 1.0
+    assert takes.score("Shh. The baby bird is sleeping.", "Shhh, the baby bird is sleeping.") == 1.0
+    assert takes.score("It's okay. Don't be scared.", "It's OK. Don't be scared.") == 1.0
+    assert takes.score("Two cats!", "three cats") < 1.0  # a different number is still a different word
+
+
+def test_the_music_is_already_down_when_a_line_begins():
+    import numpy as np
+
+    from services.audio.shorts_audio import KIDS_ATTACK, KIDS_DUCK_DB, SR, documentary_duck
+
+    total = 4 * SR
+    v = np.zeros(total, dtype=np.float32)
+    v[2 * SR: int(2.25 * SR)] = 0.3  # a short first word, "One", at 2.0 s
+    g = documentary_duck(v, total, duck_db=KIDS_DUCK_DB, attack=KIDS_ATTACK, release=0.7)
+    floor = 10 ** (-KIDS_DUCK_DB / 20)
+    assert g[2 * SR] < floor + 0.25 * (1 - floor)  # most of the dip is done before the word starts
+    assert g[int(1.5 * SR)] == pytest.approx(1.0, abs=1e-3)  # and the music is untouched half a second before

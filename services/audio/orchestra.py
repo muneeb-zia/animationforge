@@ -229,6 +229,14 @@ def _mono(music: np.ndarray) -> np.ndarray:
     return music.mean(axis=1) if music.ndim == 2 else music
 
 
+def key_at(music: np.ndarray | None, t: float) -> Chord:
+    """The key the music is in around *t* (12 s of it). C major with no music."""
+    if music is None or music.size == 0:
+        return 0, True
+    x = _mono(music)
+    return key_of(chroma(x[int(max(0.0, t - 6.0) * SR): int((t + 6.0) * SR)]))
+
+
 def chord_at(music: np.ndarray | None, t: float) -> Chord:
     """The chord sounding just before *t*: the best of the key's own triads over the last second. C major with no music."""
     if music is None or music.size == 0:
@@ -374,6 +382,7 @@ STINGS: dict[str, Sting] = {
 # what a sting falls back to when the pack is not installed (a synthesised or library effect)
 FALLBACK = {"sting_take": "boing", "sting_land": "thump", "sting_dash": "zip", "sting_fall": "slide_down", "sting_hop": "pip_hop"}
 HITS = ("sting_take", "sting_land", "tada")  # the music makes room for these
+HOME = ("tada",)  # a win resolves to the key's own home chord, not to whatever chord is passing (a ta-da in E minor sounds sad)
 
 
 def handles(tag: str) -> bool:
@@ -384,7 +393,8 @@ def play(library: Path, tag: str, music: np.ndarray | None, at: float, *, seed: 
     """(stereo samples peaking at 0.9, seconds of lead-in before the accent), or None when the pack is missing."""
     if tag not in STINGS or not available(library):
         return None
-    mono, lead = STINGS[tag](library, chord_at(music, at), seed, loud)
+    chord = key_at(music, at) if tag in HOME else chord_at(music, at)
+    mono, lead = STINGS[tag](library, chord, seed, loud)
     peak = float(np.abs(mono).max())
     if peak <= 1e-6:
         return None
@@ -419,4 +429,4 @@ def hit_dips(total: int, hits: Sequence[float]) -> np.ndarray:
 
 
 __all__ = ["ASSET_ID", "FALLBACK", "HITS", "INSTRUMENTS", "STINGS", "Sample", "available", "bend", "chord_at", "chroma", "diatonic",
-           "drums", "handles", "hit_dips", "index", "key_of", "near", "note", "note_of", "pick", "play", "timpani", "triad"]
+           "drums", "handles", "hit_dips", "index", "key_at", "key_of", "near", "note", "note_of", "pick", "play", "timpani", "triad"]

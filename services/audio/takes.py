@@ -30,10 +30,25 @@ TAG = re.compile(r"\[[a-z ]+\]")  # an acting tag in the script ("[sigh] My towe
 LAUGH = re.compile(r"^h[aeiou]{1,3}h?(?:-h[aeiou]{1,3}h?)+$")  # "he-hee", "ha-ha-ha": whisper's spelling of one laugh
 
 
+# the same word as whisper may spell it: measured on Chatterbox Turbo takes (2026-11-24), "One block in!" came back as
+# "1 block in", "Whoa!" as "Woah", "Shh." as "Shhh" and "okay" as "OK", and each counted as a wrong word and a retake
+NUMBERS = dict(enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
+                         "sixteen seventeen eighteen nineteen twenty".split()))
+SPELLINGS = {"woah": "whoa", "ok": "okay", "oh-kay": "okay", "mmhmm": "mhm", "yeah": "yes", "yep": "yes", "nope": "no"}
+
+
+def _same(word: str) -> str:
+    if word.isdigit():
+        return NUMBERS.get(int(word), word)
+    if re.fullmatch(r"sh+h", word) or word == "sh":
+        return "shh"
+    return SPELLINGS.get(word, word)
+
+
 def words(text: str) -> list[str]:
     out: list[str] = []
-    for token in re.findall(r"[a-z']+(?:-[a-z']+)*", TAG.sub(" ", text.lower())):
-        out.extend(["haha"] if LAUGH.match(token) else token.split("-"))
+    for token in re.findall(r"[a-z0-9']+(?:-[a-z0-9']+)*", TAG.sub(" ", text.lower())):
+        out.extend(["haha"] if LAUGH.match(token) else [_same(w) for w in token.split("-")])
     return out
 
 

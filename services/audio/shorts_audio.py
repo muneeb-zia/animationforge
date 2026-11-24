@@ -639,15 +639,29 @@ def documentary_bed(music: np.ndarray) -> np.ndarray:
     return (m * gain[:, None]).astype(np.float32)
 
 
+DUCK_LOOKAHEAD = 2.0  # the duck starts this many attack times before a line, so its first word is never under full music,
+LOOKAHEAD_MAX = 0.3   # but never more than this many seconds early (a documentary's slow 0.3 s attack would dip 0.6 s early)
+
+
 def documentary_duck(v: np.ndarray, total: int, *, duck_db: float = DOC_DUCK_DB, bridge: float = DOC_BRIDGE, attack: float = DOC_ATTACK,
                      release: float = DOC_RELEASE) -> np.ndarray:
     """The music's gain under a narrator: 1 in real pauses, DOC_DUCK_DB down while he speaks, short breaths bridged,
-    slow to move both ways. Worked at 100 frames a second, then spread back over the samples."""
+    slow to move both ways. Worked at 100 frames a second, then spread back over the samples.
+
+    It looks ahead, as a mixer rides the fader before the line: the 2026-11-24 test reel lost "One" of "One block in!" and
+    "Biscuit" of "Biscuit is quick!" to the music, though both were in the voice clips, because the music only began to
+    go down once the voice had started, and a short first word is over before an attack of 0.15 s has done much."""
     hop = SR // 100
     n = (total + hop - 1) // hop
     pad = np.zeros(n * hop, dtype=np.float32)
     pad[:total] = np.abs(v[:total])
     speaking = pad.reshape(n, hop).max(axis=1) > 0.02
+    lead = int(round(min(DUCK_LOOKAHEAD * attack, LOOKAHEAD_MAX) * 100))
+    if lead:
+        early = speaking.copy()
+        for k in range(1, lead + 1):
+            early[:-k] |= speaking[k:]
+        speaking = early
     gap = int(bridge * 100)
     i = 0
     while i < n:  # fill the breaths between phrases

@@ -127,3 +127,13 @@ def test_without_the_pack_nothing_is_played_and_each_new_sting_has_a_fallback(tm
     assert o.play(tmp_path, "sting_take", None, 0.0) is None
     for tag in ("sting_take", "sting_land", "sting_dash", "sting_fall", "sting_hop"):
         assert tag in o.FALLBACK
+
+
+@PACK
+def test_a_ta_da_resolves_home_even_when_the_music_is_passing_through_another_chord():
+    song = np.concatenate([_chord_audio(2, True, 4.0), _chord_audio(7, True, 2.0), _chord_audio(2, True, 4.0),
+                           _chord_audio(4, False, 2.0)])  # D major, and at the moment of the win an E minor
+    assert o.chord_at(song, 11.5) == (4, False) and o.key_at(song, 11.5) == (2, True)
+    got = o.play(LIB, "tada", song, 11.5)
+    assert got is not None
+    assert heard_chord(o.chroma(got[0][int(0.2 * SR): int(0.6 * SR)].mean(axis=1))) == (2, True)
