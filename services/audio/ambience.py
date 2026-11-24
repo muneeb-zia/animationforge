@@ -345,9 +345,12 @@ def tender_pad(seconds: float, seed: int = 0) -> np.ndarray:
 
 
 def music_track(duration: float, segments: Sequence[Mapping[str, Any]], library: Path, ffmpeg: str,
-                seed: int = 0) -> tuple[np.ndarray | None, list[str]]:
+                seed: int = 0, hits: Sequence[float] = (), report: list[dict[str, Any]] | None = None) -> tuple[np.ndarray | None, list[str]]:
     """The score: each segment plays its mood's track from where that track had got to, so returning to the happy tune
-    picks it up instead of restarting it. Returns (stereo or None, the asset ids used)."""
+    picks it up instead of restarting it. Returns (stereo or None, the asset ids used).
+
+    *hits*: film times of the gags' big accents; a library track is re-timed so its beats land on the ones in its own
+    segments (``shorts_audio.music_bed``), and *report* says how."""
     from services.audio import lullaby
     from services.audio.shorts_audio import music_bed, pick_music
 
@@ -369,7 +372,8 @@ def music_track(duration: float, segments: Sequence[Mapping[str, Any]], library:
                 picked = pick_music(library, mood, seed)
                 if picked is None:
                     continue
-                beds[mood] = music_bed(picked[0], duration + 1, ffmpeg, fade_out=0.01)
+                mine = [h for h in hits if any(s["mood"] == mood and float(s["t0"]) <= h < float(s["t1"]) for s in segments)]
+                beds[mood] = music_bed(picked[0], duration + 1, ffmpeg, fade_out=0.01, hits=mine, report=report)
                 if picked[1] not in used:
                     used.append(picked[1])
         s = max(0, int(float(seg["t0"]) * SR) - (fade // 2 if i else 0))

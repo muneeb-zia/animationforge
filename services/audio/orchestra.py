@@ -428,5 +428,32 @@ def hit_dips(total: int, hits: Sequence[float]) -> np.ndarray:
     return g
 
 
-__all__ = ["ASSET_ID", "FALLBACK", "HITS", "INSTRUMENTS", "STINGS", "Sample", "available", "bend", "chord_at", "chroma", "diatonic",
-           "drums", "handles", "hit_dips", "index", "key_at", "key_of", "near", "note", "note_of", "pick", "play", "timpani", "triad"]
+STOPS = ("sting_take",)  # the music stops dead for these: a wild take is the one moment a cartoon score goes silent
+STOP_OUT = 0.03    # s: the music cuts out this fast, a beat before the take's accent
+STOP_IN = 0.012    # s: and is back this fast, just before the next beat, so that beat's attack is heard whole
+STOP_BEAT = 0.5    # s: the beat to use when the music's own is not known (120 BPM, a 12-frame beat at 24 fps)
+STOP_MAX = 0.75    # s: never silent for longer than this either side of the accent, however slow the music
+
+
+def take_stops(total: int, stops: Sequence[tuple[float, float]]) -> np.ndarray:
+    """Music gain (1 = untouched) that cuts the score dead one beat before each take's accent and brings it back on the
+    beat after, so the whistle and the brass stab play into silence. MGM's scores went quiet for the biggest gags;
+    no source states the rule (research notes, sound.md 2), so the length is the craft inference: one beat."""
+    g = np.ones(total, dtype=np.float32)
+    t = np.arange(total, dtype=np.float32) / SR
+    for h, beat in stops:
+        beat = min(STOP_MAX, beat if beat > 0 else STOP_BEAT)
+        a, b = h - beat, h + beat
+        lo, hi = max(0, int(a * SR)), min(total, int(b * SR) + 1)
+        if hi <= lo:
+            continue
+        tt = t[lo:hi]
+        down = np.clip((tt - a) / STOP_OUT, 0, 1)
+        up = np.clip((tt - (b - STOP_IN)) / STOP_IN, 0, 1)
+        g[lo:hi] = np.minimum(g[lo:hi], 1 - down + up)
+    return g
+
+
+__all__ = ["ASSET_ID", "FALLBACK", "HITS", "INSTRUMENTS", "STINGS", "STOPS", "Sample", "available", "bend", "chord_at", "chroma",
+           "diatonic", "drums", "handles", "hit_dips", "index", "key_at", "key_of", "near", "note", "note_of", "pick", "play",
+           "take_stops", "timpani", "triad"]

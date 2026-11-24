@@ -353,7 +353,7 @@ async def mix_shorts(ctx: Context, out_path: str, duration: float, voice_clips: 
     ``documentary`` (a steady bed a few dB under the narrator, breaths bridged, no saturation). Returns the asset ids used
     (their licences and credits go into the film's LICENSES.json)."""
     from services.audio import ambience as amb
-    from services.audio import orchestra
+    from services.audio import beatfit, orchestra
     from services.audio import shorts_audio as sa
 
     if not 0.5 <= duration <= 600:
@@ -391,12 +391,16 @@ async def mix_shorts(ctx: Context, out_path: str, duration: float, voice_clips: 
 
         voice = [(sa.decode(p, ff).mean(axis=1), s) for p, s, _ in voice_paths]
         assets: list[str] = []
+        # the gags' big accents, known before the music is laid, so the music can be re-timed to hit them (Tom and Jerry's
+        # bar sheets: the beat falls on the gag) and stop dead before a take
+        big = sorted({start for tag, start, _ in cue_list if tag in orchestra.HITS and orchestra.handles(tag)}) if orchestra.available(library) else []
+        fit: list[dict[str, Any]] = []
         if music_plan:
-            bed, assets = amb.music_track(duration, music_plan, library, ff, seed)
+            bed, assets = amb.music_track(duration, music_plan, library, ff, seed, hits=big, report=fit)
             picked = None
         else:
             picked = sa.pick_music(library, music_mood, seed)
-            bed = sa.music_bed(picked[0], duration, ff) if picked else None
+            bed = sa.music_bed(picked[0], duration, ff, hits=big, report=fit) if picked else None
             assets = [picked[1]] if picked else []
         effects, used = [], set()
         for (data, start), (_, _, room) in zip(voice, voice_paths, strict=True):
@@ -424,7 +428,9 @@ async def mix_shorts(ctx: Context, out_path: str, duration: float, voice_clips: 
             assets.append(orchestra.ASSET_ID)
         if song_file is not None and bed is not None:
             bed, place_bed, effects = sung.splice(bed, place_bed, effects, sa.decode(song_file, ff), song or {})
-        mixed = sa.mix_stereo(duration, voice=voice, music=bed, effects=effects, ambience=place_bed, style=style, hits=hits)
+        stops = [(start, beatfit.beat_at(fit, start)) for tag, start, _ in cue_list
+                 if tag in orchestra.STOPS and orchestra.handles(tag) and start in hits]
+        mixed = sa.mix_stereo(duration, voice=voice, music=bed, effects=effects, ambience=place_bed, style=style, hits=hits, stops=stops)
         pre = out.with_name(out.stem + ".premix.wav")
         try:
             sa.write_stereo(pre, mixed)
@@ -437,12 +443,18 @@ async def mix_shorts(ctx: Context, out_path: str, duration: float, voice_clips: 
         info["assets"] = assets
         info["effects"] = len(effects)
         info["sources"] = sorted(used)
+        info["music_hits"] = [{k: v for k, v in f.items() if k != "pieces"} for f in fit]
+        info["stops"] = [round(s, 3) for s, _ in stops]
+        # beside the mix, for scripts/hit_check.py: where the music was re-timed to put a beat, and where it stopped
+        out.with_suffix(".hits.json").write_text(json.dumps({"music": fit, "stops": [[round(s, 3), round(b, 4)] for s, b in stops]},
+                                                            indent=1), encoding="utf-8")
         return info
 
     info = await anyio.to_thread.run_sync(build)
     return envelope({"path": str(out), "music": info["music"], "assets": info["assets"]}, VERSION,
                     {"normalised": info["normalised"], "output": info["after"], "target_lufs": lufs,
-                     "effects": info["effects"], "sources": info["sources"][:40]}, path=str(out))
+                     "effects": info["effects"], "sources": info["sources"][:40], "music_hits": info["music_hits"],
+                     "stops": info["stops"]}, path=str(out))
 
 
 @app.tool()

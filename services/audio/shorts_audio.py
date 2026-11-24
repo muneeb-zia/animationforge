@@ -386,10 +386,24 @@ def pick_music(library: Path, mood: str, seed: int = 0) -> tuple[Path, str] | No
     return f, MUSIC_IDS.get(f.stem, f.stem)
 
 
-def music_bed(path: Path, duration: float, ffmpeg: str, *, fade_out: float = 1.5) -> np.ndarray:
-    """The track looped (with a 1.5 s crossfade) to *duration*, faded out at the end."""
+def music_bed(path: Path, duration: float, ffmpeg: str, *, fade_out: float = 1.5, hits: Sequence[float] = (),
+              report: list[dict[str, Any]] | None = None) -> np.ndarray:
+    """The track looped (with a 1.5 s crossfade) to *duration*, faded out at the end.
+
+    With *hits* (film times of the gags' big accents) and a track with a steady beat, the track is re-timed so a beat
+    lands on each hit it can reach (``beatfit``); what was done is appended to *report*."""
     track = decode(path, ffmpeg)
     total = int(duration * SR)
+    if hits:
+        from services.audio import beatfit
+
+        fitted, info = beatfit.fitted(track, hits, duration, ffmpeg, beatfit.grid_of(path, track))
+        if report is not None:
+            report.append({"track": path.stem, **info})
+        if info.get("fitted"):
+            fo = min(int(fade_out * SR), total)
+            fitted[-fo:] *= np.linspace(1, 0, fo, dtype=np.float32)[:, None]
+            return fitted
     xf = int(1.5 * SR)
     out = track[:total].copy()
     while len(out) < total:
@@ -462,7 +476,9 @@ def acting_cues(beats: Sequence[Mapping[str, Any]], start: float, surface: str, 
             out.append({"tag": f"step_{surface}", "start": start + t + air, "gain": min(0.55, 0.2 + hop) * g})
             if hop >= 0.25:
                 out.append({"tag": "boing", "start": start + t, "gain": 0.25 * g})
-        if b.get("squash") is not None:
+        if b.get("squash") is not None and b.get("speed") != "take":
+            # a take squashes by itself and has its own stab 60 ms later: a landing sting on the same beat smeared the
+            # two into one blurred hit, two frames off either way (scripts/hit_check.py on reel v5, 2026-11-25)
             out.append({"tag": "bonk", "start": start + t, "gain": 0.35 * g})
             out.append({"tag": "sting_land", "start": start + t, "gain": 0.3 * g})
         if b.get("tip"):  # a topple: the whistle and the bassoon fall with it, and it lands with a bonk and the timpani
@@ -688,11 +704,13 @@ def documentary_duck(v: np.ndarray, total: int, *, duck_db: float = DOC_DUCK_DB,
 def mix_stereo(duration: float, *, voice: Sequence[tuple[np.ndarray, float]], music: np.ndarray | None,
                effects: Sequence[tuple[np.ndarray, float, float, float]], music_gain: float = 0.42,
                duck_gain: float = 0.09, ambience: np.ndarray | None = None, style: str = "kids",
-               hits: Sequence[float] = ()) -> np.ndarray:
+               hits: Sequence[float] = (), stops: Sequence[tuple[float, float]] = ()) -> np.ndarray:
     """Stereo mix. ``voice``: (mono samples, start); ``effects``: (stereo samples, start, gain, pan -1..1);
     ``ambience``: the place's bed (stereo), which sinks under speech (``ambience.duck``). ``style="documentary"`` lays the
     music as a steady bed under a narrator (``documentary_duck``) and leaves out the soft clipper. ``hits``: times the
-    orchestra hits on; the music steps back around each (``orchestra.hit_dips``) so the hit lands in a hole."""
+    orchestra hits on; the music steps back around each (``orchestra.hit_dips``) so the hit lands in a hole. ``stops``:
+    (time, beat length) of the big takes; the music stops dead a beat before and comes back on the next beat
+    (``orchestra.take_stops``)."""
     total = int(duration * SR)
     v = np.zeros(total, dtype=np.float32)
     for data, start in voice:
@@ -723,6 +741,10 @@ def mix_stereo(duration: float, *, voice: Sequence[tuple[np.ndarray, float]], mu
             from services.audio.orchestra import hit_dips
 
             gain = gain * hit_dips(total, hits)
+        if stops:
+            from services.audio.orchestra import take_stops
+
+            gain = gain * take_stops(total, stops)
         out += m * (gain * ending)[:, None]
     if ambience is not None:
         from services.audio.ambience import duck

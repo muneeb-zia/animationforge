@@ -73,6 +73,13 @@ def test_every_orchestra_sting_a_cue_can_ask_for_has_a_plain_effect_to_fall_back
         assert plain in SFX_TAGS or plain in SYNTH_TAGS, plain
 
 
+def test_a_take_that_also_squashes_is_one_hit_not_two():
+    cues = acting_cues([{"t": 3.85, "pose": "shock", "squash": 0.82}], 0.0, "wood", gentle=True)
+    tags = [c["tag"] for c in cues]
+    assert tags.count("sting_take") == 1
+    assert "sting_land" not in tags and "bonk" not in tags  # the take's own stab, 60 ms later, is the hit
+
+
 def test_the_orchestras_licence_is_found_in_the_asset_register_for_the_films_licences_file():
     from services.audio import orchestra
     from services.orchestrator.graph import _asset_license
