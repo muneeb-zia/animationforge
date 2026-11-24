@@ -53,3 +53,16 @@ def test_the_arguments_carry_the_emotions_name_for_the_report():
     args = args_for("whisper")
     assert args["emotion"] == "whisper" and args["gain_db"] < -3
     assert args_for("nonsense")["exaggeration"] == delivery_for("neutral").exaggeration
+
+
+def test_turbo_is_acted_with_its_own_tags_and_never_yells_at_small_children():
+    from forge_servers.audio.chatterbox_engine import TAGS
+    from services.audio.delivery import TURBO_TAGS
+
+    assert set(TURBO_TAGS) <= set(DELIVERIES) and set(TURBO_TAGS.values()) <= set(TAGS)
+    assert args_for("whisper")["tag"] == "[whispering]" and args_for("whisper")["model"] == "turbo"
+    assert args_for("sad")["tag"] == "[sigh]"
+    for loud in ("angry", "shout"):
+        assert args_for(loud)["tag"] == ""
+    assert args_for("nonsense")["tag"] == ""
+    assert "[angry]" not in TURBO_TAGS.values() and "[dramatic]" not in TURBO_TAGS.values()

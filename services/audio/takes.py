@@ -2,6 +2,11 @@
 
 Speech recognition mishears pet noises and giggles, so a line with no real words is never sent back, and the best take is kept
 even when none is perfect: a slightly wrong line beats no film.
+
+One thing is never kept, for a film made for small children: a take in which the listener hears a swear word the script
+does not have. Benchmarking Chatterbox Turbo on 2026-11-24, whisper heard a cheerful "Look!" as one. Whether the voice
+really said it or the listener misheard it, a parent would hear what whisper heard, so the take is thrown away (``clean``),
+and when every take is, the line is recorded in the plain voice instead (``services.orchestrator.graph._best_take``).
 """
 
 from __future__ import annotations
@@ -13,22 +18,44 @@ from pathlib import Path
 
 MAX_TAKES = 3
 GOOD = 0.8
-NOISES = {"woof", "ha", "hee", "oof", "mmm", "um", "ah", "oh", "uh", "wah"}
+UNUSABLE = -1.0  # the grade of a take that must not be kept
+# sounds a voice makes on purpose: a pet's noise, a laugh, a sigh (the acting voice's [sigh] and [chuckle] tags), and the
+# words whisper writes for them
+NOISES = {"woof", "ha", "hee", "oof", "mmm", "um", "ah", "oh", "uh", "wah", "huh", "hmm", "heh", "hehe", "haha", "ahh", "mm",
+          "laughs", "laughing", "laughter", "sighs", "sighing", "gasps", "chuckles", "chuckling", "giggles", "giggling"}
+BLOCKED = {"fuck", "fucking", "fucked", "fucker", "shit", "shitty", "bitch", "bastard", "damn", "dammit", "goddamn", "crap",
+           "ass", "asshole", "arse", "dick", "piss", "pissed", "cock", "pussy", "slut", "whore", "bloody", "bollocks", "wanker",
+           "sex", "sexy"}
+TAG = re.compile(r"\[[a-z ]+\]")  # an acting tag in the script ("[sigh] My tower fell") is a sound, not words
+LAUGH = re.compile(r"^h[aeiou]{1,3}h?(?:-h[aeiou]{1,3}h?)+$")  # "he-hee", "ha-ha-ha": whisper's spelling of one laugh
 
 
 def words(text: str) -> list[str]:
-    return re.findall(r"[a-z']+", text.lower())
+    out: list[str] = []
+    for token in re.findall(r"[a-z']+(?:-[a-z']+)*", TAG.sub(" ", text.lower())):
+        out.extend(["haha"] if LAUGH.match(token) else token.split("-"))
+    return out
 
 
 def judged(script: str) -> bool:
-    """Is this line worth checking? A bark or a laugh is not something a speech model can score."""
+    """Is this line worth checking word by word? A bark or a laugh is not something a speech model can score."""
     real = [w for w in words(script) if w not in NOISES]
     return len(real) >= 2
 
 
+def clean(script: str, heard: str) -> bool:
+    """No word a child must not hear, unless the script itself says it."""
+    allowed = set(words(script))
+    return not any(w in BLOCKED and w not in allowed for w in words(heard))
+
+
 def score(script: str, heard: str) -> float:
-    """1 = exactly the script. Missing words and added words both cost, and an added word costs more than a misheard one."""
-    want, got = words(script), words(heard)
+    """1 = exactly the script. Missing words and added words both cost, and an added word costs more than a misheard one.
+    Laughs and sighs are not added words. A take that is not ``clean`` is ``UNUSABLE``."""
+    if not clean(script, heard):
+        return UNUSABLE
+    want = [w for w in words(script) if w not in NOISES]
+    got = [w for w in words(heard) if w not in NOISES]
     if not want:
         return 1.0
     match = difflib.SequenceMatcher(None, want, got).find_longest_match(0, len(want), 0, len(got)).size
@@ -47,4 +74,4 @@ def listen(wav: Path) -> str | None:
     return " ".join(out.split())
 
 
-__all__ = ["GOOD", "MAX_TAKES", "judged", "listen", "score", "words"]
+__all__ = ["BLOCKED", "GOOD", "MAX_TAKES", "NOISES", "UNUSABLE", "clean", "judged", "listen", "score", "words"]

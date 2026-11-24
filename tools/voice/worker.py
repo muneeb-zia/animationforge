@@ -4,7 +4,11 @@ forge-audio (Python 3.13, no torch) starts this on the first emotional line and 
 line each way. It exits by itself after a short idle, because the render that follows needs the video memory back.
 
     {"text": "...", "ref": "voices/mimi.wav", "out": "x.wav", "exaggeration": 0.9, "cfg_weight": 0.3, "temperature": 0.8,
-     "seed": 7}  ->  {"ok": true, "seconds": 1.8, "took": 4.2, "sr": 24000}
+     "seed": 7, "tag": "[surprised]"}  ->  {"ok": true, "seconds": 1.8, "took": 4.2, "sr": 24000}
+
+``VOICE_MODEL`` picks the model: ``standard`` (Chatterbox, acted with ``exaggeration`` and ``cfg_weight``) or ``turbo``
+(Chatterbox Turbo: twice as fast in less video memory, measured 2026-11-24, and acted with a feeling tag such as
+``[whispering]`` or ``[sigh]`` in front of the line instead; it ignores exaggeration and cfg_weight).
 """
 
 from __future__ import annotations
@@ -25,11 +29,17 @@ def main() -> None:
     sys.stdout = sys.stderr
     import soundfile as sf
     import torch
-    from chatterbox.tts import ChatterboxTTS
 
     device = "cuda" if torch.cuda.is_available() and os.environ.get("VOICE_DEVICE") != "cpu" else "cpu"
-    model = ChatterboxTTS.from_pretrained(device=device)
-    print(json.dumps({"ready": True, "device": device, "sr": model.sr}), file=protocol, flush=True)
+    turbo = os.environ.get("VOICE_MODEL") == "turbo"
+    if turbo:
+        from chatterbox.tts_turbo import ChatterboxTurboTTS
+        model = ChatterboxTurboTTS.from_pretrained(device=device)
+    else:
+        from chatterbox.tts import ChatterboxTTS
+        model = ChatterboxTTS.from_pretrained(device=device)
+    print(json.dumps({"ready": True, "device": device, "sr": model.sr, "model": "turbo" if turbo else "standard"}),
+          file=protocol, flush=True)
     last = [time.time()]
 
     def watchdog() -> None:
@@ -45,9 +55,14 @@ def main() -> None:
             job = json.loads(raw)
             torch.manual_seed(int(job.get("seed", 7)))
             t0 = time.time()
-            wav = model.generate(str(job["text"]), audio_prompt_path=str(job["ref"]),
-                                 exaggeration=float(job.get("exaggeration", 0.5)), cfg_weight=float(job.get("cfg_weight", 0.5)),
-                                 temperature=float(job.get("temperature", 0.8)))
+            if turbo:
+                tag = str(job.get("tag") or "")
+                wav = model.generate(f"{tag} {job['text']}" if tag else str(job["text"]), audio_prompt_path=str(job["ref"]),
+                                     temperature=float(job.get("temperature", 0.8)))
+            else:
+                wav = model.generate(str(job["text"]), audio_prompt_path=str(job["ref"]),
+                                     exaggeration=float(job.get("exaggeration", 0.5)), cfg_weight=float(job.get("cfg_weight", 0.5)),
+                                     temperature=float(job.get("temperature", 0.8)))
             x = wav.squeeze().cpu().numpy()
             sf.write(str(job["out"]), x, model.sr)
             reply = {"ok": True, "seconds": round(len(x) / model.sr, 3), "took": round(time.time() - t0, 2), "sr": model.sr}

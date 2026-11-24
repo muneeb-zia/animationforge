@@ -130,20 +130,28 @@ async def synthesize(
     ctx: Context, text: str, out_path: str, voice: str = "neutral", speaker: str = "",
     slot: int | None = None, rate: int = 0, speed: float | None = None, emotion: str = "", character: str = "",
     exaggeration: float = 0.5, cfg_weight: float = 0.5, temperature: float = 0.8, post_speed: float = 1.0, pitch: float = 0.0,
-    gain_db: float = 0.0, seed: int = 7,
+    gain_db: float = 0.0, seed: int = 7, model: str = "", tag: str = "",
 ) -> dict[str, Any]:
     """Speak *text* into a 44.1 kHz mono WAV at *out_path*.
 
     ``voice`` is male/female/neutral or a Kokoro voice id. ``slot``/``speaker`` make the choice stable per
     character. ``rate`` (-10..10) is the MVP's speed knob; ``speed`` overrides it directly.
 
-    The acting voice: when ``character`` has a reference clip and Chatterbox is installed, the line is acted with
-    ``exaggeration`` (0-2: how dramatic), ``cfg_weight`` (lower = freer pacing) and ``temperature``; otherwise Kokoro says it.
+    The acting voice: when ``character`` has a reference clip and Chatterbox is installed, the line is acted; otherwise
+    Kokoro says it. ``model`` ``standard`` (the default) acts with ``exaggeration`` (0-2: how dramatic), ``cfg_weight``
+    (lower = freer pacing) and ``temperature``; ``turbo`` (Chatterbox Turbo) acts with ``tag``, one of its feeling tags
+    (``[whispering]``, ``[sigh]``, ``[surprised]``, ``[happy]``, ``[fear]``, ``[chuckle]`` ...) said in front of the line.
     Either way ``post_speed``, ``pitch`` (semitones) and ``gain_db`` shape it after.
     """
+    from forge_servers.audio.chatterbox_engine import TAGS
+
     clean = " ".join(text.split())
     if not clean:
         raise invalid("text is empty")
+    if model not in ("", "standard", "turbo"):
+        raise invalid("model must be 'standard' or 'turbo'")
+    if tag and tag not in TAGS:
+        raise invalid(f"tag must be one of {', '.join(TAGS)}")
     if len(clean) > MAX_TEXT:
         raise invalid(f"text is {len(clean)} characters; the limit is {MAX_TEXT} per call")
     out = safe_path(out_path, argument="out_path")
@@ -157,7 +165,7 @@ async def synthesize(
             with tempfile.TemporaryDirectory() as tmp:
                 raw = Path(tmp) / "raw.wav"
                 reply = ChatterboxEngine.speak(clean, reference, raw, exaggeration=exaggeration, cfg_weight=cfg_weight,
-                                               temperature=temperature, seed=seed)
+                                               temperature=temperature, seed=seed, model=model, tag=tag)
                 run_ffmpeg(["-i", str(raw), "-af", _shape_chain(post_speed, pitch, gain_db + _level_db(raw)), "-ar", "44100",
                             "-ac", "1", "-sample_fmt", "s16", str(out)])
             return reply, probe_duration(str(out))
@@ -167,7 +175,7 @@ async def synthesize(
             return envelope({"path": str(out)}, VERSION,
                             {"synth_seconds": reply.get("took"), "audio_seconds": reply.get("seconds"),
                              "real_time_factor": round(float(reply.get("took", 0)) / max(0.01, float(reply.get("seconds", 1))), 3),
-                             "characters": len(clean), "emotion": emotion},
+                             "characters": len(clean), "emotion": emotion, "model": reply.get("model"), "tag": tag},
                             path=str(out), duration=duration, engine="chatterbox", voice_id=character, sample_rate=44100)
         except ForgeToolError:  # fall through: Kokoro still gets the film made, and the line is still shaped
             pass
@@ -345,6 +353,7 @@ async def mix_shorts(ctx: Context, out_path: str, duration: float, voice_clips: 
     ``documentary`` (a steady bed a few dB under the narrator, breaths bridged, no saturation). Returns the asset ids used
     (their licences and credits go into the film's LICENSES.json)."""
     from services.audio import ambience as amb
+    from services.audio import orchestra
     from services.audio import shorts_audio as sa
 
     if not 0.5 <= duration <= 600:
@@ -398,13 +407,24 @@ async def mix_shorts(ctx: Context, out_path: str, duration: float, voice_clips: 
         if ambience:
             place_bed, recordings = amb.bed(duration, ambience, library, ff, seed)
             assets += sorted(recordings)
+        hits: list[float] = []
         for i, (tag, start, gain) in enumerate(cue_list):
-            data, src = sa.sfx_audio(library, tag, ff, seed=i + seed)
+            played = orchestra.play(library, tag, bed, start, seed=i + seed, loud=gain >= 0.4) if orchestra.handles(tag) else None
+            if played is not None:  # the orchestra plays it, in the music's own chord at that moment, from the middle
+                data, lead = played
+                effects.append((data, max(0.0, start - lead), gain, 0.0))
+                used.add(f"{orchestra.ASSET_ID}:{tag}")
+                if tag in orchestra.HITS:
+                    hits.append(start)
+                continue
+            data, src = sa.sfx_audio(library, orchestra.FALLBACK.get(tag, tag), ff, seed=i + seed)
             effects.append((data, start, gain, sa.pan_for(i, start)))
             used.add(src or f"synth:{tag}")
+        if any(u.startswith(orchestra.ASSET_ID) for u in used):
+            assets.append(orchestra.ASSET_ID)
         if song_file is not None and bed is not None:
             bed, place_bed, effects = sung.splice(bed, place_bed, effects, sa.decode(song_file, ff), song or {})
-        mixed = sa.mix_stereo(duration, voice=voice, music=bed, effects=effects, ambience=place_bed, style=style)
+        mixed = sa.mix_stereo(duration, voice=voice, music=bed, effects=effects, ambience=place_bed, style=style, hits=hits)
         pre = out.with_name(out.stem + ".premix.wav")
         try:
             sa.write_stereo(pre, mixed)

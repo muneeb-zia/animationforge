@@ -56,6 +56,15 @@ NARRATOR_FEELING = {"sad": "gentle", "crying": "gentle", "afraid": "gentle", "sc
                     "neutral": "story", "determined": "story", "happy": "happy", "proud": "happy"}
 
 
+# Chatterbox Turbo is acted with a tag instead of exaggeration (measured 2026-11-24 on our own characters: 2.5x faster in
+# 3.35 GB instead of 3.72, closer to each character's reference voice, and [whispering] really whispers). Angry and shout
+# get no tag: the speed, pitch and loudness above still colour them, and a film for 3 to 7 year olds has no yelling.
+ACTING_MODEL = "turbo"
+TURBO_TAGS = {"happy": "[happy]", "excited": "[happy]", "proud": "[happy]", "surprised": "[surprised]", "afraid": "[fear]",
+              "scared": "[fear]", "crying": "[crying]", "sad": "[sigh]", "whisper": "[whispering]", "giggly": "[chuckle]",
+              "story": "[narration]"}
+
+
 def delivery_for(feeling: str) -> Delivery:
     return DELIVERIES.get(feeling, DELIVERIES["neutral"])
 
@@ -84,7 +93,8 @@ def feeling_of(line: Mapping[str, Any], shot: Mapping[str, Any], *, offscreen: b
 
 
 def args_for(feeling: str) -> dict[str, Any]:
-    return {"emotion": feeling, **asdict(delivery_for(feeling))}
+    known = feeling if feeling in DELIVERIES else "neutral"
+    return {"emotion": feeling, **asdict(delivery_for(feeling)), "model": ACTING_MODEL, "tag": TURBO_TAGS.get(known, "")}
 
 
-__all__ = ["DELIVERIES", "Delivery", "FACE_FEELING", "args_for", "delivery_for", "feeling_of"]
+__all__ = ["ACTING_MODEL", "DELIVERIES", "Delivery", "FACE_FEELING", "TURBO_TAGS", "args_for", "delivery_for", "feeling_of"]

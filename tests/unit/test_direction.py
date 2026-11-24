@@ -335,3 +335,50 @@ def test_retakes_catch_words_the_voice_invented():
     assert takes.score("I can't reach it!", "what do you do") < 0.3
     assert not takes.judged("Woof! Woof woof!") and not takes.judged("Ha ha ha ha!")
     assert takes.judged("Mimi felt so sad.")
+
+
+def test_a_take_with_a_word_a_child_must_not_hear_is_never_kept():
+    from services.audio import takes
+
+    # what whisper heard in a Turbo benchmark take of "Look! The kite is flying all by itself!" (2026-11-24)
+    heard = "Fuck! The kite is flying all by itself!"
+    assert not takes.clean("Look! The kite is flying all by itself!", heard)
+    assert takes.score("Look! The kite is flying all by itself!", heard) == takes.UNUSABLE
+    assert takes.clean("Look! The kite is flying!", "look the kite is flying")
+    assert takes.clean("Shh!", "shh")
+
+
+def test_the_acting_voices_sighs_and_laughs_are_not_invented_words():
+    from services.audio import takes
+
+    # Turbo's [sigh] comes out as a sigh whisper writes "Huh"; [chuckle] as a laugh
+    assert takes.score("[sigh] My tower fell down. I worked so hard on it.", "Huh, my tower fell down. I worked so hard on it.") == 1.0
+    assert takes.score("[chuckle] Hee hee, that tickles!", "(laughs) He-hee, that tickles.") >= takes.GOOD
+    assert takes.words("[whispering] Shh.") == ["shh"]
+
+
+async def test_the_best_take_never_keeps_an_unclean_take_and_falls_back_to_the_plain_voice(tmp_path, monkeypatch):
+    from services.audio import takes
+    from services.orchestrator import graph
+
+    out = tmp_path / "line.wav"
+    calls: list[dict] = []
+
+    class Ctx:
+        async def invoke(self, name, args, only=None):
+            calls.append(args)
+            out.write_bytes(b"take" + str(len(calls)).encode())
+            return {"engine": "chatterbox" if "character" in args else "kokoro", "duration": 1.0, "_provider": "forge-audio"}
+
+    monkeypatch.setattr(takes, "listen", lambda wav: "shit the kite is flying")
+    res = await graph._best_take(Ctx(), {"text": "Look! The kite is flying!", "character": "mimi"}, "Look! The kite is flying!", out, None)
+    assert res["engine"] == "kokoro"
+    assert len(calls) == takes.MAX_TAKES + 1 and "character" not in calls[-1]
+    calls.clear()
+    monkeypatch.setattr(takes, "listen", lambda wav: "dick")  # even a one-word line is checked
+    res = await graph._best_take(Ctx(), {"text": "Look!", "character": "mimi"}, "Look!", out, None)
+    assert res["engine"] == "kokoro"
+    calls.clear()
+    monkeypatch.setattr(takes, "listen", lambda wav: "look")
+    res = await graph._best_take(Ctx(), {"text": "Look!", "character": "mimi"}, "Look!", out, None)
+    assert res["engine"] == "chatterbox" and len(calls) == 1

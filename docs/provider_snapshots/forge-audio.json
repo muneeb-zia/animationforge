@@ -380,7 +380,7 @@
       "name": "pick_music"
     },
     {
-      "description": "Speak *text* into a 44.1 kHz mono WAV at *out_path*.\n\n``voice`` is male/female/neutral or a Kokoro voice id. ``slot``/``speaker`` make the choice stable per\ncharacter. ``rate`` (-10..10) is the MVP's speed knob; ``speed`` overrides it directly.\n\nThe acting voice: when ``character`` has a reference clip and Chatterbox is installed, the line is acted with\n``exaggeration`` (0-2: how dramatic), ``cfg_weight`` (lower = freer pacing) and ``temperature``; otherwise Kokoro says it.\nEither way ``post_speed``, ``pitch`` (semitones) and ``gain_db`` shape it after.",
+      "description": "Speak *text* into a 44.1 kHz mono WAV at *out_path*.\n\n``voice`` is male/female/neutral or a Kokoro voice id. ``slot``/``speaker`` make the choice stable per\ncharacter. ``rate`` (-10..10) is the MVP's speed knob; ``speed`` overrides it directly.\n\nThe acting voice: when ``character`` has a reference clip and Chatterbox is installed, the line is acted; otherwise\nKokoro says it. ``model`` ``standard`` (the default) acts with ``exaggeration`` (0-2: how dramatic), ``cfg_weight``\n(lower = freer pacing) and ``temperature``; ``turbo`` (Chatterbox Turbo) acts with ``tag``, one of its feeling tags\n(``[whispering]``, ``[sigh]``, ``[surprised]``, ``[happy]``, ``[fear]``, ``[chuckle]`` ...) said in front of the line.\nEither way ``post_speed``, ``pitch`` (semitones) and ``gain_db`` shape it after.",
       "input_schema": {
         "properties": {
           "cfg_weight": {
@@ -407,6 +407,11 @@
             "default": 0.0,
             "title": "Gain Db",
             "type": "number"
+          },
+          "model": {
+            "default": "",
+            "title": "Model",
+            "type": "string"
           },
           "out_path": {
             "title": "Out Path",
@@ -460,6 +465,11 @@
             ],
             "default": null,
             "title": "Speed"
+          },
+          "tag": {
+            "default": "",
+            "title": "Tag",
+            "type": "string"
           },
           "temperature": {
             "default": 0.8,

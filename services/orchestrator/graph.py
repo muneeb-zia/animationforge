@@ -395,23 +395,32 @@ def _line_delivery(story: dict[str, Any], key: str) -> dict[str, Any]:
 
 
 async def _best_take(ctx: StageContext, args: dict[str, Any], text: str, out: Path, only: list[str] | None) -> dict[str, Any]:
-    """Record a line; if the acting voice added or lost words, record it again and keep the best. Same seeds, same film."""
+    """Record a line; if the acting voice added or lost words, record it again and keep the best. Same seeds, same film.
+
+    Every acted take is heard, even a one-word line: one with a word a child must not hear (``takes.clean``) is never kept,
+    and when no take is clean the line is said by the plain voice instead."""
     from services.audio import takes
 
     best: tuple[float, bytes, dict[str, Any]] | None = None
     for take in range(takes.MAX_TAKES):
         res = await ctx.invoke("voice.synthesize", {**args, "seed": 7 + take * 11}, only=only)
-        if res.get("engine") != "chatterbox" or not takes.judged(text):
+        if res.get("engine") != "chatterbox":
             return res
         heard = await asyncio.to_thread(takes.listen, out)
         if heard is None:
             return res
+        if not takes.judged(text):  # a bark or a giggle: only the child-safety check applies
+            if takes.clean(text, heard):
+                return res
+            continue
         grade = takes.score(text, heard)
         if best is None or grade > best[0]:
             best = (grade, out.read_bytes(), res)
         if grade >= takes.GOOD:
             break
-    assert best is not None
+    if best is None or best[0] <= takes.UNUSABLE:
+        plain = {k: v for k, v in args.items() if k != "character"}  # no reference clip: the plain voice says it
+        return await ctx.invoke("voice.synthesize", plain, only=only)
     out.write_bytes(best[1])
     return best[2]
 
@@ -945,14 +954,26 @@ async def _burn_captions(ctx: StageContext, tl: dict[str, Any], video: Path) -> 
 
 
 def _asset_license(asset_id: str) -> dict[str, Any] | None:
+    """An asset's licence: from the library's install manifest, else from the asset register (``config/assets.yaml``),
+    which also lists what is installed by hand, such as the orchestra's sparse git checkout."""
     from core.config import get_settings
 
+    settings = get_settings()
     try:
-        man = json.loads((Path(get_settings().asset_library) / "manifest.json").read_text(encoding="utf-8"))
+        man = json.loads((Path(settings.asset_library) / "manifest.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return None
+        man = {}
     row = next((a for a in man.get("assets", []) if a.get("id") == asset_id), None)
-    return row.get("license") if row else None
+    if row and row.get("license"):
+        return row["license"]
+    try:
+        import yaml
+
+        register = yaml.safe_load((Path(settings.config_dir) / "assets.yaml").read_text(encoding="utf-8")) or {}
+    except (OSError, ValueError, ImportError):
+        return None
+    spec = next((a for a in register.get("assets", []) if a.get("id") == asset_id), None)
+    return spec.get("license") if spec else None
 
 
 async def _mix(ctx: StageContext, tl: dict[str, Any], out: Path) -> str:

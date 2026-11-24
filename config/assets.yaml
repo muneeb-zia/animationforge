@@ -166,6 +166,23 @@ assets:
     dest: audio/sfx/kenney-jingles/
     tags: [jingle, stinger]
     license: {class: permissive, spdx: CC0-1.0, engine: "Kenney 'Music Jingles' (opengameart.org/content/85-short-music-jingles)"}
+  - id: orchestra-vsco2ce
+    kind: sfx
+    source: manual
+    page: https://github.com/sgossner/VSCO-2-CE
+    instructions: >-
+      A sparse git checkout of only the folders services/audio/orchestra.py plays (about 290 MB of samples), pinned to
+      commit 440300901dfe9275fd84e0b7763af1f8443ae62e. In assets_library/audio/orchestra/:
+      git clone --filter=blob:none --no-checkout https://github.com/sgossner/VSCO-2-CE.git vsco2ce;
+      then in vsco2ce: git sparse-checkout init --no-cone; git sparse-checkout set --no-cone /LICENSE /README.md /Readme.txt
+      "/Brass/Trumpet/stac/" "/Brass/Trumpet/harmonM-sus/" "/Brass/Tenor Trombone/stac/" "/Brass/Tenor Trombone/sus/"
+      "/Brass/Tuba/stac/" "/Brass/OldTrombone/Fall/" "/Brass/OldTrombone/Short/" "/Woodwinds/Bassoon/stac/"
+      "/Woodwinds/Clarinet/stac/" "/Woodwinds/Flute/stac/" "/Woodwinds/Piccolo/" "/Percussion/Timpani/" "/Percussion/Xylo/"
+      "/Percussion/Glock/" "/Percussion/Marimba/" "/Strings/Harp/" "/Strings/Violin Section/Pizz/";
+      git checkout 440300901dfe9275fd84e0b7763af1f8443ae62e.
+    dest: audio/orchestra/vsco2ce/
+    tags: [orchestra, stinger, mickey-mousing]
+    license: {class: permissive, spdx: CC0-1.0, engine: "VSCO 2 Community Edition orchestral samples by Versilian Studios (github.com/sgossner/VSCO-2-CE)"}
   - id: sfx-kenney-ui-sfx
     kind: sfx
     source: url

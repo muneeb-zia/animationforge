@@ -441,17 +441,21 @@ def acting_cues(beats: Sequence[Mapping[str, Any]], start: float, surface: str, 
     """Sound on the frame of what the acting does (Tom and Jerry: a wild take needs a wild sound; every landing is heard).
 
     Timed by the acting layer's own numbers, so a sound cannot drift from its picture: a take's whistle rises through the
-    wind-up and peaks on the accent; a hop lands with a footfall exactly when ``acting.hop_state`` puts the feet down."""
+    wind-up and peaks on the accent; a hop lands with a footfall exactly when ``acting.hop_state`` puts the feet down.
+
+    Two layers, the way MGM did it: the effect (whistle, bonk, zip) and the orchestra playing the same action
+    (``orchestra``: a brass stab on a take's accent, timpani and tuba where something lands, the bassoon falling with a
+    topple, a piccolo flying off with a dash). Without the sample pack each sting falls back to its plain effect."""
     from forge_blender_runtime import acting
 
     g = 0.7 if gentle else 1.0
     out: list[dict[str, Any]] = []
-    ant = acting.SPEEDS["take"][0]
+    ant, hit = acting.SPEEDS["take"][0], acting.SPEEDS["take"][1]
     for b in acting.takes([dict(x) for x in beats]):
         t = float(b.get("t") or 0.0)
         if b.get("speed") == "take":
             out.append({"tag": "slide_up", "start": start + t - ant, "gain": 0.4 * g})
-            out.append({"tag": "boing", "start": start + t + acting.SPEEDS["take"][1], "gain": 0.22 * g})
+            out.append({"tag": "sting_take", "start": start + t + hit, "gain": 0.45 * g})
         hop = float(b.get("hop") or 0.0)
         if hop > 0.04:
             air = acting.AIR_BASE + acting.AIR_PER_METRE * hop
@@ -460,13 +464,17 @@ def acting_cues(beats: Sequence[Mapping[str, Any]], start: float, surface: str, 
                 out.append({"tag": "boing", "start": start + t, "gain": 0.25 * g})
         if b.get("squash") is not None:
             out.append({"tag": "bonk", "start": start + t, "gain": 0.35 * g})
-        if b.get("tip"):  # a topple: the whistle falls with it and it lands with a bonk
-            out.append({"tag": "slide_down", "start": start + t, "gain": 0.35 * g})
+            out.append({"tag": "sting_land", "start": start + t, "gain": 0.3 * g})
+        if b.get("tip"):  # a topple: the whistle and the bassoon fall with it, and it lands with a bonk and the timpani
+            out.append({"tag": "slide_down", "start": start + t, "gain": 0.3 * g})
+            out.append({"tag": "sting_fall", "start": start + t, "gain": 0.3 * g})
             out.append({"tag": "bonk", "start": start + t + acting.TIP_DUR, "gain": 0.45 * g})
+            out.append({"tag": "sting_land", "start": start + t + acting.TIP_DUR, "gain": 0.4 * g})
         if b.get("spin"):
             out.append({"tag": "whoosh", "start": start + t, "gain": 0.35 * g})
         if b.get("to") and float(b.get("dur") or acting.DASH_DUR) <= acting.DASH_DUR + 1e-9 and not b.get("gait"):
             out.append({"tag": "zip", "start": start + t, "gain": 0.3 * g})  # a cartoon dash zips off
+            out.append({"tag": "sting_dash", "start": start + t, "gain": 0.25 * g})
     return out
 
 
@@ -665,10 +673,12 @@ def documentary_duck(v: np.ndarray, total: int, *, duck_db: float = DOC_DUCK_DB,
 
 def mix_stereo(duration: float, *, voice: Sequence[tuple[np.ndarray, float]], music: np.ndarray | None,
                effects: Sequence[tuple[np.ndarray, float, float, float]], music_gain: float = 0.42,
-               duck_gain: float = 0.09, ambience: np.ndarray | None = None, style: str = "kids") -> np.ndarray:
+               duck_gain: float = 0.09, ambience: np.ndarray | None = None, style: str = "kids",
+               hits: Sequence[float] = ()) -> np.ndarray:
     """Stereo mix. ``voice``: (mono samples, start); ``effects``: (stereo samples, start, gain, pan -1..1);
     ``ambience``: the place's bed (stereo), which sinks under speech (``ambience.duck``). ``style="documentary"`` lays the
-    music as a steady bed under a narrator (``documentary_duck``) and leaves out the soft clipper."""
+    music as a steady bed under a narrator (``documentary_duck``) and leaves out the soft clipper. ``hits``: times the
+    orchestra hits on; the music steps back around each (``orchestra.hit_dips``) so the hit lands in a hole."""
     total = int(duration * SR)
     v = np.zeros(total, dtype=np.float32)
     for data, start in voice:
@@ -695,6 +705,10 @@ def mix_stereo(duration: float, *, voice: Sequence[tuple[np.ndarray, float]], mu
             # pause, so between lines it sat only 4-5 dB under the voices and pumped (measured on E7 and E8, 2026-11-20)
             gain = music_gain * KIDS_BED * documentary_duck(v, total, duck_db=KIDS_DUCK_DB, bridge=KIDS_BRIDGE, attack=KIDS_ATTACK,
                                                             release=KIDS_RELEASE)
+        if hits:
+            from services.audio.orchestra import hit_dips
+
+            gain = gain * hit_dips(total, hits)
         out += m * (gain * ending)[:, None]
     if ambience is not None:
         from services.audio.ambience import duck
