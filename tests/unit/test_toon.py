@@ -373,6 +373,47 @@ def test_voice_check_finds_a_missing_line_and_a_late_one() -> None:
     assert not check_lines(late, shots)[0]["ok"]
 
 
+def test_voice_check_trusts_the_line_heard_alone_when_the_film_stamps_its_first_word_elsewhere() -> None:
+    from scripts.hear import check_lines
+
+    # reel v5: whisper over the whole film stamped "Biscuit" 2 s early; the line cut out by itself was heard in full
+    shots = [{"start": 7.0, "lines": [{"key": "shot_2_0", "start": 3.5, "end": 4.3, "text": "Biscuit hid.", "name": "N"},
+                                      {"key": "shot_2_1", "start": 4.7, "end": 6.2, "text": "He was very good at hiding."}]}]
+    heard = [{"start": 7.6, "end": 8.0, "text": "biscuit"}, {"start": 10.6, "end": 10.9, "text": "hid"},
+             {"start": 11.7, "end": 12.0, "text": "he"}, {"start": 12.0, "end": 12.2, "text": "was"},
+             {"start": 12.2, "end": 12.4, "text": "very"}]
+    assert not check_lines(heard, shots)[0]["ok"]
+    row = check_lines(heard, shots, {"shot_2_0": "Biscuit hid."})[0]
+    assert row["ok"] and row["match"] == 1.0
+    assert not check_lines([], shots, {"shot_2_0": "Biscuit hid."})[0]["ok"]  # heard alone, but nowhere on time
+    # whisper put "hid" 0.1 s late, but the line's own recording sits 0.6 s late in the film: that is the truth
+    assert not check_lines(heard, shots, {"shot_2_0": "Biscuit hid."}, {"shot_2_0": 0.6})[0]["ok"]
+    assert check_lines(heard, shots, {"shot_2_0": "Biscuit hid."}, {"shot_2_0": -0.02})[0]["offset_s"] == 0.02
+
+
+def test_voice_check_finds_a_line_recording_under_music_to_the_sample() -> None:
+    import numpy as np
+
+    from scripts.hear import RATE, placed_at
+
+    rng = np.random.default_rng(3)
+    line = (np.sin(np.linspace(0, 900, RATE)) * np.hanning(RATE) + rng.normal(0, 0.1, RATE)).astype(np.float32)
+    film = rng.normal(0, 0.3, 3 * RATE).astype(np.float32)  # loud music and effects
+    film[12345:12345 + RATE] += line
+    at, score = placed_at(film, line)
+    assert at == 12345 and score > 0.5
+    assert placed_at(film[:100], line) == (0, 0.0)
+
+
+def test_voice_check_times_a_bark_but_does_not_read_it() -> None:
+    from scripts.hear import check_lines
+
+    shots = [{"start": 0.0, "lines": [{"key": "w", "start": 5.5, "end": 5.7, "text": "Woof?", "name": "Biscuit"}]}]
+    assert check_lines([], shots, {"w": "(laughs)"}, {"w": 0.0})[0]["ok"]
+    assert not check_lines([], shots, {"w": "(laughs)"}, {"w": 0.9})[0]["ok"]
+    assert not check_lines([], shots, {"w": "(laughs)"})[0]["ok"]  # never found in the film at all
+
+
 def test_the_episode_only_uses_poses_faces_and_stickers_that_exist() -> None:
     from forge_servers.blender.schemas import ActingBeat
 
