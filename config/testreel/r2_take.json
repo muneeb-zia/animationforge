@@ -1,0 +1,263 @@
+{
+ "series": "mimi_and_biscuit",
+ "cast": [
+  "mimi",
+  "biscuit"
+ ],
+ "allow_walkthrough": [
+  {
+   "who": "biscuit",
+   "prop": "lamp",
+   "shots": [
+    "s02"
+   ],
+   "why": "the hiding gag: Biscuit hides (very badly) behind the standing lamp, his head 6-16 cm into the side of its shade, which the camera sees in front of him"
+  }
+ ],
+ "logline": "Biscuit's happy dance flattens Mimi's tower. He hides, very badly, says sorry in puppy, and helps to build it again. Then Mimi knocks it down herself.",
+ "lesson": "Everybody makes mistakes. Feeling named out loud: sad, and a little bit cross. A small thing to try: say sorry and help to fix it.",
+ "music": {
+  "mood": "playful",
+  "tempo": 116
+ },
+ "title": "Test reel: The wobble",
+ "scenes": [
+  {
+   "id": "home",
+   "name": "The living room",
+   "description": "A warm living room with a big rug and a thin standing lamp",
+   "set": "living_room",
+   "time_of_day": "day",
+   "add": [
+    {
+     "prop": "lamp_standing",
+     "at": [
+      1.3,
+      0.55
+     ],
+     "scale": 1.0
+    }
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "scene_id": "home",
+   "duration": 8.0,
+   "beat": "His happy dance. He wiggles closer and closer. Bump. The tower sways, and goes.",
+   "characters": [
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.46,
+      0.15
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.3,
+       "loop": "dance",
+       "face": "grin",
+       "look": "camera"
+      },
+      {
+       "t": 3.2,
+       "to": [
+        0.22,
+        0.15
+       ],
+       "dur": 0.3,
+       "hop": 0.08,
+       "speed": "snappy"
+      },
+      {
+       "t": 3.85,
+       "loop": null,
+       "pose": "shock",
+       "face": "shocked",
+       "squash": 0.82,
+       "speed": "snappy",
+       "look": [
+        0.0,
+        0.3,
+        0.2
+       ]
+      },
+      {
+       "t": 5.3,
+       "pose": null,
+       "face": "worried",
+       "look": "camera"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "When Biscuit is happy, he does his happy dance.",
+     "at": 0.4,
+     "emotion": "gentle"
+    },
+    {
+     "character_id": "biscuit",
+     "text": "Woof?",
+     "at": 5.5,
+     "emotion": "worried"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "medium",
+     "move": "drift",
+     "subject": "biscuit"
+    },
+    {
+     "at": 2.8,
+     "size": "wide",
+     "move": "push"
+    },
+    {
+     "at": 4.25,
+     "size": "close_up",
+     "move": "crash",
+     "subject": "biscuit"
+    }
+   ],
+   "gags": [
+    {
+     "kind": "tower",
+     "at": 3.75,
+     "x": 0.0,
+     "y": 0.3,
+     "n": 5,
+     "size": 0.17,
+     "dir": [
+      -0.25,
+      -0.95
+     ],
+     "wobble": 0.75
+    }
+   ],
+   "fx": [],
+   "sfx": [
+    {
+     "at": 3.45,
+     "tag": "boing",
+     "gain": 0.45
+    }
+   ]
+  },
+  {
+   "scene_id": "home",
+   "duration": 6.4,
+   "beat": "He looks left. He looks right. He hides behind the skinniest lamp in the house.",
+   "characters": [
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.22,
+      0.15
+     ],
+     "emotion": "worried",
+     "acting": [
+      {
+       "t": 0.2,
+       "look": [
+        -2.0,
+        -1.0,
+        0.5
+       ],
+       "face": "worried"
+      },
+      {
+       "t": 0.95,
+       "look": [
+        2.0,
+        -1.0,
+        0.5
+       ]
+      },
+      {
+       "t": 1.75,
+       "to": [
+        0.93,
+        0.36
+       ],
+       "dur": 0.3,
+       "speed": "snappy"
+      },
+      {
+       "t": 2.05,
+       "to": [
+        0.92,
+        0.8
+       ],
+       "dur": 0.15
+      },
+      {
+       "t": 2.2,
+       "to": [
+        1.3,
+        0.92
+       ],
+       "dur": 0.15
+      },
+      {
+       "t": 2.4,
+       "face": "grin",
+       "look": "camera",
+       "loop": "tremble"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "Biscuit hid.",
+     "at": 2.5,
+     "emotion": "gentle"
+    },
+    {
+     "character_id": "narrator",
+     "text": "He was very good at hiding.",
+     "at": 3.7,
+     "emotion": "gentle"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "wide",
+     "move": "drift"
+    },
+    {
+     "at": 2.4,
+     "size": "medium",
+     "move": "push",
+     "subject": "biscuit"
+    }
+   ],
+   "gags": [
+    {
+     "kind": "tower",
+     "at": 3.75,
+     "x": 0.0,
+     "y": 0.3,
+     "n": 5,
+     "size": 0.17,
+     "dir": [
+      -0.25,
+      -0.95
+     ],
+     "fallen": true,
+     "silent": true
+    }
+   ],
+   "fx": [],
+   "sfx": []
+  }
+ ]
+}

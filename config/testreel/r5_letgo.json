@@ -1,0 +1,615 @@
+{
+ "series": "mimi_and_biscuit",
+ "cast": [
+  "mimi",
+  "papa",
+  "biscuit",
+  "leo",
+  "nana"
+ ],
+ "logline": "A tiny star falls into Mimi's garden, and she promises to get it home. Papa's arms are not high enough, a quilt toss ends in Biscuit's tummy, and at the top of the hill, the hardest part: to send it home, Mimi has to let go of the string.",
+ "lesson": "Sometimes loving something means letting it go, and it is okay to feel sad when you do. Feeling named out loud: sad. A small thing to try tonight: wink at a star. Format: try, fail, try again, and a quiet climax.",
+ "music": {
+  "mood": "lullaby_soft",
+  "tempo": 76
+ },
+ "song": {
+  "file": "audio/songs/goodnight_little_star.wav",
+  "air_left": 0.35,
+  "fx_left": 0.55,
+  "asset": "song-goodnight-little-star",
+  "license": {
+   "class": "permissive",
+   "spdx": "MIT",
+   "weights_spdx": "MIT",
+   "engine": "ACE-Step 1.5 (acestep-v15-turbo, seed 16), lyrics written for this film. AI-generated: disclose when shared"
+  }
+ },
+ "title": "Test reel: Let go",
+ "scenes": [
+  {
+   "id": "garden",
+   "name": "Mimi's garden at night",
+   "description": "A cosy garden at night, a cottage with warm windows, fairy lights, a heart of stars above",
+   "set": "star_garden",
+   "time_of_day": "night",
+   "auto_props": false,
+   "add": [
+    {
+     "kit": "flowers",
+     "at": [
+      2.25,
+      0.1
+     ],
+     "opts": {
+      "spread": 0.45,
+      "n": 9
+     }
+    }
+   ]
+  },
+  {
+   "id": "hill",
+   "name": "The top of the hill",
+   "description": "A hilltop under the whole night sky, the village lights far below",
+   "set": "star_hill",
+   "time_of_day": "night",
+   "auto_props": false
+  }
+ ],
+ "shots": [
+  {
+   "scene_id": "garden",
+   "duration": 8.6,
+   "caption": "",
+   "beat": "A tiny dizzy star in the flowers opens its eyes and hides. Mimi crouches and holds out one open hand, very slowly. It hops: once, twice, and into her palm",
+   "weather": "fireflies",
+   "music": {
+    "mood": "tender"
+   },
+   "setups": [
+    {
+     "at": 0.0,
+     "pos": [
+      1.33,
+      -1.42,
+      0.2
+     ],
+     "to_pos": [
+      1.36,
+      -1.27,
+      0.2
+     ],
+     "aim": [
+      1.47,
+      -0.29,
+      0.2
+     ],
+     "lens": 54
+    },
+    {
+     "at": 2.5,
+     "pos": [
+      1.6,
+      -1.55,
+      0.46
+     ],
+     "to_pos": [
+      1.55,
+      -1.45,
+      0.44
+     ],
+     "aim": [
+      1.0,
+      0.0,
+      0.46
+     ],
+     "lens": 38
+    },
+    {
+     "at": 5.4,
+     "pos": [
+      1.5,
+      -1.6,
+      0.52
+     ],
+     "to_pos": [
+      1.44,
+      -1.48,
+      0.54
+     ],
+     "aim": [
+      0.76,
+      -0.26,
+      0.56
+     ],
+     "lens": 40
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      0.72,
+      0.06
+     ],
+     "emotion": "surprised",
+     "acting": [
+      {
+       "t": -1.0,
+       "yaw": 62,
+       "yaw_dur": 0.01,
+       "pose": "tiptoe",
+       "look": [
+        1.42,
+        -0.28,
+        0.16
+       ],
+       "face": "surprised"
+      },
+      {
+       "t": 2.5,
+       "pose": "squat",
+       "speed": "slow",
+       "face": "happy",
+       "look": "prop:pip"
+      },
+      {
+       "t": 3.3,
+       "reach": {
+        "R": {
+         "rel": [
+          -0.36,
+          -0.4,
+          0.74
+         ],
+         "shape": "open"
+        }
+       },
+       "reach_dur": 1.1,
+       "speed": "slow"
+      },
+      {
+       "t": 6.2,
+       "face": "excited"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.28,
+      -0.72
+     ],
+     "emotion": "surprised",
+     "acting": [
+      {
+       "t": -1.0,
+       "yaw": 70,
+       "yaw_dur": 0.01,
+       "look": "prop:pip"
+      },
+      {
+       "t": 6.3,
+       "hop": 0.12,
+       "face": "excited"
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "pip",
+     "shape": "pip",
+     "size": 0.135,
+     "color": "#FFD966",
+     "finish": "glow",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        1.42,
+        -0.28,
+        0.16
+       ],
+       "free": true,
+       "scale": 1.0,
+       "glow": 1.0,
+       "light": 0.85
+      },
+      {
+       "t": 1.25,
+       "pos": [
+        1.52,
+        -0.22000000000000003,
+        0.12
+       ],
+       "ease": "fast",
+       "scale": 0.92
+      },
+      {
+       "t": 4.0,
+       "pos": [
+        1.52,
+        -0.22000000000000003,
+        0.12
+       ],
+       "ease": "smooth"
+      },
+      {
+       "t": 4.5,
+       "pos": [
+        1.34,
+        -0.24,
+        0.14
+       ],
+       "arc": 0.14,
+       "scale": 1.0
+      },
+      {
+       "t": 4.95,
+       "pos": [
+        1.22,
+        -0.19,
+        0.14
+       ],
+       "arc": 0.12
+      },
+      {
+       "t": 5.6,
+       "pos": [
+        0,
+        0,
+        0.095
+       ],
+       "on": "mimi",
+       "hand": "R",
+       "arc": 0.14,
+       "glow": 1.4,
+       "light": 1.25,
+       "ease": "smooth"
+      }
+     ],
+     "faces": [
+      {
+       "t": 0,
+       "face": "knocked_out"
+      },
+      {
+       "t": 0.8,
+       "face": "dizzy"
+      },
+      {
+       "t": 1.25,
+       "face": "scared"
+      },
+      {
+       "t": 3.9,
+       "face": "surprised"
+      },
+      {
+       "t": 5.6,
+       "face": "happy"
+      }
+     ],
+     "light": {
+      "power": 13.0,
+      "color": "#FFE3A0",
+      "soft": 0.12
+     }
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "It's okay. Don't be scared.",
+     "emotion": "gentle",
+     "at": 3.5
+    }
+   ],
+   "sfx": [
+    {
+     "at": 0.9,
+     "tag": "pip_question",
+     "gain": 0.5
+    },
+    {
+     "at": 1.25,
+     "tag": "zip",
+     "gain": 0.28
+    },
+    {
+     "at": 4.3,
+     "tag": "pip_hop",
+     "gain": 0.45
+    },
+    {
+     "at": 4.8,
+     "tag": "pip_hop",
+     "gain": 0.5
+    },
+    {
+     "at": 5.5,
+     "tag": "pip_hop",
+     "gain": 0.55
+    },
+    {
+     "at": 5.72,
+     "tag": "pip_happy",
+     "gain": 0.55
+    }
+   ]
+  },
+  {
+   "scene_id": "hill",
+   "duration": 8.6,
+   "caption": "",
+   "beat": "Close on her fist. It opens, finger by finger. The string slides out of her palm and rises away. Her hand stays open. The music is gone. Then her face, wet, and a very small smile",
+   "weather": "fireflies",
+   "music": {
+    "mood": "tender",
+    "level": 0.0
+   },
+   "setups": [
+    {
+     "at": 0.0,
+     "pos": [
+      0.68,
+      -1.12,
+      0.6
+     ],
+     "to_pos": [
+      0.66,
+      -1.04,
+      0.61
+     ],
+     "aim": [
+      0.14,
+      -0.12,
+      0.86
+     ],
+     "lens": 52
+    },
+    {
+     "at": 3.15,
+     "pos": [
+      0.46,
+      -1.05,
+      0.42
+     ],
+     "aim": [
+      0.17,
+      -0.13,
+      0.9
+     ],
+     "to_aim": [
+      0.2,
+      -0.13,
+      2.3
+     ],
+     "lens": 40,
+     "ease": "smooth"
+    },
+    {
+     "at": 5.4,
+     "pos": [
+      0.32,
+      -1.32,
+      0.74
+     ],
+     "to_pos": [
+      0.28,
+      -1.16,
+      0.76
+     ],
+     "aim": [
+      -0.0107,
+      -0.1403,
+      0.9545
+     ],
+     "lens": 42,
+     "to_aim": [
+      -0.0103,
+      -0.1395,
+      0.9535
+     ]
+    }
+   ],
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.1,
+      0.0
+     ],
+     "emotion": "sad",
+     "acting": [
+      {
+       "t": -1.0,
+       "reach": {
+        "L": {
+         "rel": [
+          0.52,
+          -0.16,
+          1.0
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.01,
+       "look": "prop:pip",
+       "face": "sad"
+      },
+      {
+       "t": 1.7,
+       "reach": {
+        "L": {
+         "rel": [
+          0.52,
+          -0.16,
+          1.0
+         ],
+         "shape": "open"
+        }
+       },
+       "reach_dur": 0.3,
+       "hand_time": 0.6
+      },
+      {
+       "t": 3.0,
+       "look": [
+        0.2,
+        -0.1,
+        4.0
+       ]
+      },
+      {
+       "t": 5.4,
+       "face": "relieved"
+      }
+     ]
+    }
+   ],
+   "gags": [
+    {
+     "kind": "tether",
+     "name": "bunch",
+     "on": "mimi",
+     "hand": "L",
+     "cord": 0.62,
+     "avoid": [
+      "mimi",
+      "papa"
+     ],
+     "head_clear": 0.5,
+     "lift": 5.0,
+     "string": "#FFF8E1",
+     "cargo": {
+      "shape": "basket",
+      "size": 0.1,
+      "color": "#C08A52",
+      "weight": 1.0
+     },
+     "balloons": [
+      {
+       "color": "#EF4444",
+       "size": 0.17,
+       "len": 0.38,
+       "dir": [
+        0.34,
+        -0.1
+       ]
+      },
+      {
+       "color": "#3B82F6",
+       "size": 0.17,
+       "len": 0.43,
+       "dir": [
+        0.12,
+        0.28
+       ]
+      },
+      {
+       "color": "#FACC15",
+       "size": 0.17,
+       "len": 0.48,
+       "dir": [
+        0.42,
+        0.18
+       ]
+      },
+      {
+       "color": "#22C55E",
+       "size": 0.17,
+       "len": 0.53,
+       "dir": [
+        0.06,
+        -0.3
+       ]
+      },
+      {
+       "color": "#EC4899",
+       "size": 0.17,
+       "len": 0.5800000000000001,
+       "dir": [
+        0.5,
+        -0.32
+       ]
+      }
+     ],
+     "release": 2.5
+    },
+    {
+     "kind": "prop",
+     "name": "pip",
+     "shape": "pip",
+     "size": 0.135,
+     "color": "#FFD966",
+     "finish": "glow",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0,
+        0,
+        0.1
+       ],
+       "follow": "bunch.cargo",
+       "scale": 0.62,
+       "glow": 1.2,
+       "light": 1.1
+      }
+     ],
+     "faces": [
+      {
+       "t": 0,
+       "face": "sad"
+      },
+      {
+       "t": 2.6,
+       "face": "happy"
+      }
+     ],
+     "light": {
+      "power": 13.0,
+      "color": "#FFE3A0",
+      "soft": 0.12
+     }
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "Goodbye, little star.",
+     "emotion": "whisper",
+     "at": 5.9
+    }
+   ],
+   "sfx": [
+    {
+     "at": 1.8,
+     "tag": "pip_question",
+     "gain": 0.28
+    },
+    {
+     "at": 3.3,
+     "tag": "harp_up",
+     "gain": 0.2
+    }
+   ],
+   "sing": [
+    {
+     "src": [
+      10.0,
+      19.6
+     ],
+     "at": 7.6,
+     "fade_in": 0.3,
+     "fade_out": 0.6,
+     "gain": 0.96
+    }
+   ]
+  }
+ ]
+}

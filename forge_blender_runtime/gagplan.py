@@ -47,7 +47,7 @@ HeadOf = Callable[[str, float], Vec]
 # (who, t) -> which way they face, degrees around z (0 = towards the camera)
 YawOf = Callable[[str, float], float]
 # (who, hand "L" / "R" / "B", t) -> the middle of that hand in the world
-PalmOf = Callable[[str, str, float], Vec]
+PalmOf = Callable[..., Vec]  # (who, hand, t[, half[, shape]]): the middle of a hand, or where a held thing sits in it
 
 
 def _no_yaw(who: str, t: float) -> float:
@@ -458,10 +458,17 @@ def prop(gag: Mapping[str, Any], frames: int, fps: float, head_of: HeadOf, yaw_o
         if holder and frame["hand"] and palm_of is not None:
             base = palm_of(holder, frame["hand"], t)
             if frame["hand"] in ("L", "R") and pos == ZERO and gag.get("shape") != "pip":  # "in the hand": in the fist, not through it
+                from forge_blender_runtime.hands import prop_half
+
+                shape = str(gag.get("shape", "ball"))
+                half = prop_half(shape, gag.get("size", 0.12))  # a ball's size is its radius: it used to sink into the palm
                 try:
-                    base = palm_of(holder, frame["hand"], t, float(gag.get("size", 0.12)) / 2)
-                except TypeError:  # a caller that only knows the middle of the hand
-                    pass
+                    base = palm_of(holder, frame["hand"], t, half, shape)
+                except TypeError:  # a caller that only knows the middle of the hand, or not the shape
+                    try:
+                        base = palm_of(holder, frame["hand"], t, half)
+                    except TypeError:
+                        pass
             if on_face:
                 dx, dy = _in_face_frame(yaw_of(holder, t), pos[0], pos[1])
                 pos = (dx, dy, pos[2])

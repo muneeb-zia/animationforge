@@ -1,0 +1,677 @@
+{
+ "series": "mimi_and_biscuit",
+ "cast": [
+  "mimi",
+  "biscuit"
+ ],
+ "logline": "Toys are everywhere. Mimi and Biscuit pick them up one by one and drop them in the basket, and together the job is done in no time.",
+ "lesson": "Helping each other makes a big job quick. Feeling named: proud. A small thing to try: tidy one thing today, with someone.",
+ "music": {
+  "mood": "playful",
+  "tempo": 112
+ },
+ "title": "Test reel: Pick it up",
+ "scenes": [
+  {
+   "id": "home",
+   "name": "The living room",
+   "description": "A warm living room with a big rug, toys all over the floor and a basket",
+   "set": "living_room",
+   "time_of_day": "day"
+  }
+ ],
+ "shots": [
+  {
+   "scene_id": "home",
+   "duration": 6.0,
+   "beat": "Mimi picks up the red block and drops it in the basket.",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -1.55,
+      -0.32
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.0,
+       "look": [
+        -0.88,
+        -0.36,
+        0.065
+       ]
+      },
+      {
+       "t": 0.15,
+       "to": [
+        -1.0,
+        -0.18
+       ],
+       "dur": 0.7,
+       "gait": "walk"
+      },
+      {
+       "t": 0.95,
+       "pose": "squat",
+       "speed": "normal"
+      },
+      {
+       "t": 1.0,
+       "reach": {
+        "L": {
+         "to": "prop:block_red",
+         "off": [
+          0.0,
+          0.0,
+          0.04
+         ],
+         "shape": "open"
+        }
+       },
+       "reach_dur": 0.35
+      },
+      {
+       "t": 1.45,
+       "reach": {
+        "L": {
+         "rel": [
+          0.2,
+          -0.24,
+          0.66
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.35
+      },
+      {
+       "t": 1.5,
+       "pose": null,
+       "face": "proud"
+      },
+      {
+       "t": 1.95,
+       "to": [
+        -0.42,
+        0.02
+       ],
+       "dur": 1.3,
+       "gait": "walk",
+       "look": [
+        0.0,
+        -0.05,
+        0.3
+       ]
+      },
+      {
+       "t": 3.4,
+       "reach": {
+        "L": {
+         "to": [
+          -0.2,
+          -0.08,
+          0.4
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.35
+      },
+      {
+       "t": 3.8,
+       "reach": {
+        "L": {
+         "to": [
+          -0.2,
+          -0.08,
+          0.4
+         ],
+         "shape": "open"
+        }
+       },
+       "reach_dur": 0.05
+      },
+      {
+       "t": 4.15,
+       "reach": {
+        "L": null
+       },
+       "reach_dur": 0.4
+      },
+      {
+       "t": 4.2,
+       "face": "happy",
+       "look": "camera"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      1.5,
+      0.1
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.0,
+       "face": "happy",
+       "look": "mimi"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "One block in!",
+     "at": 4.25,
+     "emotion": "gentle"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "wide",
+     "move": "follow",
+     "follow": "mimi",
+     "amount": 1.1
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "basket",
+     "shape": "basket",
+     "size": 0.22,
+     "color": "#C98A4B",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.0,
+        -0.05,
+        0.11
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "block_red",
+     "shape": "box",
+     "size": 0.13,
+     "color": "#EF4444",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -0.88,
+        -0.36,
+        0.065
+       ],
+       "rot": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "t": 1.35,
+       "pos": [
+        -0.88,
+        -0.36,
+        0.065
+       ],
+       "rot": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "t": 1.55,
+       "on": "mimi",
+       "hand": "L",
+       "pos": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "t": 3.8,
+       "on": "mimi",
+       "hand": "L",
+       "pos": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "t": 4.15,
+       "free": true,
+       "pos": [
+        -0.04,
+        -0.06,
+        0.07
+       ],
+       "rot": [
+        0,
+        0,
+        12
+       ],
+       "ease": "fall"
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "block_blue",
+     "shape": "box",
+     "size": 0.13,
+     "color": "#38BDF8",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -0.72,
+        0.14,
+        0.065
+       ],
+       "rot": [
+        0,
+        0,
+        20
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "block_yellow",
+     "shape": "box",
+     "size": 0.13,
+     "color": "#FACC15",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.7,
+        -0.16,
+        0.065
+       ],
+       "rot": [
+        0,
+        0,
+        -15
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "ball",
+     "shape": "ball",
+     "size": 0.08,
+     "color": "#22C55E",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.66,
+        -0.4,
+        0.08
+       ],
+       "rot": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "fx": [],
+   "sfx": [],
+   "caption": "One block in!",
+   "caption_at": 4.25,
+   "caption_dur": 1.7
+  },
+  {
+   "scene_id": "home",
+   "duration": 6.0,
+   "beat": "Biscuit runs for the ball, scoops it up and pops it in. Mimi laughs.",
+   "characters": [
+    {
+     "character_id": "biscuit",
+     "mark": [
+      1.5,
+      0.1
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.0,
+       "face": "excited"
+      },
+      {
+       "t": 0.0,
+       "look": [
+        0.66,
+        -0.4,
+        0.08
+       ]
+      },
+      {
+       "t": 0.2,
+       "to": [
+        0.78,
+        -0.22
+       ],
+       "dur": 0.75
+      },
+      {
+       "t": 1.05,
+       "pose": "squat",
+       "speed": "snappy"
+      },
+      {
+       "t": 1.1,
+       "reach": {
+        "R": {
+         "to": "prop:ball",
+         "off": [
+          0.0,
+          0.0,
+          0.04
+         ],
+         "shape": "open"
+        }
+       },
+       "reach_dur": 0.35
+      },
+      {
+       "t": 1.55,
+       "reach": {
+        "R": {
+         "rel": [
+          -0.2,
+          -0.24,
+          0.66
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.35
+      },
+      {
+       "t": 1.6,
+       "pose": null,
+       "face": "proud"
+      },
+      {
+       "t": 2.05,
+       "to": [
+        0.42,
+        0.02
+       ],
+       "dur": 1.0,
+       "gait": "walk",
+       "look": [
+        0.0,
+        -0.05,
+        0.3
+       ]
+      },
+      {
+       "t": 3.2,
+       "reach": {
+        "R": {
+         "to": [
+          0.2,
+          -0.08,
+          0.4
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.35
+      },
+      {
+       "t": 3.6,
+       "reach": {
+        "R": {
+         "to": [
+          0.2,
+          -0.08,
+          0.4
+         ],
+         "shape": "open"
+        }
+       },
+       "reach_dur": 0.05
+      },
+      {
+       "t": 3.95,
+       "reach": {
+        "R": null
+       },
+       "reach_dur": 0.4
+      },
+      {
+       "t": 4.0,
+       "face": "happy",
+       "hop": 0.14,
+       "speed": "snappy"
+      }
+     ]
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.42,
+      0.02
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.0,
+       "face": "surprised",
+       "look": "biscuit"
+      },
+      {
+       "t": 4.05,
+       "face": "laugh",
+       "pose": "laugh_back"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "Biscuit is quick!",
+     "at": 4.25,
+     "emotion": "gentle"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "wide",
+     "move": "follow",
+     "follow": "biscuit",
+     "amount": 1.1
+    },
+    {
+     "at": 2.35,
+     "size": "two_shot",
+     "move": "push"
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "basket",
+     "shape": "basket",
+     "size": 0.22,
+     "color": "#C98A4B",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.0,
+        -0.05,
+        0.11
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "block_red",
+     "shape": "box",
+     "size": 0.13,
+     "color": "#EF4444",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -0.04,
+        -0.06,
+        0.07
+       ],
+       "rot": [
+        0,
+        0,
+        12
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "ball",
+     "shape": "ball",
+     "size": 0.08,
+     "color": "#22C55E",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.66,
+        -0.4,
+        0.08
+       ],
+       "rot": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "t": 1.45,
+       "pos": [
+        0.66,
+        -0.4,
+        0.08
+       ],
+       "rot": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "t": 1.65,
+       "on": "biscuit",
+       "hand": "R",
+       "pos": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "t": 3.6,
+       "on": "biscuit",
+       "hand": "R",
+       "pos": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "t": 3.95,
+       "free": true,
+       "pos": [
+        0.06,
+        -0.02,
+        0.15
+       ],
+       "rot": [
+        0,
+        0,
+        0
+       ],
+       "ease": "fall"
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "block_blue",
+     "shape": "box",
+     "size": 0.13,
+     "color": "#38BDF8",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -0.72,
+        0.14,
+        0.065
+       ],
+       "rot": [
+        0,
+        0,
+        20
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "block_yellow",
+     "shape": "box",
+     "size": 0.13,
+     "color": "#FACC15",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.7,
+        -0.16,
+        0.065
+       ],
+       "rot": [
+        0,
+        0,
+        -15
+       ]
+      }
+     ]
+    }
+   ],
+   "fx": [],
+   "sfx": [],
+   "caption": "Biscuit is quick!",
+   "caption_at": 4.25,
+   "caption_dur": 1.8
+  }
+ ]
+}

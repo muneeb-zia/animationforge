@@ -38,7 +38,7 @@ HAND_R = 0.062          # armature units: a hand, as a ball
 ARM_R = 0.058           # a forearm, as a ball
 GRIP: dict[str, Vec] = {"L": (0.272, -0.006, 0.50), "R": (-0.272, -0.006, 0.50)}  # the middle of a hand in the rest pose
 TIMES = {"snappy": 0.16, "normal": 0.3, "slow": 0.62}
-HAND_SHAPES = ("relax", "open", "grip", "point")
+HAND_SHAPES = ("relax", "open", "grip", "point", "pinch", "flat", "cup", "hook", "fist", "wide")  # ``hands.POSES``
 POSE_HANDS: dict[str, tuple[str, str]] = {  # (L, R): what a pose's hands look like when nothing else says
     "cheer": ("open", "open"), "cheer_small": ("open", "open"), "jump_star": ("open", "open"), "wave": ("relax", "open"),
     "wave_low": ("relax", "open"), "shock": ("open", "open"), "gasp": ("open", "open"), "scared": ("grip", "grip"),
@@ -81,6 +81,8 @@ class Body:
     hair: tuple[tuple[float, float, float, float], ...]  # spheres fixed to the head bone (x, y, z, r)
     torso_r: Vec
     torso_center: Vec = (0.0, 0.0, 0.845)
+    hips_r: Vec = (0.0, 0.0, 0.0)  # the seat, or a skirt's flare (fixed to the hips bone); zero: not known
+    hips_center: Vec = (0.0, 0.0, 0.645)
 
 
 def _hair_spheres(plan: Mapping[str, Any], gain: float) -> tuple[tuple[float, float, float, float], ...]:
@@ -127,9 +129,13 @@ def body_of(ident: Mapping[str, Any]) -> Body:
     base = k.REST_HEAD["head"][2]
     grow = 1.04 if plan["hair"]["style"] not in ("none",) else 1.0  # the hair cap sits a little outside the skull
     tx, ty, tz, _ = plan["torso"]
+    hips_r, hips_c = (tx * 0.93, ty * 0.96, 0.125), (0.0, 0.0, 0.645)  # the seat (``toon._body``)
+    if plan["top"]["style"] == "dress" or plan["bottom"]["style"] == "skirt":  # the skirt's flare, as a ball round the hips
+        hem = tx * (1.5 if plan["top"]["style"] == "dress" else 1.36)
+        hips_r, hips_c = (hem * 0.97, hem * 0.97, 0.17), (0.0, 0.0, 0.6)
     return Body(scale=rig.body_scale(ident), head_center=(0.0, 0.0, base + (h["z"] - base) * gain),
                 head_r=(h["rx"] * gain * grow, h["ry"] * gain * grow, h["rz"] * gain * grow),
-                hair=_hair_spheres(plan, gain), torso_r=(tx, ty, tz))
+                hair=_hair_spheres(plan, gain), torso_r=(tx, ty, tz), hips_r=hips_r, hips_center=hips_c)
 
 
 # ── the body in the world (what Blender computes from the armature object) ─────
@@ -289,8 +295,13 @@ def _inside_ellipsoid(p: Vec, center: Vec, radii: Vec, w: k.Mat, margin: float) 
     return depth, k.apply(w, n)
 
 
-def _deepest(posed: k.Posed, body: Body, side: str) -> tuple[float, Vec, float]:
-    """The arm's worst penetration of its own body: (depth, way out, leverage from the hand to that point)."""
+Held = tuple[Vec, float]  # what a hand holds: its centre in the hand's rest frame (armature space) and its radius
+
+
+def _deepest(posed: k.Posed, body: Body, side: str, held: Held | None = None) -> tuple[float, Vec, float]:
+    """The arm's worst penetration of its own body: (depth, way out, leverage from the hand to that point). With *held*,
+    the thing in the hand counts too, against the torso and the hips or skirt: a block carried at the hip used to sink
+    into the skirt (test reel, 2026-11-24)."""
     shoulder = posed.head[f"upper_arm.{side}"]
     elbow, wrist, grip = posed.head[f"forearm.{side}"], posed.head[f"hand.{side}"], grip_point(posed, side)
     mid = ((elbow[0] + wrist[0]) / 2, (elbow[1] + wrist[1]) / 2, (elbow[2] + wrist[2]) / 2)
@@ -316,20 +327,29 @@ def _deepest(posed: k.Posed, body: Body, side: str) -> tuple[float, Vec, float]:
         depth, out = _inside_ellipsoid(p, torso_c, body.torso_r, posed.w["spine"], r)
         if depth > best[0]:
             best = (depth, out, lever(p))
+    if held is not None:
+        thing = posed.point(f"hand.{side}", held[0])
+        solids = [(torso_c, body.torso_r, posed.w["spine"])]
+        if any(body.hips_r):
+            solids.append((posed.point("hips", body.hips_center), body.hips_r, posed.w["hips"]))
+        for c, radii, w in solids:
+            depth, out = _inside_ellipsoid(thing, c, radii, w, held[1])
+            if depth > best[0]:
+                best = (depth, out, lever(thing))
     return best
 
 
-def clear_arm(pose: Pose, body: Body, side: str) -> tuple[Pose, bool]:
-    """Push an arm out of its own head, hair and torso. A pose that is already clear comes back untouched."""
+def clear_arm(pose: Pose, body: Body, side: str, held: Held | None = None) -> tuple[Pose, bool]:
+    """Push an arm (and what its hand holds) out of its own head, hair and torso. A pose already clear comes back untouched."""
     posed = k.Posed(pose.joints, pose.hips_offset)
-    depth, out, leverage = _deepest(posed, body, side)
+    depth, out, leverage = _deepest(posed, body, side, held)
     if depth <= 0.002:
         return pose, False
     for _ in range(7):
         grip = grip_point(posed, side)
         pose, _miss = solve_arm(pose, side, k.add(grip, k.scale(out, depth * leverage + 0.006)))
         posed = k.Posed(pose.joints, pose.hips_offset)
-        depth, out, leverage = _deepest(posed, body, side)
+        depth, out, leverage = _deepest(posed, body, side, held)
         if depth <= 0.002:
             break
     return pose, True
@@ -644,8 +664,11 @@ REACH_SLACK = 0.03  # world metres a hand may fall short of its target before th
 
 def solve_shot(actors: Mapping[str, motion.Actor], raw: Mapping[str, Sequence[Pose]], bodies: Mapping[str, Body], *, fps: float,
                anchor_of: AnchorOf | None = None, camera_at: Callable[[int], Vec] | None = None,
+               held: Mapping[tuple[str, str], Sequence[Held | None]] | None = None,
                ) -> tuple[dict[str, list[Pose]], ContactReport]:
-    """The finished motion of every actor of a shot, and what it took to get there."""
+    """The finished motion of every actor of a shot, and what it took to get there. *held*: per (actor, hand), what the hand
+    holds on each frame, so the arm keeps it clear of the body as well as itself."""
+    held = held or {}
     report = ContactReport()
     poses: dict[str, list[Pose]] = {c: list(track) for c, track in raw.items()}
     frames = max((len(t) for t in poses.values()), default=0)
@@ -690,11 +713,16 @@ def solve_shot(actors: Mapping[str, motion.Actor], raw: Mapping[str, Sequence[Po
             raw_grip: list[Vec] = []
             clear: list[Vec] = []
             changed = 0
+            holding = held.get((cid, side)) or ()
+
+            def thing(f: int, holding: Sequence[Held | None] = holding) -> Held | None:
+                return holding[f] if f < len(holding) else None
+
             for f in range(frames):
                 pose = poses[cid][f]
                 posed = k.Posed(pose.joints, pose.hips_offset)
                 before = grip_point(posed, side)
-                new, moved = clear_arm(pose, body, side)
+                new, moved = clear_arm(pose, body, side, thing(f))
                 raw_grip.append(before)
                 if moved:
                     changed += 1
@@ -707,7 +735,7 @@ def solve_shot(actors: Mapping[str, motion.Actor], raw: Mapping[str, Sequence[Po
                     if off == (0.0, 0.0, 0.0):
                         continue
                     pose, _ = solve_arm(poses[cid][f], side, k.add(raw_grip[f], off))
-                    poses[cid][f], _ = clear_arm(pose, body, side)
+                    poses[cid][f], _ = clear_arm(pose, body, side, thing(f))
     for cid, actor in actors.items():
         hands = _hands_track(actor, schedules[cid], frames, fps)
         track = _apply_springs(poses[cid], bodies[cid], actor.seed, fps)

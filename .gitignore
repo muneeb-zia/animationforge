@@ -31,3 +31,6 @@ tools/music/takes_score.log
 
 # tool caches (ACE-Step and others write here)
 .cache/
+
+# update-page media: regenerated from data/testreel by scripts/reel_compare.py --videos
+docs/updates/media/

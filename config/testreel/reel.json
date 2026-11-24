@@ -1,0 +1,40 @@
+{
+ "note": "The fixed test reel of the two-week upgrade (2026-11-24 to 2026-12-08). The same shots are rendered at every update, so each fault from the frame audit is judged on the same action before and after. scripts/make_reel.py builds one short episode per clip from these shots.",
+ "clips": [
+  {
+   "id": "r1_pickup",
+   "title": "Pick it up",
+   "from": "e08_tidy_up_time",
+   "shots": [2, 3],
+   "checks": "Hands close round the block and the ball; nothing floats or sinks into a hand; feet stay planted; the props land in the basket."
+  },
+  {
+   "id": "r2_take",
+   "title": "The wobble",
+   "from": "e07_oops_biscuit",
+   "shots": [3, 4],
+   "checks": "Anticipation, overshoot and settle in the dance and the bump; the tower falls with weight; Biscuit's take reads; music and effects land on the hits."
+  },
+  {
+   "id": "r3_fetch",
+   "title": "Fetch",
+   "from": "e09_fetch",
+   "shots": [1, 2, 3],
+   "checks": "The throw winds up; the ball flies on an arc and bounces; the run has weight; the ball sits in the mouth and lands at Leo's feet."
+  },
+  {
+   "id": "r4_sorry",
+   "title": "Sorry",
+   "from": "e07_oops_biscuit",
+   "shots": [7, 8],
+   "checks": "Faces carry the feeling (head down, a melt into kindness); the voices are warm and playful; the pat lands on the head without passing into it."
+  },
+  {
+   "id": "r5_letgo",
+   "title": "Let go",
+   "from": "e05_goodnight_little_star",
+   "shots": [3, 12],
+   "checks": "Close on the hands: an open hand held out gently, then a fist round a balloon string that opens finger by finger and lets the string slide out."
+  }
+ ]
+}

@@ -164,11 +164,22 @@ GRIP_REST: dict[str, Vec] = {"L": (0.272, -0.006, 0.50), "R": (-0.272, -0.006, 0
 PALM_DEPTH = 0.035  # armature units from the middle of the fist to the inside of the palm
 
 
-def grip_world(pose: Pose, hand: str, scale: float, half_w: float) -> Vec:
+def grip_world(pose: Pose, hand: str, scale: float, half_w: float, shape: str = "") -> Vec:
     """Where a held object's centre is: in the fist, against the palm (towards the body's midline), so the fingers
-    close over it. It moves with the wrist, the squash and any tumble, as the contact layer's hands do."""
-    from forge_blender_runtime import touch
+    close over it. It moves with the wrist, the squash and any tumble, as the contact layer's hands do.
 
+    The toon hand has real fingers (``hands``): the object is seated against the inside of the palm, low, just clear of the
+    open hand, by its true shape (*shape* and *half_w*: a box's half edge, a ball's radius), and the fingers close on it."""
+    from forge_blender_runtime import touch
+    from forge_blender_runtime.rig import PROFILE
+
+    if PROFILE == "toon" and hand in ("L", "R"):
+        from forge_blender_runtime import hands
+
+        kind = shape if shape in ("box", "rounded") else "ball"
+        size = half_w * 2 if kind in ("box", "rounded") else half_w
+        rest = hands.seat(hand, kind, round(size, 4), round(scale, 4))
+        return touch.to_world(pose, k.Posed(pose.joints, pose.hips_offset).point(f"hand.{hand}", rest), scale)
     s = 1.0 if hand == "L" else -1.0
     gx, gy, gz = GRIP_REST[hand]
     inward = PALM_DEPTH + min(half_w, 0.09) / max(scale, 1e-6) * 0.75  # big things sit a little out of the fist

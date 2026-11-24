@@ -22,7 +22,6 @@ import bpy
 from forge_blender_runtime import styles, toonface
 from forge_blender_runtime.build import PartMesh, trs
 from forge_blender_runtime.colors import adjust
-from forge_blender_runtime.rig import HAND_SHAPE_NAMES
 from forge_blender_runtime.toonplan import plan_toon
 
 LAYER_ORDER = ("decal", "extras", "mouth", "eyes", "brows")  # bottom to top
@@ -315,43 +314,26 @@ def _body(pm: PartMesh, plan: dict, style: str) -> None:
 
 
 def _hands(pm: PartMesh, side: str, s: float, mat) -> None:
-    """Four hands on four bones, one showing at a time: relaxed, open, gripping and pointing. The hand hangs down, its palm to
-    the body (towards -s x) and its thumb forward (-y). Three fat fingers and a thumb, drawn big: a toy's hand must read at a
-    glance, and a closed fist must look like it is really holding something."""
+    """A real hand: a soft palm on the hand bone, and a thumb and three fingers, each one smooth tube bending at its three
+    joints (``hands`` lays them out and poses them). Drawn a little big (``hands.HAND_SIZE``) so a grip reads in a wide.
+
+    It replaced four rigid hand shapes swapped by scale, which could never close round what they held (2026-11-24)."""
+    from forge_blender_runtime import hands
+
     seg = pm.limb_seg
-    pm.limb_seg = 14
-    x = s * 0.272
-    inner = -s  # towards the palm side
-
-    def bone(shape: str) -> str:
-        return f"h_{shape}.{side}"
-
-    # relaxed: fingers a little curled
-    b = bone("relax")
-    pm.superellipsoid((0.048, 0.07, 0.064), 0.85, trs((x, -0.002, 0.5)), mat, b, cuts=6)
-    for y in (-0.042, 0.0, 0.042):
-        pm.capsule((x, y, 0.462), (x + inner * 0.014, y, 0.422), 0.024, mat, b, r_end=0.022)
-        pm.sphere(0.021, trs((x + inner * 0.028, y, 0.4)), mat, b, seg=10, rings=6)
-    pm.capsule((x + inner * 0.012, -0.058, 0.522), (x + inner * 0.03, -0.092, 0.484), 0.025, mat, b, r_end=0.022)
-    # open: a flat palm, fingers spread, thumb out
-    b = bone("open")
-    pm.superellipsoid((0.036, 0.074, 0.064), 0.8, trs((x, 0.0, 0.5)), mat, b, cuts=6)
-    for y, spread in ((-0.048, -0.034), (0.0, 0.0), (0.048, 0.034)):
-        pm.capsule((x, y, 0.46), (x, y + spread, 0.382), 0.024, mat, b, r_end=0.021)
-    pm.capsule((x, -0.066, 0.526), (x, -0.13, 0.482), 0.025, mat, b, r_end=0.022)
-    # grip: a real fist, fingers wrapped round whatever it holds, thumb across them
-    b = bone("grip")
-    pm.superellipsoid((0.062, 0.07, 0.068), 0.9, trs((x, -0.004, 0.498)), mat, b, cuts=6)
-    for z in (0.456, 0.496, 0.536):
-        pm.capsule((x + inner * 0.05, -0.05, z), (x + inner * 0.05, 0.05, z), 0.024, mat, b)
-    pm.capsule((x + inner * 0.02, -0.074, 0.54), (x + inner * 0.07, -0.062, 0.478), 0.025, mat, b, r_end=0.022)
-    # point: the fist with one finger out
-    b = bone("point")
-    pm.superellipsoid((0.058, 0.068, 0.066), 0.9, trs((x, -0.004, 0.502)), mat, b, cuts=6)
-    for z in (0.474, 0.514):
-        pm.capsule((x + inner * 0.046, -0.02, z), (x + inner * 0.046, 0.054, z), 0.023, mat, b)
-    pm.capsule((x, -0.044, 0.462), (x, -0.05, 0.356), 0.024, mat, b, r_end=0.021)
-    pm.capsule((x + inner * 0.02, -0.072, 0.534), (x + inner * 0.06, -0.062, 0.486), 0.024, mat, b, r_end=0.021)
+    pm.limb_seg = 12
+    palm = hands.palm_center(side)
+    pm.superellipsoid(hands.PALM_HALF, 0.78, trs(palm), mat, f"hand.{side}", cuts=7)
+    # the heel of the hand meets the wrist without a seam
+    pm.superellipsoid((hands.PALM_HALF[0] * 0.92, hands.PALM_HALF[1] * 0.7, 0.03), 0.9,
+                      trs((palm[0], palm[1], palm[2] + hands.PALM_HALF[2] * 0.75)), mat, f"hand.{side}", cuts=5)
+    for finger in hands.FINGERS:
+        pts = hands.finger_points(side, finger, 0.0)
+        total = sum(hands.lengths(finger))
+        r = hands.radius(finger)
+        pm.soft_limb(pts, [(0.0, r), (total * 0.55, r * 0.97), (total, r * hands.TAPER)],
+                     [hands.bone_name(finger, i, side) for i in range(3)], [(total + 1.0, mat)],
+                     step=0.006, blend=0.008, root=f"hand.{side}", root_blend=0.008, cap_start=True, cap_end=True)
     pm.limb_seg = seg
 
 
@@ -501,10 +483,6 @@ def build_toon(ident: dict, style: str, collection: bpy.types.Collection, armatu
     mod.object = armature
     mod.use_deform_preserve_volume = True  # dual-quaternion skinning: a soft limb keeps its thickness where it bends
     body.parent = armature
-    for side in ("L", "R"):
-        for shape in HAND_SHAPE_NAMES:
-            if shape != "relax":
-                armature.pose.bones[f"h_{shape}.{side}"].scale = (0.0, 0.0, 0.0)
     return ToonRig(id=ident["id"], armature=armature, body=body, mouth=hidden_mouth, kind=plan["kind"],
                    accessories_used=used, accessories_unmapped=unmapped, face_tree=face.node_tree, plan=plan)
 

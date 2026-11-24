@@ -1843,7 +1843,13 @@
                         "relax",
                         "open",
                         "grip",
-                        "point"
+                        "point",
+                        "pinch",
+                        "flat",
+                        "cup",
+                        "hook",
+                        "fist",
+                        "wide"
                       ],
                       "type": "string"
                     },
@@ -1855,6 +1861,24 @@
                 ],
                 "default": null,
                 "title": "Hand"
+              },
+              "hand_time": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "additionalProperties": {
+                      "type": "number"
+                    },
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Hand Time"
               },
               "hop": {
                 "anyOf": [
@@ -4044,7 +4068,13 @@
                         "relax",
                         "open",
                         "grip",
-                        "point"
+                        "point",
+                        "pinch",
+                        "flat",
+                        "cup",
+                        "hook",
+                        "fist",
+                        "wide"
                       ],
                       "type": "string"
                     },
@@ -4056,6 +4086,24 @@
                 ],
                 "default": null,
                 "title": "Hand"
+              },
+              "hand_time": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "additionalProperties": {
+                      "type": "number"
+                    },
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Hand Time"
               },
               "hop": {
                 "anyOf": [
@@ -6541,7 +6589,13 @@
                         "relax",
                         "open",
                         "grip",
-                        "point"
+                        "point",
+                        "pinch",
+                        "flat",
+                        "cup",
+                        "hook",
+                        "fist",
+                        "wide"
                       ],
                       "type": "string"
                     },
@@ -6553,6 +6607,24 @@
                 ],
                 "default": null,
                 "title": "Hand"
+              },
+              "hand_time": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "additionalProperties": {
+                      "type": "number"
+                    },
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Hand Time"
               },
               "hop": {
                 "anyOf": [

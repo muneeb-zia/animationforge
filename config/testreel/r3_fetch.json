@@ -1,0 +1,611 @@
+{
+ "series": "mimi_and_biscuit",
+ "cast": [
+  "leo",
+  "mimi",
+  "biscuit"
+ ],
+ "logline": "Leo throws his red ball and Biscuit fetches it, racing there and back. Then Leo gives the ball to Mimi: her turn.",
+ "lesson": "Taking turns makes a game more fun. Feeling named: proud. A small thing to try: let someone else have a turn today.",
+ "music": {
+  "mood": "playful",
+  "tempo": 120
+ },
+ "title": "Test reel: Fetch",
+ "scenes": [
+  {
+   "id": "park",
+   "name": "Sunny playground",
+   "description": "A bright sunny park with a slide and a swing",
+   "set": "playground",
+   "time_of_day": "day"
+  }
+ ],
+ "shots": [
+  {
+   "scene_id": "park",
+   "duration": 2.8,
+   "beat": "Leo lifts the ball high.",
+   "characters": [
+    {
+     "character_id": "leo",
+     "mark": [
+      -1.1,
+      0.05
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": -1.0,
+       "reach": {
+        "R": {
+         "rel": [
+          -0.2,
+          -0.26,
+          0.74
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.01
+      },
+      {
+       "t": 0.1,
+       "face": "excited",
+       "look": "camera"
+      },
+      {
+       "t": 0.3,
+       "reach": {
+        "R": {
+         "rel": [
+          -0.16,
+          -0.18,
+          1.05
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.4
+      }
+     ]
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.3,
+      0.3
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.0,
+       "face": "happy",
+       "look": "leo"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.9,
+      0.0
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.0,
+       "face": "excited",
+       "look": "leo"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "leo",
+     "text": "Ready, Biscuit?",
+     "at": 0.4,
+     "emotion": "excited"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "medium",
+     "move": "push",
+     "subject": "leo"
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "ball",
+     "shape": "ball",
+     "size": 0.09,
+     "color": "#EF4444",
+     "keys": [
+      {
+       "t": 0.0,
+       "on": "leo",
+       "hand": "R",
+       "pos": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "fx": [],
+   "sfx": []
+  },
+  {
+   "scene_id": "park",
+   "duration": 3.4,
+   "beat": "Leo throws. The ball flies far across the grass and bounces. Biscuit's eyes follow it.",
+   "characters": [
+    {
+     "character_id": "leo",
+     "mark": [
+      -1.1,
+      0.05
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": -1.0,
+       "reach": {
+        "R": {
+         "rel": [
+          -0.16,
+          -0.18,
+          1.05
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.01,
+       "face": "determined"
+      },
+      {
+       "t": 0.45,
+       "reach": {
+        "R": {
+         "rel": [
+          -0.18,
+          0.16,
+          1.02
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.35
+      },
+      {
+       "t": 0.82,
+       "reach": {
+        "R": {
+         "rel": [
+          -0.12,
+          -0.42,
+          0.92
+         ],
+         "shape": "open"
+        }
+       },
+       "reach_dur": 0.13,
+       "face": "excited"
+      },
+      {
+       "t": 1.3,
+       "reach": {
+        "R": null
+       },
+       "reach_dur": 0.5,
+       "look": [
+        3.05,
+        0.7,
+        0.3
+       ]
+      }
+     ]
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.3,
+      0.3
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.0,
+       "face": "happy",
+       "look": "leo"
+      },
+      {
+       "t": 1.1,
+       "look": [
+        3.05,
+        0.7,
+        0.3
+       ],
+       "face": "surprised"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.9,
+      0.0
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.0,
+       "face": "excited",
+       "look": "leo"
+      },
+      {
+       "t": 1.0,
+       "look": [
+        3.05,
+        0.7,
+        0.3
+       ],
+       "face": "starstruck",
+       "squash": 0.9
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "Whoosh!",
+     "at": 1.0,
+     "emotion": "excited"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "wide",
+     "move": "hold"
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "ball",
+     "shape": "ball",
+     "size": 0.09,
+     "color": "#EF4444",
+     "keys": [
+      {
+       "t": 0.0,
+       "on": "leo",
+       "hand": "R",
+       "pos": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "t": 0.95,
+       "on": "leo",
+       "hand": "R",
+       "pos": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "t": 1.95,
+       "free": true,
+       "pos": [
+        2.6,
+        0.6,
+        0.09
+       ],
+       "arc": 1.1
+      },
+      {
+       "t": 2.35,
+       "free": true,
+       "pos": [
+        2.88,
+        0.66,
+        0.09
+       ],
+       "arc": 0.25
+      },
+      {
+       "t": 2.7,
+       "free": true,
+       "pos": [
+        3.05,
+        0.7,
+        0.09
+       ],
+       "arc": 0.07
+      }
+     ]
+    }
+   ],
+   "fx": [],
+   "sfx": []
+  },
+  {
+   "scene_id": "park",
+   "duration": 6.4,
+   "beat": "Biscuit races to the ball, scoops it up, races back and drops it at Leo's feet.",
+   "characters": [
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.9,
+      0.0
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.0,
+       "face": "excited",
+       "look": [
+        3.05,
+        0.7,
+        0.2
+       ]
+      },
+      {
+       "t": 0.15,
+       "to": [
+        3.17,
+        0.8799999999999999
+       ],
+       "dur": 0.9
+      },
+      {
+       "t": 1.15,
+       "pose": "squat",
+       "speed": "snappy"
+      },
+      {
+       "t": 1.2,
+       "reach": {
+        "R": {
+         "to": "prop:ball",
+         "off": [
+          0.0,
+          0.0,
+          0.04
+         ],
+         "shape": "open"
+        }
+       },
+       "reach_dur": 0.3
+      },
+      {
+       "t": 1.6,
+       "reach": {
+        "R": {
+         "rel": [
+          -0.2,
+          -0.24,
+          0.66
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.3
+      },
+      {
+       "t": 1.65,
+       "pose": null,
+       "face": "proud"
+      },
+      {
+       "t": 1.95,
+       "to": [
+        0.85,
+        -0.25
+       ],
+       "dur": 1.6,
+       "look": "leo"
+      },
+      {
+       "t": 3.7,
+       "reach": {
+        "R": {
+         "to": [
+          0.66,
+          -0.43,
+          0.3
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.3
+      },
+      {
+       "t": 4.1,
+       "reach": {
+        "R": {
+         "to": [
+          0.66,
+          -0.43,
+          0.3
+         ],
+         "shape": "open"
+        }
+       },
+       "reach_dur": 0.05
+      },
+      {
+       "t": 4.4,
+       "reach": {
+        "R": null
+       },
+       "reach_dur": 0.4,
+       "face": "happy",
+       "look": "camera"
+      }
+     ]
+    },
+    {
+     "character_id": "leo",
+     "mark": [
+      -1.1,
+      0.05
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.0,
+       "face": "happy",
+       "look": [
+        3.05,
+        0.7,
+        0.3
+       ]
+      },
+      {
+       "t": 2.6,
+       "look": "biscuit"
+      },
+      {
+       "t": 4.6,
+       "face": "laugh",
+       "pose": "laugh_back"
+      }
+     ]
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.3,
+      0.3
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.0,
+       "face": "excited",
+       "look": "biscuit"
+      },
+      {
+       "t": 4.7,
+       "pose": "clap_open",
+       "loop": "clap",
+       "face": "laugh"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "Fetch, Biscuit, fetch!",
+     "at": 0.4,
+     "emotion": "excited"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "wide",
+     "move": "follow",
+     "follow": "biscuit",
+     "amount": 1.1
+    },
+    {
+     "at": 3.4,
+     "size": "two_shot",
+     "move": "push"
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "ball",
+     "shape": "ball",
+     "size": 0.09,
+     "color": "#EF4444",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        3.05,
+        0.7,
+        0.09
+       ]
+      },
+      {
+       "t": 1.5,
+       "pos": [
+        3.05,
+        0.7,
+        0.09
+       ]
+      },
+      {
+       "t": 1.7,
+       "on": "biscuit",
+       "hand": "R",
+       "pos": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "t": 4.1,
+       "on": "biscuit",
+       "hand": "R",
+       "pos": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "t": 4.45,
+       "free": true,
+       "pos": [
+        0.62,
+        -0.45,
+        0.09
+       ],
+       "ease": "fall"
+      },
+      {
+       "t": 5.1,
+       "free": true,
+       "pos": [
+        0.35,
+        -0.6,
+        0.09
+       ],
+       "rot": [
+        0,
+        0,
+        220
+       ]
+      }
+     ]
+    }
+   ],
+   "fx": [],
+   "sfx": [],
+   "caption": "Fetch, Biscuit!",
+   "caption_at": 0.4,
+   "caption_dur": 2.0
+  }
+ ]
+}

@@ -1,0 +1,376 @@
+{
+ "series": "mimi_and_biscuit",
+ "cast": [
+  "mimi",
+  "biscuit"
+ ],
+ "allow_walkthrough": [
+  {
+   "who": "biscuit",
+   "prop": "lamp",
+   "shots": [
+    "s01"
+   ],
+   "why": "the hiding gag: Biscuit hides (very badly) behind the standing lamp, his head 6-16 cm into the side of its shade, which the camera sees in front of him"
+  }
+ ],
+ "logline": "Biscuit's happy dance flattens Mimi's tower. He hides, very badly, says sorry in puppy, and helps to build it again. Then Mimi knocks it down herself.",
+ "lesson": "Everybody makes mistakes. Feeling named out loud: sad, and a little bit cross. A small thing to try: say sorry and help to fix it.",
+ "music": {
+  "mood": "playful",
+  "tempo": 116
+ },
+ "title": "Test reel: Sorry",
+ "scenes": [
+  {
+   "id": "home",
+   "name": "The living room",
+   "description": "A warm living room with a big rug and a thin standing lamp",
+   "set": "living_room",
+   "time_of_day": "day",
+   "add": [
+    {
+     "prop": "lamp_standing",
+     "at": [
+      1.3,
+      0.55
+     ],
+     "scale": 1.0
+    }
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "scene_id": "home",
+   "duration": 8.2,
+   "beat": "Biscuit shuffles out with his head down. He looks at us. A real pause.",
+   "characters": [
+    {
+     "character_id": "biscuit",
+     "mark": [
+      1.3,
+      0.92
+     ],
+     "emotion": "sad",
+     "acting": [
+      {
+       "t": 0.2,
+       "to": [
+        0.92,
+        0.62
+       ],
+       "dur": 0.6,
+       "gait": "walk",
+       "face": "sad",
+       "look": "mimi"
+      },
+      {
+       "t": 0.8,
+       "to": [
+        0.95,
+        0.15
+       ],
+       "dur": 0.6,
+       "gait": "walk"
+      },
+      {
+       "t": 1.4,
+       "to": [
+        -0.12,
+        -0.12
+       ],
+       "dur": 1.0,
+       "gait": "walk"
+      },
+      {
+       "t": 3.9,
+       "look": "camera",
+       "face": "sad"
+      }
+     ]
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.8,
+      0.05
+     ],
+     "emotion": "cross",
+     "acting": [
+      {
+       "t": -1.0,
+       "reach": {
+        "R": {
+         "rel": [
+          -0.2,
+          -0.3,
+          0.66
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.01,
+       "face": "cross",
+       "look": "biscuit"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "Biscuit made a mistake. Everybody does.",
+     "at": 0.8,
+     "emotion": "gentle"
+    },
+    {
+     "character_id": "narrator",
+     "text": "What can he do?",
+     "at": 4.2,
+     "emotion": "curious"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "wide",
+     "move": "drift"
+    },
+    {
+     "at": 3.8,
+     "size": "close_up",
+     "move": "push",
+     "subject": "biscuit"
+    }
+   ],
+   "gags": [
+    {
+     "kind": "tower",
+     "at": 3.75,
+     "x": 0.0,
+     "y": 0.3,
+     "n": 5,
+     "size": 0.17,
+     "dir": [
+      -0.25,
+      -0.95
+     ],
+     "fallen": true,
+     "silent": true
+    },
+    {
+     "kind": "prop",
+     "name": "spare_block",
+     "shape": "box",
+     "size": 0.17,
+     "color": "#38BDF8",
+     "on": "mimi",
+     "hand": "R",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "fx": [],
+   "sfx": [],
+   "caption": "What can Biscuit do?",
+   "caption_at": 4.3,
+   "caption_dur": 3.6
+  },
+  {
+   "scene_id": "home",
+   "duration": 7.4,
+   "beat": "A very small woof. The narrator translates. Mimi's face melts, and she pats his head. Then he dashes off.",
+   "characters": [
+    {
+     "character_id": "biscuit",
+     "mark": [
+      -0.12,
+      -0.12
+     ],
+     "emotion": "sad",
+     "acting": [
+      {
+       "t": 0.1,
+       "look": "mimi",
+       "face": "sad"
+      },
+      {
+       "t": 5.0,
+       "face": "love",
+       "hop": 0.08
+      },
+      {
+       "t": 6.25,
+       "to": [
+        2.5,
+        -0.34
+       ],
+       "dur": 1.0,
+       "face": "excited"
+      }
+     ]
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.8,
+      0.05
+     ],
+     "emotion": "cross",
+     "acting": [
+      {
+       "t": -1.0,
+       "reach": {
+        "R": {
+         "rel": [
+          -0.2,
+          -0.3,
+          0.66
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.01,
+       "face": "cross",
+       "look": "biscuit"
+      },
+      {
+       "t": 3.3,
+       "face": "smile"
+      },
+      {
+       "t": 4.0,
+       "to": [
+        -0.66,
+        0.0
+       ],
+       "dur": 0.45,
+       "gait": "walk"
+      },
+      {
+       "t": 4.6,
+       "reach": {
+        "L": {
+         "to": "biscuit.side.R",
+         "shape": "open"
+        }
+       },
+       "reach_dur": 0.35,
+       "face": "happy",
+       "touching": [
+        [
+         "mimi",
+         "biscuit"
+        ]
+       ]
+      },
+      {
+       "t": 6.0,
+       "reach": {
+        "L": null
+       },
+       "reach_dur": 0.3
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "biscuit",
+     "text": "Woof.",
+     "at": 0.5,
+     "emotion": "sad"
+    },
+    {
+     "character_id": "narrator",
+     "text": "In puppy, that means sorry.",
+     "at": 1.7,
+     "emotion": "gentle"
+    },
+    {
+     "character_id": "narrator",
+     "text": "Saying sorry is a very good start.",
+     "at": 4.6,
+     "emotion": "gentle"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "close_up",
+     "move": "push",
+     "subject": "biscuit"
+    },
+    {
+     "at": 1.6,
+     "size": "two_shot",
+     "move": "push",
+     "only": [
+      "mimi",
+      "biscuit"
+     ]
+    },
+    {
+     "at": 6.2,
+     "size": "wide",
+     "move": "follow",
+     "follow": "biscuit",
+     "amount": 1.2
+    }
+   ],
+   "gags": [
+    {
+     "kind": "tower",
+     "at": 3.75,
+     "x": 0.0,
+     "y": 0.3,
+     "n": 5,
+     "size": 0.17,
+     "dir": [
+      -0.25,
+      -0.95
+     ],
+     "fallen": true,
+     "silent": true
+    },
+    {
+     "kind": "prop",
+     "name": "spare_block",
+     "shape": "box",
+     "size": 0.17,
+     "color": "#38BDF8",
+     "on": "mimi",
+     "hand": "R",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "at": 5.2,
+     "kind": "heart",
+     "on": "biscuit",
+     "dur": 1.5
+    }
+   ],
+   "sfx": []
+  }
+ ]
+}

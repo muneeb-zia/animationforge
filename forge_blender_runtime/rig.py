@@ -113,12 +113,10 @@ else:
 
 BONES = [b[0] for b in SKELETON]
 
-# The toy rig's own extra bones. Clips, QC and the foot lock never see them: only the toy's hands and hair hang on them.
-# A hand has four shapes, one bone each; the shape showing has scale 1, the others scale 0 (replacement animation, like the face).
-HAND_SHAPE_NAMES = ("relax", "open", "grip", "point")
+# The toy rig's own extra bones. Clips, QC and the foot lock never see them: only the toy's hair, ears and skirt hang on them.
+# The fingers are extra bones too (``hands.bones``: a thumb and three fingers of three bones each), added by ``characters``;
+# they replaced four rigid hand shapes swapped by scale (2026-11-24).
 TOON_EXTRA_BONES: list[Bone] = [
-    *[(f"h_{shape}.{side}", f"hand.{side}", (s * 0.27, 0.0, 0.54), (s * 0.27, 0.0, 0.46))
-      for side, s in (("L", 1.0), ("R", -1.0)) for shape in HAND_SHAPE_NAMES],
     ("sec.L", "head", (0.2, 0.0, 1.5), (0.2, 0.0, 1.62)),   # hair puffs, floppy ears
     ("sec.R", "head", (-0.2, 0.0, 1.5), (-0.2, 0.0, 1.62)),
     ("sec.S", "hips", (0.0, 0.0, 0.76), (0.0, 0.0, 0.66)),  # a skirt

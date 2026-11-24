@@ -75,7 +75,10 @@ class Pose:
     hips_offset: tuple[float, float, float]
     squash: tuple[float, float, float] = (1.0, 1.0, 1.0)  # whole-body squash and stretch (``acting``)
     pitch: float = 0.0  # whole-body somersault / topple in degrees, + = forwards (``acting``)
-    hands: tuple[str, str] = ("relax", "relax")  # which hand shape (L, R) the toy shows (``touch``)
+    hands: tuple[str, str] = ("relax", "relax")  # which hand shape (L, R) the toy means (``touch``)
+    # each finger's curl (thumb, index, middle, ring, spread) for L and R (``hands.track``, closed on what the hand holds);
+    # None: the shape's own pose from ``hands.POSES``
+    fingers: tuple[tuple[float, ...], tuple[float, ...]] | None = None
     gait: float = 0.0  # how much a walk or run cycle drives the legs (0..1): those frames are settled onto the floor
 
 

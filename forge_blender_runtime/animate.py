@@ -96,6 +96,12 @@ def bake_character(baker: Baker, rig: CharacterRig, actor: motion.Actor, *, fram
         baker.vector(arm, 'pose.bones["hips"].location', f, _local_vector(rests["hips"], pose.hips_offset))
         speaking = any(ln["start"] <= t <= ln["end"] for ln in lines)
         joints = dict(pose.joints)
+        if toon:  # the fingers: closed on what the hand holds (``contactplan``), else the hand shape's own pose
+            from forge_blender_runtime import hands
+
+            for n, side in enumerate(("L", "R")):
+                values = pose.fingers[n] if pose.fingers else hands.POSES.get(pose.hands[n], hands.POSES["relax"]).values()
+                joints.update(hands.joint_eulers(side, values))
         lift = brow_raise + (0.004 * max(0.0, math.sin(t * 5.1 + actor.seed)) if speaking else 0.0)
         for side, sign in (("L", 1.0), ("R", -1.0)):
             x, y, z = joints.get(f"brow.{side}", (0.0, 0.0, 0.0))
@@ -114,20 +120,6 @@ def bake_character(baker: Baker, rig: CharacterRig, actor: motion.Actor, *, fram
                 q.negate()
             previous[name] = q
             baker.vector(arm, f'pose.bones["{name}"].rotation_quaternion', f, q)
-    if toon:  # which of the four hands shows: stepped, like the face. Written only when a hand changes
-        from forge_blender_runtime.rig import HAND_SHAPE_NAMES
-
-        shown = None
-        for i in range(frames):
-            hands = poses[i].hands
-            if hands == shown:
-                continue
-            shown = hands
-            for n, side in enumerate(("L", "R")):
-                for shape in HAND_SHAPE_NAMES:
-                    value = 1.0 if hands[n] == shape else 0.0
-                    for axis in range(3):
-                        baker.step(arm, f'pose.bones["h_{shape}.{side}"].scale', axis, frame_start + i, value)
     if toon:  # the painted face is the only face: the hidden lip-sync mesh needs no keys
         from forge_blender_runtime import toonface
         from forge_blender_runtime.toon import bake_face

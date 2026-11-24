@@ -300,7 +300,9 @@ class ActingBeat(BaseModel):
     reach: dict[str, Any] | str | None = None   # {"R": "mimi.hand.L", "L": "mouth"}, or a two-handed preset: "cup"
     reach_dur: float | None = Field(None, gt=0, le=10.0)
     look: Any = None                            # "camera", "papa", "papa.hand.R", "prop:pip", [x, y, z], null to stop
-    hand: dict[str, Literal["relax", "open", "grip", "point"]] | None = None  # a hand's shape, when the pose's is not the one
+    # a hand's shape, when the pose's is not the one (``forge_blender_runtime.hands.POSES``)
+    hand: dict[str, Literal["relax", "open", "grip", "point", "pinch", "flat", "cup", "hook", "fist", "wide"]] | None = None
+    hand_time: float | dict[str, float] | None = None  # seconds a hand takes to change shape from here on (a slow, felt opening)
     rise: float | None = Field(None, ge=0, le=3.0)   # lifted off the floor: someone is holding them up
     yaw: float | None = Field(None, ge=-360, le=360)  # turn to exactly this heading (0 = towards the camera side, 90 = towards +x)
     yaw_dur: float | None = Field(None, gt=0, le=5.0)

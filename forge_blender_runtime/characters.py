@@ -62,7 +62,9 @@ def _armature(name: str, collection: bpy.types.Collection) -> bpy.types.Object:
     view_layer.objects.active = obj
     obj.select_set(True)
     bpy.ops.object.mode_set(mode="EDIT")
-    for bname, parent, head, tail in (SKELETON + TOON_EXTRA_BONES if PROFILE == "toon" else SKELETON):
+    from forge_blender_runtime import hands
+
+    for bname, parent, head, tail in (SKELETON + TOON_EXTRA_BONES + hands.bones() if PROFILE == "toon" else SKELETON):
         eb = data.edit_bones.new(bname)
         eb.head, eb.tail = head, tail
         eb.roll = 0.0

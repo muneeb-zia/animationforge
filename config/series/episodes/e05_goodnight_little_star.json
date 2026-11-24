@@ -4039,7 +4039,8 @@
          "shape": "open"
         }
        },
-       "reach_dur": 0.3
+       "reach_dur": 0.3,
+       "hand_time": 0.6
       },
       {
        "t": 3.0,
@@ -4123,7 +4124,7 @@
        ]
       }
      ],
-     "release": 1.85
+     "release": 2.5
     },
     {
      "kind": "prop",

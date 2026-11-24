@@ -1362,8 +1362,10 @@ def _feature_props(kit: Kit, props: list[str], accent: str, rng: random.Random,
 
 # The shell of a set — never an obstacle a character can walk into (and never outlined as a prop).
 # Scattered low cover (one mesh spread over the lawn): props may stand among it, so it claims no floor space.
-GROUND_COVER = ("flowers",)
-STRUCTURAL = ("floor", "ground", "stands", "spectator", "flowers", "clouds", "sign", "shape_box", "back_wall", "side_walls", "backsplash", "road", "sidewalk", "far_walk", "hills", "cyclorama", "path")
+# Grass tufts are the same: one mesh over metres of lawn, measured as one 6 m block the check said everyone walked through
+# it (E5's garden in the test reel, 2026-11-24).
+GROUND_COVER = ("flowers", "tufts")
+STRUCTURAL = ("floor", "ground", "stands", "spectator", "flowers", "tufts", "clouds", "sign", "shape_box", "back_wall", "side_walls", "backsplash", "road", "sidewalk", "far_walk", "hills", "cyclorama", "path")
 
 
 def _obstacles(kit: Kit, obstacles: list[dict]) -> None:
