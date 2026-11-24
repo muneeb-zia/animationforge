@@ -548,6 +548,13 @@ def set_static_face(rig: ToonRig, expression: str) -> None:
     for layer, cell in (("eyes", eyes), ("brows", brows), ("mouth", mouth), ("extras", extras)):
         ox, oy = toonface.cell_offset(layer, cell)
         rig.face_tree.nodes[f"map_{layer}"].inputs["Location"].default_value = (ox, oy, 0.0)
+    keys = rig.body.data.shape_keys if getattr(rig, "body", None) is not None else None
+    if keys is not None and "fm_jaw" in keys.key_blocks:  # the face's mass under the paint (``facemass``)
+        from forge_blender_runtime import facemass
+
+        jaw, cheeks = facemass.targets({"mouth": mouth, "eyes": eyes})
+        keys.key_blocks["fm_jaw"].value = jaw
+        keys.key_blocks["fm_cheeks"].value = cheeks
 
 
 __all__ = ["ToonRig", "atlas_path", "bake_face", "build_toon", "set_static_face"]

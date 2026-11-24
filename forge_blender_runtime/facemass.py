@@ -20,8 +20,8 @@ Vec = tuple[float, float, float]
 
 KEYS = ("jaw", "cheeks")
 MOUTH_LINE = -0.3   # where the mouth sits, as a fraction of the head's half-height below its centre
-JAW_DROP = 0.12     # of the head's half-height: how far the chin drops at a wide-open mouth
-CHEEK_OUT = 0.05    # of the head's half-width: how far a full smile pushes the cheeks out (and up by the same share)
+JAW_DROP = 0.16     # of the head's half-height: how far the chin drops at a wide-open mouth
+CHEEK_OUT = 0.065   # of the head's half-width: how far a full smile pushes the cheeks out (and up by the same share)
 
 # How open each painted mouth is (0 shut, 1 as wide as it goes): Preston Blair's A-H for speech, then the expressions.
 MOUTH_OPEN: dict[str, float] = {
