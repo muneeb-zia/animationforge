@@ -83,7 +83,6 @@ def bake_character(baker: Baker, rig: CharacterRig, actor: motion.Actor, *, fram
                    lines: list[dict], emotion: str, frame_start: int = 1, poses: list | None = None) -> None:
     rests = rest_matrices(rig)
     arm = rig.armature
-    blinks = motion.blink_times(actor.seed, actor.duration + 1)
     _, (brow_raise, brow_tilt) = face.emotion_targets(emotion)
     previous: dict[str, Quaternion] = {}
     toon = hasattr(rig, "face_tree")
@@ -91,6 +90,9 @@ def bake_character(baker: Baker, rig: CharacterRig, actor: motion.Actor, *, fram
         brow_raise *= 0.6
     if poses is None:  # the same track the foot-slide QC measures (and the story objects follow)
         poses = footlock.track(actor, fps=fps, frames=frames)
+    # blinks with a person's rhythm: faster while talking, and one with every big swing of the head and eyes
+    blinks = motion.blink_times(actor.seed, actor.duration + 1, speaking=actor.speaking,
+                                shifts=motion.gaze_shifts(poses, fps))
     for i in range(frames):
         t = i / fps
         f = frame_start + i

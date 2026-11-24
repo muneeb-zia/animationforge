@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import math
 import random
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import Any
@@ -528,14 +529,49 @@ def _procedural_pose(actor: Actor, t: float) -> Pose:
 # ── blinks ──────────────────────────────────────────────
 
 
-def blink_times(seed: int, duration: float) -> list[float]:
-    """Seeded blink onsets: every 2.2–4.8 s, the rhythm of a relaxed human."""
+BLINK_GAP_REST = (2.6, 2.0)   # s: from 2.6 to 4.6 s apart, about 17 a minute at rest (Bentivoglio 1997)
+BLINK_GAP_TALK = (1.6, 1.4)   # s: about 26 a minute in conversation
+GAZE_BLINK = 0.35             # s: a blink this close to a big gaze shift already counts as its blink
+
+
+def blink_times(seed: int, duration: float, speaking: Sequence[tuple[float, float]] = (),
+                shifts: Sequence[float] = ()) -> list[float]:
+    """Seeded blink onsets with the rhythm of a real person: about 17 a minute at rest and 26 while talking, plus a blink
+    starting with every big gaze shift (*shifts*: when the head and eyes swing more than 33 degrees), where people blink
+    97% of the time (Evinger 1994). Research notes, "faces.md"."""
     rng = random.Random(seed * 7919 + 17)
     t = 0.5 + rng.random() * 1.4
     out: list[float] = []
     while t < duration:
         out.append(round(t, 3))
-        t += 2.2 + rng.random() * 2.6
+        base, spread = BLINK_GAP_TALK if any(a <= t <= b for a, b in speaking) else BLINK_GAP_REST
+        t += base + rng.random() * spread
+    for s in shifts:
+        if 0.0 <= s < duration and not any(abs(s - b) <= GAZE_BLINK for b in out):
+            out.append(round(s, 3))
+    out.sort()
+    kept: list[float] = []
+    for b in out:  # two blinks never run into each other
+        if not kept or b - kept[-1] >= 0.4:
+            kept.append(b)
+    return kept
+
+
+def gaze_shifts(poses: Sequence[Pose], fps: float, *, degrees: float = 33.0, window: float = 0.25) -> list[float]:
+    """When the head and eyes together swing more than *degrees* within *window* seconds (the moments that bring a blink)."""
+    if not poses:
+        return []
+    yaw = [p.yaw + p.joints.get("head", (0.0, 0.0, 0.0))[2] + p.joints.get("neck", (0.0, 0.0, 0.0))[2]
+           + p.joints.get("eye.L", (0.0, 0.0, 0.0))[2] for p in poses]
+    span = max(1, int(round(window * fps)))
+    out: list[float] = []
+    f = 0
+    while f + span < len(yaw):
+        if abs(yaw[f + span] - yaw[f]) > degrees:
+            out.append(round(f / fps, 3))
+            f += max(span, int(0.5 * fps))
+        else:
+            f += 1
     return out
 
 
