@@ -259,11 +259,18 @@ def _idle(j: dict[str, Euler], t: float, actor: Actor, amount: float) -> float:
     _add(j, "neck", -0.8 * breath * stiff, 0, 0, w=amount)
     _add(j, "head", 2.2 * _noise(t, actor.seed + 1, 0.11), 2.0 * _noise(t, actor.seed + 2, 0.09),
          3.0 * _noise(t, actor.seed + 4, 0.07), w=amount * stiff)
-    for side in ("L", "R"):  # arms hang slightly away from the body, breathing with it
+    # Arms at rest are never a pair of straight, mirrored poles ("dead arms", frame audit of 2026-11-24): one elbow bends
+    # more than the other, each arm drifts on its own slow noise, and they breathe with the body.
+    for side, (bend, out, phase) in (("L", (-14.0, 8.0, 0.0)), ("R", (-21.0, 10.0, 2.7))):
         sign = -1.0 if side == "L" else 1.0
-        _add(j, f"upper_arm.{side}", -3 + 1.5 * breath, sign * (7 + 1.2 * breath), 0)
-        _add(j, f"forearm.{side}", -9, 0, 0)
-    return 0.012 * _noise(t, actor.seed + 7, 0.09) * amount * stiff  # weight-shift sway (m)
+        drift = _noise(t, actor.seed + 11 + phase, 0.13)
+        _add(j, f"upper_arm.{side}", -4 + 1.5 * breath + 3.0 * drift * stiff, sign * (out + 1.2 * breath + 2.0 * drift), 0)
+        _add(j, f"forearm.{side}", bend + 5.0 * drift * stiff, sign * 3.0, 0)
+    sway = _noise(t, actor.seed + 7, 0.09)
+    # contrapposto: as the weight shifts the hips tilt and the spine leans back against them, so a standing body has a line
+    _add(j, "hips", 0, 3.0 * sway * stiff, 0, w=amount)
+    _add(j, "spine", 0, -2.2 * sway * stiff, 0, w=amount)
+    return 0.012 * sway * amount * stiff  # weight-shift sway (m)
 
 
 # ── holding objects, posture ───────────────────────────

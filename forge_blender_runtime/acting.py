@@ -402,6 +402,71 @@ def _scalar(p: Mapping[str, Any], key: str) -> float:
     return float(p.get(key, 0.0))
 
 
+# Overlapping action, "the successive breaking of joints": in a pose change the hips lead, the spine follows, the shoulders
+# and head come after and the hands arrive last, so the body flows instead of every joint starting and stopping on the same
+# frame (one shared curve made the cast move like puppets: test reel, 2026-11-24). Seconds behind the hips at "normal" speed.
+OVERLAP = {"hips": 0.0, "spine": 0.03, "upper_arm": 0.05, "neck": 0.06, "head": 0.08, "forearm": 0.09, "hand": 0.13}
+OVERLAP_SPEED = {"snappy": 0.6, "normal": 1.0, "slow": 1.5}
+
+
+def _same_pose(a: Beat, b: Beat) -> bool:
+    return a.get("pose") == b.get("pose") and bool(a.get("mirror")) == bool(b.get("mirror"))
+
+
+def _pose_beat(beats: Sequence[Beat], i: int) -> int:
+    """The beat that last changed the pose, at or before beat *i*. A beat that only changes the face, a look or a reach
+    inherits the pose (``_inherit``); timing the body from it restarted the move and snapped the body to its end pose."""
+    while i > 0 and _same_pose(beats[i], beats[i - 1]):
+        i -= 1
+    return i
+
+
+def joint_lag(name: str, speed: str) -> float:
+    """Seconds this joint trails the hips in a pose change (``OVERLAP``)."""
+    return OVERLAP.get(name.split(".")[0], 0.0) * OVERLAP_SPEED.get(speed, 1.0)
+
+
+SCALARS = ("crouch", "drop", "lift")
+
+
+def _move_end(beat: Beat) -> float:
+    """When the slowest joint of a pose change has settled."""
+    speed = str(beat.get("speed", "normal"))
+    _ant, move, settle = SPEEDS.get(speed, SPEEDS["normal"])
+    return float(beat["t"]) + move + settle + max(OVERLAP.values()) * OVERLAP_SPEED.get(speed, 1.0)
+
+
+def _blend_at(beats: Sequence[Beat], i: int, t: float, joints: dict[str, Euler], depth: int = 0) -> dict[str, Any]:
+    """Every joint (and crouch, drop, lift) of pose beat *i*'s move at time *t*, each joint on its own overlap lag.
+
+    The move starts from where the body really is: the previous pose, or, while the previous move is still going, that move
+    as it carries on (a cross-fade from the live motion, so neither the position nor the speed jumps). Starting from the
+    previous pose's end instead made quick pose changes jump (a forearm leapt 70 degrees in one frame when two poses came
+    0.2 s apart, as old as the acting layer: found 2026-11-24)."""
+    shift = beats[i]
+    speed = str(shift.get("speed", "normal"))
+    t0 = float(shift["t"])
+    pa: Mapping[str, Any] = _pose_of(beats[i - 1]) if i > 0 else {}
+    if i > 0 and depth < 6:
+        prev = _pose_beat(beats, i - 1)
+        begins = t0 - SPEEDS.get(speed, SPEEDS["normal"])[0]
+        if begins < _move_end(beats[prev]):
+            pa = _blend_at(beats, prev, t, joints, depth + 1)
+    pb = _pose_of(shift)
+    u = blend_curve(t, t0, speed)
+    out: dict[str, Any] = {}
+    for key in SCALARS:
+        out[key] = _scalar(pa, key) + (_scalar(pb, key) - _scalar(pa, key)) * u
+    for name in set(pa) | set(pb):
+        if name in SCALARS:
+            continue
+        a, b = _resolve(pa, name, joints), _resolve(pb, name, joints)
+        lag = joint_lag(name, speed)
+        un = blend_curve(t - lag, t0, speed) if lag > 0 else u  # this joint follows the hips a little later
+        out[name] = tuple(x + (y - x) * un for x, y in zip(a, b, strict=True))
+    return out
+
+
 def apply(pose: Any, beats: Sequence[Beat], t: float, *, arm_free: Mapping[str, float] | None = None,
           scale: float = 1.12) -> Any:
     """*pose* with the performance applied at *t*. *arm_free*: per side, 0 while the arm is busy with a story object (a
@@ -416,24 +481,12 @@ def apply(pose: Any, beats: Sequence[Beat], t: float, *, arm_free: Mapping[str, 
     if current is None:
         return replace(pose, squash=(1.0, 1.0, 1.0))
     now = beats[current]
-    was = beats[current - 1] if current > 0 else None
-    u = blend_curve(t, float(now["t"]), str(now.get("speed", "normal")))
-    pa, pb = _pose_of(was), _pose_of(now)
-    names = set(pa) | set(pb)
-    drop = crouch = lift = 0.0
-    for key, attr in (("crouch", "crouch"), ("drop", "drop"), ("lift", "lift")):
-        v = _scalar(pa, key) + (_scalar(pb, key) - _scalar(pa, key)) * u
-        if attr == "crouch":
-            crouch = v
-        elif attr == "drop":
-            drop = v
-        else:
-            lift = v
-    for name in names:
-        if name in ("crouch", "drop", "lift"):
+    posing = _pose_beat(beats, current)  # the body moves on the beat that changed the pose, not on a later face change
+    blended = _blend_at(beats, posing, t, joints)
+    crouch, drop, lift = (float(blended[key]) for key in SCALARS)
+    for name, val in blended.items():
+        if name in SCALARS:
             continue
-        a, b = _resolve(pa, name, joints), _resolve(pb, name, joints)
-        val = tuple(x + (y - x) * u for x, y in zip(a, b, strict=True))
         if name in ADDITIVE:
             bx, by, bz = joints.get(name, (0.0, 0.0, 0.0))
             joints[name] = (bx + val[0], by + val[1], bz + val[2])
@@ -458,6 +511,8 @@ def apply(pose: Any, beats: Sequence[Beat], t: float, *, arm_free: Mapping[str, 
             extra_lift, sway, sq = _loop(joints, str(now["loop"]), since, min(1.0, since / 0.15))
     hop, squash = hop_state(t, beats)
     squash += sq
+    u = blend_curve(t, float(now["t"]), str(now.get("speed", "normal")))  # a turn belongs to its own beat, as before
+    was = beats[current - 1] if current > 0 else None
     turn = float(now.get("turn") or 0.0) * max(0.0, min(1.0, u))
     was_turn = float((was or {}).get("turn") or 0.0) * (1.0 - max(0.0, min(1.0, u)))
     wide = 1.0 / math.sqrt(max(0.4, squash))

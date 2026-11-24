@@ -1,8 +1,4 @@
 {
- "forge_blender_runtime/acting.py: Incompatible types in assignment (expression has type \"float\", variable has type \"tuple[float, float, float]\")  [assignment]": 1,
- "forge_blender_runtime/acting.py: Incompatible types in assignment (expression has type \"tuple[float, float, float]\", variable has type \"Mapping[str, Any]\")  [assignment]": 1,
- "forge_blender_runtime/acting.py: Unsupported operand types for * (\"tuple[float, float, float]\" and \"float\")  [operator]": 1,
- "forge_blender_runtime/acting.py: Unsupported operand types for - (\"str\" and \"float\")  [operator]": 1,
  "forge_blender_runtime/animate.py: Argument 1 to \"set_static_face\" has incompatible type \"CharacterRig\"; expected \"ToonRig\"  [arg-type]": 1,
  "forge_blender_runtime/animate.py: Argument 2 to \"bake_face\" has incompatible type \"CharacterRig\"; expected \"ToonRig\"  [arg-type]": 1,
  "forge_blender_runtime/build.py: Incompatible types in assignment (expression has type \"list[Any]\", variable has type \"float\")  [assignment]": 1,
