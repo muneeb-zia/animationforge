@@ -27,4 +27,4 @@ Layout
 # 0.9.0: toy characters with painted faces (toon profile), cartoon key poses, whole-body squash and stretch.
 # 0.10.0: composed sets (compose), comedy moves (dash, spin, flip, tip), child's-eye camera.
 # 0.16.2: a reach that bending cannot make is not bent for, and solver passes no longer add their bends together.
-RUNTIME_VERSION = "0.20.0"  # cartoon takes (squash, pop, overshoot, springy settle); 0.19.1: living idle arms; 0.19.0: overlap
+RUNTIME_VERSION = "0.21.0"  # faces with mass (jaw, cheeks, head eye-pop); 0.20.0: cartoon takes; 0.19.x: overlap, idle arms

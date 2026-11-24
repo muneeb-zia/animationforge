@@ -81,9 +81,33 @@ def _face_material(name: str, plan: dict, style: str) -> bpy.types.Material:
     return mat
 
 
+def _face_mass(body: bpy.types.Object, plan: dict) -> None:
+    """Shape keys under the painted face (``facemass``): a jaw and cheeks sculpted on the head's own surface."""
+    from forge_blender_runtime import facemass
+
+    att = body.data.attributes.get("head_shell")
+    if att is None:
+        return
+    shell = [i for i, d in enumerate(att.data) if d.value]
+    if not shell:
+        return
+    body.shape_key_add(name="Basis", from_mix=False)
+    keys = {k: body.shape_key_add(name=f"fm_{k}", from_mix=False) for k in facemass.KEYS}
+    for i in shell:
+        co = body.data.vertices[i].co
+        for k, (dx, dy, dz) in facemass.offsets((co.x, co.y, co.z), plan["head"]).items():
+            keys[k].data[i].co = (co.x + dx, co.y + dy, co.z + dz)
+
+
 def _head(pm: PartMesh, plan: dict, skin, face) -> None:
     h = plan["head"]
+    # the head's own surface, marked so the face's jaw and cheeks shape it (``facemass``) and not the hair or ears. The layer
+    # comes first: adding a layer to a bmesh invalidates every vertex already taken from it.
+    shell = pm.bm.verts.layers.int.get("head_shell") or pm.bm.verts.layers.int.new("head_shell")
+    pm.deform = pm.bm.verts.layers.deform.verify()
     verts = pm.superellipsoid((h["rx"], h["ry"], h["rz"]), h["e"], trs((0, 0, h["z"])), skin, "head", cuts=22)
+    for v in verts:
+        v[shell] = 1
     uv = pm.bm.loops.layers.uv.verify()
     slot = pm._slot(face)
     for f in {f for v in verts for f in v.link_faces}:
@@ -479,6 +503,7 @@ def build_toon(ident: dict, style: str, collection: bpy.types.Collection, armatu
     _details(pm, plan, style)
     used, unmapped = _accessories(pm, plan, style)
     body = pm.to_object(f"{ident['id']}_body", collection)
+    _face_mass(body, plan)
     mod = body.modifiers.new("rig", "ARMATURE")
     mod.object = armature
     mod.use_deform_preserve_volume = True  # dual-quaternion skinning: a soft limb keeps its thickness where it bends
@@ -490,8 +515,17 @@ def build_toon(ident: dict, style: str, collection: bpy.types.Collection, armatu
 _VALUE = 'nodes["map_{}"].inputs["Location"].default_value'
 
 
-def bake_face(baker, rig: ToonRig, track: list[dict[str, str]], frame_start: int = 1) -> None:
-    """Key the texture offsets. Stepped keys, written only when a cell changes: a swap is instant by design."""
+def bake_face(baker, rig: ToonRig, track: list[dict[str, str]], frame_start: int = 1, fps: float = 24.0) -> None:
+    """Key the texture offsets. Stepped keys, written only when a cell changes: a swap is instant by design. The face's
+    mass under the paint (jaw, cheeks: ``facemass``) eases with it."""
+    from forge_blender_runtime import facemass
+
+    body = getattr(rig, "body", None)  # a gag's painted face (Pip) has no head of its own to shape
+    keys = body.data.shape_keys if body is not None else None
+    if keys is not None and "fm_jaw" in keys.key_blocks:
+        for i, (jaw, cheeks) in enumerate(facemass.track(track, fps)):
+            baker.add(keys, 'key_blocks["fm_jaw"].value', 0, frame_start + i, jaw)
+            baker.add(keys, 'key_blocks["fm_cheeks"].value', 0, frame_start + i, cheeks)
     last: dict[str, Any] = {}
     for i, cells in enumerate(track):  # noqa: B007
         lift = float(cells.get("lift", 0.0))

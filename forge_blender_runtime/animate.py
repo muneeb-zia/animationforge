@@ -57,6 +57,13 @@ class Baker:
         self._stepped.clear()
 
 
+def acting_takes(beats) -> list[bool]:
+    """Which beats are takes (``acting.takes``)."""
+    from forge_blender_runtime import acting
+
+    return [b.get("speed") == "take" for b in acting.takes([dict(b) for b in beats or []])]
+
+
 def _local_rotation(rest: Matrix, euler_deg) -> Quaternion:
     """Armature-axis rotation about the joint -> the bone's local pose rotation (conjugation by its rest)."""
     q = Euler([math.radians(a) for a in euler_deg], "XYZ").to_matrix()
@@ -126,7 +133,14 @@ def bake_character(baker: Baker, rig: CharacterRig, actor: motion.Actor, *, fram
 
         angles = [(p.joints.get("eye.L", (0.0, 0.0, 0.0))[2], p.joints.get("eye.L", (0.0, 0.0, 0.0))[0]) for p in poses]
         bake_face(baker, rig, toonface.frames_track(frames, fps, emotion=emotion, beats=actor.acting, lines=lines,
-                                                    blinks=blinks, eye_angles=angles, seed=actor.seed), frame_start)
+                                                    blinks=blinks, eye_angles=angles, seed=actor.seed), frame_start, fps)
+        from forge_blender_runtime import facemass
+
+        if any(acting_takes(actor.acting)):  # the head's own squash and stretch in a take: the eye-pop
+            for i in range(frames):
+                s = facemass.head_take(i / fps, actor.acting)
+                w = 1.0 / math.sqrt(s)
+                baker.vector(arm, 'pose.bones["head"].scale', frame_start + i, _local_scale(rests["head"], (w, w, s)))
         return
     keys = rig.mouth.data.shape_keys
     track = face.mouth_track(frames, fps, lines, emotion, actor.seed)
