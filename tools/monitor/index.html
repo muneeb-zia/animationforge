@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forge Monitor</title>
+<style>
+/* A control-room board: the machine at the top, what Claude is on in the middle, the jobs and the tool feed below. */
+:root {
+  --bg: #F4F5F8; --panel: #FFFFFF; --ink: #15171C; --muted: #5C6372; --line: #DDE1E8; --soft: #EEF1F6;
+  --accent: #2B59C3; --accent-soft: #E3EAFB; --good: #1F8A55; --good-soft: #E1F3E9; --warn: #A15C07; --warn-soft: #FBEEDB;
+  --bad: #B3261E; --bad-soft: #FBE3E1;
+  --sans: "Segoe UI", system-ui, -apple-system, sans-serif; --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #0E1014; --panel: #161920; --ink: #E7EAF0; --muted: #98A1B1; --line: #2A2F3A; --soft: #1D2129;
+  --accent: #8AA9FF; --accent-soft: #1C2742; --good: #5CCB8E; --good-soft: #15291F; --warn: #F0B45E; --warn-soft: #2E2312;
+  --bad: #FF8A80; --bad-soft: #3A1715; color-scheme: dark } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 var(--sans); }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 18px 16px 48px; display: flex; flex-direction: column; gap: 16px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
+h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: 13px; margin: 0 0 10px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+.sub { color: var(--muted); font-size: 13px; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--good); margin-right: 6px; vertical-align: middle; }
+.dot.off { background: var(--bad); }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+.gauges { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.gauge { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+.gauge .k { font-size: 12px; color: var(--muted); }
+.gauge .v { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.gauge .v small { font-size: 12px; font-weight: 500; color: var(--muted); }
+.gauge svg { width: 100%; height: 30px; display: block; margin-top: 4px; }
+.bar { height: 6px; border-radius: 3px; background: var(--soft); overflow: hidden; margin-top: 6px; }
+.bar > i { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width .6s ease; }
+.bar.hot > i { background: var(--warn); }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 16px; }
+@media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+.stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+ol.plan { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+ol.plan li { display: flex; gap: 10px; align-items: flex-start; }
+.st { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line); margin-top: 1px; }
+.st.completed { background: var(--good); border-color: var(--good); }
+.st.in_progress { border-color: var(--accent); background: radial-gradient(var(--accent) 40%, transparent 45%); animation: pulse 1.4s infinite; }
+@keyframes pulse { 50% { opacity: .45; } }
+li.completed span { color: var(--muted); }
+li.in_progress span { font-weight: 600; }
+.quote { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 220px; overflow: auto; font-size: 13px; background: var(--soft); border-radius: 8px; padding: 10px 12px; }
+.when { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.jobs { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.job { border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 6px; min-width: 0; background: var(--panel); }
+.job.running { border-color: var(--accent); }
+.job .top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.job .title { font-weight: 600; overflow-wrap: anywhere; }
+.chip { flex: none; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--soft); color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.chip.running { background: var(--accent-soft); color: var(--accent); }
+.chip.done { background: var(--good-soft); color: var(--good); }
+.chip.failed, .chip.stopped, .chip.lost { background: var(--warn-soft); color: var(--warn); }
+.meta { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 12px; font-variant-numeric: tabular-nums; }
+pre.out { margin: 0; font: 12px/1.45 var(--mono); background: var(--soft); border-radius: 6px; padding: 8px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 120px; overflow: auto; }
+details summary { cursor: pointer; font-size: 12px; color: var(--muted); }
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.tool { font-family: var(--mono); font-size: 12px; white-space: nowrap; }
+td.what { overflow-wrap: anywhere; }
+tr.err td { color: var(--bad); }
+tr.live td.tool::before { content: "● "; color: var(--accent); }
+.empty { color: var(--muted); font-size: 13px; }
+.tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+.tabs button { font: inherit; font-size: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+.tabs button.on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Forge Monitor</h1>
+    <span class="sub"><span id="dot" class="dot"></span><span id="status">connecting…</span></span>
+    <span class="sub" id="sessionline"></span>
+  </header>
+
+  <section class="gauges" id="gauges" aria-label="Machine"></section>
+
+  <div class="cols">
+    <div class="stack">
+      <section class="panel"><h2>Claude's task list</h2><ol class="plan" id="plan"></ol></section>
+      <section class="panel"><h2>Latest brief</h2><div class="when" id="briefat"></div><div class="quote" id="brief"></div></section>
+      <section class="panel"><h2>Claude's latest message</h2><div class="when" id="saidat"></div><div class="quote" id="said"></div></section>
+    </div>
+    <div class="stack">
+      <section class="panel">
+        <h2>Background jobs</h2>
+        <div class="tabs" id="jobtabs"><button data-f="running" class="on">Running</button><button data-f="all">All</button></div>
+        <div class="jobs" id="jobs"></div>
+      </section>
+      <section class="panel"><h2>Tool calls (newest first)</h2><div class="tbl"><table>
+        <thead><tr><th>Time</th><th>Tool</th><th>What it is doing</th><th class="n">Took</th></tr></thead>
+        <tbody id="calls"></tbody></table></div></section>
+    </div>
+  </div>
+
+  <section class="panel"><h2>Processes of this project</h2><p class="sub" id="gpunote"></p><div class="tbl"><table>
+    <thead><tr><th>What</th><th class="n">PID</th><th class="n">CPU</th><th class="n">RAM</th><th class="n">GPU mem</th><th class="n">Running for</th></tr></thead>
+    <tbody id="procs"></tbody></table></div></section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let filter = "running";
+document.querySelectorAll("#jobtabs button").forEach(b => b.onclick = () => {
+  filter = b.dataset.f; document.querySelectorAll("#jobtabs button").forEach(x => x.classList.toggle("on", x === b)); render(last);
+});
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const dur = s => { if (s == null || !isFinite(s)) return "–"; s = Math.max(0, Math.round(s));
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+  return h ? `${h} h ${m} min` : m ? `${m} min ${String(x).padStart(2, "0")} s` : `${x} s`; };
+const clock = t => t ? new Date(t * 1000).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit", second: "2-digit"}) : "";
+const ago = (t, now) => t ? `${clock(t)} · ${dur(now - t)} ago` : "";
+function spark(vals, max) {
+  const v = vals.map(x => x == null ? null : x); const n = v.length; if (n < 2) return "";
+  const pts = v.map((x, i) => x == null ? null : `${(i / (n - 1) * 100).toFixed(2)},${(30 - Math.min(1, x / (max || 1)) * 28).toFixed(2)}`).filter(Boolean);
+  return `<svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="var(--accent)" stroke-width="1.6" vector-effect="non-scaling-stroke" points="${pts.join(" ")}"/></svg>`;
+}
+function gauge(k, v, unit, frac, hist, max, note) {
+  const hot = frac != null && frac > 0.85;
+  return `<div class="gauge"><div class="k">${esc(k)}</div><div class="v">${v}<small> ${esc(unit)}</small></div>` +
+    (frac != null ? `<div class="bar ${hot ? "hot" : ""}"><i style="width:${(Math.min(1, frac) * 100).toFixed(1)}%"></i></div>` : "") +
+    (hist ? spark(hist, max) : "") + (note ? `<div class="k">${esc(note)}</div>` : "") + `</div>`;
+}
+let last = null;
+function render(s) {
+  if (!s) return;
+  const m = s.machine || {}, g = m.gpu || {}, h = s.history || [];
+  $("gauges").innerHTML =
+    gauge("GPU load", g.util ?? "–", "%", g.util != null ? g.util / 100 : null, h.map(x => x.gpu), 100, g.name || "") +
+    gauge("Video memory", g.used != null ? (g.used / 1024).toFixed(2) : "–", `of ${g.total ? (g.total / 1024).toFixed(1) : "?"} GB`, g.used && g.total ? g.used / g.total : null, h.map(x => x.vram), g.total) +
+    gauge("GPU temperature", g.temp ?? "–", "°C", g.temp != null ? g.temp / 90 : null, null, 0, g.power != null ? `${g.power} W` : "") +
+    gauge("CPU", m.cpu != null ? m.cpu.toFixed(0) : "–", "%", m.cpu != null ? m.cpu / 100 : null, h.map(x => x.cpu), 100) +
+    gauge("RAM", m.ram_used ?? "–", `of ${m.ram_total ?? "?"} GB`, m.ram_total ? m.ram_used / m.ram_total : null, h.map(x => x.ram), m.ram_total) +
+    gauge("Disk free", m.disk_free ?? "–", "GB", null, null, 0);
+  $("plan").innerHTML = (s.plan || []).map(p => `<li class="${p.status}"><span class="st ${p.status}" aria-label="${p.status}"></span><span>${esc(p.content)}</span></li>`).join("") || `<li class="empty">No task list yet.</li>`;
+  $("brief").textContent = s.brief || "–"; $("briefat").textContent = ago(s.brief_at, s.now);
+  $("said").textContent = s.said || "–"; $("saidat").textContent = ago(s.said_at, s.now);
+  const jobs = (s.jobs || []).filter(j => filter === "all" || j.status === "running");
+  $("jobs").innerHTML = jobs.map(j => {
+    const p = j.progress || {}, f = p.fraction;
+    const count = p.total ? `${p.done ?? 0} of ${p.total}` : "";
+    const eta = j.status === "running" && p.eta != null ? `about ${dur(p.eta)} left` : "";
+    const exit = j.exit != null ? `exit ${j.exit}` : "";
+    return `<article class="job ${j.status}"><div class="top"><span class="title">${esc(j.what || j.id)}</span><span class="chip ${j.status}">${esc(j.status)}</span></div>` +
+      (f != null ? `<div class="bar"><i style="width:${(f * 100).toFixed(1)}%"></i></div>` : "") +
+      `<div class="meta"><span>${j.status === "running" ? "running" : "ran"} ${dur(j.elapsed)}</span>${count ? `<span>${esc(count)}</span>` : ""}${f != null ? `<span>${(f * 100).toFixed(0)}%</span>` : ""}${eta ? `<span>${eta}</span>` : ""}${exit ? `<span>${exit}</span>` : ""}${p.stage ? `<span>${esc(p.stage)}</span>` : ""}</div>` +
+      (j.lines && j.lines.length ? `<pre class="out">${esc(j.lines.join("\n"))}</pre>` : "") +
+      `<details><summary>command${j.logs && j.logs.length ? " and log" : ""}</summary><pre class="out">${esc(j.command)}${j.logs && j.logs.length ? "\n\nlog: " + esc(j.logs.join(", ")) : ""}</pre></details></article>`;
+  }).join("") || `<p class="empty">${filter === "running" ? "Nothing running in the background right now." : "No background jobs in this session yet."}</p>`;
+  $("calls").innerHTML = (s.calls || []).slice(0, 40).map(c => {
+    const took = c.end ? dur(c.end - c.start) : "running";
+    return `<tr class="${c.error ? "err" : ""} ${c.end ? "" : "live"}"><td class="n">${clock(c.start)}</td><td class="tool">${esc(c.server ? c.server + " · " : "")}${esc(c.tool)}${c.background ? " (bg)" : ""}</td><td class="what">${esc(c.what)}</td><td class="n">${took}</td></tr>`;
+  }).join("");
+  const procs = s.processes || [];
+  $("gpunote").textContent = procs.length && procs.every(p => p.gpu == null) ? "Windows does not report video memory per process on this laptop GPU; the total is in the gauge above." : "";
+  $("procs").innerHTML = procs.map(p => `<tr><td class="what" title="${esc(p.cmd)}">${esc(p.label)}${p.owner ? ` <span class="sub">· ${esc(p.owner)}</span>` : ""}</td><td class="n">${p.pid}</td><td class="n">${p.cpu.toFixed(1)}%</td><td class="n">${(p.ram / 1024).toFixed(2)} GB</td><td class="n">${p.gpu != null ? (p.gpu / 1024).toFixed(2) + " GB" : "–"}</td><td class="n">${dur(p.age)}</td></tr>`).join("") || `<tr><td colspan="6" class="empty">No project processes running.</td></tr>`;
+  $("sessionline").textContent = s.session ? `session ${s.session.slice(0, 8)} · updated ${clock(s.now)}` : "";
+}
+async function tick() {
+  try {
+    const r = await fetch("/api/state", {cache: "no-store"});
+    last = await r.json(); render(last);
+    $("dot").classList.remove("off"); $("status").textContent = "live, every 2 s";
+  } catch (e) { $("dot").classList.add("off"); $("status").textContent = "monitor not answering"; }
+  setTimeout(tick, 2000);
+}
+tick();
+</script>
+</body>
+</html>

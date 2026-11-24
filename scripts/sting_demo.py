@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import sys
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -24,8 +25,8 @@ from services.audio import shorts_audio as sa  # noqa: E402
 
 NAMES = "C C# D D# E F F# G G# A A# B".split()
 # a dash, a wild take, a topple and its landing, a plan that fails, and a win
-BEATS = [{"t": 1.5, "to": [1.0, 0.0]}, {"t": 4.0, "pose": "shock"}, {"t": 7.0, "tip": 86}]
-EXTRA = [{"tag": "sad_trombone", "start": 10.2, "gain": 0.4}, {"tag": "tada", "start": 12.6, "gain": 0.45}]
+BEATS: list[dict[str, Any]] = [{"t": 1.5, "to": [1.0, 0.0]}, {"t": 4.0, "pose": "shock"}, {"t": 7.0, "tip": 86}]
+EXTRA: list[dict[str, Any]] = [{"tag": "sad_trombone", "start": 10.2, "gain": 0.4}, {"tag": "tada", "start": 12.6, "gain": 0.45}]
 
 
 def main() -> None:
