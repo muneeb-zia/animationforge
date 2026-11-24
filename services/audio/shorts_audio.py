@@ -437,6 +437,66 @@ def gag_cues(gag: Mapping[str, Any], start: float) -> list[dict[str, Any]]:
     return []
 
 
+def acting_cues(beats: Sequence[Mapping[str, Any]], start: float, surface: str, gentle: bool) -> list[dict[str, Any]]:
+    """Sound on the frame of what the acting does (Tom and Jerry: a wild take needs a wild sound; every landing is heard).
+
+    Timed by the acting layer's own numbers, so a sound cannot drift from its picture: a take's whistle rises through the
+    wind-up and peaks on the accent; a hop lands with a footfall exactly when ``acting.hop_state`` puts the feet down."""
+    from forge_blender_runtime import acting
+
+    g = 0.7 if gentle else 1.0
+    out: list[dict[str, Any]] = []
+    ant = acting.SPEEDS["take"][0]
+    for b in acting.takes([dict(x) for x in beats]):
+        t = float(b.get("t") or 0.0)
+        if b.get("speed") == "take":
+            out.append({"tag": "slide_up", "start": start + t - ant, "gain": 0.4 * g})
+            out.append({"tag": "boing", "start": start + t + acting.SPEEDS["take"][1], "gain": 0.22 * g})
+        hop = float(b.get("hop") or 0.0)
+        if hop > 0.04:
+            air = acting.AIR_BASE + acting.AIR_PER_METRE * hop
+            out.append({"tag": f"step_{surface}", "start": start + t + air, "gain": min(0.55, 0.2 + hop) * g})
+            if hop >= 0.25:
+                out.append({"tag": "boing", "start": start + t, "gain": 0.25 * g})
+        if b.get("squash") is not None:
+            out.append({"tag": "bonk", "start": start + t, "gain": 0.35 * g})
+        if b.get("tip"):  # a topple: the whistle falls with it and it lands with a bonk
+            out.append({"tag": "slide_down", "start": start + t, "gain": 0.35 * g})
+            out.append({"tag": "bonk", "start": start + t + acting.TIP_DUR, "gain": 0.45 * g})
+        if b.get("spin"):
+            out.append({"tag": "whoosh", "start": start + t, "gain": 0.35 * g})
+        if b.get("to") and float(b.get("dur") or acting.DASH_DUR) <= acting.DASH_DUR + 1e-9 and not b.get("gait"):
+            out.append({"tag": "zip", "start": start + t, "gain": 0.3 * g})  # a cartoon dash zips off
+    return out
+
+
+def prop_cues(gag: Mapping[str, Any], start: float, gentle: bool) -> list[dict[str, Any]]:
+    """A held prop's own sounds from its keys: a soft tick when a hand takes it, a thump where it lands after being let go."""
+    if gag.get("kind") != "prop" or gag.get("silent"):
+        return []
+    keys = sorted((k for k in gag.get("keys") or [] if isinstance(k, Mapping)), key=lambda k: float(k.get("t", 0)))
+    g = 0.7 if gentle else 1.0
+    size = gag.get("size", 0.1)
+    half = float(size[0] if isinstance(size, (list, tuple)) else size)
+    out: list[dict[str, Any]] = []
+    held = bool(gag.get("on") and gag.get("hand"))
+    for i, k in enumerate(keys):
+        now_held = bool(k.get("hand")) if ("hand" in k or k.get("free")) else held
+        if k.get("free"):
+            now_held = False
+        t = start + float(k.get("t", 0))
+        if now_held and not held:
+            out.append({"tag": "tick", "start": t, "gain": 0.3 * g})
+        if held and not now_held:  # let go: it lands where this key (or the next one) puts it, if that is low
+            for land in keys[i:i + 2]:
+                pos = land.get("pos") or [0, 0, 1]
+                if len(pos) > 2 and float(pos[2]) <= half * 1.5 + 0.05:
+                    out.append({"tag": "thump", "start": start + float(land.get("t", 0)), "gain": 0.45 * g})
+                    break
+        held = now_held
+    return out
+
+
 STEP_EVERY = 0.15  # seconds between footfalls of a small running toy
 STEP_GAIN = 0.2
 
@@ -497,12 +557,14 @@ def cues_for(shots: Sequence[Mapping[str, Any]], captions: Sequence[Mapping[str,
                 cues.append({"tag": f"step_{step}" if step else "footsteps", "start": start + 0.1, "gain": 0.35})
             if surfaces:
                 cues += footfalls(a.get("acting") or [], surfaces.get(str(sh.get("scene_id")), "grass"), start)
+            cues += acting_cues(a.get("acting") or [], start, (surfaces or {}).get(str(sh.get("scene_id")), "wood"), gentle)
         for f in sh.get("fx") or []:
             tag = FX_SOUND.get(str(f.get("kind")))
             if tag:
                 cues.append({"tag": tag, "start": start + float(f.get("at") or 0.0), "gain": 0.4})
         for g in sh.get("gags") or []:
             cues += gag_cues(g, start)
+            cues += prop_cues(g, start, gentle)
         for c in sh.get("sfx") or []:  # the director's own cues
             gain = float(c.get("gain", 0.7)) * (0.72 if gentle else 1.0)  # in a gentle film the voice stays on top
             cues.append({"tag": str(c["tag"]), "start": start + float(c.get("at", 0)), "gain": gain})

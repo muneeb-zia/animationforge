@@ -285,7 +285,7 @@ class ActingBeat(BaseModel):
     t: float = Field(ge=-1, le=120)
     pose: str | None = None
     face: str | None = None
-    speed: Literal["snappy", "normal", "slow"] | None = None
+    speed: Literal["snappy", "normal", "slow", "take"] | None = None  # "take": the cartoon reaction (``acting.AMOUNTS``)
     mirror: bool | None = None
     hop: float | None = Field(None, ge=0, le=2.0)
     squash: float | None = Field(None, gt=0.3, le=1.5)

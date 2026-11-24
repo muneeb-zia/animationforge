@@ -211,7 +211,8 @@
                     "enum": [
                       "snappy",
                       "normal",
-                      "slow"
+                      "slow",
+                      "take"
                     ],
                     "type": "string"
                   },
@@ -2437,7 +2438,8 @@
                     "enum": [
                       "snappy",
                       "normal",
-                      "slow"
+                      "slow",
+                      "take"
                     ],
                     "type": "string"
                   },

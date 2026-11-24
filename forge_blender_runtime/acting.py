@@ -40,8 +40,14 @@ Beat = Mapping[str, Any]
 ADDITIVE = ("head", "neck", "spine", "hips")
 ARM_JOINTS = ("upper_arm", "forearm", "hand")
 LEG_JOINTS = ("thigh", "shin", "foot")
-SPEEDS = {"snappy": (0.08, 0.13, 0.12), "normal": (0.1, 0.2, 0.16), "slow": (0.16, 0.42, 0.2)}  # anticipate, move, settle
+SPEEDS = {"snappy": (0.08, 0.13, 0.12), "normal": (0.1, 0.2, 0.16), "slow": (0.16, 0.42, 0.2),  # anticipate, move, settle
+          "take": (0.24, 0.06, 0.26)}
 ANTICIPATE, OVERSHOOT = 0.10, 1.10
+# How far each speed winds up the other way first and how far it flies past the pose. A "take" is the Tom and Jerry reaction:
+# a slow squash down into the anticipation (about 6 frames), a pop into the accent on ones (1-2 frames), a big overshoot and a
+# springy settle (research: Avery's 5-frame rule, the start / anticipation / accent / settle take; notes "motion_craft.md").
+AMOUNTS = {"snappy": (0.12, 1.14), "normal": (ANTICIPATE, OVERSHOOT), "slow": (0.08, 1.05), "take": (0.3, 1.28)}
+TAKE_POSES = ("shock", "gasp", "scared")  # a surprise is played as a take unless the beat sets a calmer speed
 
 
 def _arm(side: str, up: float = 0.0, out: float = 0.0, bend: float = 0.0, inward: float = 0.0, twist: float = 0.0,
@@ -165,15 +171,29 @@ def _ease(x: float) -> float:
 def blend_curve(t: float, t0: float, speed: str = "normal") -> float:
     """How far a move starting at *t0* has come: dips back first, passes the pose, settles on it."""
     ant, move, settle = SPEEDS.get(speed, SPEEDS["normal"])
+    back, over = AMOUNTS.get(speed, AMOUNTS["normal"])
     if t < t0 - ant:
         return 0.0
     if t < t0:
-        return -ANTICIPATE * _ease((t - (t0 - ant)) / ant)
+        return -back * _ease((t - (t0 - ant)) / ant)
     if t < t0 + move:
-        return -ANTICIPATE + (OVERSHOOT + ANTICIPATE) * _ease((t - t0) / move)
+        return -back + (over + back) * _ease((t - t0) / move)
     if t < t0 + move + settle:
-        return OVERSHOOT + (1.0 - OVERSHOOT) * _ease((t - t0 - move) / settle)
+        if speed == "take":  # a springy settle: under the pose once, then onto it
+            x = (t - t0 - move) / settle
+            return 1.0 + (over - 1.0) * math.cos(x * 1.5 * math.pi) * (1 - x) ** 2
+        return over + (1.0 - over) * _ease((t - t0 - move) / settle)
     return 1.0
+
+
+def takes(beats: Sequence[Beat]) -> list[Beat]:
+    """A surprise pose (``TAKE_POSES``) with no speed of its own, or "snappy", is played as a take."""
+    out = []
+    for b in beats:
+        if b.get("pose") in TAKE_POSES and b.get("speed") in (None, "snappy") and "pose" in b:
+            b = {**b, "speed": "take"}
+        out.append(b)
+    return out
 
 
 AIR_BASE, AIR_PER_METRE = 0.34, 0.5
@@ -205,7 +225,26 @@ def hop_state(t: float, beats: Sequence[Beat]) -> tuple[float, float]:
             if 0 <= u < 0.3:
                 x = u / 0.3
                 squash = min(squash, 1.0 + (float(hit) - 1.0) * (1 - x) ** 2 * math.cos(x * 6.5))
+        if b.get("speed") == "take":
+            squash *= take_squash(t - t0)
     return lift, squash
+
+
+TAKE_SQUASH, TAKE_STRETCH = 0.84, 1.22  # the body's height at the bottom of a take's wind-up and at its accent
+
+
+def take_squash(u: float) -> float:
+    """A take's whole-body squash and stretch at *u* seconds from its accent (1 = none; the width keeps the volume): down
+    into the anticipation, popped up into a stretch on the accent, and a wobble back to rest."""
+    ant, move, settle = SPEEDS["take"]
+    if -ant <= u < 0:
+        return 1.0 - (1.0 - TAKE_SQUASH) * _ease((u + ant) / ant)
+    if 0 <= u < move:
+        return TAKE_SQUASH + (TAKE_STRETCH - TAKE_SQUASH) * _ease(u / move)
+    if move <= u < move + settle:
+        x = (u - move) / settle
+        return 1.0 + (TAKE_STRETCH - 1.0) * math.cos(x * 2.5 * math.pi) * (1 - x) ** 2
+    return 1.0
 
 
 def _loop(j: dict[str, Euler], name: str, u: float, w: float) -> tuple[float, float, float]:
@@ -471,7 +510,7 @@ def apply(pose: Any, beats: Sequence[Beat], t: float, *, arm_free: Mapping[str, 
           scale: float = 1.12) -> Any:
     """*pose* with the performance applied at *t*. *arm_free*: per side, 0 while the arm is busy with a story object (a
     hold or a grab clip), so a gag never tears a cookie out of a hand. *scale*: the body's size, for a somersault."""
-    beats = _inherit(beats)
+    beats = takes(_inherit(beats))
     current = None
     for i, b in enumerate(beats):
         ant = SPEEDS.get(str(b.get("speed", "normal")), SPEEDS["normal"])[0]

@@ -41,7 +41,7 @@ TIMES = {"snappy": 0.16, "normal": 0.3, "slow": 0.62}
 HAND_SHAPES = ("relax", "open", "grip", "point", "pinch", "flat", "cup", "hook", "fist", "wide")  # ``hands.POSES``
 POSE_HANDS: dict[str, tuple[str, str]] = {  # (L, R): what a pose's hands look like when nothing else says
     "cheer": ("open", "open"), "cheer_small": ("open", "open"), "jump_star": ("open", "open"), "wave": ("relax", "open"),
-    "wave_low": ("relax", "open"), "shock": ("open", "open"), "gasp": ("open", "open"), "scared": ("grip", "grip"),
+    "wave_low": ("relax", "open"), "shock": ("wide", "wide"), "gasp": ("open", "open"), "scared": ("grip", "grip"),
     "cover_eyes": ("open", "open"), "cry": ("grip", "grip"), "angry_fists": ("grip", "grip"), "shrug": ("open", "open"),
     "think": ("relax", "point"), "point": ("relax", "point"), "point_up": ("relax", "point"), "point_self": ("relax", "point"),
     "reach_up": ("open", "open"), "reach_forward": ("open", "open"), "offer": ("open", "open"), "open_arms": ("open", "open"),

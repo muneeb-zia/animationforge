@@ -61,7 +61,7 @@ def spikes(series: list[float]) -> list[int]:
 
 @pytest.mark.parametrize("gap", [0.2, 0.35, 0.6, 1.0])
 def test_back_to_back_poses_never_pop(gap):
-    beats = [{"t": 0.4, "pose": "cheer"}, {"t": 0.4 + gap, "pose": "shock"}, {"t": 0.4 + 2 * gap, "pose": None}]
+    beats = [{"t": 0.4, "pose": "cheer"}, {"t": 0.4 + gap, "pose": "shrug"}, {"t": 0.4 + 2 * gap, "pose": None}]
     frames = [acting.apply(body(), beats, f / FPS) for f in range(int((0.4 + 3 * gap + 0.8) * FPS))]
     joints = {j for p in frames for j in p.joints}
     for joint in joints:
@@ -78,7 +78,7 @@ def test_lags_grow_from_the_hips_out_to_the_hands():
 
 def test_a_quick_new_pose_starts_from_where_the_body_really_is():
     """Two poses 0.2 s apart: the second used to start from the first pose's end, and a forearm leapt 70 degrees."""
-    beats = [{"t": 0.4, "pose": "cheer"}, {"t": 0.6, "pose": "shock"}]
+    beats = [{"t": 0.4, "pose": "cheer"}, {"t": 0.6, "pose": "shrug"}]
     frames = [acting.apply(body(), beats, f / FPS) for f in range(int(1.6 * FPS))]
     for joint in ("forearm.R", "upper_arm.L", "spine"):
         for axis in range(3):
