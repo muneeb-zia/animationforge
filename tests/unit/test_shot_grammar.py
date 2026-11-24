@@ -163,6 +163,20 @@ def test_wordy_films_and_long_lines_are_caught():
     assert any("keep lines under 14" in n for n in notes) and any("Too much talk" in n for n in notes)
 
 
+def test_a_run_of_wides_is_caught():
+    """E7's ending held the same wide for four shots (audit, 2026-11-24)."""
+    raw = copy.deepcopy(EXAMPLE)
+    for sh in raw["shots"]:
+        sh.pop("setups", None)
+    raw["shots"][0]["shot"] = "wide"
+    for i in (1, 2, 3):
+        raw["shots"][i]["shot"] = "wide"
+    if len(raw["shots"]) > 4:
+        raw["shots"][4]["shot"] = "close_up"
+    notes = notes_for(raw)
+    assert any("wides in a row" in n for n in notes), notes
+
+
 def test_opening_close_and_repeated_framing_are_caught():
     raw = copy.deepcopy(EXAMPLE)
     raw["shots"][0].update(shot="close_up", subject="rose")

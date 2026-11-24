@@ -90,6 +90,19 @@ def review(raw: Any, sb: Storyboard, *, duration: float) -> list[str]:
             break
     if business and len(sb.shots) >= 4 and not any(sh.shot == "close_up" for sh in sb.shots):
         notes.append("There is no close-up: give the key reaction (just after the main business) a close_up.")
+    # Wides show where everyone is, not how anyone feels: E7's ending held the same wide for four shots (audit, 2026-11-24).
+    # Camera grammar from the research: no more than two wides in a row, and the acting shot closer.
+    run = longest = end = 0
+    for i, size in enumerate(sizes):
+        run = run + 1 if size == "wide" else 0
+        if run > longest:
+            longest, end = run, i
+    if not monotonous and longest >= 3:
+        notes.append(f"Shots {end - longest + 2} to {end + 1} are {longest} wides in a row: cut in closer (medium, close_up, "
+                     "over_shoulder) for the reactions, and save the wide for a new place or the ending.")
+    if not monotonous and len(sizes) >= 6 and sum(s == "wide" for s in sizes) > len(sizes) // 2:
+        notes.append("More than half the shots are wides: the faces and hands carry the story, so most shots should be "
+                     "medium or closer.")
 
     # 4. Acting: emotions should travel.
     for c in sb.characters:
