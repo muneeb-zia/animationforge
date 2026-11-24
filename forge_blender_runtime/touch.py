@@ -355,6 +355,38 @@ def clear_arm(pose: Pose, body: Body, side: str, held: Held | None = None) -> tu
     return pose, True
 
 
+def clear_of_others(pose: Pose, body: Body, side: str, heads: Sequence[tuple[Vec, float]]) -> tuple[Pose, bool]:
+    """Push an arm out of other people's heads (*heads*: their head and hair balls in the world, as ``check_contact`` sees
+    them). The check caught Papa's arm 6 cm inside Biscuit's head when his gasp became a full take (E3, 2026-11-24); the
+    solver kept an arm out of its own body only. It stops at half the check's skin tolerance, so a pat lands on a head."""
+    if not heads:
+        return pose, False
+    moved = False
+    s = body.scale
+    for _ in range(6):
+        posed = k.Posed(pose.joints, pose.hips_offset)
+        points = ((grip_point(posed, side), HAND_R), (posed.head[f"hand.{side}"], ARM_R), (posed.head[f"forearm.{side}"], ARM_R))
+        worst: tuple[float, Vec, Vec, Vec] | None = None
+        for local, r in points:
+            p = to_world(pose, local, s)
+            for centre, rc in heads:
+                depth = r * s + rc - math.dist(p, centre)
+                if worst is None or depth > worst[0]:
+                    worst = (depth, p, centre, local)
+        if worst is None or worst[0] <= SKIN_TOLERANCE * 0.5:
+            break
+        depth, p, centre, local = worst
+        a = to_local(pose, p, s)
+        b = to_local(pose, k.add(p, k.unit(k.sub(p, centre))), s)
+        away = k.unit(k.sub(b, a))
+        shoulder = posed.head[f"upper_arm.{side}"]
+        grip = grip_point(posed, side)
+        lever = min(2.6, max(1.0, k.norm(k.sub(grip, shoulder)) / max(0.08, k.norm(k.sub(local, shoulder)))))
+        pose, _miss = solve_arm(pose, side, k.add(grip, k.scale(away, depth / s * lever + 0.006)))
+        moved = True
+    return pose, moved
+
+
 def _smooth_offsets(values: Sequence[Vec], reach: int = 3) -> list[Vec]:
     """Held out, then blurred, so an arm is clear on every frame and eases there instead of popping."""
     n = len(values)
@@ -718,11 +750,24 @@ def solve_shot(actors: Mapping[str, motion.Actor], raw: Mapping[str, Sequence[Po
             def thing(f: int, holding: Sequence[Held | None] = holding) -> Held | None:
                 return holding[f] if f < len(holding) else None
 
+            def heads_at(f: int, cid: str = cid) -> list[tuple[Vec, float]]:
+                """The other people's heads and hair on frame *f* (none of them mid-somersault)."""
+                out: list[tuple[Vec, float]] = []
+                for o in actors:
+                    if o == cid or not poses[o]:
+                        continue
+                    other = poses[o][min(f, len(poses[o]) - 1)]
+                    if abs(other.pitch) <= 5.0:
+                        out += _spheres(other, bodies[o])["head"]
+                return out
+
             for f in range(frames):
                 pose = poses[cid][f]
                 posed = k.Posed(pose.joints, pose.hips_offset)
                 before = grip_point(posed, side)
                 new, moved = clear_arm(pose, body, side, thing(f))
+                new, pushed = clear_of_others(new, body, side, heads_at(f))
+                moved = moved or pushed
                 raw_grip.append(before)
                 if moved:
                     changed += 1
@@ -735,7 +780,8 @@ def solve_shot(actors: Mapping[str, motion.Actor], raw: Mapping[str, Sequence[Po
                     if off == (0.0, 0.0, 0.0):
                         continue
                     pose, _ = solve_arm(poses[cid][f], side, k.add(raw_grip[f], off))
-                    poses[cid][f], _ = clear_arm(pose, body, side, thing(f))
+                    pose, _ = clear_arm(pose, body, side, thing(f))
+                    poses[cid][f], _ = clear_of_others(pose, body, side, heads_at(f))
     for cid, actor in actors.items():
         hands = _hands_track(actor, schedules[cid], frames, fps)
         track = _apply_springs(poses[cid], bodies[cid], actor.seed, fps)
