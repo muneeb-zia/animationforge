@@ -597,7 +597,33 @@ def cues_for(shots: Sequence[Mapping[str, Any]], captions: Sequence[Mapping[str,
     if shots:
         end = float(shots[-1]["start"]) + float(shots[-1]["duration"])
         cues.append({"tag": "jingle", "start": max(0.0, end - 2.2), "gain": 0.55})
-    return sorted(cues, key=lambda c: c["start"])
+    return one_hit_per_moment(sorted(cues, key=lambda c: c["start"]))
+
+
+HIT_RANK = {"tada": 3, "sting_take": 2, "sting_land": 1}  # when two big hits meet, the bigger one plays
+HIT_MERGE = 0.15  # s: big hits closer than this are one moment
+
+
+def one_hit_per_moment(cues: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """One orchestra hit per moment. Episode 7 had one character's landing sting and another's take stab 10 ms apart
+    (scripts/hit_check.py, 2026-11-25): two stabs that close are heard as one smeared hit, so only the bigger stays."""
+    out: list[dict[str, Any]] = []
+    group: list[dict[str, Any]] = []
+
+    def flush() -> None:
+        if group:
+            out.append(max(group, key=lambda c: (HIT_RANK[c["tag"]], float(c["gain"]))))
+            group.clear()
+
+    for c in cues:
+        if c["tag"] in HIT_RANK:
+            if group and float(c["start"]) - float(group[0]["start"]) >= HIT_MERGE:
+                flush()
+            group.append(c)
+        else:
+            out.append(c)
+    flush()
+    return sorted(out, key=lambda c: c["start"])
 
 
 # ── mix ────────────────────────────────────────────────

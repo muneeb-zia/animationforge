@@ -173,3 +173,12 @@ def test_the_hit_check_takes_its_hits_from_the_timeline_as_the_mixer_does() -> N
 def test_the_music_stops_only_for_takes_spaced_well_apart() -> None:
     assert orchestra.spaced([30.0, 3.0, 6.5, 11.5, 12.0]) == [3.0, 11.5, 30.0]
     assert orchestra.spaced([]) == []
+
+
+def test_two_characters_hits_at_one_moment_are_one_hit_the_bigger() -> None:
+    # Episode 7 at 79.55 s: one character lands, another takes, 10 ms apart
+    cues = [{"tag": "bonk", "start": 79.55, "gain": 0.24}, {"tag": "sting_land", "start": 79.55, "gain": 0.21},
+            {"tag": "sting_take", "start": 79.56, "gain": 0.32}, {"tag": "sting_land", "start": 81.0, "gain": 0.3},
+            {"tag": "sting_land", "start": 81.1, "gain": 0.4}, {"tag": "tada", "start": 90.0, "gain": 0.3}]
+    out = sa.one_hit_per_moment(cues)
+    assert [(c["tag"], c["start"]) for c in out] == [("bonk", 79.55), ("sting_take", 79.56), ("sting_land", 81.1), ("tada", 90.0)]

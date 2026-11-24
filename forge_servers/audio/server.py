@@ -412,6 +412,7 @@ async def mix_shorts(ctx: Context, out_path: str, duration: float, voice_clips: 
             place_bed, recordings = amb.bed(duration, ambience, library, ff, seed)
             assets += sorted(recordings)
         hits: list[float] = []
+        stem = np.zeros(int(duration * sa.SR), dtype=np.float32)  # the big hits alone, for scripts/hit_check.py
         for i, (tag, start, gain) in enumerate(cue_list):
             played = orchestra.play(library, tag, bed, start, seed=i + seed, loud=gain >= 0.4) if orchestra.handles(tag) else None
             if played is not None:  # the orchestra plays it, in the music's own chord at that moment, from the middle
@@ -420,6 +421,9 @@ async def mix_shorts(ctx: Context, out_path: str, duration: float, voice_clips: 
                 used.add(f"{orchestra.ASSET_ID}:{tag}")
                 if tag in orchestra.HITS:
                     hits.append(start)
+                    s = int(round(max(0.0, start - lead) * sa.SR))
+                    piece = (data.mean(axis=1) if data.ndim == 2 else data)[: max(0, len(stem) - s)] * gain
+                    stem[s:s + len(piece)] += piece
                 continue
             data, src = sa.sfx_audio(library, orchestra.FALLBACK.get(tag, tag), ff, seed=i + seed)
             effects.append((data, start, gain, sa.pan_for(i, start)))
@@ -448,6 +452,13 @@ async def mix_shorts(ctx: Context, out_path: str, duration: float, voice_clips: 
         # beside the mix, for scripts/hit_check.py: where the music was re-timed to put a beat, and where it stopped
         out.with_suffix(".hits.json").write_text(json.dumps({"music": fit, "stops": [[round(s, 3), round(b, 4)] for s, b in stops]},
                                                             indent=1), encoding="utf-8")
+        if hits:  # and the hits alone, where each one's attack can be timed without the rest of the mix on top
+            peak = float(np.abs(stem).max()) or 1.0
+            with wave.open(str(out.with_suffix(".orchestra.wav")), "wb") as w:
+                w.setnchannels(1)
+                w.setsampwidth(2)
+                w.setframerate(sa.SR)
+                w.writeframes((stem / peak * 30000).astype("<i2").tobytes())
         return info
 
     info = await anyio.to_thread.run_sync(build)
