@@ -247,6 +247,69 @@ def place_crowd(kit, spec: dict, rng: random.Random) -> None:
             o.scale = (float(spec.get("scale", 1.0)) * rng.uniform(0.85, 1.05),) * 3
 
 
+def textured(name: str, tex: str, color: str, scale: float, *, bump: float = 0.25, grain: float = 0.6,
+             rough: float = 0.75, planks: bool = False) -> bpy.types.Material | None:
+    """A set surface in its own art-directed colour with a real CC0 texture's grain (``assets_library/textures/<tex>``).
+
+    Multiplying a photo texture into the palette muddied it, so only the texture's light and dark around its own average
+    are kept (*grain*: how strongly), along with its relief (*bump*) and its roughness. None when the texture is missing:
+    the caller keeps its plain colour, so a set still renders on a machine without the asset."""
+    from forge_blender_runtime import docisle
+    from forge_blender_runtime.colors import hex_to_linear
+
+    folder = docisle._library() / "textures" / tex
+    if not (folder / "diff.jpg").is_file():
+        print(f"[forge] texture '{tex}' is not installed: plain colour (python scripts/fetch_models.py)")
+        return None
+    mat = bpy.data.materials.new(name)
+    n = docisle._N(mat)
+    colour, roughness, height = docisle._pbr_parts(n, tex, scale)
+    image = bpy.data.images.load(str(folder / "diff.jpg"), check_existing=True)
+    px = list(image.pixels[:])
+    mean = sum(0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2] for i in range(0, len(px), 16)) / max(1, len(px) // 16)
+    lum = n.new("ShaderNodeRGBToBW")
+    n.link(colour, lum.inputs[0])
+    rel = n.new("ShaderNodeMath")  # 1 + grain * (lum / mean - 1): the texture's light and dark around its average
+    rel.operation = "MULTIPLY_ADD"
+    rel.inputs[1].default_value = grain / max(mean, 0.05)
+    rel.inputs[2].default_value = 1.0 - grain
+    n.link(lum.outputs[0], rel.inputs[0])
+    tint = n.new("ShaderNodeMix")
+    tint.data_type, tint.blend_type = "RGBA", "MULTIPLY"
+    tint.inputs["Factor"].default_value = 1.0
+    tint.inputs["A"].default_value = (*hex_to_linear(color)[:3], 1.0)
+    relief = height
+    if planks:  # a toy room's floor reads by its plank seams: keep them, with the real grain and relief on top
+        from forge_blender_runtime.colors import adjust
+
+        brick = n.new("ShaderNodeTexBrick")
+        brick.inputs["Scale"].default_value = 1.0
+        brick.inputs["Brick Width"].default_value = 1.6
+        brick.inputs["Row Height"].default_value = 0.16
+        brick.inputs["Mortar Size"].default_value = 0.008
+        brick.inputs["Color1"].default_value = hex_to_linear(color)
+        brick.inputs["Color2"].default_value = hex_to_linear(adjust(color, light=0.88))
+        brick.inputs["Mortar"].default_value = hex_to_linear(adjust(color, light=0.55))
+        n.link(n.new("ShaderNodeTexCoord").outputs["Object"], brick.inputs["Vector"])
+        n.link(brick.outputs["Color"], tint.inputs["A"])
+        seams = n.new("ShaderNodeMath")  # the seams sit lower than the boards
+        seams.operation = "SUBTRACT"
+        n.link(height, seams.inputs[0])
+        n.link(brick.outputs["Fac"], seams.inputs[1])
+        relief = seams.outputs[0]
+    n.link(rel.outputs[0], tint.inputs["B"])
+    bsdf = n.new("ShaderNodeBsdfPrincipled")
+    n.link(tint.outputs["Result"], bsdf.inputs["Base Color"])
+    gain = n.new("ShaderNodeMath")
+    gain.operation, gain.use_clamp = "MULTIPLY", True
+    gain.inputs[1].default_value = rough / 0.75
+    n.link(roughness, gain.inputs[0])
+    n.link(gain.outputs[0], bsdf.inputs["Roughness"])
+    n.link(docisle._bump(n, relief, bump), bsdf.inputs["Normal"])
+    n.out(bsdf.outputs[0])
+    return mat
+
+
 def build_set(kit, spec: dict, tod: str, accent: str, rng: random.Random) -> None:
     from forge_blender_runtime import environments as env
     from forge_blender_runtime import nature
@@ -255,7 +318,11 @@ def build_set(kit, spec: dict, tod: str, accent: str, rng: random.Random) -> Non
     floor = spec.get("floor") or {}
     pattern = str(floor.get("pattern", "plain"))
     color = str(floor.get("color", "#FFD8A8"))
-    if pattern == "none":  # the set brings its own ground
+    surface = textured("set_floor", str(floor["texture"]), color, float(floor.get("texture_scale", 1.5)), bump=0.35,
+                       grain=0.85, planks=pattern == "wood") if floor.get("texture") else None
+    if surface is not None and pattern not in ("none", "grass", "sand", "snow"):  # real grain on the set's own colour
+        kit.obj("floor", lambda pm: pm.box((60, 60, 0.1), trs((0, 0, -0.05)), surface))
+    elif pattern == "none":  # the set brings its own ground
         pass
     elif pattern == "grass":
         grass = env._grass(kit)
@@ -274,9 +341,13 @@ def build_set(kit, spec: dict, tod: str, accent: str, rng: random.Random) -> Non
         kit.obj("floor", lambda pm: pm.box((60, 60, 0.1), trs((0, 0, -0.05)), kit.m(finish, color)))
     walls = spec.get("walls")
     if walls:
-        env._walls(kit, str(walls.get("color", "#FFF2B3")), trim=walls.get("trim"), y=float(walls.get("y", 2.6)))
+        wall_mat = textured("set_walls", str(walls["texture"]), str(walls.get("color", "#FFF2B3")),
+                            float(walls.get("texture_scale", 1.5)), bump=0.3, grain=0.6, rough=0.9) \
+            if walls.get("texture") else None
+        env._walls(kit, str(walls.get("color", "#FFF2B3")), trim=walls.get("trim"), y=float(walls.get("y", 2.6)),
+                   material=wall_mat)
         wy = float(walls.get("y", 2.6))
-        high = kit.m("stone", str(walls.get("color", "#FFF2B3")))
+        high = wall_mat or kit.m("stone", str(walls.get("color", "#FFF2B3")))
         kit.obj("back_wall", lambda pm: pm.box((60, 0.2, 40), trs((0, wy + 0.1, 23)), high))
     for item in spec.get("items") or []:
         try:

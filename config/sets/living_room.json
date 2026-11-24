@@ -1,12 +1,16 @@
 {
  "floor": {
   "pattern": "wood",
-  "color": "#D98F4E"
+  "color": "#D98F4E",
+  "texture": "wood_floor",
+  "texture_scale": 1.6
  },
  "walls": {
   "color": "#FFE3B8",
   "trim": "#FFFFFF",
-  "y": 2.5
+  "y": 2.5,
+  "texture": "painted_plaster_wall",
+  "texture_scale": 2.2
  },
  "items": [
   {

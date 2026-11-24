@@ -1559,6 +1559,26 @@
                 "title": "Pattern",
                 "type": "string"
               },
+              "texture": {
+                "anyOf": [
+                  {
+                    "pattern": "^[a-z0-9_]{1,60}$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Texture"
+              },
+              "texture_scale": {
+                "default": 1.5,
+                "exclusiveMinimum": 0.1,
+                "maximum": 20.0,
+                "title": "Texture Scale",
+                "type": "number"
+              },
               "tile": {
                 "default": 0.5,
                 "exclusiveMinimum": 0.05,
@@ -1915,6 +1935,26 @@
                 "pattern": "^#[0-9A-Fa-f]{6}$",
                 "title": "Color",
                 "type": "string"
+              },
+              "texture": {
+                "anyOf": [
+                  {
+                    "pattern": "^[a-z0-9_]{1,60}$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Texture"
+              },
+              "texture_scale": {
+                "default": 1.5,
+                "exclusiveMinimum": 0.1,
+                "maximum": 20.0,
+                "title": "Texture Scale",
+                "type": "number"
               },
               "trim": {
                 "anyOf": [
@@ -3786,6 +3826,26 @@
                 "title": "Pattern",
                 "type": "string"
               },
+              "texture": {
+                "anyOf": [
+                  {
+                    "pattern": "^[a-z0-9_]{1,60}$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Texture"
+              },
+              "texture_scale": {
+                "default": 1.5,
+                "exclusiveMinimum": 0.1,
+                "maximum": 20.0,
+                "title": "Texture Scale",
+                "type": "number"
+              },
               "tile": {
                 "default": 0.5,
                 "exclusiveMinimum": 0.05,
@@ -4142,6 +4202,26 @@
                 "pattern": "^#[0-9A-Fa-f]{6}$",
                 "title": "Color",
                 "type": "string"
+              },
+              "texture": {
+                "anyOf": [
+                  {
+                    "pattern": "^[a-z0-9_]{1,60}$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Texture"
+              },
+              "texture_scale": {
+                "default": 1.5,
+                "exclusiveMinimum": 0.1,
+                "maximum": 20.0,
+                "title": "Texture Scale",
+                "type": "number"
               },
               "trim": {
                 "anyOf": [

@@ -540,8 +540,8 @@ def _floor(kit: Kit, color: str, kind: str = "wood", planks: bool = False) -> No
     kit.obj("floor", lambda pm: pm.box((60, 60, 0.1), trs((0, 0, -0.05)), mat))
 
 
-def _walls(kit: Kit, color: str, trim: str | None = None, y: float = 3.4) -> None:
-    wall = kit.m("stone", color)
+def _walls(kit: Kit, color: str, trim: str | None = None, y: float = 3.4, material: bpy.types.Material | None = None) -> None:
+    wall = material or kit.m("stone", color)
     kit.obj("back_wall", lambda pm: pm.box((22, 0.2, 7), trs((0, y + 0.1, 3.5)), wall))
     kit.obj("side_walls", lambda pm: [pm.box((0.2, 14, 7), trs((sx * 8.5, y - 6, 3.5)), wall) for sx in (1, -1)])
     if trim:

@@ -74,6 +74,9 @@ class SetFloor(BaseModel):
     color: HexColor = "#FFD8A8"
     grout: HexColor = "#FFFFFF"
     tile: float = Field(0.5, gt=0.05, le=3.0)
+    # a CC0 texture from the asset library (``textures/<id>``): its grain on the set's own colour (``compose.textured``)
+    texture: Annotated[str, StringConstraints(pattern=r"^[a-z0-9_]{1,60}$")] | None = None
+    texture_scale: float = Field(1.5, gt=0.1, le=20.0)  # metres one copy of the texture covers
 
 
 class SetWalls(BaseModel):
@@ -82,6 +85,8 @@ class SetWalls(BaseModel):
     color: HexColor = "#FFF2B3"
     trim: HexColor | None = None
     y: float = Field(2.6, ge=1.0, le=12.0)
+    texture: Annotated[str, StringConstraints(pattern=r"^[a-z0-9_]{1,60}$")] | None = None  # as ``SetFloor.texture``
+    texture_scale: float = Field(1.5, gt=0.1, le=20.0)
 
 
 class SetItem(BaseModel):

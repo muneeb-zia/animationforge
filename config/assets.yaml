@@ -819,6 +819,61 @@ assets:
     dest: textures/dark_wooden_planks/rough.jpg
     tags: [texture, island]
     license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'dark_wooden_planks' (Dark Wooden Planks, polyhaven.com)"}
+  # set dressing for the toon sets (two-week upgrade, 2026-11-24): real wood grain and painted plaster instead of flat paint
+  - id: tex-wood-floor-diff
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_floor/wood_floor_diff_1k.jpg
+    size_bytes: 734493
+    md5: b7e927d2bf2f8f103820ff3890c8407c
+    dest: textures/wood_floor/diff.jpg
+    tags: [texture, set]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'wood_floor' (Wood Floor, polyhaven.com)"}
+  - id: tex-wood-floor-nor-gl
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_floor/wood_floor_nor_gl_1k.jpg
+    size_bytes: 423303
+    md5: 620f174d2c09b579c5d02d37b2106668
+    dest: textures/wood_floor/nor_gl.jpg
+    tags: [texture, set]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'wood_floor' (Wood Floor, polyhaven.com)"}
+  - id: tex-wood-floor-rough
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_floor/wood_floor_rough_1k.jpg
+    size_bytes: 527754
+    md5: 36146634f1dbd1bc30cd071857584c10
+    dest: textures/wood_floor/rough.jpg
+    tags: [texture, set]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'wood_floor' (Wood Floor, polyhaven.com)"}
+  - id: tex-painted-plaster-wall-diff
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_plaster_wall/painted_plaster_wall_diff_1k.jpg
+    size_bytes: 686726
+    md5: 15ba8c1f63a5ab412b1eabe31728540a
+    dest: textures/painted_plaster_wall/diff.jpg
+    tags: [texture, set]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'painted_plaster_wall' (Painted Plaster Wall, polyhaven.com)"}
+  - id: tex-painted-plaster-wall-nor-gl
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_plaster_wall/painted_plaster_wall_nor_gl_1k.jpg
+    size_bytes: 900461
+    md5: 43fff290583dbdfc9bfa088a2750e840
+    dest: textures/painted_plaster_wall/nor_gl.jpg
+    tags: [texture, set]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'painted_plaster_wall' (Painted Plaster Wall, polyhaven.com)"}
+  - id: tex-painted-plaster-wall-rough
+    kind: texture
+    source: url
+    url: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_plaster_wall/painted_plaster_wall_rough_1k.jpg
+    size_bytes: 354762
+    md5: e076a6360329a2bc18c7397dc50c074a
+    dest: textures/painted_plaster_wall/rough.jpg
+    tags: [texture, set]
+    license: {class: permissive, spdx: CC0-1.0, engine: "Poly Haven texture 'painted_plaster_wall' (Painted Plaster Wall, polyhaven.com)"}
   - id: tex-castle-wall-slates-diff
     kind: texture
     source: url
