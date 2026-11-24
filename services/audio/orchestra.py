@@ -435,6 +435,19 @@ STOP_BEAT = 0.5    # s: the beat to use when the music's own is not known (120 B
 STOP_MAX = 0.75    # s: never silent for longer than this either side of the accent, however slow the music
 
 
+STOP_GAP = 8.0     # s: after the music stops for a take, a take within this long only gets the usual dip
+
+
+def spaced(times: Sequence[float], gap: float = STOP_GAP) -> list[float]:
+    """The takes the music stops for: the first, then each one at least *gap* after the last stop. A silence is a big
+    moment's device; Episode 4 has a take every 6 s, and thirteen stops in 79 s would chop the score to pieces."""
+    out: list[float] = []
+    for t in sorted(times):
+        if not out or t - out[-1] >= gap:
+            out.append(t)
+    return out
+
+
 def take_stops(total: int, stops: Sequence[tuple[float, float]]) -> np.ndarray:
     """Music gain (1 = untouched) that cuts the score dead one beat before each take's accent and brings it back on the
     beat after, so the whistle and the brass stab play into silence. MGM's scores went quiet for the biggest gags;
@@ -454,6 +467,6 @@ def take_stops(total: int, stops: Sequence[tuple[float, float]]) -> np.ndarray:
     return g
 
 
-__all__ = ["ASSET_ID", "FALLBACK", "HITS", "INSTRUMENTS", "STINGS", "STOPS", "Sample", "available", "bend", "chord_at", "chroma",
+__all__ = ["ASSET_ID", "FALLBACK", "HITS", "INSTRUMENTS", "STINGS", "STOPS", "Sample", "available", "bend", "chord_at", "chroma", "spaced",
            "diatonic", "drums", "handles", "hit_dips", "index", "key_at", "key_of", "near", "note", "note_of", "pick", "play",
            "take_stops", "timpani", "triad"]

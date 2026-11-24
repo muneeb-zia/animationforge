@@ -168,3 +168,8 @@ def test_the_hit_check_takes_its_hits_from_the_timeline_as_the_mixer_does() -> N
     got = hits_of({"shots": [shot]})
     assert [tag for tag, _ in got] == ["sting_take", "sting_land"]
     assert got[1][1] == pytest.approx(4.5)
+
+
+def test_the_music_stops_only_for_takes_spaced_well_apart() -> None:
+    assert orchestra.spaced([30.0, 3.0, 6.5, 11.5, 12.0]) == [3.0, 11.5, 30.0]
+    assert orchestra.spaced([]) == []

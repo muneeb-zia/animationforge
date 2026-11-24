@@ -428,8 +428,8 @@ async def mix_shorts(ctx: Context, out_path: str, duration: float, voice_clips: 
             assets.append(orchestra.ASSET_ID)
         if song_file is not None and bed is not None:
             bed, place_bed, effects = sung.splice(bed, place_bed, effects, sa.decode(song_file, ff), song or {})
-        stops = [(start, beatfit.beat_at(fit, start)) for tag, start, _ in cue_list
-                 if tag in orchestra.STOPS and orchestra.handles(tag) and start in hits]
+        takes = [start for tag, start, _ in cue_list if tag in orchestra.STOPS and orchestra.handles(tag) and start in hits]
+        stops = [(start, beatfit.beat_at(fit, start)) for start in orchestra.spaced(takes)]
         mixed = sa.mix_stereo(duration, voice=voice, music=bed, effects=effects, ambience=place_bed, style=style, hits=hits, stops=stops)
         pre = out.with_name(out.stem + ".premix.wav")
         try:
