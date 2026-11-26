@@ -617,6 +617,17 @@
        "pose": "squat_point",
        "face": "wink",
        "speed": "snappy"
+      },
+      {
+       "t": 3.4,
+       "pose": null,
+       "face": "happy",
+       "to": [
+        1.3,
+        0.45
+       ],
+       "dur": 1.2,
+       "gait": "walk"
       }
      ]
     }
@@ -674,7 +685,7 @@
     {
      "character_id": "mimi",
      "mark": [
-      -1.1,
+      -0.6,
       0.0
      ],
      "action": "idle",
@@ -685,7 +696,7 @@
        "pose": null,
        "face": "determined",
        "to": [
-        -0.62,
+        -0.2,
         0.0
        ],
        "dur": 0.7
@@ -817,7 +828,7 @@
     {
      "character_id": "mimi",
      "mark": [
-      -1.1,
+      -0.2,
       0.0
      ],
      "action": "idle",
@@ -826,7 +837,12 @@
       {
        "t": 0.0,
        "pose": null,
-       "face": "determined"
+       "face": "determined",
+       "to": [
+        -0.95,
+        0.0
+       ],
+       "dur": 0.6
       },
       {
        "t": 0.8,
@@ -899,6 +915,16 @@
        "hop": 0.3,
        "speed": "snappy",
        "loop": "bounce"
+      },
+      {
+       "t": 4.3,
+       "pose": null,
+       "face": "love",
+       "to": [
+        0.45,
+        -0.1
+       ],
+       "dur": 0.7
       }
      ]
     }
@@ -1003,6 +1029,16 @@
        "face": "grin",
        "speed": "snappy",
        "squash": 0.76
+      },
+      {
+       "t": 2.2,
+       "pose": null,
+       "to": [
+        1.15,
+        -0.3
+       ],
+       "dur": 1.0,
+       "gait": "walk"
       }
      ],
      "look": "camera"
@@ -1185,7 +1221,7 @@
     {
      "character_id": "biscuit",
      "mark": [
-      -1.02,
+      1.15,
       -0.3
      ],
      "action": "idle",

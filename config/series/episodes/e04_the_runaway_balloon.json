@@ -513,7 +513,7 @@
     {
      "character_id": "mimi",
      "mark": [
-      -2.4,
+      -0.3,
       0.0
      ],
      "emotion": "excited",
@@ -533,7 +533,7 @@
     {
      "character_id": "biscuit",
      "mark": [
-      -3.3,
+      -1.2,
       -0.2
      ],
      "emotion": "excited",
@@ -663,6 +663,15 @@
        "face": "shocked",
        "speed": "snappy",
        "hop": 0.08
+      },
+      {
+       "t": 3.7,
+       "to": [
+        1.15,
+        0.2
+       ],
+       "dur": 0.8,
+       "gait": "walk"
       }
      ]
     },
@@ -1593,8 +1602,8 @@
        "pose": null,
        "face": "worried",
        "to": [
-        0.0,
-        0.7
+        -0.38,
+        0.5
        ],
        "dur": 1.9
       },
@@ -1683,8 +1692,8 @@
     {
      "character_id": "mimi",
      "mark": [
-      0.0,
-      0.7
+      -0.38,
+      0.5
      ],
      "emotion": "sad",
      "look": "camera",
@@ -1705,8 +1714,8 @@
     {
      "character_id": "biscuit",
      "mark": [
-      -1.05,
-      0.45
+      -1.45,
+      0.55
      ],
      "emotion": "afraid",
      "acting": [
@@ -2366,8 +2375,8 @@
     {
      "character_id": "mimi",
      "mark": [
-      -1.0,
-      0.05
+      -0.55,
+      -0.1
      ],
      "emotion": "happy",
      "acting": [
@@ -2376,6 +2385,15 @@
        "pose": "clap_open",
        "face": "happy",
        "loop": "clap"
+      },
+      {
+       "t": 0.1,
+       "to": [
+        -1.0,
+        0.05
+       ],
+       "dur": 0.8,
+       "gait": "walk"
       },
       {
        "t": 2.72,
@@ -2421,11 +2439,20 @@
     {
      "character_id": "leo",
      "mark": [
-      0.95,
-      -0.05
+      0.62,
+      -0.25
      ],
      "emotion": "happy",
      "acting": [
+      {
+       "t": 0.1,
+       "to": [
+        0.95,
+        -0.05
+       ],
+       "dur": 0.7,
+       "gait": "walk"
+      },
       {
        "t": 2.72,
        "pose": "gasp",
