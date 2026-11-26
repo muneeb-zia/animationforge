@@ -21,7 +21,7 @@ from mathutils import Vector
 
 from forge_blender_runtime import styles
 from forge_blender_runtime.build import PartMesh, trs
-from forge_blender_runtime.colors import adjust, hex_to_linear
+from forge_blender_runtime.colors import adjust, hex_to_linear, paint
 from forge_blender_runtime.propwords import TABLETOP, classify
 from forge_blender_runtime.rig import PROFILE
 
@@ -68,8 +68,9 @@ class Kit:
         self.hero_table = False  # a prep table stands between the characters (story objects on it)
 
     def c(self, color: str) -> str:
-        """The colour a surface really gets: the toy characters' sets are candy-bright (``TOY_COLORS``)."""
-        return TOY_COLORS.get(color.upper(), color) if self.style == "vinyl_toy" and PROFILE == "toon" else color
+        """The colour a surface really gets: the toy characters' sets are candy-bright (``TOY_COLORS``), and no surface
+        is brighter than real paint (``paint``)."""
+        return paint(TOY_COLORS.get(color.upper(), color) if self.style == "vinyl_toy" and PROFILE == "toon" else color)
 
     def m(self, kind: str, color: str):
         return styles.material(self.style, kind, self.c(color))
@@ -1449,6 +1450,10 @@ def build_environment(scene: bpy.types.Scene, env: dict, style: str, collection:
     interior = bool(composed.get("walls")) if composed else template in INTERIOR
     _world(scene, tod, hdri, interior, style)
     _lights(tod, interior, style, collection, (composed or {}).get("mood") if isinstance(composed, dict) else None)
+    if composed and interior:
+        from forge_blender_runtime import roomlight
+
+        roomlight.apply(scene, composed, str(tod), collection)
     if style == "toon":
         for o in kit.objects:
             if o.name.split(".")[0] not in STRUCTURAL:

@@ -30,3 +30,20 @@ def adjust(h: str, *, light: float = 1.0, sat: float = 1.0) -> str:
 def luminance(h: str) -> float:
     r, g, b = hex_to_srgb(h)
     return 0.2126 * srgb_to_linear(r) + 0.7152 * srgb_to_linear(g) + 0.0722 * srgb_to_linear(b)
+
+
+PAINT_MAX = 235  # the brightest a set surface's colour channel may be (0-255): white paint reflects about 80-85% of light,
+                 # not all of it. At 255 the white trim and cabinets were already on the edge of clipping under the studio
+                 # lights (0.75% of the toy kitchen blown out) and the new window light pushed them over (2-4%)
+
+
+def paint(color: str) -> str:
+    """*color* scaled down, hue kept, so that no channel is brighter than ``PAINT_MAX``."""
+    raw = color.lstrip("#")
+    if len(raw) != 6:
+        return color
+    rgb = [int(raw[i:i + 2], 16) for i in (0, 2, 4)]
+    top = max(rgb)
+    if top <= PAINT_MAX:
+        return color
+    return "#" + "".join(f"{round(v * PAINT_MAX / top):02X}" for v in rgb)
