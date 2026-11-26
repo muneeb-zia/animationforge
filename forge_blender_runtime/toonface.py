@@ -136,12 +136,16 @@ def _gaze_cell(eyes: str, yaw: float, pitch: float) -> str:
 
 def frames_track(frames: int, fps: float, *, emotion: str, beats: Sequence[Mapping[str, Any]],
                  lines: Sequence[Mapping[str, Any]], blinks: Sequence[float], eye_angles: Sequence[tuple[float, float]],
-                 seed: int = 0) -> list[dict[str, str]]:
-    """The cell of every changing layer on every frame. *eye_angles* is (yaw, pitch) per frame from the body's gaze."""
+                 seed: int = 0, glances: Sequence[tuple[float, float, str]] = ()) -> list[dict[str, str]]:
+    """The cell of every changing layer on every frame. *eye_angles* is (yaw, pitch) per frame from the body's gaze.
+    *glances* (``motion.glance_times``): the eyes dart away for a moment, only when they are open and looking ahead, and
+    never across a change of expression."""
     default = EMOTION_FACE.get(emotion, "neutral")
     out: list[dict[str, str]] = []
     mouth_now, mouth_since = "", -99
     faces = [_face_at(beats, i / fps, default) for i in range(frames)]
+    darts = [(a, b, cell) for a, b, cell in glances
+             if int(b * fps) < frames and faces[int(a * fps)] == faces[int(b * fps)]]
     # a change of expression happens behind a blink, as an animator hides a swap: the thought lands with the eyes shut
     blinks = list(blinks) + [i / fps - 0.06 for i in range(1, frames) if faces[i] != faces[i - 1]
                              and expression(faces[i])[0] in OPEN_EYES and expression(faces[i - 1])[0] in OPEN_EYES]
@@ -153,6 +157,8 @@ def frames_track(frames: int, fps: float, *, emotion: str, beats: Sequence[Mappi
             eyes = "open"
         yaw, pitch = eye_angles[i] if i < len(eye_angles) else (0.0, 0.0)
         eyes = _gaze_cell(eyes, yaw, pitch)
+        if eyes == "open":  # looking ahead (a look the story asks for is already a side cell, and is left alone)
+            eyes = next((cell for a, b, cell in darts if a <= t < b), eyes)
         if eyes in OPEN_EYES:
             for b in blinks:
                 u = t - b

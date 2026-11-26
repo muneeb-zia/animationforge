@@ -557,6 +557,40 @@ def blink_times(seed: int, duration: float, speaking: Sequence[tuple[float, floa
     return kept
 
 
+# Eye darts, after the two modes of Lee, Badler and Badler's "Eyes Alive" (2002), which viewers rated more alive than
+# fixed or random eyes: while talking, a thinking glance away mid-line and a glance away and back near its end; at rest,
+# a look round every few seconds. The paper's distributions were not obtained (research notes, faces.md 4), so these
+# numbers are craft defaults. Each glance is a cell swap, so it lands in one frame: the 1-2 frame snap of a saccade.
+GLANCE_LINE = 1.5            # s: a line at least this long may have a thinking glance in its middle
+GLANCE_TALK = (0.3, 0.2)     # s: a glance while talking lasts 0.3-0.5 s
+GLANCE_TALK_CHANCE = 0.6     # of lines long enough
+GLANCE_REST_GAP = (3.5, 2.5)  # s: at rest, a look round every 3.5-6 s
+GLANCE_REST = (0.45, 0.4)    # s: and it lasts 0.45-0.85 s
+GLANCE_APART = 1.0           # s: never two glances closer than this
+TALK_LOOKS = ("look_up", "look_up", "look_left", "look_right")  # thinking looks up and to the side
+REST_LOOKS = ("look_left", "look_right", "look_left", "look_right", "look_down")
+
+
+def glance_times(seed: int, duration: float, speaking: Sequence[tuple[float, float]] = ()) -> list[tuple[float, float, str]]:
+    """Seeded (start, end, eye cell) of the eyes' glances away, in the two modes of talking and resting."""
+    rng = random.Random(seed * 104729 + 31)
+    out: list[tuple[float, float, str]] = []
+    for a, b in speaking:
+        if b - a >= GLANCE_LINE and rng.random() < GLANCE_TALK_CHANCE:
+            t0 = a + (b - a) * (0.35 + 0.2 * rng.random())
+            out.append((t0, t0 + GLANCE_TALK[0] + GLANCE_TALK[1] * rng.random(), rng.choice(TALK_LOOKS)))
+    t = 1.2 + 2.0 * rng.random()
+    while t < duration:
+        if not any(a - 0.2 <= t <= b + 0.3 for a, b in speaking):
+            out.append((t, t + GLANCE_REST[0] + GLANCE_REST[1] * rng.random(), rng.choice(REST_LOOKS)))
+        t += GLANCE_REST_GAP[0] + GLANCE_REST_GAP[1] * rng.random()
+    kept: list[tuple[float, float, str]] = []
+    for g in sorted(out):
+        if g[1] <= duration and (not kept or g[0] - kept[-1][1] >= GLANCE_APART):
+            kept.append((round(g[0], 3), round(g[1], 3), g[2]))
+    return kept
+
+
 def gaze_shifts(poses: Sequence[Pose], fps: float, *, degrees: float = 33.0, window: float = 0.25) -> list[float]:
     """When the head and eyes together swing more than *degrees* within *window* seconds (the moments that bring a blink)."""
     if not poses:

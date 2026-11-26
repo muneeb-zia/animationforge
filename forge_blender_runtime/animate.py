@@ -134,8 +134,10 @@ def bake_character(baker: Baker, rig: CharacterRig, actor: motion.Actor, *, fram
         from forge_blender_runtime.toon import bake_face
 
         angles = [(p.joints.get("eye.L", (0.0, 0.0, 0.0))[2], p.joints.get("eye.L", (0.0, 0.0, 0.0))[0]) for p in poses]
+        glances = motion.glance_times(actor.seed, frames / fps, speaking=actor.speaking)
         bake_face(baker, rig, toonface.frames_track(frames, fps, emotion=emotion, beats=actor.acting, lines=lines,
-                                                    blinks=blinks, eye_angles=angles, seed=actor.seed), frame_start, fps)
+                                                    blinks=blinks, eye_angles=angles, seed=actor.seed, glances=glances),
+                  frame_start, fps)
         from forge_blender_runtime import facemass
 
         if any(acting_takes(actor.acting)):  # the head's own squash and stretch in a take: the eye-pop
