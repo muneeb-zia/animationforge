@@ -474,7 +474,9 @@ def plan_objects(shot: dict[str, Any], library: MotionLibrary) -> None:
                     hand0 = hand if has_clip else ("B" if two else "R")
                 if has_clip:
                     t_give = tc
-                    holds[cid].append([-1.0, round(t_once + 0.15, 4), hand, two])
+                    # the hold lasts until the hand meets the receiver: a give clip starts from a hanging arm, and letting
+                    # go of the hold when it starts dropped the held thing 26 cm before the reach brought it back up
+                    holds[cid].append([-1.0, round(max(t_once + 0.15, tc), 4), hand, two])
                 else:  # presented in both arms after walking up
                     t_give = round(min(duration - 0.6, max(arrive + 0.35, 0.6)), 4)
                     holds[cid].append([-1.0, round(t_give + 0.12, 4), "R", True])

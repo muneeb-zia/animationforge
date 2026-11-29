@@ -63,6 +63,22 @@ def test_a_hand_over_waits_for_the_receiver_and_the_object_ends_in_their_palm():
     assert math.dist(track[f][0], palm) < 0.1
 
 
+def test_a_held_object_stays_up_until_the_hand_over():
+    """The give clip starts from a hanging arm: letting go of the hold as it started dropped the held thing ~26 cm
+    before the reach brought it back up (Update 6's cookie)."""
+    shot = {"id": "s1", "duration_s": 4.5, "environment": {"template": "street"},
+            "characters": {"mom": ident(gender="female"), "boy": ident(age="child", gender="male", seed=5)},
+            "camera": CAM, "dialogue": [],
+            "actors": [{"character": "mom", "mark": [0.5, 0, 0], "facing": "boy", "face": "full", "action": "talk",
+                        "business": {"do": "give", "object": "coins", "to": "boy"}},
+                       {"character": "boy", "mark": [-0.55, -0.1, 0], "facing": "mom", "face": "full"}],
+            "objects": [{"name": "coins", "holder": "mom"}]}
+    _doc, _poses, track, obj = _track(shot)
+    give = round(obj["events"][0]["t"] * 24)
+    held = [track[f][0][2] for f in range(give)]
+    assert min(held) > held[0] - 0.06, f"the object dips {held[0] - min(held):.2f} m before the hand-over"
+
+
 def test_a_carried_bowl_is_dropped_early_enough_to_see_it_spill():
     shot = {"id": "s2", "duration_s": 4.0, "environment": {"template": "kitchen"},
             "characters": {"chef": ident(build="heavy")}, "camera": CAM, "dialogue": [],
