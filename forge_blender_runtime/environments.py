@@ -22,6 +22,7 @@ from mathutils import Vector
 from forge_blender_runtime import styles
 from forge_blender_runtime.build import PartMesh, trs
 from forge_blender_runtime.colors import adjust, hex_to_linear, paint
+from forge_blender_runtime.outdoorlight import GROUND_TOP, balance
 from forge_blender_runtime.propwords import TABLETOP, classify
 from forge_blender_runtime.rig import PROFILE
 
@@ -154,12 +155,21 @@ class Kit:
         bsdf.inputs["Emission Color"].default_value = (1.0, 1.0, 1.0, 1.0)
         bsdf.inputs["Emission Strength"].default_value = 1.7
 
+        def puff(pm: PartMesh, x: float, y: float, z: float, s: float) -> None:
+            for dx, dz, r in ((0, 0, 1.0), (-1.1, -0.18, 0.72), (1.15, -0.2, 0.78), (0.45, 0.42, 0.72), (-0.55, 0.3, 0.6)):
+                pm.sphere(r * s, trs((x + dx * s, y, z + dz * s), scale=(1.0, 0.7, 0.72)), white, seg=14, rings=8)
+
         def build(pm: PartMesh) -> None:
-            for _ in range(11):
+            x = 0.0
+            for _ in range(11):  # along the horizon
                 x, y, z = rng.uniform(-42, 42), rng.uniform(46, 62), rng.uniform(9, 30)
-                s = rng.uniform(2.6, 5.2)
-                for dx, dz, r in ((0, 0, 1.0), (-1.1, -0.18, 0.72), (1.15, -0.2, 0.78), (0.45, 0.42, 0.72), (-0.55, 0.3, 0.6)):
-                    pm.sphere(r * s, trs((x + dx * s, y, z + dz * s), scale=(1.0, 0.7, 0.72)), white, seg=14, rings=8)
+                puff(pm, x, y, z, rng.uniform(2.6, 5.2))
+            # then 9 higher and bigger: a tall frame from a child's eye looks up, and with clouds no higher than 30 m its
+            # top third was empty blue (reel r3, 30 Nov). Their own generator: the set's draws after the clouds (the
+            # flower bed) stay where the golden layouts recorded them
+            high = random.Random(round(x * 1e6))
+            for _ in range(9):
+                puff(pm, high.uniform(-38, 38), high.uniform(46, 62), high.uniform(30, 52), high.uniform(3.4, 6.4))
 
         self.obj("clouds", build)
 
@@ -550,7 +560,8 @@ def _walls(kit: Kit, color: str, trim: str | None = None, y: float = 3.4, materi
         kit.obj("wainscot", lambda pm: pm.box((22, 0.08, 1.0), trs((0, y - 0.02, 0.5)), t))
 
 
-def _world(scene: bpy.types.Scene, time_of_day: str, hdri: str | None, interior: bool, style: str) -> None:
+def _world(scene: bpy.types.Scene, time_of_day: str, hdri: str | None, interior: bool, style: str, sky_light: float = 1.0) -> None:
+    """*sky_light*: how much the sky lights the set (the HDRI's share), a set mood's ``"sky"``."""
     world = bpy.data.worlds.new("forge_world")
     scene.world = world
     world.use_nodes = True
@@ -595,7 +606,7 @@ def _world(scene: bpy.types.Scene, time_of_day: str, hdri: str | None, interior:
         strength *= 1.4
     elif style == "vinyl_toy":
         strength *= 1.6
-    light.inputs["Strength"].default_value = strength
+    light.inputs["Strength"].default_value = strength * sky_light
     if hdri:
         env = nt.nodes.new("ShaderNodeTexEnvironment")
         env.image = bpy.data.images.load(hdri, check_existing=True)
@@ -610,7 +621,7 @@ def _world(scene: bpy.types.Scene, time_of_day: str, hdri: str | None, interior:
     nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
 
 
-def _area(name: str, loc, target, color: str, power: float, size: float, collection) -> None:
+def _area(name: str, loc, target, color: str, power: float, size: float, collection) -> bpy.types.Object:
     data = bpy.data.lights.new(name, "AREA")
     data.energy = power
     data.color = hex_to_linear(color)[:3]
@@ -620,6 +631,25 @@ def _area(name: str, loc, target, color: str, power: float, size: float, collect
     direction = Vector(target) - Vector(loc)
     obj.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
     collection.objects.link(obj)
+    return obj
+
+
+def _off_the_ground(lights: list[bpy.types.Object], collection: bpy.types.Collection) -> int:
+    """Rims light the actors, not the ground, so the sun's shadows show (``outdoorlight``). Returns how many objects
+    the rims now skip (0 when this Blender has no light linking)."""
+    if "light_linking" not in bpy.types.Object.bl_rna.properties:
+        return 0
+    ground = bpy.data.collections.new("rim_ground_shade")
+    for o in collection.objects:
+        if o.type == "MESH" and max((o.matrix_world @ Vector(c)).z for c in o.bound_box) < GROUND_TOP:
+            ground.objects.link(o)
+    if not len(ground.objects):
+        return 0
+    for light in lights:
+        light.light_linking.receiver_collection = ground
+    for link in ground.collection_objects:
+        link.light_linking.link_state = "EXCLUDE"
+    return len(ground.objects)
 
 
 # A room at night is lit by its lamps, not the moon: warm key and fill, the cool night only in the rim (the window),
@@ -628,7 +658,9 @@ NIGHT_INTERIOR = {"key": ("#FFC488", 620), "fill": ("#FFD9AE", 230), "practical"
 
 
 def _lights(time_of_day: str, interior: bool, style: str, collection, mood: dict | None = None) -> None:
-    """*mood*: a set's own balance, ``{"key": 0.6, "fill": 0.4, "rim": 1.4, "sun": 0.5, "key_color": "#AFC4FF", "fill_color": ...}``."""
+    """*mood*: a set's own balance (after ``outdoorlight.balance``), ``{"key": 0.6, "fill": 0.4, "rim": 1.4, "sun": 0.5,
+    "key_color": "#AFC4FF", "fill_color": ...}``; outdoors also ``sun_elevation``, ``sun_azimuth`` (degrees),
+    ``sun_color``, ``sun_soft`` (the sun's angular size, degrees) and ``sky`` (read by ``_world``)."""
     mood = mood or {}
     k = 1.25 if style == "toon" else 1.45 if style == "vinyl_toy" else 1.0  # kids' Shorts are high-key
     kc, kp = KEY[time_of_day]
@@ -645,16 +677,18 @@ def _lights(time_of_day: str, interior: bool, style: str, collection, mood: dict
     kc, fc, rc = str(mood.get("key_color", kc)), str(mood.get("fill_color", fc)), str(mood.get("rim_color", rc))
     _area("key", (-3.4, -3.8, 4.4), (0, 0, 1.0), kc, kp * k * float(mood.get("key", 1.0)), 3.0, collection)
     _area("fill", (4.2, -3.2, 2.4), (0, 0, 1.0), fc, fp * k * (1.5 if style == "toon" else 1.0) * float(mood.get("fill", 1.0)), 4.0, collection)
-    _area("rim", (2.2, 3.0, 3.6), (0, 0, 1.2), rc, rp * float(mood.get("rim", 1.0)), 1.6, collection)
-    _area("rim2", (-2.6, 2.8, 3.2), (0, 0, 1.2), rc, rp * 0.6 * float(mood.get("rim", 1.0)), 1.4, collection)
-    if not interior:
+    rims = [_area("rim", (2.2, 3.0, 3.6), (0, 0, 1.2), rc, rp * float(mood.get("rim", 1.0)), 1.6, collection),
+            _area("rim2", (-2.6, 2.8, 3.2), (0, 0, 1.2), rc, rp * 0.6 * float(mood.get("rim", 1.0)), 1.4, collection)]
+    if not interior:  # indoors it changed the rooms by next to nothing (the key and window lights shape them)
+        _off_the_ground(rims, collection)
         strength, elevation, color = SUN[time_of_day]
+        sun_up = float(mood.get("sun_elevation", elevation))
         data = bpy.data.lights.new("sun", "SUN")
         data.energy = strength * float(mood.get("sun", 1.0))
-        data.color = hex_to_linear(color)[:3]
-        data.angle = math.radians(3.0)
+        data.color = hex_to_linear(str(mood.get("sun_color", color)))[:3]
+        data.angle = math.radians(float(mood.get("sun_soft", 3.0)))
         sun = bpy.data.objects.new("sun", data)
-        sun.rotation_euler = (math.radians(90 - elevation), 0.0, math.radians(-35))
+        sun.rotation_euler = (math.radians(90 - sun_up), 0.0, math.radians(float(mood.get("sun_azimuth", -35))))
         collection.objects.link(sun)
 
 
@@ -1448,8 +1482,9 @@ def build_environment(scene: bpy.types.Scene, env: dict, style: str, collection:
     placed, unmapped = _feature_props(kit, list(env.get("props") or []), accent, rng, env.get("model_paths"))
     _obstacles(kit, list(env.get("obstacles") or []))
     interior = bool(composed.get("walls")) if composed else template in INTERIOR
-    _world(scene, tod, hdri, interior, style)
-    _lights(tod, interior, style, collection, (composed or {}).get("mood") if isinstance(composed, dict) else None)
+    mood = balance(str(tod), interior, style, (composed or {}).get("mood") if isinstance(composed, dict) else None)
+    _world(scene, tod, hdri, interior, style, float(mood.get("sky", 1.0)))
+    _lights(tod, interior, style, collection, mood)
     if composed and interior:
         from forge_blender_runtime import roomlight
 
