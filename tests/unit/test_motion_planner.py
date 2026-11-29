@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import copy
 import json
+import math
 
 import pytest
 
@@ -184,6 +185,79 @@ def test_a_correct_still_pose_is_left_untouched():
     still = [motion.Pose(location=(0, 0, 0), yaw=0.0, joints={}, hips_offset=(0.0, 0.0, 0.0))] * 30
     report: dict = {}
     assert footlock.stabilize(still, report) == still and not report.get("corrections")
+
+
+def turning(turn=-35.0, frames=5, n=48, start=10, bend=12.0):
+    """A body standing on its mark that turns *turn* degrees in *frames* frames (a fast turn: ~1 m/s at the feet) while
+    its legs do not move."""
+    j = {"thigh.L": (-bend, 0, 0), "shin.L": (2 * bend, 0, 0), "foot.L": (-bend, 0, 0),
+         "thigh.R": (-bend, 0, 0), "shin.R": (2 * bend, 0, 0), "foot.R": (-bend, 0, 0)}
+    drop = -k.Posed(j).lowest_contact()
+    yaw = [30.0 + turn * min(1.0, max(0.0, (i - start) / frames)) for i in range(n)]
+    return [motion.Pose(location=(0.0, 0.0, 0.0), yaw=y, joints=j, hips_offset=(0, 0, drop)) for y in yaw]
+
+
+def soles(p):
+    """Each foot's sole midpoint (world) and its lowest point's height."""
+    out = {}
+    for foot, pts in k.Posed(p.joints, p.hips_offset).contacts().items():
+        h, t = (k.to_world(pts[n], p.location, p.yaw, SCALE) for n in ("heel", "toe"))
+        out[foot] = ((h[0] + t[0]) / 2, (h[1] + t[1]) / 2, min(h[2], t[2]))
+    return out
+
+
+def test_a_fast_turn_on_the_spot_keeps_the_feet_planted_then_steps_them_round_one_at_a_time():
+    raw = turning()
+    report: dict = {}
+    fixed = footlock.stabilize(raw, report)
+    track = [soles(p) for p in fixed]
+    before = track[9]
+    for foot in ("foot.L", "foot.R"):
+        assert math.dist(soles(raw[16])[foot][:2], before[foot][:2]) > 0.06  # unlocked, each foot swings ~7 cm round
+        air = [i for i, s in enumerate(track) if s[foot][2] > footlock.CONTACT_HEIGHT]
+        assert air, f"{foot} never stepped"
+        down = [i for i in range(air[0]) if i >= 9]
+        assert max(math.dist(track[i][foot][:2], before[foot][:2]) for i in down) < 0.005  # planted until it lifts
+        assert math.dist(track[-1][foot][:2], soles(raw[-1])[foot][:2]) < 0.005  # lands where the turned body puts it
+        assert max(track[i][foot][2] for i in air) > 0.025                      # a real lift, not a shuffle
+    lifted = [{i for i, s in enumerate(track) if s[f][2] > footlock.CONTACT_HEIGHT} for f in ("foot.L", "foot.R")]
+    assert not lifted[0] & lifted[1]  # one foot at a time
+    assert report["steps"] == 2
+
+
+def test_a_whip_turn_never_lifts_both_feet_and_never_holds_a_foot_beyond_the_cap():
+    raw = turning(turn=90.0, frames=4)
+    report: dict = {}
+    track = [soles(p) for p in footlock.stabilize(raw, report)]
+    assert all(min(s["foot.L"][2], s["foot.R"][2]) < footlock.CONTACT_HEIGHT for s in track)  # never floats
+    assert max(report["corrections"]) <= footlock.STEP_CAP * 1.1  # a foot just lifting off trails a little while the body turns
+    assert report["steps"] >= 2
+    for foot in ("foot.L", "foot.R"):
+        assert math.dist(track[-1][foot][:2], soles(raw[-1])[foot][:2]) < 0.005
+
+
+def test_a_small_turn_on_the_spot_pivots_on_planted_feet_without_a_step():
+    raw = turning(turn=12.0)
+    report: dict = {}
+    track = [soles(p) for p in footlock.stabilize(raw, report)]
+    for foot in ("foot.L", "foot.R"):
+        assert max(math.dist(s[foot][:2], track[0][foot][:2]) for s in track) < 0.005
+        assert max(s[foot][2] for s in track) < footlock.CONTACT_HEIGHT
+    assert "steps" not in report
+
+
+def test_a_spin_turns_on_the_spot_with_its_feet():
+    raw = turning(turn=360.0, frames=12)
+    fixed = footlock.stabilize(raw, {}, spinning=[True] * len(raw))
+    assert [soles(p) for p in fixed] == pytest.approx([soles(p) for p in raw])
+    assert footlock.spinning(motion.Actor(id="a", acting=[{"t": 1.0, "spin": 2}]), 24.0, 48)[30]
+
+
+def test_a_fast_turn_on_the_spot_passes_the_foot_qc():
+    for speed in ("normal", "snappy"):
+        turn = motion.Actor(id="a", duration=3.0, acting=[{"t": 1.0, "turn": -35, "speed": speed}])
+        qc = footqc.analyze(turn)
+        assert qc["pass"] and qc["slide_p95"] < 0.02, (speed, qc)
 
 
 # ── foot QC ─────────────────────────────────────────────
