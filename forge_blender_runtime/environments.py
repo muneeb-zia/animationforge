@@ -1494,4 +1494,4 @@ def build_environment(scene: bpy.types.Scene, env: dict, style: str, collection:
             if o.name.split(".")[0] not in STRUCTURAL:
                 styles.add_outline(o, 0.018)
     return {"template": template, "time_of_day": tod, "props_placed": placed, "props_unmapped": unmapped,
-            "objects": len(kit.objects)}
+            "objects": len(kit.objects), "interior": interior}

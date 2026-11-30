@@ -20,7 +20,7 @@ from typing import Any
 
 import bpy
 
-from forge_blender_runtime import RUNTIME_VERSION, footlock, kitdrive, motion, rig, styles
+from forge_blender_runtime import RUNTIME_VERSION, contactshadow, footlock, kitdrive, motion, rig, styles
 from forge_blender_runtime.animate import Baker, bake_character, pose_static
 from forge_blender_runtime.build import PartMesh, new_collection, reset_scene, trs
 from forge_blender_runtime.camera import build_camera
@@ -101,7 +101,9 @@ def _give_prop(spec: dict, a: dict, rig: Any, style: str, collection: bpy.types.
 HELD_POSE: dict[str, tuple[tuple[float, float, float], tuple[float, float, float]]] = {}
 
 
-def _cast(spec: dict, scene: bpy.types.Scene, style: str, frames: int, fps: float, baker: Baker) -> dict:
+def _cast(spec: dict, scene: bpy.types.Scene, style: str, frames: int, fps: float, baker: Baker,
+          ground: list | None = None) -> dict:
+    """*ground*: the room's floor surfaces (``contactshadow.surfaces``): each foot gets a contact shadow on them."""
     col = new_collection("cast")
     marks = marks_of(spec)
     lines = spec.get("dialogue", [])
@@ -143,6 +145,8 @@ def _cast(spec: dict, scene: bpy.types.Scene, style: str, frames: int, fps: floa
                                seed=actor.seed, duration=frames / fps)
         if a.get("seat"):  # sitting: a crate / step under the hips
             _seat(col, style, actor, float(a["seat"]))
+        if ground is not None:
+            contactshadow.stage(col, cid, contactshadow.track(poses[cid], actor.scale), ground, baker)
     if spec.get("objects"):
         info["objects"] = stage_objects(spec, poses=poses, scales=scales_of(spec), holds=holds, style=style,
                                         collection=col, baker=baker, fps=fps, frames=frames)
@@ -224,7 +228,8 @@ def build_shot(job: dict) -> tuple[bpy.types.Scene, int, dict]:
     set_col = new_collection("set")
     env_info = build_environment(scene, env, style, set_col, job.get("hdri"))
     baker = Baker()
-    cast = _cast(spec, scene, style, frames, fps, baker)
+    ground = contactshadow.surfaces(set_col) if env_info.get("interior") and contactshadow.enabled() else None
+    cast = _cast(spec, scene, style, frames, fps, baker, ground=ground)
     build_camera(scene, spec["camera"], framing_marks(spec), fps=fps, frames=frames, width=width, height=height,
                  collection=new_collection("camera"), baker=baker, style=style, seed=len(spec.get("id", "")),
                  scales=scales_of(spec), heads=cast.get("heads"))
