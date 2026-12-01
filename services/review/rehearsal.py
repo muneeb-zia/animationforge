@@ -33,7 +33,10 @@ def _run(episode: Path, *extra: str, timeout: float = TIMEOUT_S) -> dict[str, An
         if label in ("FAULTS", "WALKTHROUGHS", "ENVIRONMENTS"):
             out[label] = json.loads(rest)
     if "FAULTS" not in out:
-        raise RehearsalError(f"the rehearsal of {episode.name} did not finish: {(done.stderr or done.stdout)[-800:]}")
+        said = (done.stderr or done.stdout).strip()[-800:]
+        if not said:  # died before it printed a word, e.g. started by a server whose console has gone (Windows)
+            said = f"its process exited with code {done.returncode} ({done.returncode & 0xFFFFFFFF:#x}) before printing anything"
+        raise RehearsalError(f"the rehearsal of {episode.name} did not finish: {said}")
     return out
 
 
