@@ -28,6 +28,7 @@ from forge_servers.common.runtime import envelope, make_server, safe_path
 from services.motion import planner
 from services.motion.actors import shot_actors
 from services.motion.library import get_library, library_dir
+from services.motion.version import plan_version
 from services.motion.vocabulary import ACTIONS, match_action, procedural_for
 
 SERVER_VERSION = "0.1.0"
@@ -35,8 +36,10 @@ GENERATIVE_T2M = None  # no commercially licensed text-to-motion model (PROVIDER
 
 
 def version() -> str:
+    """Part of every cache key: the library, and the planner's code and runtime (a planner fix must not be served a
+    plan cached before it)."""
     lib = get_library()
-    return f"{SERVER_VERSION}+motionlib-{lib.index.get('fingerprint', 'none')}"
+    return f"{SERVER_VERSION}+motionlib-{lib.index.get('fingerprint', 'none')}+{plan_version()}"
 
 
 VERSION = version()

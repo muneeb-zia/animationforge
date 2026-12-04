@@ -10,6 +10,7 @@ from __future__ import annotations
 import pytest
 
 from core.errors import ErrorCode, ProviderInvocationError
+from forge_blender_runtime import RUNTIME_VERSION
 from forge_gateway.manifest import default_variables, load_manifests
 from forge_gateway.mcp_provider import ManifestProvider
 from forge_servers.blender.schemas import ShotSpec
@@ -42,7 +43,9 @@ async def test_health_reports_the_library_and_that_text_to_motion_is_not_generat
     h = await motion_server.health()
     assert h["status"] == "healthy" and h["library"]["clips"] == 7
     assert h["text_to_motion"] == {"generative": None, "fallback": "library-search"}
-    assert h["provider_version"].endswith("+motionlib-synthetic01")  # the library is part of the cache key
+    # the library, the planner's code and the runtime are all part of the cache key
+    assert "+motionlib-synthetic01+plan-" in h["provider_version"]
+    assert h["provider_version"].endswith(f"+rt-{RUNTIME_VERSION}")
 
 
 async def test_plan_shot_attaches_library_motion_and_reports_foot_qc_for_every_actor(motion_server):
