@@ -1,0 +1,1540 @@
+{
+ "series": "mimi_and_biscuit",
+ "cast": [
+  "papa",
+  "mimi",
+  "biscuit"
+ ],
+ "title": "Splat!",
+ "logline": "Papa Joe has made the best cream pie in the world. Biscuit wants a closer look. The pie goes up, and comes down on Papa. Papa laughs the loudest of all.",
+ "lesson": "Oops happens, and a laugh can make it better. Feeling shown, not named: surprised, then silly. A small thing to try: laugh together about a little oops.",
+ "music": {
+  "mood": "playful",
+  "tempo": 116
+ },
+ "scenes": [
+  {
+   "id": "kitchen",
+   "name": "The kitchen",
+   "description": "A sunny toy kitchen with tall windows, a red oven and a tiled floor",
+   "set": "toy_kitchen",
+   "time_of_day": "day"
+  }
+ ],
+ "shots": [
+  {
+   "scene_id": "kitchen",
+   "duration": 5.0,
+   "beat": "Papa Joe holds up his cream pie like a trophy. Mimi claps. Biscuit's eyes are locked on the pie.",
+   "characters": [
+    {
+     "character_id": "papa",
+     "mark": [
+      -0.2,
+      0.25
+     ],
+     "emotion": "proud",
+     "acting": [
+      {
+       "t": -1.0,
+       "reach": "cup",
+       "reach_dur": 0.01,
+       "face": "proud",
+       "look": "camera"
+      },
+      {
+       "t": 2.4,
+       "face": "grin",
+       "look": "camera",
+       "hop": 0.04
+      }
+     ]
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      -1.15,
+      0.4
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.1,
+       "face": "happy",
+       "look": "papa"
+      },
+      {
+       "t": 1.0,
+       "pose": "clap_open",
+       "loop": "clap",
+       "face": "excited"
+      },
+      {
+       "t": 2.6,
+       "pose": null,
+       "loop": null,
+       "face": "yum",
+       "look": "prop:pie"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.75,
+      0.15
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.1,
+       "face": "starstruck",
+       "look": "prop:pie"
+      },
+      {
+       "t": 1.3,
+       "hop": 0.08,
+       "speed": "snappy"
+      },
+      {
+       "t": 3.3,
+       "face": "yum",
+       "hop": 0.12,
+       "speed": "snappy"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "Papa Joe made a cream pie.",
+     "at": 0.4,
+     "emotion": "gentle"
+    },
+    {
+     "character_id": "papa",
+     "text": "The best pie in the world!",
+     "at": 2.5,
+     "emotion": "proud"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "wide",
+     "move": "crane_down"
+    },
+    {
+     "at": 2.3,
+     "size": "medium",
+     "move": "push",
+     "subject": "biscuit",
+     "angle": "low"
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "pie",
+     "shape": "cylinder",
+     "size": [
+      0.17,
+      0.05
+     ],
+     "color": "#D9A441",
+     "keys": [
+      {
+       "t": 0.0,
+       "on": "papa",
+       "hand": "B",
+       "pos": [
+        0,
+        0,
+        0.03
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "pie_top",
+     "shape": "ball",
+     "size": 0.17,
+     "color": "#FF9EC4",
+     "finish": "glossy",
+     "keys": [
+      {
+       "t": 0.0,
+       "on": "papa",
+       "hand": "B",
+       "pos": [
+        0,
+        0,
+        0.06
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        0.42
+       ]
+      }
+     ]
+    }
+   ],
+   "caption": "Papa's BIG pie!",
+   "caption_at": 0.1,
+   "caption_dur": 2.2,
+   "fx": [
+    {
+     "at": 3.3,
+     "kind": "sparkle",
+     "on": "biscuit",
+     "dx": 0.06,
+     "dy": -0.08,
+     "dur": 1.2
+    }
+   ],
+   "sfx": [],
+   "shot": "wide"
+  },
+  {
+   "scene_id": "kitchen",
+   "duration": 4.2,
+   "beat": "Papa turns to offer Mimi a taste. Behind him, Biscuit tiptoes closer, closer, and jumps. Bump! The pie flies up.",
+   "characters": [
+    {
+     "character_id": "papa",
+     "mark": [
+      -0.2,
+      0.25
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "reach": "cup",
+       "reach_dur": 0.01,
+       "face": "happy",
+       "look": "mimi"
+      },
+      {
+       "t": 0.3,
+       "turn": -30,
+       "speed": "slow"
+      },
+      {
+       "t": 2.75,
+       "turn": 0,
+       "reach": {
+        "L": null,
+        "R": null
+       },
+       "reach_dur": 0.12,
+       "pose": "shock",
+       "face": "surprised",
+       "speed": "normal",
+       "look": [
+        -0.15,
+        0.3,
+        3.0
+       ]
+      }
+     ]
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      -1.15,
+      0.4
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.1,
+       "face": "happy",
+       "look": "papa"
+      },
+      {
+       "t": 2.85,
+       "pose": "gasp",
+       "face": "shocked",
+       "look": [
+        -0.15,
+        0.3,
+        3.0
+       ],
+       "speed": "normal"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.75,
+      0.15
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.1,
+       "pose": "sneak",
+       "face": "sneaky",
+       "look": "prop:pie"
+      },
+      {
+       "t": 0.4,
+       "to": [
+        0.46,
+        0.14
+       ],
+       "dur": 1.8,
+       "gait": "walk",
+       "speed": "slow"
+      },
+      {
+       "t": 2.35,
+       "pose": null,
+       "face": "excited",
+       "hop": 0.32,
+       "speed": "snappy"
+      },
+      {
+       "t": 3.0,
+       "face": "shocked",
+       "look": [
+        -0.15,
+        0.3,
+        3.0
+       ]
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "papa",
+     "text": "Mimi, want a taste?",
+     "at": 0.3,
+     "emotion": "happy"
+    },
+    {
+     "character_id": "biscuit",
+     "text": "Woof!",
+     "at": 2.4,
+     "emotion": "excited"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "two_shot",
+     "move": "drift",
+     "only": [
+      "papa",
+      "mimi"
+     ]
+    },
+    {
+     "at": 1.5,
+     "size": "wide",
+     "move": "push"
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "pie",
+     "shape": "cylinder",
+     "size": [
+      0.17,
+      0.05
+     ],
+     "color": "#D9A441",
+     "keys": [
+      {
+       "t": 0.0,
+       "on": "papa",
+       "hand": "B",
+       "pos": [
+        0,
+        0,
+        0.03
+       ]
+      },
+      {
+       "t": 2.75,
+       "on": "papa",
+       "hand": "B",
+       "pos": [
+        0,
+        0,
+        0.03
+       ]
+      },
+      {
+       "t": 3.5,
+       "free": true,
+       "pos": [
+        -0.15,
+        0.3,
+        3.4
+       ],
+       "rot": [
+        0,
+        260,
+        0
+       ],
+       "ease": "linear"
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "pie_top",
+     "shape": "ball",
+     "size": 0.17,
+     "color": "#FF9EC4",
+     "finish": "glossy",
+     "keys": [
+      {
+       "t": 0.0,
+       "on": "papa",
+       "hand": "B",
+       "pos": [
+        0,
+        0,
+        0.06
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        0.42
+       ]
+      },
+      {
+       "t": 2.75,
+       "on": "papa",
+       "hand": "B",
+       "pos": [
+        0,
+        0,
+        0.06
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        0.42
+       ]
+      },
+      {
+       "t": 3.5,
+       "free": true,
+       "pos": [
+        -0.15,
+        0.3,
+        3.43
+       ],
+       "rot": [
+        0,
+        260,
+        0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        0.42
+       ],
+       "ease": "linear"
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "at": 2.75,
+     "kind": "exclaim",
+     "on": "papa",
+     "dx": 0.08,
+     "dy": -0.06,
+     "dur": 1.0
+    }
+   ],
+   "sfx": [
+    {
+     "at": 2.72,
+     "tag": "boing",
+     "gain": 0.5
+    },
+    {
+     "at": 2.8,
+     "tag": "whoosh",
+     "gain": 0.45
+    }
+   ],
+   "shot": "two_shot"
+  },
+  {
+   "scene_id": "kitchen",
+   "duration": 5.4,
+   "beat": "Everyone looks up. Papa holds out his hands to catch it. SPLAT, right on his face. A long blink. Then: strawberry! And his big loud laugh.",
+   "characters": [
+    {
+     "character_id": "papa",
+     "mark": [
+      -0.2,
+      0.25
+     ],
+     "emotion": "worried",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "worried",
+       "look": [
+        -0.15,
+        0.3,
+        3.0
+       ]
+      },
+      {
+       "t": 0.25,
+       "pose": "open_arms",
+       "face": "worried"
+      },
+      {
+       "t": 1.3,
+       "pose": "shock",
+       "face": "shocked",
+       "squash": 0.82,
+       "speed": "snappy",
+       "look": "camera"
+      },
+      {
+       "t": 2.3,
+       "pose": null,
+       "face": "neutral",
+       "speed": "slow"
+      },
+      {
+       "t": 2.9,
+       "pose": "tummy",
+       "face": "yum"
+      },
+      {
+       "t": 4.2,
+       "pose": "laugh_back",
+       "face": "laugh",
+       "loop": "laugh"
+      }
+     ]
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      -1.15,
+      0.4
+     ],
+     "emotion": "worried",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "worried",
+       "look": [
+        -0.15,
+        0.3,
+        3.0
+       ]
+      },
+      {
+       "t": 1.35,
+       "pose": "gasp",
+       "face": "shocked",
+       "squash": 0.9,
+       "speed": "snappy",
+       "look": "papa"
+      },
+      {
+       "t": 4.0,
+       "pose": "laugh_bend",
+       "face": "laugh",
+       "loop": "laugh"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.46,
+      0.14
+     ],
+     "emotion": "worried",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "shocked",
+       "look": [
+        -0.15,
+        0.3,
+        3.0
+       ]
+      },
+      {
+       "t": 1.38,
+       "face": "shocked",
+       "squash": 0.85,
+       "speed": "snappy",
+       "look": "papa"
+      },
+      {
+       "t": 2.1,
+       "pose": "cover_eyes",
+       "face": "embarrassed"
+      },
+      {
+       "t": 4.3,
+       "pose": null,
+       "face": "grin",
+       "loop": "bounce",
+       "look": "papa"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "papa",
+     "text": "Mmm... strawberry!",
+     "at": 3.0,
+     "emotion": "happy"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "medium",
+     "move": "push",
+     "subject": "papa"
+    },
+    {
+     "at": 1.32,
+     "size": "medium",
+     "move": "crash",
+     "subject": "papa"
+    },
+    {
+     "at": 2.6,
+     "size": "medium",
+     "move": "hold",
+     "subject": "papa"
+    },
+    {
+     "at": 3.9,
+     "size": "wide",
+     "move": "drift"
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "pie",
+     "shape": "cylinder",
+     "size": [
+      0.17,
+      0.05
+     ],
+     "color": "#D9A441",
+     "until": 1.32,
+     "keys": [
+      {
+       "t": 0.0,
+       "free": true,
+       "pos": [
+        -0.15,
+        0.3,
+        3.2
+       ],
+       "rot": [
+        90,
+        0,
+        0
+       ]
+      },
+      {
+       "t": 0.75,
+       "free": true,
+       "pos": [
+        -0.15,
+        0.3,
+        3.2
+       ],
+       "rot": [
+        90,
+        0,
+        0
+       ]
+      },
+      {
+       "t": 1.3,
+       "on": "papa",
+       "pos": [
+        0.0,
+        -0.32,
+        1.25
+       ],
+       "ease": "linear",
+       "rot": [
+        90,
+        0,
+        0
+       ]
+      }
+     ],
+     "bone": "head"
+    },
+    {
+     "kind": "prop",
+     "name": "pie_top",
+     "shape": "ball",
+     "size": 0.17,
+     "color": "#FF9EC4",
+     "finish": "glossy",
+     "until": 1.32,
+     "keys": [
+      {
+       "t": 0.0,
+       "free": true,
+       "pos": [
+        -0.15,
+        0.3,
+        3.2
+       ],
+       "rot": [
+        90,
+        0,
+        0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        0.42
+       ]
+      },
+      {
+       "t": 0.75,
+       "free": true,
+       "pos": [
+        -0.15,
+        0.3,
+        3.2
+       ],
+       "rot": [
+        90,
+        0,
+        0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        0.42
+       ]
+      },
+      {
+       "t": 1.3,
+       "on": "papa",
+       "pos": [
+        0.0,
+        -0.32,
+        1.25
+       ],
+       "ease": "linear",
+       "rot": [
+        90,
+        0,
+        0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        0.42
+       ]
+      }
+     ],
+     "bone": "head"
+    },
+    {
+     "kind": "prop",
+     "name": "cream_a",
+     "shape": "ball",
+     "size": 0.13,
+     "color": "#FFFBF0",
+     "finish": "glossy",
+     "on": "papa",
+     "bone": "head",
+     "from_t": 1.3,
+     "keys": [
+      {
+       "t": 1.3,
+       "pos": [
+        0.0,
+        -0.30500000000000005,
+        1.26
+       ],
+       "scale": [
+        0.42,
+        0.12,
+        0.22499999999999998
+       ]
+      },
+      {
+       "t": 1.4000000000000001,
+       "pos": [
+        0.0,
+        -0.275,
+        1.24
+       ],
+       "scale": [
+        1.6099999999999999,
+        0.45999999999999996,
+        0.8624999999999999
+       ],
+       "ease": "snap"
+      },
+      {
+       "t": 1.6,
+       "pos": [
+        0.0,
+        -0.275,
+        1.24
+       ],
+       "scale": [
+        1.4,
+        0.4,
+        0.75
+       ]
+      },
+      {
+       "t": 5.4,
+       "pos": [
+        0.0,
+        -0.275,
+        1.228
+       ],
+       "scale": [
+        1.4,
+        0.4,
+        0.75
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "cream_b",
+     "shape": "ball",
+     "size": 0.075,
+     "color": "#FF9EC4",
+     "finish": "glossy",
+     "on": "papa",
+     "bone": "head",
+     "from_t": 1.3,
+     "keys": [
+      {
+       "t": 1.3,
+       "pos": [
+        -0.052000000000000005,
+        -0.28500000000000003,
+        1.27
+       ],
+       "scale": [
+        0.33,
+        0.15,
+        0.3
+       ]
+      },
+      {
+       "t": 1.4000000000000001,
+       "pos": [
+        -0.13,
+        -0.255,
+        1.25
+       ],
+       "scale": [
+        1.265,
+        0.575,
+        1.15
+       ],
+       "ease": "snap"
+      },
+      {
+       "t": 1.6,
+       "pos": [
+        -0.13,
+        -0.255,
+        1.25
+       ],
+       "scale": [
+        1.1,
+        0.5,
+        1.0
+       ]
+      },
+      {
+       "t": 5.4,
+       "pos": [
+        -0.13,
+        -0.255,
+        1.238
+       ],
+       "scale": [
+        1.1,
+        0.5,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "cream_c",
+     "shape": "ball",
+     "size": 0.08,
+     "color": "#FF9EC4",
+     "finish": "glossy",
+     "on": "papa",
+     "bone": "head",
+     "from_t": 1.3,
+     "keys": [
+      {
+       "t": 1.3,
+       "pos": [
+        0.05600000000000001,
+        -0.28,
+        1.23
+       ],
+       "scale": [
+        0.33,
+        0.15,
+        0.3
+       ]
+      },
+      {
+       "t": 1.4000000000000001,
+       "pos": [
+        0.14,
+        -0.25,
+        1.21
+       ],
+       "scale": [
+        1.265,
+        0.575,
+        1.15
+       ],
+       "ease": "snap"
+      },
+      {
+       "t": 1.6,
+       "pos": [
+        0.14,
+        -0.25,
+        1.21
+       ],
+       "scale": [
+        1.1,
+        0.5,
+        1.0
+       ]
+      },
+      {
+       "t": 5.4,
+       "pos": [
+        0.14,
+        -0.25,
+        1.198
+       ],
+       "scale": [
+        1.1,
+        0.5,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "cream_d",
+     "shape": "ball",
+     "size": 0.055,
+     "color": "#FFFBF0",
+     "finish": "glossy",
+     "on": "papa",
+     "bone": "head",
+     "from_t": 1.3,
+     "keys": [
+      {
+       "t": 1.3,
+       "pos": [
+        0.012,
+        -0.28,
+        1.15
+       ],
+       "scale": [
+        0.3,
+        0.15,
+        0.42
+       ]
+      },
+      {
+       "t": 1.4000000000000001,
+       "pos": [
+        0.03,
+        -0.25,
+        1.13
+       ],
+       "scale": [
+        1.15,
+        0.575,
+        1.6099999999999999
+       ],
+       "ease": "snap"
+      },
+      {
+       "t": 1.6,
+       "pos": [
+        0.03,
+        -0.25,
+        1.13
+       ],
+       "scale": [
+        1.0,
+        0.5,
+        1.4
+       ]
+      },
+      {
+       "t": 5.4,
+       "pos": [
+        0.03,
+        -0.25,
+        1.1179999999999999
+       ],
+       "scale": [
+        1.0,
+        0.5,
+        1.4
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "burst",
+     "at": 1.3,
+     "x": -0.2,
+     "y": -0.06,
+     "z": 1.42,
+     "n": 16,
+     "color": "#FF9EC4",
+     "speed": 2.0
+    }
+   ],
+   "fx": [
+    {
+     "at": 1.3,
+     "kind": "word",
+     "text": "SPLAT!",
+     "x": 0.5,
+     "y": 0.3,
+     "dur": 1.1,
+     "scale": 1.5
+    },
+    {
+     "at": 1.3,
+     "kind": "punch",
+     "dur": 0.5,
+     "scale": 1.08
+    }
+   ],
+   "sfx": [],
+   "shot": "close_up"
+  },
+  {
+   "scene_id": "kitchen",
+   "duration": 6.0,
+   "beat": "Papa, still wearing the pie, gives Biscuit the dish. Biscuit licks it clean, every last bit.",
+   "characters": [
+    {
+     "character_id": "papa",
+     "mark": [
+      -0.2,
+      0.25
+     ],
+     "emotion": "happy",
+     "business": "give",
+     "object": "plate",
+     "to": "biscuit",
+     "acting": [
+      {
+       "t": 0.1,
+       "face": "happy",
+       "look": "biscuit"
+      },
+      {
+       "t": 4.0,
+       "face": "laugh",
+       "look": "camera"
+      }
+     ]
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      -1.15,
+      0.4
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.1,
+       "face": "laugh",
+       "look": "papa"
+      },
+      {
+       "t": 2.6,
+       "face": "happy",
+       "look": "biscuit"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.46,
+      0.14
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.1,
+       "face": "surprised",
+       "look": "papa"
+      },
+      {
+       "t": 3.1,
+       "reach": {
+        "R": {
+         "to": "mouth",
+         "off": [
+          0.0,
+          -0.12,
+          -0.03
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.25
+      },
+      {
+       "t": 3.35,
+       "face": "yum"
+      },
+      {
+       "t": 4.8,
+       "face": "love",
+       "hop": 0.1,
+       "speed": "snappy"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "papa",
+     "text": "Here you go, Biscuit!",
+     "at": 0.3,
+     "emotion": "happy"
+    },
+    {
+     "character_id": "narrator",
+     "text": "Biscuit licked it clean.",
+     "at": 3.9,
+     "emotion": "gentle"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "two_shot",
+     "move": "drift",
+     "only": [
+      "papa",
+      "biscuit"
+     ]
+    },
+    {
+     "at": 3.0,
+     "size": "medium",
+     "move": "push",
+     "subject": "biscuit",
+     "angle": "low"
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "cream_a",
+     "shape": "ball",
+     "size": 0.13,
+     "color": "#FFFBF0",
+     "finish": "glossy",
+     "on": "papa",
+     "bone": "head",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.0,
+        -0.275,
+        1.23
+       ],
+       "scale": [
+        1.4,
+        0.4,
+        0.75
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "cream_b",
+     "shape": "ball",
+     "size": 0.075,
+     "color": "#FF9EC4",
+     "finish": "glossy",
+     "on": "papa",
+     "bone": "head",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -0.13,
+        -0.255,
+        1.24
+       ],
+       "scale": [
+        1.1,
+        0.5,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "cream_c",
+     "shape": "ball",
+     "size": 0.08,
+     "color": "#FF9EC4",
+     "finish": "glossy",
+     "on": "papa",
+     "bone": "head",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.14,
+        -0.25,
+        1.2
+       ],
+       "scale": [
+        1.1,
+        0.5,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "cream_d",
+     "shape": "ball",
+     "size": 0.055,
+     "color": "#FFFBF0",
+     "finish": "glossy",
+     "on": "papa",
+     "bone": "head",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.03,
+        -0.25,
+        1.1199999999999999
+       ],
+       "scale": [
+        1.0,
+        0.5,
+        1.4
+       ]
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "at": 4.8,
+     "kind": "heart",
+     "on": "biscuit",
+     "dx": 0.06,
+     "dy": -0.06,
+     "dur": 1.2
+    }
+   ],
+   "sfx": [
+    {
+     "at": 3.4,
+     "tag": "munch",
+     "gain": 0.45
+    }
+   ],
+   "shot": "two_shot"
+  },
+  {
+   "scene_id": "kitchen",
+   "duration": 5.2,
+   "beat": "Mimi turns to us. Oops happens. What makes you laugh? A real pause. Then everyone cheers, cream and all.",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -1.15,
+      0.4
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.1,
+       "face": "happy",
+       "look": "camera"
+      },
+      {
+       "t": 0.4,
+       "pose": "explain"
+      },
+      {
+       "t": 2.5,
+       "pose": "point",
+       "face": "excited"
+      },
+      {
+       "t": 3.9,
+       "pose": "cheer",
+       "face": "laugh",
+       "hop": 0.08,
+       "speed": "snappy"
+      }
+     ]
+    },
+    {
+     "character_id": "papa",
+     "mark": [
+      -0.2,
+      0.25
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.1,
+       "face": "grin",
+       "look": "mimi"
+      },
+      {
+       "t": 3.9,
+       "pose": "ta_daa",
+       "face": "laugh",
+       "look": "camera",
+       "speed": "snappy"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.46,
+      0.14
+     ],
+     "emotion": "happy",
+     "business": "hold",
+     "object": "plate",
+     "acting": [
+      {
+       "t": 0.1,
+       "face": "happy",
+       "look": "mimi"
+      },
+      {
+       "t": 3.9,
+       "face": "excited",
+       "hop": 0.2,
+       "speed": "snappy",
+       "look": "camera"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "Oops happens. Then we laugh!",
+     "at": 0.3,
+     "emotion": "happy"
+    },
+    {
+     "character_id": "mimi",
+     "text": "What makes YOU laugh?",
+     "at": 2.4,
+     "emotion": "happy"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "medium",
+     "move": "push",
+     "subject": "mimi"
+    },
+    {
+     "at": 2.3,
+     "size": "close_up",
+     "move": "push",
+     "subject": "mimi"
+    },
+    {
+     "at": 3.8,
+     "size": "wide",
+     "move": "pull"
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "cream_a",
+     "shape": "ball",
+     "size": 0.13,
+     "color": "#FFFBF0",
+     "finish": "glossy",
+     "on": "papa",
+     "bone": "head",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.0,
+        -0.275,
+        1.23
+       ],
+       "scale": [
+        1.4,
+        0.4,
+        0.75
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "cream_b",
+     "shape": "ball",
+     "size": 0.075,
+     "color": "#FF9EC4",
+     "finish": "glossy",
+     "on": "papa",
+     "bone": "head",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        -0.13,
+        -0.255,
+        1.24
+       ],
+       "scale": [
+        1.1,
+        0.5,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "cream_c",
+     "shape": "ball",
+     "size": 0.08,
+     "color": "#FF9EC4",
+     "finish": "glossy",
+     "on": "papa",
+     "bone": "head",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.14,
+        -0.25,
+        1.2
+       ],
+       "scale": [
+        1.1,
+        0.5,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "cream_d",
+     "shape": "ball",
+     "size": 0.055,
+     "color": "#FFFBF0",
+     "finish": "glossy",
+     "on": "papa",
+     "bone": "head",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        0.03,
+        -0.25,
+        1.1199999999999999
+       ],
+       "scale": [
+        1.0,
+        0.5,
+        1.4
+       ]
+      }
+     ]
+    }
+   ],
+   "caption": "What makes YOU laugh?",
+   "caption_at": 2.5,
+   "caption_dur": 1.9,
+   "fx": [
+    {
+     "at": 3.95,
+     "kind": "stars_burst",
+     "on": "papa",
+     "dur": 1.2
+    }
+   ],
+   "sfx": [
+    {
+     "at": 3.9,
+     "tag": "tada",
+     "gain": 0.5
+    }
+   ],
+   "shot": "medium"
+  }
+ ]
+}

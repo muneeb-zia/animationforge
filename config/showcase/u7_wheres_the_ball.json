@@ -1,0 +1,977 @@
+{
+ "series": "mimi_and_biscuit",
+ "cast": [
+  "mimi",
+  "biscuit"
+ ],
+ "title": "Where's the Ball?",
+ "logline": "Biscuit wakes up ready to play, but his red ball is gone. He looks everywhere. Then Mimi tiptoes in with it, and off they go to the park.",
+ "lesson": "Losing something feels sad; a friend can help you find it. Feeling named out loud: a little sad, then happy. A small thing to try: help a friend look for something.",
+ "music": {
+  "mood": "playful",
+  "tempo": 120
+ },
+ "scenes": [
+  {
+   "id": "home",
+   "name": "The living room in the morning",
+   "description": "A living room in warm early sun, a striped rug and a low table",
+   "set": "living_room",
+   "time_of_day": "morning"
+  },
+  {
+   "id": "park",
+   "name": "Sunny playground",
+   "description": "A bright park with a slide, a swing and a sky full of clouds",
+   "set": "playground",
+   "time_of_day": "day"
+  }
+ ],
+ "shots": [
+  {
+   "scene_id": "home",
+   "shot": "medium",
+   "duration": 11.2,
+   "beat": "Morning sun across the rug. Biscuit is fast asleep on his feet. He wakes, ready to play, and looks for his red ball. He peeks under the low table. Nothing. His ears droop.",
+   "characters": [
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.3,
+      0.2
+     ],
+     "emotion": "sad",
+     "acting": [
+      {
+       "t": -1.0,
+       "pose": "sleep",
+       "face": "asleep"
+      },
+      {
+       "t": 2.6,
+       "pose": "tired",
+       "face": "sleepy",
+       "speed": "slow"
+      },
+      {
+       "t": 3.5,
+       "pose": null,
+       "face": "happy",
+       "hop": 0.1,
+       "speed": "snappy",
+       "look": "camera"
+      },
+      {
+       "t": 5.3,
+       "pose": "look_around",
+       "face": "thinking"
+      },
+      {
+       "t": 6.4,
+       "pose": null,
+       "to": [
+        0.42,
+        0.4
+       ],
+       "dur": 0.8,
+       "gait": "walk"
+      },
+      {
+       "t": 7.3,
+       "pose": "squat",
+       "face": "thinking",
+       "look": [
+        0.2,
+        0.8,
+        0.1
+       ]
+      },
+      {
+       "t": 8.7,
+       "pose": null,
+       "face": "sad",
+       "look": "camera",
+       "speed": "slow"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "Biscuit woke up, ready to play.",
+     "at": 0.5,
+     "emotion": "gentle"
+    },
+    {
+     "character_id": "biscuit",
+     "text": "Woof!",
+     "at": 3.6,
+     "emotion": "happy"
+    },
+    {
+     "character_id": "narrator",
+     "text": "Where was his ball?",
+     "at": 5.5,
+     "emotion": "thinking"
+    },
+    {
+     "character_id": "narrator",
+     "text": "Biscuit felt a little sad.",
+     "at": 8.9,
+     "emotion": "gentle"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "wide",
+     "move": "crane_down"
+    },
+    {
+     "at": 2.5,
+     "size": "medium",
+     "move": "push",
+     "subject": "biscuit",
+     "angle": "low"
+    },
+    {
+     "at": 5.2,
+     "size": "medium",
+     "move": "drift",
+     "subject": "biscuit"
+    },
+    {
+     "at": 6.8,
+     "size": "wide",
+     "move": "drift"
+    },
+    {
+     "at": 8.7,
+     "size": "close_up",
+     "move": "push",
+     "subject": "biscuit"
+    }
+   ],
+   "gags": [],
+   "caption": "Where's the ball?",
+   "caption_at": 0.1,
+   "caption_dur": 2.2,
+   "fx": [
+    {
+     "at": 0.3,
+     "kind": "zzz",
+     "on": "biscuit",
+     "dx": 0.08,
+     "dy": -0.1,
+     "dur": 2.2
+    },
+    {
+     "at": 6.0,
+     "kind": "question",
+     "on": "biscuit",
+     "dx": 0.08,
+     "dy": -0.08,
+     "dur": 1.4
+    }
+   ],
+   "sfx": [
+    {
+     "at": 8.8,
+     "tag": "sad_trombone",
+     "gain": 0.45
+    }
+   ]
+  },
+  {
+   "scene_id": "home",
+   "shot": "close_up",
+   "duration": 6.4,
+   "beat": "Mimi tiptoes in, the red ball in her hand and a grin on her face. 'Looking for this?' Biscuit turns, and the take: his whole body jolts.",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -2.4,
+      -0.3
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "reach": {
+        "R": {
+         "rel": [
+          -0.2,
+          -0.26,
+          0.74
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.01,
+       "face": "sneaky",
+       "look": "biscuit"
+      },
+      {
+       "t": 0.2,
+       "pose": "sneak",
+       "to": [
+        -0.6,
+        0.12
+       ],
+       "dur": 2.0,
+       "gait": "walk",
+       "speed": "slow"
+      },
+      {
+       "t": 2.2,
+       "pose": null,
+       "face": "grin"
+      },
+      {
+       "t": 3.0,
+       "reach": {
+        "R": {
+         "rel": [
+          -0.1,
+          -0.3,
+          0.9
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.35,
+       "face": "laugh"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.42,
+      0.4
+     ],
+     "emotion": "sad",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "sad",
+       "look": "camera"
+      },
+      {
+       "t": 2.8,
+       "turn": -40,
+       "look": "mimi",
+       "face": "surprised"
+      },
+      {
+       "t": 3.6,
+       "pose": "shock",
+       "face": "shocked",
+       "squash": 0.8,
+       "speed": "snappy",
+       "look": "prop:ball"
+      },
+      {
+       "t": 4.5,
+       "pose": null,
+       "face": "starstruck",
+       "hop": 0.15,
+       "speed": "snappy"
+      },
+      {
+       "t": 5.4,
+       "face": "excited",
+       "hop": 0.12,
+       "speed": "snappy"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "Looking for this?",
+     "at": 2.25,
+     "emotion": "giggly"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "wide",
+     "move": "drift"
+    },
+    {
+     "at": 2.2,
+     "size": "two_shot",
+     "move": "drift"
+    },
+    {
+     "at": 3.6,
+     "size": "close_up",
+     "move": "crash",
+     "subject": "biscuit"
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "ball",
+     "shape": "ball",
+     "size": 0.09,
+     "color": "#FF6B6B",
+     "keys": [
+      {
+       "t": 0.0,
+       "on": "mimi",
+       "hand": "R",
+       "pos": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "at": 3.6,
+     "kind": "exclaim",
+     "on": "biscuit",
+     "dx": 0.08,
+     "dy": -0.08,
+     "dur": 1.0
+    },
+    {
+     "at": 4.5,
+     "kind": "sparkle",
+     "on": "biscuit",
+     "dx": 0.0,
+     "dy": -0.06,
+     "dur": 1.2
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "scene_id": "park",
+   "shot": "wide",
+   "duration": 5.4,
+   "beat": "The park, in bright sun. Mimi lifts the ball, winds up and throws. Biscuit is off like a rocket.",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -1.0,
+      0.1
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": -1.0,
+       "reach": {
+        "L": {
+         "rel": [
+          0.2,
+          -0.26,
+          0.74
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.01,
+       "face": "excited",
+       "look": "biscuit"
+      },
+      {
+       "t": 0.3,
+       "reach": {
+        "L": {
+         "rel": [
+          0.32,
+          -0.06,
+          1.45
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.4,
+       "look": "camera"
+      },
+      {
+       "t": 1.6,
+       "reach": {
+        "L": {
+         "rel": [
+          0.26,
+          0.18,
+          1.38
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.35,
+       "face": "determined"
+      },
+      {
+       "t": 1.97,
+       "reach": {
+        "L": {
+         "rel": [
+          0.14,
+          -0.42,
+          1.08
+         ],
+         "shape": "open"
+        }
+       },
+       "reach_dur": 0.13,
+       "face": "excited"
+      },
+      {
+       "t": 2.45,
+       "reach": {
+        "L": null
+       },
+       "reach_dur": 0.5,
+       "look": [
+        2.3,
+        0.65,
+        0.3
+       ]
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      -0.2,
+      -0.05
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.0,
+       "face": "excited",
+       "look": "prop:ball"
+      },
+      {
+       "t": 0.8,
+       "hop": 0.12,
+       "speed": "snappy"
+      },
+      {
+       "t": 2.1,
+       "face": "starstruck",
+       "squash": 0.9,
+       "look": [
+        2.3,
+        0.65,
+        0.3
+       ]
+      },
+      {
+       "t": 2.6,
+       "to": [
+        2.1,
+        0.5
+       ],
+       "dur": 1.0,
+       "face": "determined"
+      },
+      {
+       "t": 3.7,
+       "look": "prop:ball"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "Ready? Go get it!",
+     "at": 0.8,
+     "emotion": "excited"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "two_shot",
+     "move": "drift"
+    },
+    {
+     "at": 2.0,
+     "size": "wide",
+     "move": "follow",
+     "follow": "biscuit",
+     "amount": 1.0
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "ball",
+     "shape": "ball",
+     "size": 0.09,
+     "color": "#FF6B6B",
+     "keys": [
+      {
+       "t": 0.0,
+       "on": "mimi",
+       "hand": "L",
+       "pos": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "t": 2.1,
+       "on": "mimi",
+       "hand": "L",
+       "pos": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "t": 3.1,
+       "free": true,
+       "pos": [
+        1.9,
+        0.55,
+        0.09
+       ],
+       "arc": 1.1
+      },
+      {
+       "t": 3.5,
+       "free": true,
+       "pos": [
+        2.18,
+        0.61,
+        0.09
+       ],
+       "arc": 0.25
+      },
+      {
+       "t": 3.85,
+       "free": true,
+       "pos": [
+        2.35,
+        0.65,
+        0.09
+       ],
+       "arc": 0.07
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "at": 2.55,
+     "kind": "speed_lines",
+     "x": 0.5,
+     "y": 0.6,
+     "dur": 0.8
+    }
+   ],
+   "sfx": [
+    {
+     "at": 2.0,
+     "tag": "whoosh",
+     "gain": 0.5
+    },
+    {
+     "at": 3.1,
+     "tag": "bounce",
+     "gain": 0.35
+    }
+   ]
+  },
+  {
+   "scene_id": "park",
+   "shot": "wide",
+   "duration": 6.4,
+   "beat": "Biscuit skids up to the ball, scoops it up, and races all the way back to Mimi. Mimi cheers.",
+   "characters": [
+    {
+     "character_id": "biscuit",
+     "mark": [
+      2.1,
+      0.5
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.0,
+       "face": "excited",
+       "look": [
+        2.35,
+        0.65,
+        0.2
+       ]
+      },
+      {
+       "t": 0.15,
+       "to": [
+        2.45,
+        0.78
+       ],
+       "dur": 0.4
+      },
+      {
+       "t": 0.6,
+       "pose": "squat",
+       "speed": "snappy"
+      },
+      {
+       "t": 0.65,
+       "reach": {
+        "R": {
+         "to": "prop:ball",
+         "off": [
+          0.0,
+          0.0,
+          0.04
+         ],
+         "shape": "open"
+        }
+       },
+       "reach_dur": 0.3
+      },
+      {
+       "t": 1.05,
+       "reach": {
+        "R": {
+         "rel": [
+          -0.2,
+          -0.24,
+          0.66
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.3
+      },
+      {
+       "t": 1.1,
+       "pose": null,
+       "face": "proud"
+      },
+      {
+       "t": 1.5,
+       "to": [
+        -0.4,
+        0.0
+       ],
+       "dur": 1.8,
+       "look": "mimi"
+      },
+      {
+       "t": 3.5,
+       "face": "happy",
+       "hop": 0.1,
+       "speed": "snappy"
+      }
+     ]
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      -1.0,
+      0.1
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.0,
+       "face": "excited",
+       "look": "biscuit"
+      },
+      {
+       "t": 1.6,
+       "pose": "clap_open",
+       "loop": "clap",
+       "face": "laugh"
+      },
+      {
+       "t": 3.8,
+       "pose": null,
+       "loop": null,
+       "face": "happy"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "Biscuit was very, very fast.",
+     "at": 1.6,
+     "emotion": "excited"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "wide",
+     "move": "follow",
+     "follow": "biscuit",
+     "amount": 1.1
+    },
+    {
+     "at": 3.4,
+     "size": "two_shot",
+     "move": "push"
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "ball",
+     "shape": "ball",
+     "size": 0.09,
+     "color": "#FF6B6B",
+     "keys": [
+      {
+       "t": 0.0,
+       "pos": [
+        2.35,
+        0.65,
+        0.09
+       ]
+      },
+      {
+       "t": 0.95,
+       "pos": [
+        2.35,
+        0.65,
+        0.09
+       ]
+      },
+      {
+       "t": 1.15,
+       "on": "biscuit",
+       "hand": "R",
+       "pos": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "at": 1.5,
+     "kind": "speed_lines",
+     "x": 0.5,
+     "y": 0.6,
+     "dur": 1.2
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "scene_id": "park",
+   "shot": "two_shot",
+   "duration": 5.6,
+   "beat": "Biscuit gives the ball back to Mimi, proud as anything. Mimi melts.",
+   "characters": [
+    {
+     "character_id": "biscuit",
+     "mark": [
+      -0.4,
+      0.0
+     ],
+     "emotion": "proud",
+     "business": "give",
+     "object": "ball",
+     "to": "mimi",
+     "acting": [
+      {
+       "t": 0.1,
+       "face": "proud",
+       "look": "mimi"
+      },
+      {
+       "t": 3.8,
+       "face": "love",
+       "hop": 0.08,
+       "speed": "snappy"
+      }
+     ]
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      -1.0,
+      0.1
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.1,
+       "face": "happy",
+       "look": "biscuit"
+      },
+      {
+       "t": 2.5,
+       "face": "love"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "Good catch, Biscuit!",
+     "at": 2.6,
+     "emotion": "happy"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "two_shot",
+     "move": "drift"
+    },
+    {
+     "at": 2.4,
+     "size": "close_up",
+     "move": "push",
+     "subject": "mimi"
+    }
+   ],
+   "gags": [],
+   "fx": [
+    {
+     "at": 3.8,
+     "kind": "hearts_burst",
+     "on": "biscuit",
+     "dur": 1.4
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "scene_id": "park",
+   "shot": "medium",
+   "duration": 5.2,
+   "beat": "Mimi holds up the ball and asks us. Biscuit flips for joy.",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -1.0,
+      0.1
+     ],
+     "emotion": "excited",
+     "business": "hold",
+     "object": "ball",
+     "acting": [
+      {
+       "t": 0.1,
+       "face": "happy",
+       "look": "camera"
+      },
+      {
+       "t": 2.6,
+       "face": "excited",
+       "look": "biscuit"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      -0.4,
+      0.0
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.1,
+       "face": "happy",
+       "look": "mimi"
+      },
+      {
+       "t": 2.5,
+       "pose": "tuck",
+       "face": "grin",
+       "hop": 0.9,
+       "flip": 1,
+       "speed": "snappy"
+      },
+      {
+       "t": 3.85,
+       "pose": null,
+       "face": "excited",
+       "look": "camera"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "What's YOUR favourite game?",
+     "at": 0.4,
+     "emotion": "happy"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "medium",
+     "move": "push",
+     "subject": "mimi"
+    },
+    {
+     "at": 2.3,
+     "size": "wide",
+     "move": "pull"
+    }
+   ],
+   "gags": [],
+   "caption": "What's YOUR favourite game?",
+   "caption_at": 0.5,
+   "caption_dur": 2.0,
+   "fx": [
+    {
+     "at": 3.8,
+     "kind": "dust",
+     "on": "biscuit",
+     "part": "feet",
+     "dx": 0.0,
+     "dy": 0.0,
+     "dur": 0.7
+    },
+    {
+     "at": 3.85,
+     "kind": "confetti",
+     "dur": 1.4
+    }
+   ],
+   "sfx": [
+    {
+     "at": 2.5,
+     "tag": "whoosh",
+     "gain": 0.5
+    },
+    {
+     "at": 3.82,
+     "tag": "tada",
+     "gain": 0.5
+    }
+   ]
+  }
+ ]
+}

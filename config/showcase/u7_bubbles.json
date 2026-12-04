@@ -1,0 +1,2721 @@
+{
+ "series": "mimi_and_biscuit",
+ "cast": [
+  "leo",
+  "mimi",
+  "biscuit"
+ ],
+ "title": "Bubble Trouble",
+ "logline": "Leo blows bubbles in the park and Biscuit tries to catch them, flips and all. One lands on his nose. Pop! Then Leo gives Mimi a turn, and the sky fills with bubbles.",
+ "lesson": "Taking turns makes a game more fun. Feeling shown: excited, surprised, then happy. A small thing to try: give someone a turn today.",
+ "music": {
+  "mood": "playful",
+  "tempo": 120
+ },
+ "scenes": [
+  {
+   "id": "park",
+   "name": "Sunny playground",
+   "description": "A bright sunny park with a slide, a swing and a sky full of clouds",
+   "set": "playground",
+   "time_of_day": "day"
+  }
+ ],
+ "shots": [
+  {
+   "scene_id": "park",
+   "shot": "wide",
+   "duration": 4.8,
+   "beat": "A sunny park. Leo blows a stream of bubbles. Biscuit's eyes go huge.",
+   "characters": [
+    {
+     "character_id": "leo",
+     "mark": [
+      -1.08,
+      0.1
+     ],
+     "emotion": "happy",
+     "business": "hold",
+     "object": "bottle",
+     "acting": [
+      {
+       "t": 0.1,
+       "face": "happy",
+       "look": "camera"
+      },
+      {
+       "t": 1.3,
+       "face": "pout",
+       "look": [
+        -0.6,
+        -0.2,
+        1.4
+       ]
+      },
+      {
+       "t": 2.8,
+       "face": "excited",
+       "look": "biscuit"
+      }
+     ]
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.25,
+      0.35
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.1,
+       "face": "excited",
+       "look": [
+        -0.5,
+        -0.1,
+        1.6
+       ]
+      },
+      {
+       "t": 2.2,
+       "pose": "clap_open",
+       "loop": "clap",
+       "face": "laugh"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.55,
+      0.05
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.1,
+       "face": "happy",
+       "look": "leo"
+      },
+      {
+       "t": 1.6,
+       "face": "starstruck",
+       "look": [
+        -0.4,
+        -0.1,
+        1.7
+       ],
+       "hop": 0.1,
+       "speed": "snappy"
+      },
+      {
+       "t": 3.2,
+       "hop": 0.14,
+       "speed": "snappy"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "Leo had bubbles.",
+     "at": 0.3,
+     "emotion": "gentle"
+    },
+    {
+     "character_id": "leo",
+     "text": "Catch them, Biscuit!",
+     "at": 3.0,
+     "emotion": "excited"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "wide",
+     "move": "crane_down"
+    },
+    {
+     "at": 2.6,
+     "size": "medium",
+     "move": "push",
+     "subject": "biscuit",
+     "angle": "low"
+    }
+   ],
+   "gags": [
+    {
+     "kind": "bubbles",
+     "at": 1.3,
+     "x": -0.9,
+     "y": -0.05,
+     "z": 0.95,
+     "n": 16
+    },
+    {
+     "kind": "prop",
+     "name": "hb1_0",
+     "shape": "ball",
+     "size": 0.085,
+     "color": "#BFE9FF",
+     "finish": "bubble",
+     "from_t": 1.35,
+     "keys": [
+      {
+       "t": 1.35,
+       "free": true,
+       "pos": [
+        -0.9,
+        -0.05,
+        0.95
+       ],
+       "scale": 0.3,
+       "ease": "linear"
+      },
+      {
+       "t": 1.827,
+       "free": true,
+       "pos": [
+        -0.699,
+        -0.066,
+        1.193
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.304,
+       "free": true,
+       "pos": [
+        -0.59,
+        -0.082,
+        1.436
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.781,
+       "free": true,
+       "pos": [
+        -0.494,
+        -0.099,
+        1.678
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.257,
+       "free": true,
+       "pos": [
+        -0.308,
+        -0.115,
+        1.921
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.287,
+       "free": true,
+       "pos": [
+        -0.308,
+        -0.115,
+        1.921
+       ],
+       "scale": 0.0
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "hb1_1",
+     "shape": "ball",
+     "size": 0.078,
+     "color": "#BFE9FF",
+     "finish": "bubble",
+     "from_t": 1.6700000000000002,
+     "keys": [
+      {
+       "t": 1.67,
+       "free": true,
+       "pos": [
+        -0.858,
+        -0.05,
+        0.95
+       ],
+       "scale": 0.3,
+       "ease": "linear"
+      },
+      {
+       "t": 2.21,
+       "free": true,
+       "pos": [
+        -0.696,
+        -0.065,
+        1.18
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.75,
+       "free": true,
+       "pos": [
+        -0.59,
+        -0.081,
+        1.409
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.29,
+       "free": true,
+       "pos": [
+        -0.413,
+        -0.096,
+        1.639
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.83,
+       "free": true,
+       "pos": [
+        -0.17,
+        -0.111,
+        1.868
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.86,
+       "free": true,
+       "pos": [
+        -0.17,
+        -0.111,
+        1.868
+       ],
+       "scale": 0.0
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "hb1_2",
+     "shape": "ball",
+     "size": 0.07,
+     "color": "#BFE9FF",
+     "finish": "bubble",
+     "from_t": 1.9900000000000002,
+     "keys": [
+      {
+       "t": 1.99,
+       "free": true,
+       "pos": [
+        -0.855,
+        -0.05,
+        0.95
+       ],
+       "scale": 0.3,
+       "ease": "linear"
+      },
+      {
+       "t": 2.607,
+       "free": true,
+       "pos": [
+        -0.722,
+        -0.065,
+        1.259
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.224,
+       "free": true,
+       "pos": [
+        -0.556,
+        -0.081,
+        1.567
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.841,
+       "free": true,
+       "pos": [
+        -0.302,
+        -0.096,
+        1.876
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 4.459,
+       "free": true,
+       "pos": [
+        -0.067,
+        -0.112,
+        2.185
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 4.489,
+       "free": true,
+       "pos": [
+        -0.067,
+        -0.112,
+        2.185
+       ],
+       "scale": 0.0
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "hb1_3",
+     "shape": "ball",
+     "size": 0.063,
+     "color": "#BFE9FF",
+     "finish": "bubble",
+     "from_t": 2.31,
+     "keys": [
+      {
+       "t": 2.31,
+       "free": true,
+       "pos": [
+        -0.893,
+        -0.05,
+        0.95
+       ],
+       "scale": 0.3,
+       "ease": "linear"
+      },
+      {
+       "t": 2.904,
+       "free": true,
+       "pos": [
+        -0.739,
+        -0.084,
+        1.203
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.499,
+       "free": true,
+       "pos": [
+        -0.494,
+        -0.117,
+        1.456
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 4.093,
+       "free": true,
+       "pos": [
+        -0.223,
+        -0.151,
+        1.709
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 4.687,
+       "free": true,
+       "pos": [
+        -0.04,
+        -0.184,
+        1.962
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 4.717,
+       "free": true,
+       "pos": [
+        -0.04,
+        -0.184,
+        1.962
+       ],
+       "scale": 0.0
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "hb1_4",
+     "shape": "ball",
+     "size": 0.074,
+     "color": "#BFE9FF",
+     "finish": "bubble",
+     "from_t": 2.63,
+     "keys": [
+      {
+       "t": 2.63,
+       "free": true,
+       "pos": [
+        -0.938,
+        -0.05,
+        0.95
+       ],
+       "scale": 0.3,
+       "ease": "linear"
+      },
+      {
+       "t": 3.085,
+       "free": true,
+       "pos": [
+        -0.775,
+        -0.067,
+        1.159
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.54,
+       "free": true,
+       "pos": [
+        -0.547,
+        -0.085,
+        1.368
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.995,
+       "free": true,
+       "pos": [
+        -0.379,
+        -0.102,
+        1.577
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 4.45,
+       "free": true,
+       "pos": [
+        -0.286,
+        -0.12,
+        1.786
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 4.48,
+       "free": true,
+       "pos": [
+        -0.286,
+        -0.12,
+        1.786
+       ],
+       "scale": 0.0
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "hb1_5",
+     "shape": "ball",
+     "size": 0.056,
+     "color": "#BFE9FF",
+     "finish": "bubble",
+     "from_t": 2.95,
+     "keys": [
+      {
+       "t": 2.95,
+       "free": true,
+       "pos": [
+        -0.948,
+        -0.05,
+        0.95
+       ],
+       "scale": 0.3,
+       "ease": "linear"
+      },
+      {
+       "t": 3.484,
+       "free": true,
+       "pos": [
+        -0.776,
+        -0.072,
+        1.222
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 4.019,
+       "free": true,
+       "pos": [
+        -0.625,
+        -0.093,
+        1.494
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 4.553,
+       "free": true,
+       "pos": [
+        -0.565,
+        -0.115,
+        1.766
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 5.088,
+       "free": true,
+       "pos": [
+        -0.498,
+        -0.136,
+        2.039
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 5.118,
+       "free": true,
+       "pos": [
+        -0.498,
+        -0.136,
+        2.039
+       ],
+       "scale": 0.0
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "hb1_6",
+     "shape": "ball",
+     "size": 0.063,
+     "color": "#BFE9FF",
+     "finish": "bubble",
+     "from_t": 3.27,
+     "keys": [
+      {
+       "t": 3.27,
+       "free": true,
+       "pos": [
+        -0.914,
+        -0.05,
+        0.95
+       ],
+       "scale": 0.3,
+       "ease": "linear"
+      },
+      {
+       "t": 3.767,
+       "free": true,
+       "pos": [
+        -0.748,
+        -0.07,
+        1.184
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 4.263,
+       "free": true,
+       "pos": [
+        -0.67,
+        -0.091,
+        1.419
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 4.76,
+       "free": true,
+       "pos": [
+        -0.63,
+        -0.111,
+        1.653
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 5.256,
+       "free": true,
+       "pos": [
+        -0.508,
+        -0.132,
+        1.888
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 5.286,
+       "free": true,
+       "pos": [
+        -0.508,
+        -0.132,
+        1.888
+       ],
+       "scale": 0.0
+      }
+     ]
+    }
+   ],
+   "caption": "Catch a bubble!",
+   "caption_at": 0.1,
+   "caption_dur": 2.3,
+   "fx": [],
+   "sfx": [
+    {
+     "at": 1.4,
+     "tag": "bubbles",
+     "gain": 0.4
+    }
+   ]
+  },
+  {
+   "scene_id": "park",
+   "shot": "wide",
+   "duration": 5.0,
+   "beat": "Biscuit bounds after the bubbles, snapping at the air, then launches into a flip and lands like a champion.",
+   "characters": [
+    {
+     "character_id": "leo",
+     "mark": [
+      -1.08,
+      0.1
+     ],
+     "emotion": "surprised",
+     "business": "hold",
+     "object": "bottle",
+     "acting": [
+      {
+       "t": 0.1,
+       "face": "pout",
+       "look": [
+        -0.6,
+        -0.2,
+        1.4
+       ]
+      },
+      {
+       "t": 2.4,
+       "face": "surprised",
+       "look": "biscuit"
+      },
+      {
+       "t": 3.3,
+       "face": "laugh"
+      }
+     ]
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.25,
+      0.35
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.1,
+       "face": "excited",
+       "look": "biscuit"
+      },
+      {
+       "t": 3.3,
+       "pose": "cheer_small",
+       "face": "laugh"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.55,
+      0.05
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.1,
+       "face": "excited",
+       "look": [
+        0.6,
+        -0.1,
+        1.5
+       ]
+      },
+      {
+       "t": 0.4,
+       "to": [
+        0.95,
+        0.2
+       ],
+       "dur": 0.6,
+       "hop": 0.18
+      },
+      {
+       "t": 1.2,
+       "hop": 0.22,
+       "speed": "snappy",
+       "face": "determined"
+      },
+      {
+       "t": 2.0,
+       "pose": "tuck",
+       "face": "grin",
+       "hop": 0.9,
+       "flip": 1,
+       "speed": "snappy"
+      },
+      {
+       "t": 3.35,
+       "pose": null,
+       "face": "proud",
+       "look": "camera",
+       "squash": 0.85
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "Biscuit wanted to catch one.",
+     "at": 0.3,
+     "emotion": "gentle"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "wide",
+     "move": "follow",
+     "follow": "biscuit",
+     "amount": 1.0
+    },
+    {
+     "at": 3.3,
+     "size": "medium",
+     "move": "push",
+     "subject": "biscuit",
+     "angle": "low"
+    }
+   ],
+   "gags": [
+    {
+     "kind": "bubbles",
+     "at": 0.0,
+     "x": -0.9,
+     "y": -0.05,
+     "z": 0.95,
+     "n": 14
+    },
+    {
+     "kind": "prop",
+     "name": "hb2_0",
+     "shape": "ball",
+     "size": 0.088,
+     "color": "#BFE9FF",
+     "finish": "bubble",
+     "from_t": 0.0,
+     "keys": [
+      {
+       "t": 0.0,
+       "free": true,
+       "pos": [
+        -0.9,
+        -0.05,
+        0.95
+       ],
+       "scale": 0.3,
+       "ease": "linear"
+      },
+      {
+       "t": 0.641,
+       "free": true,
+       "pos": [
+        -0.719,
+        -0.064,
+        1.316
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.282,
+       "free": true,
+       "pos": [
+        -0.63,
+        -0.079,
+        1.681
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.924,
+       "free": true,
+       "pos": [
+        -0.555,
+        -0.093,
+        2.047
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.565,
+       "free": true,
+       "pos": [
+        -0.389,
+        -0.107,
+        2.413
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.595,
+       "free": true,
+       "pos": [
+        -0.389,
+        -0.107,
+        2.413
+       ],
+       "scale": 0.0
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "hb2_1",
+     "shape": "ball",
+     "size": 0.078,
+     "color": "#BFE9FF",
+     "finish": "bubble",
+     "from_t": 0.45,
+     "keys": [
+      {
+       "t": 0.45,
+       "free": true,
+       "pos": [
+        -0.858,
+        -0.05,
+        0.95
+       ],
+       "scale": 0.3,
+       "ease": "linear"
+      },
+      {
+       "t": 1.047,
+       "free": true,
+       "pos": [
+        -0.714,
+        -0.072,
+        1.266
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.644,
+       "free": true,
+       "pos": [
+        -0.626,
+        -0.094,
+        1.582
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.242,
+       "free": true,
+       "pos": [
+        -0.468,
+        -0.116,
+        1.898
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.839,
+       "free": true,
+       "pos": [
+        -0.244,
+        -0.138,
+        2.214
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.869,
+       "free": true,
+       "pos": [
+        -0.244,
+        -0.138,
+        2.214
+       ],
+       "scale": 0.0
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "hb2_2",
+     "shape": "ball",
+     "size": 0.061,
+     "color": "#BFE9FF",
+     "finish": "bubble",
+     "from_t": 0.9,
+     "keys": [
+      {
+       "t": 0.9,
+       "free": true,
+       "pos": [
+        -0.855,
+        -0.05,
+        0.95
+       ],
+       "scale": 0.3,
+       "ease": "linear"
+      },
+      {
+       "t": 1.466,
+       "free": true,
+       "pos": [
+        -0.754,
+        -0.068,
+        1.262
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.032,
+       "free": true,
+       "pos": [
+        -0.621,
+        -0.085,
+        1.573
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.599,
+       "free": true,
+       "pos": [
+        -0.399,
+        -0.103,
+        1.885
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.165,
+       "free": true,
+       "pos": [
+        -0.197,
+        -0.12,
+        2.196
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.195,
+       "free": true,
+       "pos": [
+        -0.197,
+        -0.12,
+        2.196
+       ],
+       "scale": 0.0
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "hb2_3",
+     "shape": "ball",
+     "size": 0.088,
+     "color": "#BFE9FF",
+     "finish": "bubble",
+     "from_t": 1.35,
+     "keys": [
+      {
+       "t": 1.35,
+       "free": true,
+       "pos": [
+        -0.893,
+        -0.05,
+        0.95
+       ],
+       "scale": 0.3,
+       "ease": "linear"
+      },
+      {
+       "t": 1.999,
+       "free": true,
+       "pos": [
+        -0.745,
+        -0.071,
+        1.254
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.648,
+       "free": true,
+       "pos": [
+        -0.507,
+        -0.092,
+        1.558
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.297,
+       "free": true,
+       "pos": [
+        -0.242,
+        -0.113,
+        1.862
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.946,
+       "free": true,
+       "pos": [
+        -0.065,
+        -0.134,
+        2.166
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.976,
+       "free": true,
+       "pos": [
+        -0.065,
+        -0.134,
+        2.166
+       ],
+       "scale": 0.0
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "hb2_4",
+     "shape": "ball",
+     "size": 0.056,
+     "color": "#BFE9FF",
+     "finish": "bubble",
+     "from_t": 1.8,
+     "keys": [
+      {
+       "t": 1.8,
+       "free": true,
+       "pos": [
+        -0.938,
+        -0.05,
+        0.95
+       ],
+       "scale": 0.3,
+       "ease": "linear"
+      },
+      {
+       "t": 2.257,
+       "free": true,
+       "pos": [
+        -0.8,
+        -0.063,
+        1.173
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.714,
+       "free": true,
+       "pos": [
+        -0.596,
+        -0.076,
+        1.397
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.172,
+       "free": true,
+       "pos": [
+        -0.454,
+        -0.09,
+        1.62
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.629,
+       "free": true,
+       "pos": [
+        -0.386,
+        -0.103,
+        1.843
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.659,
+       "free": true,
+       "pos": [
+        -0.386,
+        -0.103,
+        1.843
+       ],
+       "scale": 0.0
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "hb2_5",
+     "shape": "ball",
+     "size": 0.073,
+     "color": "#BFE9FF",
+     "finish": "bubble",
+     "from_t": 2.25,
+     "keys": [
+      {
+       "t": 2.25,
+       "free": true,
+       "pos": [
+        -0.948,
+        -0.05,
+        0.95
+       ],
+       "scale": 0.3,
+       "ease": "linear"
+      },
+      {
+       "t": 2.878,
+       "free": true,
+       "pos": [
+        -0.69,
+        -0.067,
+        1.217
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.507,
+       "free": true,
+       "pos": [
+        -0.451,
+        -0.083,
+        1.483
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 4.135,
+       "free": true,
+       "pos": [
+        -0.305,
+        -0.1,
+        1.75
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 4.763,
+       "free": true,
+       "pos": [
+        -0.152,
+        -0.117,
+        2.016
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 4.793,
+       "free": true,
+       "pos": [
+        -0.152,
+        -0.117,
+        2.016
+       ],
+       "scale": 0.0
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "hb2_6",
+     "shape": "ball",
+     "size": 0.06,
+     "color": "#BFE9FF",
+     "finish": "bubble",
+     "from_t": 2.7,
+     "keys": [
+      {
+       "t": 2.7,
+       "free": true,
+       "pos": [
+        -0.914,
+        -0.05,
+        0.95
+       ],
+       "scale": 0.3,
+       "ease": "linear"
+      },
+      {
+       "t": 3.215,
+       "free": true,
+       "pos": [
+        -0.695,
+        -0.075,
+        1.229
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.73,
+       "free": true,
+       "pos": [
+        -0.564,
+        -0.099,
+        1.508
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 4.245,
+       "free": true,
+       "pos": [
+        -0.471,
+        -0.124,
+        1.787
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 4.76,
+       "free": true,
+       "pos": [
+        -0.296,
+        -0.149,
+        2.065
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 4.79,
+       "free": true,
+       "pos": [
+        -0.296,
+        -0.149,
+        2.065
+       ],
+       "scale": 0.0
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "hb2_7",
+     "shape": "ball",
+     "size": 0.086,
+     "color": "#BFE9FF",
+     "finish": "bubble",
+     "from_t": 3.15,
+     "keys": [
+      {
+       "t": 3.15,
+       "free": true,
+       "pos": [
+        -0.867,
+        -0.05,
+        0.95
+       ],
+       "scale": 0.3,
+       "ease": "linear"
+      },
+      {
+       "t": 3.636,
+       "free": true,
+       "pos": [
+        -0.68,
+        -0.07,
+        1.234
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 4.123,
+       "free": true,
+       "pos": [
+        -0.567,
+        -0.089,
+        1.517
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 4.609,
+       "free": true,
+       "pos": [
+        -0.403,
+        -0.109,
+        1.801
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 5.095,
+       "free": true,
+       "pos": [
+        -0.158,
+        -0.129,
+        2.085
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 5.125,
+       "free": true,
+       "pos": [
+        -0.158,
+        -0.129,
+        2.085
+       ],
+       "scale": 0.0
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "at": 1.9,
+     "kind": "speed_lines",
+     "x": 0.5,
+     "y": 0.6,
+     "dur": 0.7
+    },
+    {
+     "at": 3.25,
+     "kind": "dust",
+     "on": "biscuit",
+     "part": "feet",
+     "dx": 0.0,
+     "dy": 0.0,
+     "dur": 0.8
+    },
+    {
+     "at": 3.3,
+     "kind": "stars_burst",
+     "on": "biscuit",
+     "dx": 0.0,
+     "dy": -0.05,
+     "dur": 1.2
+    }
+   ],
+   "sfx": [
+    {
+     "at": 2.0,
+     "tag": "whoosh",
+     "gain": 0.55
+    },
+    {
+     "at": 3.25,
+     "tag": "thump",
+     "gain": 0.5
+    }
+   ]
+  },
+  {
+   "scene_id": "park",
+   "shot": "close_up",
+   "duration": 5.2,
+   "beat": "One big bubble drifts down, slowly, slowly, and lands on the end of his nose. He goes cross-eyed. POP! Then a sneeze.",
+   "characters": [
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.95,
+      0.2
+     ],
+     "emotion": "surprised",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "proud",
+       "look": "camera"
+      },
+      {
+       "t": 0.4,
+       "face": "starstruck",
+       "look": "prop:big_bubble"
+      },
+      {
+       "t": 2.45,
+       "pose": "shock",
+       "face": "shocked",
+       "squash": 0.8,
+       "speed": "snappy",
+       "look": "camera"
+      },
+      {
+       "t": 3.3,
+       "pose": null,
+       "face": "dizzy"
+      },
+      {
+       "t": 3.7,
+       "face": "surprised",
+       "squash": 0.86,
+       "hop": 0.06,
+       "speed": "snappy"
+      },
+      {
+       "t": 4.3,
+       "face": "grin",
+       "look": "camera"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "Then one came down, all by itself.",
+     "at": 0.3,
+     "emotion": "gentle"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "medium",
+     "move": "push",
+     "subject": "biscuit",
+     "angle": "low"
+    },
+    {
+     "at": 2.45,
+     "size": "close_up",
+     "move": "crash",
+     "subject": "biscuit"
+    }
+   ],
+   "gags": [
+    {
+     "kind": "prop",
+     "name": "big_bubble",
+     "shape": "ball",
+     "size": 0.045,
+     "color": "#BFE9FF",
+     "finish": "bubble",
+     "keys": [
+      {
+       "t": 0.0,
+       "free": true,
+       "pos": [
+        0.75,
+        -0.15,
+        2.2
+       ]
+      },
+      {
+       "t": 1.2,
+       "free": true,
+       "pos": [
+        1.0,
+        -0.08,
+        1.4
+       ],
+       "ease": "smooth"
+      },
+      {
+       "t": 2.2,
+       "on": "biscuit",
+       "pos": [
+        0.0,
+        -0.37,
+        1.3
+       ],
+       "ease": "smooth"
+      },
+      {
+       "t": 2.43,
+       "pos": [
+        0.0,
+        -0.37,
+        1.28
+       ]
+      },
+      {
+       "t": 2.46,
+       "pos": [
+        0.0,
+        -0.37,
+        1.28
+       ],
+       "scale": 0.0
+      }
+     ],
+     "bone": "head"
+    },
+    {
+     "kind": "burst",
+     "at": 2.45,
+     "x": 0.95,
+     "y": -0.02,
+     "z": 0.75,
+     "n": 14,
+     "color": "#BFE9FF",
+     "speed": 1.6,
+     "size": 0.012,
+     "life": 0.5
+    }
+   ],
+   "fx": [
+    {
+     "at": 2.45,
+     "kind": "word",
+     "text": "POP!",
+     "x": 0.5,
+     "y": 0.3,
+     "dur": 1.1,
+     "scale": 1.4
+    },
+    {
+     "at": 2.45,
+     "kind": "punch",
+     "dur": 0.45,
+     "scale": 1.06
+    }
+   ],
+   "sfx": [
+    {
+     "at": 2.45,
+     "tag": "balloon_pop",
+     "gain": 0.5
+    },
+    {
+     "at": 3.7,
+     "tag": "sneeze",
+     "gain": 0.55
+    }
+   ]
+  },
+  {
+   "scene_id": "park",
+   "shot": "two_shot",
+   "duration": 5.4,
+   "beat": "Everyone laughs. Leo turns to Mimi and gives her the bottle: her turn.",
+   "characters": [
+    {
+     "character_id": "leo",
+     "mark": [
+      -1.08,
+      0.1
+     ],
+     "emotion": "proud",
+     "business": "give",
+     "object": "bottle",
+     "to": "mimi",
+     "acting": [
+      {
+       "t": 0.1,
+       "face": "laugh",
+       "look": "biscuit"
+      },
+      {
+       "t": 0.7,
+       "turn": 20,
+       "face": "smile",
+       "look": "mimi"
+      }
+     ]
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.25,
+      0.35
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.1,
+       "face": "laugh",
+       "look": "biscuit"
+      },
+      {
+       "t": 0.9,
+       "face": "surprised",
+       "look": "leo"
+      },
+      {
+       "t": 2.9,
+       "face": "excited",
+       "look": "leo"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.95,
+      0.2
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.1,
+       "face": "laugh",
+       "look": "camera",
+       "loop": "bounce"
+      },
+      {
+       "t": 2.6,
+       "loop": null,
+       "face": "happy",
+       "look": "mimi"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "leo",
+     "text": "Your turn, Mimi!",
+     "at": 0.6,
+     "emotion": "happy"
+    },
+    {
+     "character_id": "mimi",
+     "text": "Thanks, Leo!",
+     "at": 3.1,
+     "emotion": "excited"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "wide",
+     "move": "drift"
+    },
+    {
+     "at": 1.0,
+     "size": "two_shot",
+     "move": "drift",
+     "only": [
+      "leo",
+      "mimi"
+     ]
+    }
+   ],
+   "gags": [],
+   "fx": [
+    {
+     "at": 3.2,
+     "kind": "heart",
+     "on": "mimi",
+     "dx": 0.06,
+     "dy": -0.06,
+     "dur": 1.2
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "scene_id": "park",
+   "shot": "medium",
+   "duration": 5.6,
+   "beat": "Mimi blows the biggest cloud of bubbles yet. Biscuit bounces in the middle of it. She asks us, and Biscuit flips for joy.",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.25,
+      0.35
+     ],
+     "emotion": "excited",
+     "business": "hold",
+     "object": "bottle",
+     "acting": [
+      {
+       "t": 0.1,
+       "face": "happy",
+       "look": "camera"
+      },
+      {
+       "t": 0.6,
+       "face": "pout",
+       "look": [
+        0.0,
+        -0.3,
+        1.4
+       ]
+      },
+      {
+       "t": 2.2,
+       "face": "excited",
+       "look": "camera"
+      }
+     ]
+    },
+    {
+     "character_id": "leo",
+     "mark": [
+      -1.08,
+      0.1
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.1,
+       "face": "happy",
+       "look": "mimi"
+      },
+      {
+       "t": 1.4,
+       "pose": "cheer_small",
+       "face": "laugh"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.95,
+      0.2
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": 0.1,
+       "face": "starstruck",
+       "look": [
+        0.2,
+        -0.2,
+        1.5
+       ]
+      },
+      {
+       "t": 0.9,
+       "hop": 0.22,
+       "speed": "snappy"
+      },
+      {
+       "t": 1.6,
+       "hop": 0.22,
+       "speed": "snappy",
+       "face": "laugh"
+      },
+      {
+       "t": 3.6,
+       "pose": "tuck",
+       "face": "grin",
+       "hop": 0.9,
+       "flip": 1,
+       "speed": "snappy"
+      },
+      {
+       "t": 4.95,
+       "pose": null,
+       "face": "excited",
+       "look": "camera"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "Who will YOU give a turn to?",
+     "at": 2.3,
+     "emotion": "happy"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "wide",
+     "move": "drift"
+    },
+    {
+     "at": 2.2,
+     "size": "medium",
+     "move": "push",
+     "subject": "mimi"
+    },
+    {
+     "at": 3.5,
+     "size": "wide",
+     "move": "pull"
+    }
+   ],
+   "gags": [
+    {
+     "kind": "bubbles",
+     "at": 0.6,
+     "x": -0.12,
+     "y": 0.1,
+     "z": 0.95,
+     "n": 30
+    },
+    {
+     "kind": "prop",
+     "name": "hb5_0",
+     "shape": "ball",
+     "size": 0.081,
+     "color": "#BFE9FF",
+     "finish": "bubble",
+     "from_t": 0.65,
+     "keys": [
+      {
+       "t": 0.65,
+       "free": true,
+       "pos": [
+        -0.12,
+        0.1,
+        0.95
+       ],
+       "scale": 0.3,
+       "ease": "linear"
+      },
+      {
+       "t": 1.225,
+       "free": true,
+       "pos": [
+        0.162,
+        0.02,
+        1.268
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 1.799,
+       "free": true,
+       "pos": [
+        0.352,
+        -0.06,
+        1.586
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.374,
+       "free": true,
+       "pos": [
+        0.529,
+        -0.14,
+        1.904
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.948,
+       "free": true,
+       "pos": [
+        0.796,
+        -0.22,
+        2.221
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.978,
+       "free": true,
+       "pos": [
+        0.796,
+        -0.22,
+        2.221
+       ],
+       "scale": 0.0
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "hb5_1",
+     "shape": "ball",
+     "size": 0.056,
+     "color": "#BFE9FF",
+     "finish": "bubble",
+     "from_t": 0.87,
+     "keys": [
+      {
+       "t": 0.87,
+       "free": true,
+       "pos": [
+        -0.078,
+        0.1,
+        0.95
+       ],
+       "scale": 0.3,
+       "ease": "linear"
+      },
+      {
+       "t": 1.504,
+       "free": true,
+       "pos": [
+        0.116,
+        0.012,
+        1.291
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.139,
+       "free": true,
+       "pos": [
+        0.253,
+        -0.077,
+        1.631
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.773,
+       "free": true,
+       "pos": [
+        0.462,
+        -0.165,
+        1.972
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.408,
+       "free": true,
+       "pos": [
+        0.735,
+        -0.253,
+        2.312
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.438,
+       "free": true,
+       "pos": [
+        0.735,
+        -0.253,
+        2.312
+       ],
+       "scale": 0.0
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "hb5_2",
+     "shape": "ball",
+     "size": 0.059,
+     "color": "#BFE9FF",
+     "finish": "bubble",
+     "from_t": 1.09,
+     "keys": [
+      {
+       "t": 1.09,
+       "free": true,
+       "pos": [
+        -0.075,
+        0.1,
+        0.95
+       ],
+       "scale": 0.3,
+       "ease": "linear"
+      },
+      {
+       "t": 1.72,
+       "free": true,
+       "pos": [
+        0.067,
+        0.049,
+        1.276
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.35,
+       "free": true,
+       "pos": [
+        0.242,
+        -0.002,
+        1.603
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.981,
+       "free": true,
+       "pos": [
+        0.505,
+        -0.053,
+        1.929
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.611,
+       "free": true,
+       "pos": [
+        0.749,
+        -0.103,
+        2.255
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.641,
+       "free": true,
+       "pos": [
+        0.749,
+        -0.103,
+        2.255
+       ],
+       "scale": 0.0
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "hb5_3",
+     "shape": "ball",
+     "size": 0.055,
+     "color": "#BFE9FF",
+     "finish": "bubble",
+     "from_t": 1.31,
+     "keys": [
+      {
+       "t": 1.31,
+       "free": true,
+       "pos": [
+        -0.113,
+        0.1,
+        0.95
+       ],
+       "scale": 0.3,
+       "ease": "linear"
+      },
+      {
+       "t": 1.875,
+       "free": true,
+       "pos": [
+        -0.02,
+        0.053,
+        1.28
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.44,
+       "free": true,
+       "pos": [
+        0.163,
+        0.006,
+        1.611
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.004,
+       "free": true,
+       "pos": [
+        0.373,
+        -0.041,
+        1.941
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.569,
+       "free": true,
+       "pos": [
+        0.495,
+        -0.089,
+        2.271
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.599,
+       "free": true,
+       "pos": [
+        0.495,
+        -0.089,
+        2.271
+       ],
+       "scale": 0.0
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "hb5_4",
+     "shape": "ball",
+     "size": 0.061,
+     "color": "#BFE9FF",
+     "finish": "bubble",
+     "from_t": 1.53,
+     "keys": [
+      {
+       "t": 1.53,
+       "free": true,
+       "pos": [
+        -0.158,
+        0.1,
+        0.95
+       ],
+       "scale": 0.3,
+       "ease": "linear"
+      },
+      {
+       "t": 2.133,
+       "free": true,
+       "pos": [
+        0.089,
+        0.057,
+        1.27
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.736,
+       "free": true,
+       "pos": [
+        0.402,
+        0.014,
+        1.591
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.339,
+       "free": true,
+       "pos": [
+        0.653,
+        -0.03,
+        1.911
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.943,
+       "free": true,
+       "pos": [
+        0.831,
+        -0.073,
+        2.231
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.973,
+       "free": true,
+       "pos": [
+        0.831,
+        -0.073,
+        2.231
+       ],
+       "scale": 0.0
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "hb5_5",
+     "shape": "ball",
+     "size": 0.055,
+     "color": "#BFE9FF",
+     "finish": "bubble",
+     "from_t": 1.75,
+     "keys": [
+      {
+       "t": 1.75,
+       "free": true,
+       "pos": [
+        -0.168,
+        0.1,
+        0.95
+       ],
+       "scale": 0.3,
+       "ease": "linear"
+      },
+      {
+       "t": 2.225,
+       "free": true,
+       "pos": [
+        0.092,
+        0.063,
+        1.168
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 2.701,
+       "free": true,
+       "pos": [
+        0.332,
+        0.026,
+        1.386
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.176,
+       "free": true,
+       "pos": [
+        0.48,
+        -0.011,
+        1.604
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.651,
+       "free": true,
+       "pos": [
+        0.635,
+        -0.048,
+        1.822
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.681,
+       "free": true,
+       "pos": [
+        0.635,
+        -0.048,
+        1.822
+       ],
+       "scale": 0.0
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "hb5_6",
+     "shape": "ball",
+     "size": 0.086,
+     "color": "#BFE9FF",
+     "finish": "bubble",
+     "from_t": 1.9700000000000002,
+     "keys": [
+      {
+       "t": 1.97,
+       "free": true,
+       "pos": [
+        -0.134,
+        0.1,
+        0.95
+       ],
+       "scale": 0.3,
+       "ease": "linear"
+      },
+      {
+       "t": 2.616,
+       "free": true,
+       "pos": [
+        0.108,
+        0.009,
+        1.284
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.263,
+       "free": true,
+       "pos": [
+        0.264,
+        -0.082,
+        1.619
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.909,
+       "free": true,
+       "pos": [
+        0.381,
+        -0.173,
+        1.953
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 4.556,
+       "free": true,
+       "pos": [
+        0.58,
+        -0.264,
+        2.287
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 4.586,
+       "free": true,
+       "pos": [
+        0.58,
+        -0.264,
+        2.287
+       ],
+       "scale": 0.0
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "hb5_7",
+     "shape": "ball",
+     "size": 0.062,
+     "color": "#BFE9FF",
+     "finish": "bubble",
+     "from_t": 2.19,
+     "keys": [
+      {
+       "t": 2.19,
+       "free": true,
+       "pos": [
+        -0.087,
+        0.1,
+        0.95
+       ],
+       "scale": 0.3,
+       "ease": "linear"
+      },
+      {
+       "t": 2.776,
+       "free": true,
+       "pos": [
+        0.178,
+        0.031,
+        1.298
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.361,
+       "free": true,
+       "pos": [
+        0.369,
+        -0.038,
+        1.646
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.947,
+       "free": true,
+       "pos": [
+        0.61,
+        -0.107,
+        1.993
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 4.532,
+       "free": true,
+       "pos": [
+        0.933,
+        -0.176,
+        2.341
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 4.562,
+       "free": true,
+       "pos": [
+        0.933,
+        -0.176,
+        2.341
+       ],
+       "scale": 0.0
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "hb5_8",
+     "shape": "ball",
+     "size": 0.065,
+     "color": "#BFE9FF",
+     "finish": "bubble",
+     "from_t": 2.41,
+     "keys": [
+      {
+       "t": 2.41,
+       "free": true,
+       "pos": [
+        -0.071,
+        0.1,
+        0.95
+       ],
+       "scale": 0.3,
+       "ease": "linear"
+      },
+      {
+       "t": 3.039,
+       "free": true,
+       "pos": [
+        0.064,
+        0.054,
+        1.231
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.667,
+       "free": true,
+       "pos": [
+        0.205,
+        0.007,
+        1.511
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 4.296,
+       "free": true,
+       "pos": [
+        0.44,
+        -0.039,
+        1.792
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 4.925,
+       "free": true,
+       "pos": [
+        0.68,
+        -0.086,
+        2.072
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 4.955,
+       "free": true,
+       "pos": [
+        0.68,
+        -0.086,
+        2.072
+       ],
+       "scale": 0.0
+      }
+     ]
+    },
+    {
+     "kind": "prop",
+     "name": "hb5_9",
+     "shape": "ball",
+     "size": 0.066,
+     "color": "#BFE9FF",
+     "finish": "bubble",
+     "from_t": 2.63,
+     "keys": [
+      {
+       "t": 2.63,
+       "free": true,
+       "pos": [
+        -0.099,
+        0.1,
+        0.95
+       ],
+       "scale": 0.3,
+       "ease": "linear"
+      },
+      {
+       "t": 3.093,
+       "free": true,
+       "pos": [
+        0.002,
+        0.072,
+        1.201
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 3.556,
+       "free": true,
+       "pos": [
+        0.184,
+        0.044,
+        1.452
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 4.019,
+       "free": true,
+       "pos": [
+        0.417,
+        0.016,
+        1.703
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 4.482,
+       "free": true,
+       "pos": [
+        0.575,
+        -0.012,
+        1.954
+       ],
+       "scale": 1.0,
+       "ease": "linear"
+      },
+      {
+       "t": 4.512,
+       "free": true,
+       "pos": [
+        0.575,
+        -0.012,
+        1.954
+       ],
+       "scale": 0.0
+      }
+     ]
+    }
+   ],
+   "caption": "Who will YOU give a turn to?",
+   "caption_at": 2.4,
+   "caption_dur": 1.9,
+   "fx": [
+    {
+     "at": 4.9,
+     "kind": "dust",
+     "on": "biscuit",
+     "part": "feet",
+     "dx": 0.0,
+     "dy": 0.0,
+     "dur": 0.7
+    },
+    {
+     "at": 4.95,
+     "kind": "confetti",
+     "dur": 1.6
+    }
+   ],
+   "sfx": [
+    {
+     "at": 0.7,
+     "tag": "bubbles",
+     "gain": 0.4
+    },
+    {
+     "at": 3.6,
+     "tag": "whoosh",
+     "gain": 0.5
+    },
+    {
+     "at": 4.92,
+     "tag": "tada",
+     "gain": 0.5
+    }
+   ]
+  }
+ ]
+}
