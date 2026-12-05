@@ -1124,8 +1124,8 @@
          "to": "mouth",
          "off": [
           0.0,
-          -0.12,
-          -0.03
+          -0.18,
+          -0.16
          ],
          "shape": "grip"
         }
@@ -1155,7 +1155,7 @@
     {
      "character_id": "narrator",
      "text": "Biscuit licked it clean.",
-     "at": 3.9,
+     "at": 3.45,
      "emotion": "gentle"
     }
    ],
