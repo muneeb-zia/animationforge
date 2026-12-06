@@ -184,3 +184,22 @@ def test_opening_close_and_repeated_framing_are_caught():
     raw["shots"][3]["characters"] = [dict(raw["shots"][2]["characters"][0])]
     notes = notes_for(raw)
     assert any("opens close" in n for n in notes) and any("Shots 3 and 4 repeat" in n for n in notes)
+
+
+def test_the_review_reads_the_directors_set_ups_at_each_cut():
+    """Regression (Shh! Hiccups!): the review read only shot labels, so a close-up inside a shot's set-ups did not count
+    and two "two_shot" labels in a row read as a jump cut although the first shot's set-ups end on a wide."""
+    raw = copy.deepcopy(EXAMPLE)
+    for sh in raw["shots"]:
+        if sh["shot"] == "close_up":
+            sh.update(shot="two_shot", subject="")
+    assert any("no close-up" in n for n in notes_for(raw))
+    raw["shots"][1]["setups"] = [{"at": 0, "size": "two_shot", "move": "drift"},
+                                 {"at": 1.5, "size": "close_up", "move": "push", "subject": "bolt"},
+                                 {"at": 3.0, "size": "wide", "move": "drift"}]
+    notes = notes_for(raw)
+    assert not any("no close-up" in n or "repeat" in n for n in notes), notes
+    raw["shots"][2]["setups"] = [{"at": 0, "size": "wide", "move": "drift"}]  # the cut 2 -> 3 is wide to wide: allowed
+    raw["shots"][1]["setups"][-1] = {"at": 3.0, "size": "medium", "move": "push", "subject": "bolt"}
+    raw["shots"][2]["setups"] = [{"at": 0, "size": "medium", "move": "hold", "subject": "bolt"}]
+    assert any("Shots 2 and 3 repeat the same medium of Chef Bolt" in n for n in notes_for(raw))

@@ -21,6 +21,7 @@ FPS = 24
 CUT_TARGET = 2.2            # seconds per cut (the reference Shorts cut every 1.5-3 s)
 CUT_MIN, CUT_MAX = 1.5, 3.0
 MAX_SEGMENT = 4.0           # QC: longer than this without one_take is flagged
+KEY_EPS = 1e-3              # QC: camera key times are rounded to 4 decimals (a frame is 0.042 s)
 MIN_FILL = 0.30             # QC: the subject's height / frame height in every non-establishing cut
 CAPTION_BOTTOM = 0.22       # QC: captions reach this far down the frame (two lines); the eyes stay below it
 SENSOR_MM = 36.0
@@ -234,7 +235,8 @@ def qc_shorts(ir: Any, storyboard_shots: Sequence[Any], statures: Mapping[str, f
                                     "the hold is the joke).")
             if c["why"] == "establishing" or c["size"] == "wide":
                 continue
-            inside = [k for k in fitted if c["t0"] - 1e-6 <= k["t"] < c["t1"]]
+            # key times are rounded to 0.1 ms: a cut at 1.58333 s starts the next set-up at 1.5833, inside this cut
+            inside = [k for k in fitted if c["t0"] - KEY_EPS <= k["t"] < c["t1"] - KEY_EPS]
             if not inside:
                 continue
             key = inside[-1] if inside[-1].get("free") else inside[0]  # a move is judged where it arrives

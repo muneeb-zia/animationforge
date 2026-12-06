@@ -49,9 +49,11 @@ def main() -> None:
 
     episode = Path(sys.argv[1])
     specs, extra = rehearse.specs_of(episode)
+    refusals = [r for r in map(rehearse.refused, specs) if r]  # a shot the renderer would refuse is a fault too
     specs = [rehearse.plan_motion(s) for s in specs]
     scenes = {s["id"]: sh.get("scene_id") for s, sh in zip(specs, extra["storyboard"]["shots"], strict=False)}
     bad, _ = rehearse.check(specs, scenes)
+    bad = refusals + bad
     print("FAULTS " + json.dumps(bad))
     if "--layouts" in sys.argv:
         layouts = json.loads(Path(sys.argv[sys.argv.index("--layouts") + 1]).read_text(encoding="utf-8"))["layouts"]

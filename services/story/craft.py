@@ -81,14 +81,22 @@ def review(raw: Any, sb: Storyboard, *, duration: float) -> list[str]:
     if sizes and sizes[0] in ("close_up", "medium", "over_shoulder"):
         notes.append("The film opens close: start on a wide or two_shot so the audience knows where they are and "
                      "who is there.")
+    def framed(sh: Any, end: int) -> tuple[str, str]:
+        """The framing at one end of a shot (0 = its first frame, -1 = its last): the director's set-ups when it has
+        them (Shh! Hiccups!: a two-shot label over set-ups ending wide is not a jump cut into the next two-shot)."""
+        if sh.setups:
+            return str(sh.setups[end].get("size") or ""), str(sh.setups[end].get("subject") or "")
+        return sh.shot, sh.subject
+
     for i in range(1, len(sb.shots) if not monotonous else 0):
-        a, b = sb.shots[i - 1], sb.shots[i]
-        if a.shot and a.shot == b.shot and a.subject == b.subject and a.shot != "wide":
-            notes.append(f"Shots {i} and {i + 1} repeat the same {a.shot.replace('_', ' ')}"
-                         f"{' of ' + names.get(a.subject, a.subject) if a.subject else ''}: change the framing or "
+        (size, who), after = framed(sb.shots[i - 1], -1), framed(sb.shots[i], 0)
+        if size and (size, who) == after and size != "wide":
+            notes.append(f"Shots {i} and {i + 1} repeat the same {size.replace('_', ' ')}"
+                         f"{' of ' + names.get(who, who) if who else ''}: change the framing or "
                          "the subject (it reads as a jump cut).")
             break
-    if business and len(sb.shots) >= 4 and not any(sh.shot == "close_up" for sh in sb.shots):
+    closest = {sh.shot for sh in sb.shots} | {str(c.get("size") or "") for sh in sb.shots for c in sh.setups}
+    if business and len(sb.shots) >= 4 and "close_up" not in closest:
         notes.append("There is no close-up: give the key reaction (just after the main business) a close_up.")
     # Wides show where everyone is, not how anyone feels: E7's ending held the same wide for four shots (audit, 2026-11-24).
     # Camera grammar from the research: no more than two wides in a row, and the acting shot closer.

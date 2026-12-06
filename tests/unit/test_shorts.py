@@ -190,3 +190,27 @@ def test_a_cookie_is_a_cookie_and_a_cookie_jar_is_a_jar():
 
     assert classify("cookie") == classify("chocolate chip cookies") == "cookie"
     assert classify("cookie jar") == "bottle" and classify("birthday cake") == "cake"
+
+
+def test_the_fill_check_judges_a_cut_by_its_own_camera_not_the_next_set_up():
+    """Regression (Shh! Hiccups!): key times are rounded to 0.1 ms, so a cut ending at 1.58333 s starts the next
+    (wide) set-up at 1.5833, inside the close-up; the QC measured the wide's distance and flagged a 21 % close-up."""
+    from services.ir.models import CameraKey
+
+    sb, ir = shorts_ir()
+    fake = copy.deepcopy(ir)
+    shot = fake.shots[0]
+    who = shot.actors[0].character
+    x, y, _ = shot.actors[0].mark
+    t1 = 19 / 12  # 1.58333...: rounds down to 1.5833
+    close = {"pos": (x, y - 1.3, 0.8), "look_at": f"{who}.body", "lens_mm": 50.0, "free": True}
+    wide = {"pos": (x, y - 4.5, 1.2), "look_at": f"{who}.body", "lens_mm": 24.0, "free": True}
+    shot.camera.keys = [CameraKey(t=0.0, **close), CameraKey(t=round(t1 - 1 / 24, 4), **close),
+                        CameraKey(t=round(t1, 4), **wide), CameraKey(t=3.0, **wide)]
+    shot.camera.cuts = [{"t0": 0.0, "t1": t1, "size": "close_up", "subject": who, "why": "x"},
+                        {"t0": t1, "t1": 3.0, "size": "wide", "subject": "", "why": "x"}]
+    shots = [type("S", (), {"caption": "", "one_take": False})()]
+    findings = qc_shorts(fake, shots, _statures(sb)).findings
+    assert not [f for f in findings if "fills" in f], findings
+    shot.camera.keys[1] = CameraKey(t=round(t1 - 1 / 24, 4), **wide)  # a close-up that really is too far still fails
+    assert any(f"{who} fills" in f for f in qc_shorts(fake, shots, _statures(sb)).findings)

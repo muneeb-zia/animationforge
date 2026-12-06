@@ -47,6 +47,23 @@ def specs_of(episode: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     return shot_specs(ir, tl, identities), {"timeline": tl, "storyboard": raw}
 
 
+def refused(spec: dict[str, Any]) -> str | None:
+    """Why the renderer would refuse this shot, or None. Regression (Ready or Not!, 6 Dec): ``"gait": "run"`` failed the
+    real render's schema, while the rehearsal only printed it as "no motion library" and passed the film."""
+    from pydantic import ValidationError
+
+    from forge_servers.blender.schemas import ShotSpec
+
+    try:
+        ShotSpec.model_validate(spec)
+    except ValidationError as exc:
+        first = exc.errors()[0]
+        where = ".".join(str(p) for p in first["loc"])
+        return (f"{spec.get('id', 'a shot')}: the renderer refuses this shot ({where}: {first['msg']}"
+                f"{f'; {exc.error_count()} errors' if exc.error_count() > 1 else ''})")
+    return None
+
+
 def plan_motion(spec: dict[str, Any]) -> dict[str, Any]:
     """The clips underneath the acting, as forge-motion plans them for the real render."""
     try:
@@ -220,16 +237,18 @@ def main() -> None:
 
     for note in focus_notes(context["storyboard"]["shots"]):
         print("  focus:", note)
+    refusals = [r for r in map(refused, specs) if r]
     specs = [plan_motion(s) for s in specs]
-    bad: list[str] = []
+    bad: list[str] = list(refusals)
     if not a.no_check:
         wanted = [int(n) for n in a.shots.split(",") if n]
-        bad, notes = check([s for i, s in enumerate(specs) if not wanted or i + 1 in wanted], scenes)
+        found, notes = check([s for i, s in enumerate(specs) if not wanted or i + 1 in wanted], scenes)
+        bad += found
         for n in notes:
             print("  note:", n)
         print("contact:", "clean" if not bad else f"{len(bad)} problems")
-        for b in bad:
-            print("  X", b)
+    for b in bad:
+        print("  X", b)
     if a.stills:
         images = stills(specs, a.stills, a.out, a.width, a.quality)
         print(sheet(images, a.out.resolve() / "sheet.jpg", a.cols))
