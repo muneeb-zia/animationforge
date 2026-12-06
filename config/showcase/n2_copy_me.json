@@ -1,0 +1,589 @@
+{
+ "series": "mimi_and_biscuit",
+ "cast": [
+  "mimi",
+  "biscuit"
+ ],
+ "title": "Copy Me!",
+ "logline": "Mimi leads a copying game: arms up, hop, spin, and Biscuit copies every move. Then it is Biscuit's turn to lead, and Mimi has to copy a very loud WOOF.",
+ "lesson": "Taking turns to lead makes a game fair and fun. Feeling shown, not named: proud, then surprised, then giggly. A small thing to try: play copy me, and let the other person lead too.",
+ "music": {
+  "mood": "playful",
+  "tempo": 120
+ },
+ "scenes": [
+  {
+   "id": "home",
+   "name": "The living room",
+   "description": "A warm living room in the afternoon sun, a big rug and a low table",
+   "set": "living_room",
+   "time_of_day": "day"
+  }
+ ],
+ "shots": [
+  {
+   "scene_id": "home",
+   "duration": 5.0,
+   "beat": "Mimi has a game. Copy me! She throws both arms up high. Biscuit, very serious, throws his arms up too.",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.45,
+      0.1
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "excited",
+       "look": "biscuit"
+      },
+      {
+       "t": 0.3,
+       "pose": "point_self",
+       "look": "camera"
+      },
+      {
+       "t": 2.3,
+       "pose": "reach_up",
+       "face": "happy",
+       "look": "biscuit",
+       "speed": "snappy"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.45,
+      0.1
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "happy",
+       "look": "mimi"
+      },
+      {
+       "t": 1.4,
+       "face": "excited",
+       "hop": 0.08,
+       "speed": "snappy"
+      },
+      {
+       "t": 3.3,
+       "pose": "reach_up",
+       "face": "determined",
+       "speed": "snappy"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "Biscuit, copy me!",
+     "at": 0.35,
+     "emotion": "excited"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "wide",
+     "move": "crane_down"
+    },
+    {
+     "at": 2.2,
+     "size": "two_shot",
+     "move": "drift"
+    }
+   ],
+   "caption": "Copy me!",
+   "caption_at": 0.1,
+   "caption_dur": 2.1,
+   "fx": [
+    {
+     "at": 3.4,
+     "kind": "sparkle",
+     "on": "biscuit",
+     "dx": 0.06,
+     "dy": -0.08,
+     "dur": 1.0
+    }
+   ],
+   "sfx": [
+    {
+     "at": 2.3,
+     "tag": "xylo_up",
+     "gain": 0.3
+    },
+    {
+     "at": 3.3,
+     "tag": "xylo_up",
+     "gain": 0.3
+    }
+   ],
+   "shot": "wide"
+  },
+  {
+   "scene_id": "home",
+   "duration": 5.4,
+   "beat": "Now jump! Mimi hops, Biscuit hops. Now spin! Mimi spins, and Biscuit spins right after her.",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.45,
+      0.1
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "happy",
+       "look": "camera"
+      },
+      {
+       "t": 0.85,
+       "face": "laugh",
+       "hop": 0.2,
+       "speed": "snappy"
+      },
+      {
+       "t": 1.6,
+       "face": "happy",
+       "look": "biscuit"
+      },
+      {
+       "t": 3.0,
+       "face": "grin",
+       "spin": 1,
+       "hop": 0.15,
+       "speed": "snappy"
+      },
+      {
+       "t": 3.8,
+       "face": "happy",
+       "look": "biscuit"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.45,
+      0.1
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "determined",
+       "look": "mimi"
+      },
+      {
+       "t": 1.5,
+       "face": "excited",
+       "hop": 0.2,
+       "speed": "snappy"
+      },
+      {
+       "t": 2.4,
+       "face": "determined",
+       "look": "mimi"
+      },
+      {
+       "t": 4.0,
+       "face": "grin",
+       "spin": 1,
+       "hop": 0.15,
+       "speed": "snappy"
+      },
+      {
+       "t": 4.7,
+       "face": "proud",
+       "look": "camera"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "Now jump!",
+     "at": 0.2,
+     "emotion": "excited"
+    },
+    {
+     "character_id": "mimi",
+     "text": "Now spin!",
+     "at": 2.5,
+     "emotion": "excited"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "medium",
+     "move": "push",
+     "subject": "mimi"
+    },
+    {
+     "at": 1.3,
+     "size": "medium",
+     "move": "push",
+     "subject": "biscuit",
+     "angle": "low"
+    },
+    {
+     "at": 2.5,
+     "size": "wide",
+     "move": "drift"
+    }
+   ],
+   "fx": [
+    {
+     "at": 4.7,
+     "kind": "star",
+     "on": "biscuit",
+     "dx": 0.06,
+     "dy": -0.08,
+     "dur": 1.0
+    }
+   ],
+   "sfx": [],
+   "shot": "medium"
+  },
+  {
+   "scene_id": "home",
+   "duration": 5.2,
+   "beat": "Your turn, Biscuit! He thinks hard. An idea! He puffs up his chest and lets out his biggest WOOF.",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.45,
+      0.1
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "happy",
+       "look": "biscuit"
+      },
+      {
+       "t": 0.3,
+       "pose": "present",
+       "face": "excited"
+      },
+      {
+       "t": 1.8,
+       "pose": null,
+       "face": "happy"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.45,
+      0.1
+     ],
+     "emotion": "proud",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "proud",
+       "look": "mimi"
+      },
+      {
+       "t": 1.4,
+       "pose": "think",
+       "face": "thinking",
+       "look": [
+        0.6,
+        -0.4,
+        1.6
+       ]
+      },
+      {
+       "t": 2.5,
+       "pose": "point_up",
+       "face": "excited",
+       "look": "camera",
+       "hop": 0.06,
+       "speed": "snappy"
+      },
+      {
+       "t": 3.4,
+       "pose": "proud",
+       "face": "proud",
+       "look": "mimi"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "Your turn, Biscuit!",
+     "at": 0.3,
+     "emotion": "happy"
+    },
+    {
+     "character_id": "biscuit",
+     "text": "Woof!",
+     "at": 3.5,
+     "emotion": "proud"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "two_shot",
+     "move": "drift"
+    },
+    {
+     "at": 1.3,
+     "size": "medium",
+     "move": "push",
+     "subject": "biscuit",
+     "angle": "low"
+    }
+   ],
+   "fx": [
+    {
+     "at": 2.5,
+     "kind": "idea",
+     "on": "biscuit",
+     "dx": 0.06,
+     "dy": -0.1,
+     "dur": 1.0
+    },
+    {
+     "at": 3.5,
+     "kind": "word",
+     "text": "WOOF!",
+     "x": 0.5,
+     "y": 0.24,
+     "dur": 1.0,
+     "scale": 1.3
+    }
+   ],
+   "sfx": [],
+   "shot": "two_shot"
+  },
+  {
+   "scene_id": "home",
+   "duration": 5.2,
+   "beat": "Mimi crouches down and copies him: woof, woof! Biscuit's whole body jolts: she barked! Then they both fall about laughing.",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.45,
+      0.1
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "grin",
+       "look": "biscuit"
+      },
+      {
+       "t": 0.3,
+       "pose": "squat",
+       "face": "grin",
+       "speed": "snappy"
+      },
+      {
+       "t": 2.9,
+       "pose": "laugh_back",
+       "face": "laugh",
+       "loop": "laugh"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.45,
+      0.1
+     ],
+     "emotion": "proud",
+     "acting": [
+      {
+       "t": -1.0,
+       "pose": "proud",
+       "face": "proud",
+       "look": "mimi"
+      },
+      {
+       "t": 1.75,
+       "pose": "shock",
+       "face": "shocked",
+       "squash": 0.85,
+       "speed": "snappy",
+       "look": "mimi"
+      },
+      {
+       "t": 3.0,
+       "pose": "laugh_bend",
+       "face": "laugh",
+       "loop": "laugh"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "Woof, woof!",
+     "at": 0.5,
+     "emotion": "giggly"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "medium",
+     "move": "push",
+     "subject": "mimi"
+    },
+    {
+     "at": 1.72,
+     "size": "close_up",
+     "move": "crash",
+     "subject": "biscuit"
+    },
+    {
+     "at": 2.8,
+     "size": "two_shot",
+     "move": "drift"
+    }
+   ],
+   "fx": [
+    {
+     "at": 1.75,
+     "kind": "exclaim",
+     "on": "biscuit",
+     "dx": 0.08,
+     "dy": -0.06,
+     "dur": 1.0
+    },
+    {
+     "at": 1.75,
+     "kind": "punch",
+     "dur": 0.45,
+     "scale": 1.06
+    }
+   ],
+   "sfx": [],
+   "shot": "medium"
+  },
+  {
+   "scene_id": "home",
+   "duration": 5.4,
+   "beat": "Mimi turns to us. Can you copy me? A real pause. Then a big hop together, and a cheer.",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.45,
+      0.1
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.1,
+       "face": "happy",
+       "look": "camera"
+      },
+      {
+       "t": 0.4,
+       "pose": "point"
+      },
+      {
+       "t": 2.0,
+       "pose": null,
+       "face": "excited"
+      },
+      {
+       "t": 3.3,
+       "pose": "cheer",
+       "face": "laugh",
+       "hop": 0.12,
+       "speed": "snappy"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.45,
+      0.1
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.1,
+       "face": "happy",
+       "look": "camera"
+      },
+      {
+       "t": 3.3,
+       "pose": "cheer",
+       "face": "excited",
+       "hop": 0.12,
+       "speed": "snappy"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "Can YOU copy me?",
+     "at": 0.4,
+     "emotion": "happy"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "close_up",
+     "move": "push",
+     "subject": "mimi"
+    },
+    {
+     "at": 2.3,
+     "size": "wide",
+     "move": "pull"
+    }
+   ],
+   "caption": "Can YOU copy me?",
+   "caption_at": 0.5,
+   "caption_dur": 2.0,
+   "fx": [
+    {
+     "at": 3.75,
+     "kind": "confetti",
+     "dur": 1.4
+    }
+   ],
+   "sfx": [
+    {
+     "at": 3.75,
+     "tag": "tada",
+     "gain": 0.5
+    }
+   ],
+   "shot": "close_up"
+  }
+ ]
+}

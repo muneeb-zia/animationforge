@@ -1,0 +1,589 @@
+{
+ "series": "mimi_and_biscuit",
+ "cast": [
+  "mimi",
+  "biscuit"
+ ],
+ "title": "Ready or Not!",
+ "logline": "Mimi counts to three. Biscuit hides in the best place of all: right behind her. Every time she looks, he zips out of sight, until he jumps out and gives her the surprise of her life.",
+ "lesson": "Games are more fun together, and a surprise can make us laugh. Feeling shown, not named: sneaky, then surprised, then giggly. A small thing to try: play hide and seek with someone.",
+ "music": {
+  "mood": "playful",
+  "tempo": 120
+ },
+ "scenes": [
+  {
+   "id": "park",
+   "name": "Sunny playground",
+   "description": "A bright park with a slide, a swing and a sky full of clouds",
+   "set": "playground",
+   "time_of_day": "day"
+  }
+ ],
+ "shots": [
+  {
+   "scene_id": "park",
+   "duration": 5.0,
+   "beat": "Mimi covers her eyes and counts. Biscuit puts a finger to his lips for us, then tiptoes round behind her.",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.5,
+      0.0
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "happy",
+       "look": "camera"
+      },
+      {
+       "t": 0.2,
+       "yaw": 180,
+       "yaw_dur": 0.45
+      },
+      {
+       "t": 0.55,
+       "pose": "cover_eyes",
+       "face": "laugh"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.3,
+      0.0
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "happy",
+       "look": "mimi"
+      },
+      {
+       "t": 0.35,
+       "pose": "shush",
+       "face": "sneaky",
+       "look": "camera"
+      },
+      {
+       "t": 1.9,
+       "pose": "sneak",
+       "to": [
+        0.05,
+        0.6
+       ],
+       "dur": 2.3,
+       "gait": "walk",
+       "speed": "slow",
+       "look": "mimi"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "One, two, three!",
+     "at": 0.7,
+     "emotion": "happy"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "wide",
+     "move": "crane_down"
+    },
+    {
+     "at": 2.4,
+     "size": "two_shot",
+     "move": "drift"
+    }
+   ],
+   "caption": "Hide and seek!",
+   "caption_at": 0.1,
+   "caption_dur": 2.2,
+   "fx": [],
+   "sfx": [
+    {
+     "at": 1.95,
+     "tag": "tiptoe",
+     "gain": 0.4
+    }
+   ],
+   "shot": "wide"
+  },
+  {
+   "scene_id": "park",
+   "duration": 5.2,
+   "beat": "Ready or not! Mimi opens her eyes and looks all around. Behind her, Biscuit shushes us and grins.",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.5,
+      0.0
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": -1.0,
+       "yaw": 180,
+       "yaw_dur": 0.01,
+       "pose": "cover_eyes",
+       "face": "laugh"
+      },
+      {
+       "t": 0.15,
+       "yaw": 0,
+       "yaw_dur": 0.35,
+       "pose": null,
+       "face": "excited",
+       "look": "camera"
+      },
+      {
+       "t": 2.5,
+       "face": "thinking",
+       "look": [
+        1.0,
+        -2.2,
+        0.9
+       ]
+      },
+      {
+       "t": 3.5,
+       "look": [
+        -1.0,
+        -2.2,
+        0.9
+       ]
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.05,
+      0.6
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "pose": "shush",
+       "face": "sneaky",
+       "look": "camera"
+      },
+      {
+       "t": 3.2,
+       "face": "grin"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "Ready or not, here I come!",
+     "at": 0.2,
+     "emotion": "excited"
+    },
+    {
+     "character_id": "mimi",
+     "text": "Where's Biscuit?",
+     "at": 2.7,
+     "emotion": "thinking"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "medium",
+     "move": "push",
+     "subject": "mimi"
+    },
+    {
+     "at": 2.4,
+     "size": "two_shot",
+     "move": "drift"
+    }
+   ],
+   "fx": [
+    {
+     "at": 2.9,
+     "kind": "question",
+     "on": "mimi",
+     "dx": 0.08,
+     "dy": -0.08,
+     "dur": 1.4
+    }
+   ],
+   "sfx": [],
+   "shot": "medium"
+  },
+  {
+   "scene_id": "park",
+   "duration": 5.6,
+   "beat": "Mimi turns one way: Biscuit zips the other. She turns back: zip, he's gone again. He was right behind her all along.",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.5,
+      0.0
+     ],
+     "emotion": "thinking",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "thinking",
+       "look": "camera"
+      },
+      {
+       "t": 0.3,
+       "yaw": 50,
+       "yaw_dur": 0.25,
+       "face": "thinking",
+       "look": [
+        2.6,
+        0.2,
+        0.7
+       ]
+      },
+      {
+       "t": 2.15,
+       "yaw": -50,
+       "yaw_dur": 0.3,
+       "look": [
+        -3.0,
+        0.2,
+        0.7
+       ]
+      },
+      {
+       "t": 3.6,
+       "yaw": 0,
+       "yaw_dur": 0.3,
+       "pose": "shrug",
+       "face": "confused",
+       "look": "camera"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.05,
+      0.6
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "sneaky",
+       "look": "mimi"
+      },
+      {
+       "t": 0.5,
+       "face": "shocked",
+       "to": [
+        -1.05,
+        0.6
+       ],
+       "dur": 0.35
+      },
+      {
+       "t": 1.0,
+       "face": "sneaky",
+       "look": "camera"
+      },
+      {
+       "t": 2.4,
+       "face": "shocked",
+       "to": [
+        0.05,
+        0.6
+       ],
+       "dur": 0.35,
+       "look": "mimi"
+      },
+      {
+       "t": 2.9,
+       "face": "grin",
+       "look": "camera"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "Biscuit was right behind her!",
+     "at": 3.4,
+     "emotion": "excited"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "two_shot",
+     "move": "drift"
+    }
+   ],
+   "fx": [],
+   "sfx": [],
+   "shot": "two_shot"
+  },
+  {
+   "scene_id": "park",
+   "duration": 5.0,
+   "beat": "Where can he be? Then out jumps Biscuit: WOOF! Mimi jumps out of her skin. Then they both fall about laughing.",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.5,
+      0.0
+     ],
+     "emotion": "thinking",
+     "acting": [
+      {
+       "t": -1.0,
+       "pose": "shrug",
+       "face": "confused",
+       "look": "camera"
+      },
+      {
+       "t": 1.4,
+       "pose": null,
+       "face": "thinking"
+      },
+      {
+       "t": 2.2,
+       "pose": "shock",
+       "face": "shocked",
+       "squash": 0.85,
+       "speed": "snappy",
+       "look": "biscuit"
+      },
+      {
+       "t": 3.2,
+       "pose": "laugh_bend",
+       "face": "laugh",
+       "loop": "laugh"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.05,
+      0.6
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "sneaky",
+       "look": "mimi"
+      },
+      {
+       "t": 1.7,
+       "pose": "jump_star",
+       "face": "excited",
+       "to": [
+        0.15,
+        0.05
+       ],
+       "dur": 0.62,
+       "hop": 0.24,
+       "speed": "snappy",
+       "look": "mimi"
+      },
+      {
+       "t": 3.0,
+       "pose": null,
+       "face": "laugh",
+       "loop": "bounce"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "Where can he be?",
+     "at": 0.25,
+     "emotion": "thinking"
+    },
+    {
+     "character_id": "biscuit",
+     "text": "Woof!",
+     "at": 1.72,
+     "emotion": "excited"
+    },
+    {
+     "character_id": "mimi",
+     "text": "You got me!",
+     "at": 3.5,
+     "emotion": "giggly"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "wide",
+     "move": "push"
+    },
+    {
+     "at": 2.17,
+     "size": "close_up",
+     "move": "crash",
+     "subject": "mimi"
+    },
+    {
+     "at": 3.1,
+     "size": "two_shot",
+     "move": "drift"
+    }
+   ],
+   "fx": [
+    {
+     "at": 1.72,
+     "kind": "word",
+     "text": "WOOF!",
+     "x": 0.5,
+     "y": 0.26,
+     "dur": 1.0,
+     "scale": 1.4
+    },
+    {
+     "at": 2.2,
+     "kind": "exclaim",
+     "on": "mimi",
+     "dx": 0.08,
+     "dy": -0.06,
+     "dur": 1.0
+    },
+    {
+     "at": 2.2,
+     "kind": "punch",
+     "dur": 0.45,
+     "scale": 1.06
+    }
+   ],
+   "sfx": [],
+   "shot": "wide"
+  },
+  {
+   "scene_id": "park",
+   "duration": 5.4,
+   "beat": "Mimi turns to us and asks. A real pause. Biscuit spins for joy and they cheer.",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.5,
+      0.0
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.1,
+       "face": "happy",
+       "look": "camera"
+      },
+      {
+       "t": 0.4,
+       "pose": "explain"
+      },
+      {
+       "t": 1.9,
+       "pose": "point",
+       "face": "excited"
+      },
+      {
+       "t": 3.4,
+       "pose": "cheer",
+       "face": "laugh",
+       "hop": 0.08,
+       "speed": "snappy"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.15,
+      0.05
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.1,
+       "face": "happy",
+       "look": "mimi"
+      },
+      {
+       "t": 2.6,
+       "face": "grin",
+       "spin": 1,
+       "hop": 0.3,
+       "speed": "snappy"
+      },
+      {
+       "t": 3.4,
+       "pose": "cheer",
+       "face": "excited",
+       "look": "camera"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "Where would YOU hide?",
+     "at": 0.4,
+     "emotion": "happy"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "medium",
+     "move": "push",
+     "subject": "mimi"
+    },
+    {
+     "at": 2.4,
+     "size": "wide",
+     "move": "pull"
+    }
+   ],
+   "caption": "Where would YOU hide?",
+   "caption_at": 0.5,
+   "caption_dur": 2.0,
+   "fx": [
+    {
+     "at": 3.45,
+     "kind": "confetti",
+     "dur": 1.4
+    }
+   ],
+   "sfx": [
+    {
+     "at": 3.45,
+     "tag": "tada",
+     "gain": 0.5
+    }
+   ],
+   "shot": "medium"
+  }
+ ]
+}

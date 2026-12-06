@@ -1,0 +1,1030 @@
+{
+ "series": "mimi_and_biscuit",
+ "cast": [
+  "papa",
+  "mimi",
+  "biscuit"
+ ],
+ "title": "Shh! Hiccups!",
+ "logline": "Papa Joe is napping on his feet, so Mimi and Biscuit must be very, very quiet. Then Biscuit gets the hiccups. Hold your breath, a drink of water, and it works. Until Papa hiccups instead.",
+ "lesson": "When someone is resting, we try to be quiet and kind, and a little oops can still end in a laugh. Feeling shown, not named: worried, then relieved, then giggly. A small thing to try: play the quiet game.",
+ "music": {
+  "mood": "playful",
+  "tempo": 112
+ },
+ "scenes": [
+  {
+   "id": "home",
+   "name": "The living room",
+   "description": "A warm living room in the afternoon sun, a big rug and a low table",
+   "set": "living_room",
+   "time_of_day": "day"
+  }
+ ],
+ "shots": [
+  {
+   "scene_id": "home",
+   "duration": 5.0,
+   "beat": "After lunch. Papa Joe gives a giant yawn, and falls fast asleep standing up.",
+   "characters": [
+    {
+     "character_id": "papa",
+     "mark": [
+      1.0,
+      0.2
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "sleepy",
+       "look": "camera"
+      },
+      {
+       "t": 0.5,
+       "pose": "tired",
+       "face": "sleepy",
+       "speed": "slow"
+      },
+      {
+       "t": 2.6,
+       "pose": "sleep",
+       "face": "asleep",
+       "speed": "slow",
+       "loop": "sway"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "After lunch, Papa Joe was very sleepy.",
+     "at": 0.4,
+     "emotion": "gentle"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "wide",
+     "move": "crane_down"
+    },
+    {
+     "at": 2.4,
+     "size": "medium",
+     "move": "push",
+     "subject": "papa"
+    }
+   ],
+   "caption": "Shh!",
+   "caption_at": 0.1,
+   "caption_dur": 2.0,
+   "fx": [
+    {
+     "at": 3.0,
+     "kind": "zzz",
+     "on": "papa",
+     "dx": 0.08,
+     "dy": -0.1,
+     "dur": 2.0
+    }
+   ],
+   "sfx": [],
+   "shot": "wide"
+  },
+  {
+   "scene_id": "home",
+   "duration": 5.0,
+   "beat": "Mimi and Biscuit come bouncing in, ready to play. Mimi sees Papa and stops: shh!",
+   "characters": [
+    {
+     "character_id": "papa",
+     "mark": [
+      1.0,
+      0.2
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "pose": "sleep",
+       "face": "asleep",
+       "loop": "sway"
+      }
+     ]
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      -1.85,
+      -0.2
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "excited",
+       "look": "camera"
+      },
+      {
+       "t": 0.1,
+       "to": [
+        -0.55,
+        0.0
+       ],
+       "dur": 1.6,
+       "gait": "walk"
+      },
+      {
+       "t": 1.9,
+       "face": "surprised",
+       "look": "papa"
+      },
+      {
+       "t": 2.3,
+       "pose": "shush",
+       "face": "worried",
+       "look": "biscuit"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      -1.0,
+      -0.45
+     ],
+     "emotion": "excited",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "excited",
+       "look": "mimi"
+      },
+      {
+       "t": 0.3,
+       "to": [
+        0.05,
+        -0.1
+       ],
+       "dur": 1.5,
+       "gait": "walk"
+      },
+      {
+       "t": 2.0,
+       "face": "surprised",
+       "look": "papa"
+      },
+      {
+       "t": 3.3,
+       "face": "worried",
+       "look": "mimi",
+       "loop": "nod"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "Come on, Biscuit!",
+     "at": 0.25,
+     "emotion": "excited"
+    },
+    {
+     "character_id": "mimi",
+     "text": "Shh! Papa is sleeping.",
+     "at": 2.4,
+     "emotion": "gentle"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "wide",
+     "move": "drift"
+    },
+    {
+     "at": 2.2,
+     "size": "two_shot",
+     "move": "push",
+     "only": [
+      "mimi",
+      "biscuit"
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "at": 4.0,
+     "kind": "zzz",
+     "on": "papa",
+     "dx": 0.08,
+     "dy": -0.1,
+     "dur": 1.0
+    }
+   ],
+   "sfx": [],
+   "shot": "wide"
+  },
+  {
+   "scene_id": "home",
+   "duration": 4.8,
+   "beat": "Quiet as mice. Then: HIC! Biscuit jumps. Papa snuffles in his sleep. Oh no, the hiccups!",
+   "characters": [
+    {
+     "character_id": "papa",
+     "mark": [
+      1.0,
+      0.2
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "pose": "sleep",
+       "face": "asleep",
+       "loop": "sway"
+      },
+      {
+       "t": 1.25,
+       "face": "sleepy"
+      },
+      {
+       "t": 2.2,
+       "face": "asleep"
+      }
+     ]
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.55,
+      0.0
+     ],
+     "emotion": "worried",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "worried",
+       "look": "biscuit"
+      },
+      {
+       "t": 1.25,
+       "pose": "gasp",
+       "face": "worried",
+       "speed": "normal",
+       "look": "papa"
+      },
+      {
+       "t": 2.4,
+       "pose": null,
+       "look": "biscuit"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.05,
+      -0.1
+     ],
+     "emotion": "worried",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "neutral",
+       "look": "camera"
+      },
+      {
+       "t": 1.0,
+       "face": "shocked",
+       "hop": 0.1,
+       "speed": "snappy"
+      },
+      {
+       "t": 1.6,
+       "face": "embarrassed",
+       "look": "papa"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "narrator",
+     "text": "Oh no! Biscuit had the hiccups.",
+     "at": 2.3,
+     "emotion": "excited"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "medium",
+     "move": "push",
+     "subject": "biscuit",
+     "angle": "low"
+    },
+    {
+     "at": 1.6,
+     "size": "wide",
+     "move": "drift"
+    }
+   ],
+   "fx": [
+    {
+     "at": 1.0,
+     "kind": "word",
+     "text": "HIC!",
+     "x": 0.55,
+     "y": 0.24,
+     "dur": 0.9,
+     "scale": 1.2
+    }
+   ],
+   "sfx": [
+    {
+     "at": 1.0,
+     "tag": "hiccup",
+     "gain": 0.5
+    }
+   ],
+   "shot": "medium"
+  },
+  {
+   "scene_id": "home",
+   "duration": 4.8,
+   "beat": "Hold your breath! Biscuit holds it, cheeks puffed, trembling. Then a bigger HIC. Papa sways.",
+   "characters": [
+    {
+     "character_id": "papa",
+     "mark": [
+      1.0,
+      0.2
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "pose": "sleep",
+       "face": "asleep",
+       "loop": "sway"
+      }
+     ]
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.55,
+      0.0
+     ],
+     "emotion": "worried",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "worried",
+       "look": "biscuit"
+      },
+      {
+       "t": 0.3,
+       "pose": "explain",
+       "face": "determined"
+      },
+      {
+       "t": 2.0,
+       "pose": null,
+       "face": "worried"
+      },
+      {
+       "t": 3.3,
+       "pose": "cover_eyes",
+       "face": "worried",
+       "speed": "normal"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.05,
+      -0.1
+     ],
+     "emotion": "determined",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "embarrassed",
+       "look": "mimi"
+      },
+      {
+       "t": 1.5,
+       "face": "determined",
+       "loop": "tremble",
+       "look": "camera"
+      },
+      {
+       "t": 3.1,
+       "face": "shocked",
+       "loop": null,
+       "hop": 0.16,
+       "speed": "snappy"
+      },
+      {
+       "t": 3.8,
+       "face": "embarrassed",
+       "look": "mimi"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "Hold your breath, Biscuit!",
+     "at": 0.3,
+     "emotion": "gentle"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "two_shot",
+     "move": "drift",
+     "only": [
+      "mimi",
+      "biscuit"
+     ]
+    },
+    {
+     "at": 1.5,
+     "size": "close_up",
+     "move": "push",
+     "subject": "biscuit"
+    },
+    {
+     "at": 3.05,
+     "size": "wide",
+     "move": "drift"
+    }
+   ],
+   "fx": [
+    {
+     "at": 1.6,
+     "kind": "sweat",
+     "on": "biscuit",
+     "dx": 0.07,
+     "dy": -0.06,
+     "dur": 1.3
+    },
+    {
+     "at": 3.1,
+     "kind": "word",
+     "text": "HIC!",
+     "x": 0.5,
+     "y": 0.22,
+     "dur": 0.9,
+     "scale": 1.35
+    }
+   ],
+   "sfx": [
+    {
+     "at": 3.1,
+     "tag": "hiccup",
+     "gain": 0.9
+    }
+   ],
+   "shot": "two_shot"
+  },
+  {
+   "scene_id": "home",
+   "duration": 6.0,
+   "beat": "Mimi has an idea: a cup of water. She hands it over. Biscuit drinks it all, gulp. Silence. No more hiccups.",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.55,
+      0.0
+     ],
+     "emotion": "happy",
+     "business": "give",
+     "object": "cup",
+     "to": "biscuit",
+     "acting": [
+      {
+       "t": 0.0,
+       "reach": {
+        "L": {
+         "to": "chest",
+         "off": [
+          0.0,
+          -0.12,
+          -0.14
+         ],
+         "shape": "grip"
+        }
+       },
+       "reach_dur": 0.2,
+       "face": "happy",
+       "look": "biscuit"
+      },
+      {
+       "t": 1.9,
+       "reach": {
+        "L": null
+       },
+       "reach_dur": 0.3
+      },
+      {
+       "t": 4.5,
+       "face": "relieved",
+       "look": "camera"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.05,
+      -0.1
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.1,
+       "face": "surprised",
+       "look": "mimi"
+      },
+      {
+       "t": 3.1,
+       "pose": "eat",
+       "speed": "normal"
+      },
+      {
+       "t": 3.35,
+       "face": "yum"
+      },
+      {
+       "t": 4.3,
+       "pose": null,
+       "speed": "normal"
+      },
+      {
+       "t": 4.5,
+       "face": "relieved",
+       "look": "camera"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "Drink some water.",
+     "at": 0.3,
+     "emotion": "gentle"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "two_shot",
+     "move": "drift"
+    },
+    {
+     "at": 3.0,
+     "size": "medium",
+     "move": "push",
+     "subject": "biscuit"
+    }
+   ],
+   "fx": [
+    {
+     "at": 0.2,
+     "kind": "idea",
+     "on": "mimi",
+     "dx": 0.07,
+     "dy": -0.1,
+     "dur": 1.0
+    },
+    {
+     "at": 4.6,
+     "kind": "check",
+     "on": "biscuit",
+     "dx": 0.07,
+     "dy": -0.08,
+     "dur": 1.0
+    }
+   ],
+   "sfx": [
+    {
+     "at": 3.4,
+     "tag": "gulp",
+     "gain": 0.5
+    }
+   ],
+   "shot": "two_shot"
+  },
+  {
+   "scene_id": "home",
+   "duration": 4.8,
+   "beat": "Peace and quiet. Then from Papa: HIC! A huge one. Mimi and Biscuit jump out of their skins. Papa's eyes pop open.",
+   "characters": [
+    {
+     "character_id": "papa",
+     "mark": [
+      1.0,
+      0.2
+     ],
+     "emotion": "surprised",
+     "acting": [
+      {
+       "t": -1.0,
+       "pose": "sleep",
+       "face": "asleep",
+       "loop": "sway"
+      },
+      {
+       "t": 1.8,
+       "pose": null,
+       "loop": null,
+       "face": "shocked",
+       "hop": 0.18,
+       "speed": "snappy"
+      },
+      {
+       "t": 2.7,
+       "face": "confused",
+       "look": "mimi"
+      }
+     ]
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.55,
+      0.0
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "relieved",
+       "look": "biscuit"
+      },
+      {
+       "t": 2.05,
+       "pose": "shock",
+       "face": "shocked",
+       "squash": 0.86,
+       "speed": "snappy",
+       "look": "papa"
+      },
+      {
+       "t": 3.4,
+       "pose": null,
+       "face": "surprised"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.05,
+      -0.1
+     ],
+     "emotion": "happy",
+     "business": "hold",
+     "object": "cup",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "relieved",
+       "look": "mimi"
+      },
+      {
+       "t": 2.05,
+       "face": "shocked",
+       "look": "papa"
+      }
+     ]
+    }
+   ],
+   "dialogue": [],
+   "setups": [
+    {
+     "at": 0,
+     "size": "two_shot",
+     "move": "drift",
+     "only": [
+      "mimi",
+      "biscuit"
+     ]
+    },
+    {
+     "at": 1.7,
+     "size": "medium",
+     "move": "hold",
+     "subject": "papa"
+    },
+    {
+     "at": 2.02,
+     "size": "wide",
+     "move": "crash"
+    }
+   ],
+   "fx": [
+    {
+     "at": 1.8,
+     "kind": "word",
+     "text": "HIC!",
+     "x": 0.5,
+     "y": 0.2,
+     "dur": 1.0,
+     "scale": 1.6
+    },
+    {
+     "at": 2.05,
+     "kind": "exclaim",
+     "on": "mimi",
+     "dx": 0.08,
+     "dy": -0.06,
+     "dur": 1.0
+    }
+   ],
+   "sfx": [
+    {
+     "at": 1.8,
+     "tag": "hiccup",
+     "gain": 0.95
+    }
+   ],
+   "shot": "two_shot"
+  },
+  {
+   "scene_id": "home",
+   "duration": 5.0,
+   "beat": "Papa blinks. Now HE has the hiccups! He laughs, and hiccups in the middle of his laugh. Everyone laughs.",
+   "characters": [
+    {
+     "character_id": "papa",
+     "mark": [
+      1.0,
+      0.2
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "surprised",
+       "look": "camera"
+      },
+      {
+       "t": 2.2,
+       "pose": "laugh_back",
+       "face": "laugh",
+       "loop": "laugh"
+      },
+      {
+       "t": 3.3,
+       "face": "shocked",
+       "hop": 0.12,
+       "speed": "snappy"
+      },
+      {
+       "t": 3.8,
+       "face": "laugh"
+      }
+     ]
+    },
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.55,
+      0.0
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "surprised",
+       "look": "papa"
+      },
+      {
+       "t": 2.4,
+       "pose": "laugh_bend",
+       "face": "laugh",
+       "loop": "laugh"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.05,
+      -0.1
+     ],
+     "emotion": "happy",
+     "business": "hold",
+     "object": "cup",
+     "acting": [
+      {
+       "t": -1.0,
+       "face": "surprised",
+       "look": "papa"
+      },
+      {
+       "t": 2.5,
+       "face": "laugh",
+       "loop": "bounce"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "papa",
+     "text": "Oh! Now I have the hiccups!",
+     "at": 0.3,
+     "emotion": "surprised"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "medium",
+     "move": "push",
+     "subject": "papa"
+    },
+    {
+     "at": 2.3,
+     "size": "wide",
+     "move": "drift"
+    }
+   ],
+   "fx": [
+    {
+     "at": 3.3,
+     "kind": "word",
+     "text": "HIC!",
+     "x": 0.6,
+     "y": 0.22,
+     "dur": 0.8,
+     "scale": 1.1
+    }
+   ],
+   "sfx": [
+    {
+     "at": 3.3,
+     "tag": "hiccup",
+     "gain": 0.8
+    }
+   ],
+   "shot": "medium"
+  },
+  {
+   "scene_id": "home",
+   "duration": 5.2,
+   "beat": "Mimi turns to us and asks. A real pause. Papa hiccups once more, and they all cheer.",
+   "characters": [
+    {
+     "character_id": "mimi",
+     "mark": [
+      -0.55,
+      0.0
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.1,
+       "face": "happy",
+       "look": "camera"
+      },
+      {
+       "t": 0.4,
+       "pose": "explain"
+      },
+      {
+       "t": 2.0,
+       "pose": "point",
+       "face": "excited"
+      },
+      {
+       "t": 3.6,
+       "pose": "cheer",
+       "face": "laugh",
+       "hop": 0.08,
+       "speed": "snappy"
+      }
+     ]
+    },
+    {
+     "character_id": "papa",
+     "mark": [
+      1.0,
+      0.2
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.1,
+       "face": "grin",
+       "look": "mimi"
+      },
+      {
+       "t": 2.9,
+       "face": "shocked",
+       "hop": 0.1,
+       "speed": "snappy"
+      },
+      {
+       "t": 3.6,
+       "pose": "ta_daa",
+       "face": "laugh",
+       "look": "camera",
+       "speed": "snappy"
+      }
+     ]
+    },
+    {
+     "character_id": "biscuit",
+     "mark": [
+      0.05,
+      -0.1
+     ],
+     "emotion": "happy",
+     "acting": [
+      {
+       "t": 0.1,
+       "face": "happy",
+       "look": "mimi"
+      },
+      {
+       "t": 3.6,
+       "pose": "cheer",
+       "face": "excited",
+       "hop": 0.15,
+       "speed": "snappy",
+       "look": "camera"
+      }
+     ]
+    }
+   ],
+   "dialogue": [
+    {
+     "character_id": "mimi",
+     "text": "What do YOU do for hiccups?",
+     "at": 0.4,
+     "emotion": "happy"
+    }
+   ],
+   "setups": [
+    {
+     "at": 0,
+     "size": "close_up",
+     "move": "push",
+     "subject": "mimi"
+    },
+    {
+     "at": 2.6,
+     "size": "wide",
+     "move": "pull"
+    }
+   ],
+   "caption": "What do YOU do for hiccups?",
+   "caption_at": 0.5,
+   "caption_dur": 2.0,
+   "fx": [
+    {
+     "at": 2.9,
+     "kind": "word",
+     "text": "HIC!",
+     "x": 0.7,
+     "y": 0.22,
+     "dur": 0.7,
+     "scale": 1.0
+    },
+    {
+     "at": 3.65,
+     "kind": "confetti",
+     "dur": 1.4
+    }
+   ],
+   "sfx": [
+    {
+     "at": 2.9,
+     "tag": "hiccup",
+     "gain": 0.7
+    },
+    {
+     "at": 3.65,
+     "tag": "tada",
+     "gain": 0.5
+    }
+   ],
+   "shot": "medium"
+  }
+ ]
+}
