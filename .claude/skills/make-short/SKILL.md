@@ -85,6 +85,7 @@ You are the director. You write one JSON file and look at what comes back. The t
 ## Rules
 
 - Check every claim against good sources and leave out anything disputed.
+- Keep the film under a minute. YouTube blocks worldwide any Short over a minute that gets a Content ID claim, even a false one on CC music. The review estimates the length at the calm narrator's 2.85 words a second. The script also stops right after the voices if the real length is over 60 s, before any filming. Cut lines after the last moving shot: changing an earlier line's length changes every later moving shot by a frame and pays for new takes.
 - One piece of human-composed music from start to finish. No whooshes, booms, drones or dropouts. The review refuses them.
 - CC-BY music needs its credit in the description. The upload text includes it.
 - Tell the user to set AI use to Yes in Studio. Never upload for them.

@@ -1,0 +1,378 @@
+{
+ "slug": "molasses",
+ "title": "A Wave Of Molasses Swept Through Boston",
+ "description": "On 15 January 1919 a giant tank holding 2.3 million gallons of molasses split open on Boston's waterfront. A wave of molasses rushed through the North End at about 35 miles an hour, killing 21 people and injuring about 150. The tank had leaked and groaned for years. The company blamed a bomb; the court found the tank itself was unsafe.",
+ "tags": [
+  "#history",
+  "#boston",
+  "#molassesflood",
+  "#truestory",
+  "#shorts"
+ ],
+ "sources": [
+  "https://en.wikipedia.org/wiki/Great_Molasses_Flood",
+  "https://www.history.com/news/the-great-molasses-flood-of-1919"
+ ],
+ "pinned": "Had you ever heard of the molasses flood?",
+ "era": "1919",
+ "music": {
+  "mood": "tense",
+  "avoid": [
+   "music-lightless-dawn",
+   "music-sad-trio"
+  ]
+ },
+ "look": {
+  "gamma": 1.0,
+  "contrast": 1.05,
+  "saturation": 0.92,
+  "shadows": [
+   -0.02,
+   0.0,
+   0.02
+  ]
+ },
+ "plates": {
+  "wave_street": {
+   "seed": 4912,
+   "prompt": "A huge smooth glossy wave of thick dark brown molasses, like melted chocolate, with no white foam at all, sweeping across a harbour wharf toward old red brick warehouses and the iron girders of an elevated railway, wooden barrels caught in it, Boston 1919, overcast, nobody in sight.",
+   "engine": "flux2_klein"
+  },
+  "thick": {
+   "seed": 1902,
+   "prompt": "Extreme close up of thick glossy dark brown molasses covering old cobblestones, deep and sticky, its surface shining, cold grey winter light."
+  },
+  "harbour_1919": {
+   "seed": 1903,
+   "prompt": "Boston harbour on a cold January morning in 1919: old wooden wharves, a small steam tugboat with a tall funnel and a moored wooden schooner on calm grey water, red brick warehouses along the waterfront, an elevated railway on iron girders running along the shore, pale overcast sky, nobody in sight."
+  },
+  "tank": {
+   "seed": 1904,
+   "prompt": "A giant round riveted steel storage tank, as tall as a five storey building and very wide, standing on a harbour wharf in Boston in 1919, long dark brown streaks running down its grey steel sides, an elevated railway on iron girders passing right beside it, old brick warehouses behind, winter, overcast, nobody in sight."
+  },
+  "inside_tank": {
+   "seed": 1905,
+   "prompt": "Looking down from a hatch into a vast dark pool of glossy black-brown molasses filling a giant riveted steel tank, a shaft of daylight from the hatch shining on the sticky surface, curved steel walls with rows of rivets."
+  },
+  "streaks": {
+   "seed": 1906,
+   "prompt": "Close view of the curved riveted steel side of a giant old storage tank painted dark brown, sticky brown molasses oozing out of the seams between the steel plates and running down in long drips, cold winter light."
+  },
+  "tank_low": {
+   "seed": 1907,
+   "prompt": "Looking straight up at a giant riveted steel storage tank from its base, the curved wall towering over a cobbled street against a heavy grey winter sky, brown stains running down its side, 1919, nobody in sight."
+  },
+  "thermometer": {
+   "seed": 1908,
+   "prompt": "An old glass mercury thermometer on a red brick wall in pale winter sunshine, marked only with plain tick marks, melting icicles dripping from a stone ledge above it, close view."
+  },
+  "clock": {
+   "seed": 2909,
+   "prompt": "An old round black iron street clock on a tall ornate post on a cobbled Boston street in 1919, its clean white face with plain black hands showing a few minutes past twelve, overcast sky, red brick buildings behind, nobody in sight.",
+   "engine": "flux2_klein"
+  },
+  "split_tank": {
+   "seed": 1910,
+   "prompt": "A giant round riveted steel storage tank torn open down one side, its steel plates bent outward, a flood of thick dark brown molasses pouring out of the gap across a harbour wharf, 1919, overcast winter, nobody in sight."
+  },
+  "rivets": {
+   "seed": 1911,
+   "prompt": "Extreme close up of a row of big round steel rivets along the seam of two curved steel plates of an old tank, the seam torn open, two rivets missing and their empty holes showing, dark brown syrup oozing from the gap, cold light."
+  },
+  "wave_wharf": {
+   "seed": 2912,
+   "prompt": "A huge smooth glossy wave of thick dark brown molasses, like melted chocolate, with no white foam at all, sweeping across a harbour wharf toward old red brick warehouses and the iron girders of an elevated railway, wooden barrels caught in it, Boston 1919, overcast, nobody in sight.",
+   "engine": "flux2_klein"
+  },
+  "firehouse": {
+   "seed": 2913,
+   "prompt": "An old two storey red brick fire station of 1919 shoved off its foundation and leaning badly, cracks across its walls, its big wooden doors half buried in a thick glossy flood of dark brown molasses, overcast winter day, nobody in sight.",
+   "engine": "flux2_klein"
+  },
+  "elevated": {
+   "seed": 1914,
+   "prompt": "The iron girders of a 1919 elevated railway bent and twisted, an old wooden streetcar knocked off the tracks and hanging at an angle, the street below flooded with thick glossy dark brown molasses, overcast, nobody in sight."
+  },
+  "cart": {
+   "seed": 1915,
+   "prompt": "A wooden wagon wheel and an empty wooden handcart stuck deep in thick glossy dark brown molasses that is setting in the cold, frost on the cobbles around it, grey winter light, close view, nobody in sight."
+  },
+  "dusk_street": {
+   "seed": 1917,
+   "prompt": "A quiet cobbled street in Boston in 1919 at winter dusk, old brick houses, a single gas street lamp lit, dark brown stains on the cobbles and on the walls up to waist height, nobody in sight."
+  },
+  "court": {
+   "seed": 1919,
+   "prompt": "An empty American courtroom of the 1920s, a raised dark wooden judge's bench, rows of wooden benches, tall windows with afternoon light, a thick stack of papers on a table, nobody in sight."
+  },
+  "summer_street": {
+   "seed": 1920,
+   "prompt": "A quiet cobbled street in Boston's North End on a hot summer afternoon in the 1920s, old brick buildings, bright sunlight and deep shadows, a wharf at the end of the street, nobody in sight."
+  },
+  "drip": {
+   "seed": 1921,
+   "prompt": "Extreme close up of a single slow drop of dark brown molasses hanging from the rusted edge of an old steel plate, warm summer sunlight glowing through the drop, soft background."
+  },
+  "brown_paint": {
+   "seed": 2930,
+   "engine": "flux2_klein",
+   "prompt": "An old bucket of dark brown paint with a wide wet brush resting across it, standing on a wooden wharf at the foot of a giant riveted steel tank whose curved side is painted a dull dark brown, brown drips running down the steel plates, Boston 1919, cold grey light, nobody in sight."
+  },
+  "frost": {
+   "seed": 2931,
+   "engine": "flux2_klein",
+   "prompt": "A narrow cobbled street in Boston in 1919 during a hard freeze, thick white frost on the cobblestones, long icicles hanging from the brick window ledges of old brick houses, pale cold winter sky, nobody in sight."
+  },
+  "hospital": {
+   "seed": 2932,
+   "engine": "flux2_klein",
+   "prompt": "An emergency hospital ward of 1919, two rows of plain white iron beds with grey wool blankets, tall windows with pale winter light, a small wooden table with folded white bandages, nobody in sight."
+  },
+  "office": {
+   "seed": 2933,
+   "engine": "flux2_klein",
+   "prompt": "A dim company office of 1919, a heavy dark wooden desk with an old candlestick telephone, a black typewriter and a closed leather ledger, a tall window looking out on a grey harbour, nobody in sight."
+  }
+ },
+ "lines": [
+  {
+   "text": "A wave of molasses once swept through a city, and killed twenty-one people.",
+   "caption": "A wave of *molasses* killed 21 people.",
+   "lead": 0.15
+  },
+  {
+   "text": "Boston, January the fifteenth, nineteen nineteen.",
+   "caption": "Boston. 15 January 1919."
+  },
+  {
+   "text": "By the harbour stands a steel tank, fifty feet tall.",
+   "caption": "By the harbour stands a steel tank, *50 feet* tall."
+  },
+  {
+   "text": "Inside it, two point three million gallons of molasses.",
+   "caption": "Inside: *2.3 million* gallons of molasses."
+  },
+  {
+   "text": "It leaks so badly that it has been painted brown, to hide the drips.",
+   "caption": "It leaks so badly it's painted *brown* to hide the drips."
+  },
+  {
+   "text": "And every time it is filled, it groans.",
+   "caption": "Every time it's filled, it *groans.*"
+  },
+  {
+   "text": "That day, after a freezing cold spell, the air turns mild."
+  },
+  {
+   "text": "Just after noon, the tank splits open.",
+   "caption": "Just after noon, the tank *splits open.*"
+  },
+  {
+   "text": "Witnesses hear the rivets pop, like machine-gun fire.",
+   "caption": "The rivets pop like *machine-gun fire.*"
+  },
+  {
+   "text": "A wall of molasses rushes through the streets, at thirty-five miles an hour.",
+   "caption": "A wall of molasses rushes through the streets at *35 mph.*"
+  },
+  {
+   "text": "It knocks a fire station off its foundation, and smashes into the elevated railway."
+  },
+  {
+   "text": "Then, in the cold, it thickens like glue.",
+   "caption": "Then, in the cold, it *thickens* like glue."
+  },
+  {
+   "text": "Twenty-one people die. About a hundred and fifty are injured.",
+   "caption": "*21* people die. About 150 are injured."
+  },
+  {
+   "text": "The company blamed a bomb. The court blamed the tank.",
+   "caption": "The company blamed a bomb. The court blamed the *tank.*"
+  },
+  {
+   "text": "For decades, people said that on hot days, the streets still smelled of molasses...",
+   "gap": 0.0
+  }
+ ],
+ "shots": [
+  {
+   "picture": "wave_street",
+   "until": [
+    0,
+    "through"
+   ],
+   "motion": "The thick glossy dark brown molasses rolls slowly forward toward the camera. It stays dark brown and glossy. The brick buildings, the wharf and the railway bridge do not move. The light does not change. The camera holds still.",
+   "seed": 61
+  },
+  {
+   "picture": "thick",
+   "until": [
+    0
+   ],
+   "move": "crash_in"
+  },
+  {
+   "picture": "harbour_1919",
+   "until": [
+    1
+   ],
+   "motion": "The calm grey harbour water moves gently in small slow ripples. The boat, the wharf and the buildings do not move. The light does not change. The camera holds still.",
+   "seed": 23
+  },
+  {
+   "picture": "tank",
+   "until": [
+    2
+   ],
+   "move": "drift_right",
+   "weather": [
+    "haze"
+   ]
+  },
+  {
+   "picture": "inside_tank",
+   "until": [
+    3
+   ],
+   "move": "slow_push"
+  },
+  {
+   "picture": "streaks",
+   "until": [
+    4,
+    "painted"
+   ],
+   "move": "push_in"
+  },
+  {
+   "picture": "brown_paint",
+   "until": [
+    4
+   ],
+   "move": "drift_right"
+  },
+  {
+   "picture": "tank_low",
+   "until": [
+    5
+   ],
+   "move": "vertigo"
+  },
+  {
+   "picture": "frost",
+   "until": [
+    6,
+    "the"
+   ],
+   "move": "drift_left"
+  },
+  {
+   "picture": "thermometer",
+   "until": [
+    6
+   ],
+   "move": "slow_push"
+  },
+  {
+   "picture": "clock",
+   "until": [
+    7,
+    "the"
+   ],
+   "move": "push_in"
+  },
+  {
+   "picture": "split_tank",
+   "until": [
+    7
+   ],
+   "move": "crash_in"
+  },
+  {
+   "picture": "rivets",
+   "until": [
+    8
+   ],
+   "move": "hold",
+   "shake": 3.0
+  },
+  {
+   "picture": "wave_wharf",
+   "until": [
+    9
+   ],
+   "motion": "The thick dark brown flood rolls slowly forward in heavy smooth waves. The buildings and the railway do not move. The light does not change. The camera holds still.",
+   "seed": 43
+  },
+  {
+   "picture": "firehouse",
+   "until": [
+    10,
+    "and"
+   ],
+   "move": "drift_left"
+  },
+  {
+   "picture": "elevated",
+   "until": [
+    10
+   ],
+   "move": "rise"
+  },
+  {
+   "picture": "cart",
+   "until": [
+    11
+   ],
+   "motion": "The thick glossy syrup creeps very slowly around the wheel and settles. The wheel and the cart do not move. The light does not change. The camera holds still.",
+   "seed": 29
+  },
+  {
+   "picture": "dusk_street",
+   "until": [
+    12,
+    "About"
+   ],
+   "move": "pull_out"
+  },
+  {
+   "picture": "hospital",
+   "until": [
+    12
+   ],
+   "move": "slow_push"
+  },
+  {
+   "picture": "office",
+   "until": {
+    "line": 13,
+    "word": "court",
+    "off": -0.2
+   },
+   "move": "slow_push"
+  },
+  {
+   "picture": "court",
+   "until": [
+    13
+   ],
+   "move": "push_in"
+  },
+  {
+   "picture": "summer_street",
+   "until": [
+    14,
+    "the"
+   ],
+   "move": "slow_push"
+  },
+  {
+   "picture": "drip",
+   "until": null,
+   "move": "pull_out",
+   "amount": 0.8
+  }
+ ],
+ "made_with": "Images made with AI (Z-Image Turbo and FLUX.2 klein), some shots animated with AI (Wan 2.2), the rest by computer. Narrated with a synthetic voice."
+}

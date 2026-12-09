@@ -48,10 +48,13 @@ DEFAULTS: dict[str, Any] = {
     "made_with": "Images made with AI (Z-Image Turbo) and animated by computer. Narrated with a synthetic voice.",
     "ai_note": "the pictures and voice are AI generated",
 }
-WORDS_PER_SECOND = 3.4   # the narrator's measured pace (lighthouse film), for a review before any voice exists
+# The calmer narrator measured 2.83 and 2.96 words a second (Molasses, Dyatlov, 6 Dec 2026). At the lighthouse film's 3.4 the
+# review passed both scripts, and they came out at 64 and 67 seconds.
+WORDS_PER_SECOND = 2.85  # for a review before any voice exists
 MAX_SHOT = 3.6           # a picture held longer than this loses people
 MAX_FIRST_CUT = 3.0
-MAX_FILM = 62.0
+MAX_FILM = 60.0          # YouTube blocks worldwide any Short over a minute that gets a Content ID claim, even a false one
+FILM_TAIL = 0.6          # the picture holds this long after the last line (doc_film.TAIL)
 _PEOPLE = re.compile(r"\b(man|men|woman|women|person|people|crew|sailors?|captain|child|children|boy|girl|figure|portrait)\b", re.I)
 _EVENTFUL = re.compile(r"\b(spray|splash\w*|burst\w*|explo\w+|flash\w*|flicker\w*|crash\w*|lightning)\b", re.I)  # in testing these words made Wan invent sudden foam and light
 _STOP = {"the", "a", "an", "and", "of", "to", "in", "on", "was", "were", "is", "it", "this", "that", "from", "with", "for", "but", "so", "what", "who", "why", "still"}
@@ -97,7 +100,7 @@ def expand_shot(shot: dict[str, Any], index: int, total: int, previous: str) -> 
     if shot.get("view"):  # a named view of a 3D world (forge-blender): ``"room:beds"`` is one of its rooms
         view = str(shot["view"])
         world = str(shot.get("world", "isle"))
-        doc = {"kind": f"{world}_room", "view": view.split(":", 1)[1]} if view.startswith("room:") else {"kind": world, "view": view}
+        doc: dict[str, Any] = {"kind": f"{world}_room", "view": view.split(":", 1)[1]} if view.startswith("room:") else {"kind": world, "view": view}
         if shot.get("lightning"):
             doc["lightning_u"] = [[float(u)] for u in shot["lightning"]]
         done: dict[str, Any] = {"until": _anchor(shot.get("until")), "doc": doc}
@@ -117,7 +120,7 @@ def expand_shot(shot: dict[str, Any], index: int, total: int, previous: str) -> 
         name = ring[index % len(ring)]
     if name not in MOVES:
         raise ValueError(f"unknown move {name!r}; valid: {', '.join(MOVES)}")
-    doc: dict[str, Any] = {"kind": "plate", "image": shot["picture"], **_scaled(MOVES[name], float(shot.get("amount", 1.0)))}
+    doc = {"kind": "plate", "image": shot["picture"], **_scaled(MOVES[name], float(shot.get("amount", 1.0)))}
     if shot.get("weather"):
         doc["fx"] = _weather(list(shot["weather"]))
     if shot.get("sky"):
@@ -196,7 +199,7 @@ def review(cfg: dict[str, Any]) -> tuple[list[str], list[str]]:
     first = len(lines[0]["text"].split())
     if first > 14:
         notes.append(f"the first line is {first} words: the question has to land in about three seconds")
-    total = sum(_spoken(ln) for ln in lines)
+    total = sum(_spoken(ln) for ln in lines) + FILM_TAIL
     if total > MAX_FILM:
         must.append(f"the script runs about {total:.0f} s; keep it under {MAX_FILM:.0f}")
     if len(cfg["shots"]) < total / MAX_SHOT:
@@ -206,6 +209,14 @@ def review(cfg: dict[str, Any]) -> tuple[list[str], list[str]]:
     if len(cfg.get("title", "")) > 70:
         notes.append("the title is long: most of it will be cut off on a phone")
     return must, notes
+
+
+def too_long(seconds: float) -> str | None:
+    """The spoken film's real length, checked once the voices exist and before anything is filmed (the voices are kept)."""
+    if seconds > MAX_FILM:
+        return (f"the spoken film runs {seconds:.1f} s: YouTube blocks worldwide a Short over a minute if a Content ID claim "
+                f"lands on it, even a false one on CC music; cut a line or shorten some (the voices already made are kept)")
+    return None
 
 
 def pacing(shots: list[dict[str, Any]]) -> list[str]:

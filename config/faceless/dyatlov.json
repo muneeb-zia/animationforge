@@ -1,0 +1,456 @@
+{
+ "slug": "dyatlov",
+ "title": "Nine Hikers Cut Their Way Out Of Their Own Tent",
+ "description": "In February 1959 nine hikers from the Ural Polytechnical Institute died on a mountain slope in the northern Urals. Searchers found their tent cut open from the inside, their boots left behind, and footprints in socks and bare feet leading down to the forest. The case was closed as a 'compelling natural force'. In 2020 Russian prosecutors named an avalanche, and a 2021 study showed how a small slab of snow could have struck the tent.",
+ "tags": [
+  "#history",
+  "#mystery",
+  "#dyatlovpass",
+  "#unsolved",
+  "#shorts"
+ ],
+ "sources": [
+  "https://en.wikipedia.org/wiki/Dyatlov_Pass_incident",
+  "https://en.wikipedia.org/wiki/Kholat_Syakhl",
+  "https://www.nationalgeographic.com/science/article/has-science-solved-history-greatest-adventure-mystery-dyatlov"
+ ],
+ "pinned": "What do you think made them run?",
+ "era": "1959",
+ "music": {
+  "mood": "mysterious",
+  "avoid": [
+   "music-long-note-four"
+  ]
+ },
+ "look": {
+  "gamma": 1.0,
+  "contrast": 1.05,
+  "saturation": 0.85,
+  "shadows": [
+   -0.01,
+   0.0,
+   0.035
+  ]
+ },
+ "plates": {
+  "tent_slope": {
+   "seed": 5901,
+   "engine": "flux2_klein",
+   "prompt": "An old canvas ridge tent of 1959, half collapsed and half buried in snow on a bare windswept mountain slope in the northern Ural Mountains, a long slit cut in its side, a pair of wooden skis stuck upright in the snow beside it, grey winter light, no trees, nobody in sight."
+  },
+  "night_slope": {
+   "seed": 5902,
+   "prompt": "A bare snowy mountain slope at night under a dark blue sky, wind blowing snow, a faint line of footprints leading down the slope toward a black forest far below, nobody in sight."
+  },
+  "urals": {
+   "seed": 5903,
+   "prompt": "The northern Ural Mountains in winter: low rounded snow-covered peaks and dark pine forest in the valleys, a pale low sun behind thin cloud, vast and empty wilderness, nobody in sight."
+  },
+  "skis": {
+   "seed": 5904,
+   "prompt": "Ten pairs of old wooden skis with leather bindings and bamboo ski poles leaning against the wall of a small log hut in deep snow, 1959, winter sunlight, nobody in sight."
+  },
+  "camp": {
+   "seed": 5905,
+   "engine": "flux2_klein",
+   "prompt": "A small canvas ridge tent pitched alone on a bare snowy slope below a rounded summit at dusk in the northern Ural Mountains, 1959, no trees nearby, wind blowing snow, nobody in sight."
+  },
+  "mountain": {
+   "seed": 6906,
+   "prompt": "A broad low rounded mountain shaped like a smooth dome, bare and covered in snow, with no sharp peaks, in the northern Ural Mountains under heavy grey clouds, wind blowing snow across its gentle summit, bleak and silent, nobody in sight.",
+   "engine": "flux2_klein"
+  },
+  "tent_found": {
+   "seed": 6907,
+   "prompt": "Seen from far down the slope, a small low canvas ridge tent with a sagging roof, half buried in snow high up on a bare white mountainside, bright overcast day, ski tracks in the snow in the foreground, nobody in sight.",
+   "engine": "flux2_klein"
+  },
+  "slit": {
+   "seed": 5908,
+   "prompt": "Extreme close up of a long straight cut slashed through the canvas wall of an old tent, the torn edges hanging loose, snow on the fabric, grey winter light."
+  },
+  "boots": {
+   "seed": 5909,
+   "prompt": "Inside a snow-filled canvas tent, several pairs of old leather boots and felt winter boots left in a row, wool blankets and a rucksack, cold blue light coming through the canvas, nobody in sight."
+  },
+  "footprints": {
+   "seed": 5910,
+   "prompt": "A trail of footprints in the snow leading down a bare mountain slope toward a dark line of pine forest far below, small prints of bare feet and socks, overcast winter light, nobody in sight."
+  },
+  "pine_fire": {
+   "seed": 6911,
+   "prompt": "The cold black ashes of a small campfire that went out long ago, a ring of charred sticks half covered by fresh snow, no flames and no smoke, under a tall old Siberian pine at the edge of a forest, broken pine branches lying on the snow, grey winter light, nobody in sight.",
+   "engine": "flux2_klein"
+  },
+  "pine_up": {
+   "seed": 5912,
+   "prompt": "Looking straight up the trunk of a tall old Siberian pine in winter, several branches snapped off high up the trunk, snow on the remaining branches, grey sky."
+  },
+  "slope_back": {
+   "seed": 5913,
+   "prompt": "Looking up a long bare snowy slope from the edge of a pine forest toward a far ridge, a line of half buried footprints climbing back up the slope, dusk, nobody in sight."
+  },
+  "ravine": {
+   "seed": 5914,
+   "prompt": "A deep narrow ravine in a snowy pine forest, a stream at the bottom buried under thick snow, pale spring light, nobody in sight."
+  },
+  "xray": {
+   "seed": 5915,
+   "prompt": "An old medical X-ray film of a human rib cage clipped to a glowing light box on the wall of a dim 1959 hospital room, close view."
+  },
+  "file": {
+   "seed": 5916,
+   "prompt": "An old Soviet case file folder tied with string on a wooden desk beside a black typewriter and a green desk lamp, dim office light, 1959, no readable text."
+  },
+  "memorial": {
+   "seed": 5917,
+   "prompt": "A small metal memorial plaque fixed on a large grey rock on a bare snowy mountain slope in the northern Urals, overcast, no readable text, nobody in sight."
+  },
+  "slab": {
+   "seed": 5918,
+   "prompt": "A slab of snow broken away on a steep mountain slope, a clean sharp fracture line across the snow and big blocks of snow scattered below it, grey light, nobody in sight."
+  },
+  "night_tent": {
+   "seed": 5919,
+   "engine": "flux2_klein",
+   "prompt": "A lone canvas tent on a bare snowy mountain slope at night, glowing faintly from a lantern inside, wind blowing snow across the slope, deep blue darkness, nobody in sight."
+  },
+  "skull_xray": {
+   "seed": 5921,
+   "prompt": "An old medical X-ray film of a human skull clipped to a glowing light box in a dim 1959 hospital room, a thin dark crack across the bone, close view."
+  },
+  "ski_tracks": {
+   "seed": 6930,
+   "engine": "flux2_klein",
+   "prompt": "A single line of ski tracks curving away alone across an empty snowy valley toward a distant dark pine forest, northern Ural Mountains, winter 1959, grey overcast light, nobody in sight."
+  },
+  "sock_prints": {
+   "seed": 6931,
+   "engine": "flux2_klein",
+   "prompt": "Close view of a line of footprints in deep snow leading down a mountain slope: the soft rounded prints of feet in wool socks and the prints of bare feet with toes, grey winter light, nobody in sight."
+  },
+  "tent_far": {
+   "seed": 6932,
+   "engine": "flux2_klein",
+   "prompt": "Looking up a long bare snowy mountain slope toward a tiny dark tent far away near the top, scattered dark rocks in the snow, northern Ural Mountains, cold blue-grey winter light, nobody in sight."
+  },
+  "thaw": {
+   "seed": 6933,
+   "engine": "flux2_klein",
+   "prompt": "A dark fir forest in the northern Ural Mountains in late spring: deep old snow slowly melting between the trees, meltwater trickling over stones, grey light, nobody in sight."
+  },
+  "exam_room": {
+   "seed": 6934,
+   "engine": "flux2_klein",
+   "prompt": "An empty steel examination table under a single hanging lamp in a dim tiled room of 1959, a closed case file and an old magnifying glass on a small side table, nobody in sight."
+  },
+  "prosecutor": {
+   "seed": 6935,
+   "engine": "flux2_klein",
+   "prompt": "An office desk in Russia with a tall stack of old cardboard case folders tied with string, a desk lamp, a window with snow falling outside, nobody in sight."
+  },
+  "night_mountain": {
+   "seed": 6936,
+   "engine": "flux2_klein",
+   "prompt": "A broad low rounded snowy mountain at night under a clear sky full of stars, the northern Ural Mountains, deep blue moonlight on the snow, nobody in sight."
+  }
+ },
+ "lines": [
+  {
+   "text": "Nine hikers cut their tent open from the inside, and fled into the snow.",
+   "caption": "Nine hikers cut their tent open from the *inside.*",
+   "lead": 0.15
+  },
+  {
+   "text": "The Ural Mountains, February nineteen fifty-nine.",
+   "caption": "The Ural Mountains. February 1959."
+  },
+  {
+   "text": "Ten hikers set out on skis. One turns back, ill.",
+   "caption": "Ten hikers set out on skis. *One* turns back, ill."
+  },
+  {
+   "text": "The other nine camp on a mountain known as Dead Mountain.",
+   "caption": "The other nine camp on a mountain known as *Dead Mountain.*"
+  },
+  {
+   "text": "Weeks later, searchers find the tent, cut open from the inside.",
+   "caption": "Weeks later, searchers find the tent, cut open from the *inside.*"
+  },
+  {
+   "text": "Their boots are still there.",
+   "caption": "Their *boots* are still there."
+  },
+  {
+   "text": "Footprints lead down the slope, in socks, in one shoe, or barefoot.",
+   "caption": "Footprints lead down the slope: in socks, one shoe, or *barefoot.*"
+  },
+  {
+   "text": "Under a tall pine at the forest's edge, two lie by a burnt-out fire, barely dressed.",
+   "caption": "Under a tall pine at the forest's edge, two lie by a burnt-out fire, *barely dressed.*"
+  },
+  {
+   "text": "Three more lie on the slope, as if heading back to the tent.",
+   "caption": "Three more lie on the slope, as if heading *back* to the tent."
+  },
+  {
+   "text": "The last four are found in May, buried in a ravine."
+  },
+  {
+   "text": "Two have crushed chests, one a broken skull, but no outer wounds to explain them.",
+   "caption": "Crushed chests, a broken skull, but *no outer wounds* to explain them."
+  },
+  {
+   "text": "The verdict: a compelling natural force.",
+   "caption": "The verdict: a *compelling natural force.*"
+  },
+  {
+   "text": "In twenty twenty, prosecutors blame an avalanche.",
+   "caption": "In 2020, Russian prosecutors blame an *avalanche.*"
+  },
+  {
+   "text": "Scientists show a small slab of snow could have hit the tent.",
+   "caption": "Scientists show a small *slab of snow* could have hit the tent."
+  },
+  {
+   "text": "But many still ask: what made nine hikers flee into the night?",
+   "caption": "But many still ask: what made nine hikers *flee* into the night?",
+   "gap": 0.0
+  }
+ ],
+ "shots": [
+  {
+   "picture": "tent_slope",
+   "until": [
+    0,
+    "and"
+   ],
+   "motion": "The loose canvas of the tent moves gently in the wind and fine snow drifts slowly across the slope. The skis and the tent stay in place. The light does not change. The camera holds still.",
+   "seed": 31
+  },
+  {
+   "picture": "night_slope",
+   "until": [
+    0
+   ],
+   "move": "crash_in",
+   "weather": [
+    "snow"
+   ]
+  },
+  {
+   "picture": "urals",
+   "until": [
+    1
+   ],
+   "move": "drift_right",
+   "sky": true
+  },
+  {
+   "picture": "skis",
+   "until": [
+    2,
+    "One"
+   ],
+   "move": "slow_push"
+  },
+  {
+   "picture": "ski_tracks",
+   "until": [
+    2
+   ],
+   "move": "drift_left"
+  },
+  {
+   "picture": "camp",
+   "until": [
+    3,
+    "known"
+   ],
+   "move": "pull_out",
+   "weather": [
+    "snow"
+   ]
+  },
+  {
+   "picture": "mountain",
+   "until": [
+    3
+   ],
+   "move": "slow_push",
+   "sky": true
+  },
+  {
+   "picture": "tent_found",
+   "until": [
+    4,
+    "cut"
+   ],
+   "move": "push_in"
+  },
+  {
+   "picture": "slit",
+   "until": [
+    4
+   ],
+   "move": "crash_in"
+  },
+  {
+   "picture": "boots",
+   "until": [
+    5
+   ],
+   "move": "slow_push",
+   "dim": 0.1
+  },
+  {
+   "picture": "footprints",
+   "until": [
+    6,
+    "in"
+   ],
+   "move": "sink",
+   "weather": [
+    "snow"
+   ]
+  },
+  {
+   "picture": "sock_prints",
+   "until": [
+    6
+   ],
+   "move": "slow_push"
+  },
+  {
+   "picture": "pine_up",
+   "until": [
+    7,
+    "two"
+   ],
+   "move": "rise"
+  },
+  {
+   "picture": "pine_fire",
+   "until": [
+    7
+   ],
+   "move": "push_in",
+   "weather": [
+    "snow"
+   ]
+  },
+  {
+   "picture": "slope_back",
+   "until": [
+    8,
+    "as"
+   ],
+   "move": "slow_push",
+   "weather": [
+    "snow"
+   ]
+  },
+  {
+   "picture": "tent_far",
+   "until": [
+    8
+   ],
+   "move": "push_in",
+   "weather": [
+    "snow"
+   ]
+  },
+  {
+   "picture": "thaw",
+   "until": [
+    9,
+    "buried"
+   ],
+   "move": "drift_right"
+  },
+  {
+   "picture": "ravine",
+   "until": [
+    9
+   ],
+   "move": "sink"
+  },
+  {
+   "picture": "xray",
+   "until": [
+    10,
+    "one"
+   ],
+   "move": "push_in",
+   "lamp": 0.03
+  },
+  {
+   "picture": "skull_xray",
+   "until": [
+    10,
+    "but"
+   ],
+   "move": "slow_push",
+   "lamp": 0.03
+  },
+  {
+   "picture": "exam_room",
+   "until": [
+    10
+   ],
+   "move": "push_in"
+  },
+  {
+   "picture": "file",
+   "until": [
+    11
+   ],
+   "move": "slow_push"
+  },
+  {
+   "picture": "memorial",
+   "until": [
+    12,
+    "prosecutors"
+   ],
+   "move": "drift_left",
+   "weather": [
+    "snow"
+   ]
+  },
+  {
+   "picture": "prosecutor",
+   "until": [
+    12
+   ],
+   "move": "slow_push"
+  },
+  {
+   "picture": "slab",
+   "until": [
+    13
+   ],
+   "move": "push_in"
+  },
+  {
+   "picture": "night_mountain",
+   "until": [
+    14,
+    "what"
+   ],
+   "move": "drift_right",
+   "weather": [
+    "snow"
+   ]
+  },
+  {
+   "picture": "night_tent",
+   "until": null,
+   "move": "pull_out",
+   "weather": [
+    "snow"
+   ]
+  }
+ ],
+ "made_with": "Images made with AI (Z-Image Turbo and FLUX.2 klein), some shots animated with AI (Wan 2.2), the rest by computer. Narrated with a synthetic voice."
+}

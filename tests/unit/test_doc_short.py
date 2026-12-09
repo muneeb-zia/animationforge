@@ -107,6 +107,18 @@ def test_a_long_script_is_refused():
     assert any("under" in m for m in must)
 
 
+def test_the_script_estimate_uses_the_calm_narrators_pace():
+    # Dyatlov's first script: 188 words in 18 lines passed the old 3.4 words a second and came out at 66.9 seconds.
+    lines = [{"text": " ".join(["word"] * 10)} for _ in range(17)] + [{"text": " ".join(["word"] * 18) + "?"}]
+    must, _ = ds.review(ds.expand(film(lines=lines)))
+    assert any("under 60" in m for m in must)
+
+
+def test_a_spoken_film_over_a_minute_stops_before_filming():
+    assert ds.too_long(60.4) and "Content ID" in ds.too_long(60.4)
+    assert ds.too_long(59.6) is None
+
+
 def test_asking_for_people_is_noted_but_saying_there_are_none_is_not():
     plates = {"door": {"prompt": "A sailor at a door."}, "sea": {"prompt": "An empty deck, no crew, nobody there."}}
     _, notes = ds.review(ds.expand(film(plates=plates)))

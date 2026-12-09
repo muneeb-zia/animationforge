@@ -115,6 +115,8 @@ async def main_async(a: argparse.Namespace) -> None:
         clock = film.Clock(cfg["lines"])
         shots = film.plan_shots(cfg, clock)
         print(f"film: {clock.end:.1f} s, {len(shots)} shots", flush=True)
+        if (long := doc_short.too_long(clock.end)) and not a.stills:
+            raise SystemExit(long)
         for n in doc_short.pacing(shots):
             print("  pacing:", n, flush=True)
         (folder / "plan.json").write_text(json.dumps({"end": clock.end, "shots": shots, "lines": cfg["lines"]}, indent=1), encoding="utf-8")

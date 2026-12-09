@@ -170,6 +170,8 @@ async def record_narration(ctx: StageContext) -> None:
     tools, cfg, folder, say = RouterTools(ctx), _cfg(ctx), _folder(ctx), _say(ctx)
     cfg["lines"] = await film.voices(tools, cfg, folder / "voice", say)
     clock = film.Clock(cfg["lines"])
+    if (long := doc_short.too_long(clock.end)):
+        raise ValidationError("The narration is too long: " + long)
     shots = film.plan_shots(cfg, clock)
     _save_cfg(ctx, cfg)
     ver = ctx.version("narration", bump=True)
