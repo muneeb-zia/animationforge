@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AnimationForge: full technical report, 9 December 2026</title>
+<style>
+@page { size: A4; margin: 16mm 15mm 18mm 15mm;
+  @bottom-right { content: "Page " counter(page); font: 8.5pt Segoe UI, Arial, sans-serif; color: #888; }
+  @bottom-left { content: "AnimationForge: full technical report, 9 Dec 2026"; font: 8.5pt Segoe UI, Arial, sans-serif; color: #888; } }
+@page :first { @bottom-right { content: none; } @bottom-left { content: none; } }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 "Segoe UI", Arial, sans-serif; color: #1d2430; margin: 0; }
+h1 { font-size: 21pt; margin: 0 0 6pt; color: #12324f; line-height: 1.2; }
+h2 { font-size: 15pt; color: #12324f; border-bottom: 2px solid #2f6fa8; padding-bottom: 3pt; margin: 0 0 9pt; break-after: avoid; }
+h3 { font-size: 11.5pt; color: #1f4e79; margin: 13pt 0 4pt; break-after: avoid; }
+h4 { font-size: 10pt; margin: 9pt 0 2pt; color: #333; break-after: avoid; }
+p { margin: 0 0 6pt; }
+ul, ol { margin: 0 0 7pt; padding-left: 17pt; }
+li { margin-bottom: 2pt; }
+code { font-family: Consolas, monospace; font-size: 8.8pt; background: #eef2f7; padding: 0 2pt; border-radius: 2px; }
+table { border-collapse: collapse; width: 100%; margin: 4pt 0 10pt; font-size: 8.7pt; line-height: 1.35; }
+th { background: #1f4e79; color: #fff; text-align: left; padding: 4pt 5pt; font-weight: 600; }
+td { border-bottom: 1px solid #d5dde6; padding: 3.5pt 5pt; vertical-align: top; }
+tr { break-inside: avoid; }
+tr:nth-child(even) td { background: #f5f8fb; }
+.section { break-before: page; }
+.box { border: 1px solid #bcd0e4; background: #f2f7fc; border-radius: 5px; padding: 7pt 10pt; margin: 6pt 0 10pt; break-inside: avoid; }
+.warn { border-color: #e2c27a; background: #fdf8ec; }
+.good { border-color: #9fcfa6; background: #f1f9f2; }
+.tag { display: inline-block; font-size: 7.5pt; font-weight: 700; padding: 0 4pt; border-radius: 3px; color: #fff; }
+.t0 { background: #2e7d32; } .t1 { background: #b26a00; } .t2 { background: #b3261e; } .tb { background: #1f4e79; } .tg { background: #777; }
+.small { font-size: 8.5pt; color: #555; }
+.cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.cover .top { margin-top: 40mm; }
+.cover h1 { font-size: 34pt; }
+.cover .sub { font-size: 14pt; color: #2f6fa8; margin-bottom: 18pt; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7pt; margin: 8pt 0 10pt; }
+.kpi { border: 1px solid #c9d8e8; border-radius: 6px; padding: 6pt 8pt; background: #f7fafd; }
+.kpi b { display: block; font-size: 15pt; color: #12324f; }
+.kpi span { font-size: 8pt; color: #555; }
+figure { margin: 6pt 0 10pt; break-inside: avoid; }
+figure img { width: 100%; border: 1px solid #ccd; border-radius: 3px; }
+figcaption { font-size: 8.3pt; color: #555; margin-top: 2pt; }
+.posters { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5pt; }
+.posters img { width: 100%; border-radius: 3px; border: 1px solid #ccd; }
+.posters div { font-size: 7.5pt; text-align: center; color: #444; }
+.arch { font-family: Consolas, monospace; font-size: 7.9pt; line-height: 1.3; background: #f4f6f9; border: 1px solid #cfd8e3; padding: 7pt; border-radius: 4px; white-space: pre; break-inside: avoid; }
+.phase { border-left: 4px solid #2f6fa8; padding: 2pt 0 2pt 9pt; margin: 10pt 0 8pt; }
+.phase h3 { margin-top: 0; }
+.phase .meta { font-size: 8.5pt; color: #666; margin-bottom: 3pt; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
+.toc li { margin-bottom: 1pt; }
+.flow { display: flex; flex-wrap: wrap; gap: 3pt; align-items: center; margin: 5pt 0 9pt; font-size: 8.3pt; }
+.flow span { background: #e4eef8; border: 1px solid #b7cde3; border-radius: 4px; padding: 2pt 5pt; }
+.flow i { color: #2f6fa8; font-style: normal; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<div class="cover">
+  <div class="top">
+    <div class="small" style="letter-spacing:2px;text-transform:uppercase;color:#2f6fa8">Full technical report</div>
+    <h1>AnimationForge</h1>
+    <div class="sub">How it works, everything we built, every tool we used,<br>what we tested and what comes next</div>
+    <p style="max-width:150mm">A complete, A-to-Z account of the project from the first commit (19 October 2026) to today (9 December 2026):
+      the architecture, both production lines, all 7 MCP servers and 62 tools, every model and asset with where it came from and
+      its licence, each phase of work with the problems we hit and how we solved them, the testing, the results with real
+      measurements, and an R&amp;D plan for the next stage, ranked by cost, toward famous-cartoon and animated-movie quality.</p>
+  </div>
+  <div>
+    <div class="kpis">
+      <div class="kpi"><b>51 days</b><span>19 Oct to 9 Dec 2026</span></div>
+      <div class="kpi"><b>77 commits</b><span>577 files, about 69,600 lines of Python</span></div>
+      <div class="kpi"><b>7 MCP servers</b><span>62 tools, all our own code</span></div>
+      <div class="kpi"><b>1,543 tests</b><span>+ 30 end-to-end + 27 golden films</span></div>
+      <div class="kpi"><b>$0 spent</b><span>free, commercial-safe tools only</span></div>
+      <div class="kpi"><b>4 GB GPU</b><span>RTX 3050 laptop does everything</span></div>
+      <div class="kpi"><b>2 lines</b><span>kids' cartoons + documentary Shorts</span></div>
+      <div class="kpi"><b>30+ films</b><span>episodes, showcase clips, Shorts</span></div>
+    </div>
+    <p class="small">Prepared 9 December 2026. Numbers are measured, not estimated, unless marked. Where a claim is not verified, it says so.
+      Claude cannot hear audio: sound is checked by measurement (loudness, speech recognition, pitch, timing), not by ear.</p>
+  </div>
+</div>
+
+<!-- ============ CONTENTS ============ -->
+<div class="section">
+<h2>Contents</h2>
+<ol class="toc">
+  <li>Summary in one page</li>
+  <li>What AnimationForge is</li>
+  <li>Architecture: how the system is built</li>
+  <li>How a kids' cartoon is made, step by step</li>
+  <li>How a documentary Short is made, step by step</li>
+  <li>The 7 MCP servers and their 62 tools</li>
+  <li>Every tool, model and asset: source, licence, what we found</li>
+  <li>Tools we checked and rejected, and why</li>
+  <li>Phases of work: what was built, the challenges, how we overcame them, new tools</li>
+  <li>The two-week upgrade (U1 to U7) in detail</li>
+  <li>Testing and verification</li>
+  <li>Results: the films and their measurements</li>
+  <li>What is still weak (honest list)</li>
+  <li>R&amp;D: the gap to famous-cartoon and animated-movie level</li>
+  <li>R&amp;D per area: zero-cost, low-cost and high-cost options</li>
+  <li>The chosen next upgrades and the plan</li>
+  <li>Appendix: sources for the R&amp;D</li>
+</ol>
+
+<h2 style="margin-top:16pt">1. Summary in one page</h2>
+<p><b>AnimationForge</b> is an AI animation studio that runs on one laptop. Claude (in Claude Code) is the director: it writes and
+  reviews the script, then calls our own MCP servers one step at a time to build characters and sets, plan motion, render 3D
+  shots, paint pictures, make AI video, speak lines, score music, mix, cut, caption and check the film. Every step is checked
+  automatically, and every check that can be measured is measured.</p>
+<ul>
+  <li><b>Two production lines.</b> (1) Kids' cartoons in 3D: our own characters (Mimi, Tobi, Leo, Biscuit and the family),
+    rendered in Blender, with acting voices, music that hits the gags, and real hands that hold things.
+    (2) Faceless documentary YouTube Shorts: true stories told with AI-painted pictures, depth camera moves and real AI video
+    (Wan 2.2), with a calm narrator and one music bed.</li>
+  <li><b>Zero cost.</b> Every engine, model and asset is free and allowed for commercial use (MIT, Apache-2.0, CC0, OFL, CC-BY
+    with credit). Anything non-commercial (FLUX.1-dev, F5-TTS weights, MoMask, MDM) is refused by a licence gate in code.</li>
+  <li><b>One 4 GB GPU.</b> Everything, including AI video, runs on an RTX 3050 laptop with 4 GB. Research said AI video needs 8 GB;
+    we got Wan 2.2 running at 544x960 in about 3 minutes per second of video.</li>
+  <li><b>Built like a product.</b> A FastAPI app with approval gates, an MCP gateway with licence gate, fallbacks, circuit
+    breakers, caching and an audit log; CI with lint, a type ratchet, 1,543 tests, 30 end-to-end pipeline runs and 27 golden
+    films; a live progress page (Forge Monitor).</li>
+  <li><b>The two-week upgrade (24 Nov to 1 Dec)</b> answered every fault from the frame audit of 24 Nov: real fingers that close on objects (U1),
+    flowing motion and cartoon takes with faces that move (U2), designed child voices with acting (U3), orchestra hits on the
+    beat of the gag (U4), window and lamp light plus eye glances (U5), a 15 s showcase (U6), sun shadows outdoors and contact
+    shadows indoors (U7).</li>
+  <li><b>Since the showcase:</b> three new kids' films (6 Dec) and three new Shorts (7 Dec), every one verified (23/23 lines heard,
+    6/6 hits within a frame; Shorts at -14 LUFS, all under 60 s).</li>
+  <li><b>Next stage (chosen):</b> real facial rigs, a cartoon animation layer (squash and stretch, smears, arcs), a toon outline
+    look, acting from reference video, a learned AI-video glitch detector, and then a rented cloud GPU at about
+    $0.3 to $0.7 an hour for 1080p and longer films. Details in sections 14 to 16.</li>
+</ul>
+</div>
+
+<!-- ============ 2. WHAT IT IS ============ -->
+<div class="section">
+<h2>2. What AnimationForge is</h2>
+<p>The goal is a product that can be sold globally at enterprise quality, built only from free and commercially safe parts.
+  The user gives a brief or a script. The system turns it into a finished, checked film: vertical 9:16 for Shorts or 16:9 for
+  episodes, 720p to 1080p, loudness-normalised for YouTube (-14 LUFS), with captions and a licence record for every asset used.</p>
+
+<h3>2.1 What it makes today</h3>
+<table>
+<tr><th style="width:22%">Product line</th><th>What it is</th><th style="width:28%">Examples made</th></tr>
+<tr><td><b>Kids' cartoons</b> (ages 3-7)</td><td>3D "vinyl toy" style characters with painted 2D faces that change expression, real hands,
+  acting voices, a narrator, scene sound, music that hits the action, stickers and frame effects. 26 s Shorts up to 156 s episodes.</td>
+  <td>E1-E9 episodes, The Last Cookie, Where's the Ball?, Splat!, Bubble Trouble, Ready or Not!, Copy Me!, Shh! Hiccups!</td></tr>
+<tr><td><b>Documentary Shorts</b> (faceless)</td><td>True history stories, every fact checked against two or more sources. AI-painted
+  period pictures, camera moves on depth, real AI video for sea, sky, ice and floods, word-by-word captions, calm narrator, one
+  steady piece of human-composed music.</td>
+  <td>Mary Celeste, Flannan Isles, Roanoke, Flight 19, Franklin, Molasses Flood, Dyatlov Pass (and earlier Tunguska, Krakatoa etc.)</td></tr>
+<tr><td><b>Vehicle shots</b> (fan test, private)</td><td>Simulated cars with tyres, gears and weight transfer, drift, smoke, engine sound
+  from RPM. A private test only, never shown, because of brand rights.</td><td>Mountain-pass drift test (not for showing)</td></tr>
+</table>
+
+<h3>2.2 The principles we work by</h3>
+<ul>
+  <li><b>Claude directs, tools make.</b> No picture or sound is made by hand. Claude writes one script file and judges what comes
+    back; the MCP servers do the work. The same steps also run as API jobs with approval gates, so a customer could use them.</li>
+  <li><b>Measure, then look.</b> Every film is measured (loudness, true peak, speech heard back by Whisper, hits timed to the frame,
+    foot sliding, walk-throughs, licences). Then the frames are looked at, because real frames have always found faults the tests missed.</li>
+  <li><b>Licence first.</b> A licence gate in code blocks anything non-commercial, unknown or paid. Every film writes a
+    <code>LICENSES.json</code> naming each asset and its credit.</li>
+  <li><b>Original characters only.</b> No copied characters, music or art. We learn from famous cartoons' craft (timing, takes,
+    light), never their designs.</li>
+  <li><b>Honest reporting.</b> What is weak is written down beside what works.</li>
+</ul>
+
+<h3>2.3 The machine it runs on</h3>
+<p>Windows 11 laptop, NVIDIA RTX 3050 with 4 GB of video memory (driver 566.07), Intel i7-12650H, Python 3.13 for the app (Python 3.11
+  in separate environments for the voice and music tools). This small GPU shaped many decisions: one GPU job at a time with
+  memory "leases", models loaded in low-memory mode, and each GPU stage in its own process so memory is fully freed between steps.</p>
+</div>
+
+<!-- ============ 3. ARCHITECTURE ============ -->
+<div class="section">
+<h2>3. Architecture: how the system is built</h2>
+<div class="arch">  Director: Claude Code  ──(skills: make-cartoon, make-short)──┐        Web UI ── REST ──► FastAPI app (apps/api)
+                                                               │                                      │
+                                                               ▼                                      ▼
+                        scripts (make_episode.py, make_faceless.py)          services/orchestrator: state machine + approval gates
+                                                               │             (story ► characters ► scenes ► previs ► shots ► preview ► final)
+                                                               └──────────────┬───────────────────────┘
+                                                                              ▼   capabilities only ("voice.synthesize", "render.shot")
+              forge_gateway: router + registry ─ licence gate ─ scoring/fallback ─ circuit breaker ─ result cache ─ GPU leases ─ audit log
+                                                                              │   MCP over stdio (official SDK 2.3.0), sandboxed paths
+   ┌──────────────┬───────────────┬──────────────┬───────────────┬────────────┴──┬──────────────┬────────────────┐
+ forge-blender  forge-motion   forge-previs   forge-comfy     forge-plates     forge-audio    forge-assembly
+ Blender 5.2    CC0 mocap lib  Godot 4.7.2    ComfyUI 0.39    Depth Anything   Chatterbox,    FFmpeg: edit,
+ 3D characters, retarget, plan, animatics,    Z-Image, FLUX.2 V2, OpenCV moves, Kokoro, Whisper, captions, grade,
+ sets, shots    foot lock + QC  overlap check klein, Wan 2.2  take + people    ACE-Step,      QC, contact
+                                                              checks (Qwen3-VL) orchestra, mix sheets, upload fit
+                                                                              │
+          Shared core: services/ir (AnimationIR: one JSON film description, hashed per shot), services/story (review, continuity),
+          services/audio, forge_blender_runtime (code that runs inside Blender), data/ (versioned, checksummed outputs)</div>
+
+<h3>3.1 The layers, from top to bottom</h3>
+<table>
+<tr><th style="width:20%">Layer</th><th>What it does</th><th style="width:25%">Where in the code</th></tr>
+<tr><td><b>Director</b></td><td>Claude in Claude Code. Writes the script (episode JSON or Short JSON), runs the review, calls the MCP tools,
+  looks at contact sheets and stills, decides retakes. Skills (<code>make-cartoon</code>, <code>make-short</code>) hold the written procedure
+  and every lesson learnt, so each session starts with the full method.</td><td><code>.claude/skills/</code>, <code>scripts/director.py</code></td></tr>
+<tr><td><b>Web app and API</b></td><td>FastAPI with API-key auth. Projects, briefs, approval gates (story, characters, scenes, previs, preview),
+  edit/reject loops, resume after a crash. <code>episode</code> and <code>documentary</code> are API job kinds with their own gates.</td>
+  <td><code>apps/api</code>, <code>apps/web</code>, <code>docs/PRODUCTION_LINES.md</code></td></tr>
+<tr><td><b>Orchestrator</b></td><td>A durable state machine. The full state is saved after every step; a restart marks live runs
+  "interrupted" and resume re-runs the failed step. Retries with backoff for passing errors, fail-fast for bad input. Every output is
+  versioned (<code>*_vN</code>) and checksummed; nothing is overwritten.</td><td><code>services/orchestrator</code></td></tr>
+<tr><td><b>Gateway</b></td><td>The pipeline asks for a <i>capability</i>, never an engine. The router ranks providers by score, skips
+  any the licence gate blocks, tries the next on failure, opens a circuit breaker on repeated failure, caches results by input hash,
+  gives each GPU job a memory lease (Blender 900 MB, ComfyUI 3000 MB of 3686 MB), and writes an audit row per call
+  (input/output hash, time, status, cost 0).</td><td><code>forge_gateway/</code></td></tr>
+<tr><td><b>MCP servers</b></td><td>Seven servers, each its own process speaking MCP over stdio. Each tool validates its inputs, may only
+  write under the sandbox it is given (<code>data/projects</code>), and returns errors as stable codes
+  (<code>INVALID_INPUT</code>, <code>ENGINE_UNAVAILABLE</code>, <code>TIMEOUT</code>, <code>ENGINE_ERROR</code>).</td><td><code>forge_servers/</code>, <code>config/mcp_servers/*.yaml</code></td></tr>
+<tr><td><b>Engines</b></td><td>Blender, Godot, ComfyUI, FFmpeg, Chatterbox, Whisper, ACE-Step: always separate child processes, never
+  imported. This keeps GPL engines legally separate from our code and keeps a crash from taking the app down.</td><td><code>forge_blender_runtime/</code>, <code>forge_godot_runtime/</code>, <code>tools/</code></td></tr>
+<tr><td><b>AnimationIR</b></td><td>One JSON description of the whole film: cast, sets, shots, cameras, beats, props, lines. Hashed per shot,
+  so changing one shot re-renders only that shot. Blender, Godot and the checks all read the same IR.</td><td><code>services/ir</code></td></tr>
+<tr><td><b>Checks</b></td><td>Story review, continuity, dress rehearsal (contact, walk-throughs, reach), foot QC, speech heard back,
+  hit timing, loudness, take checks for AI video, people check, licence check.</td><td><code>services/story</code>, <code>scripts/hear.py</code>, <code>hit_check.py</code>, <code>rehearse.py</code></td></tr>
+<tr><td><b>Forge Monitor</b></td><td>A local web page (http://127.0.0.1:8020) that shows Claude's tool calls, task list, background jobs with
+  progress and time left, and GPU/CPU/RAM, so the user can watch long work without reading the chat.</td><td><code>tools/monitor/</code></td></tr>
+</table>
+
+<h3>3.2 Caching and partial re-render</h3>
+<p>Every rendered shot is cached by a hash of its specification plus <code>RUNTIME_VERSION</code> (now 0.26.0). Change one shot and only
+  that shot renders again; change the renderer and the version is bumped so every shot renders again. Motion plans are cached by
+  the motion library <i>and</i> a fingerprint of the planner's code (a bug found on 4 Dec: a plan cached before a fix came back after it).
+  For Shorts, each AI video take is keyed by motion prompt, seed, shot length and picture; each voice line by its text and voice.</p>
+
+<h3>3.3 Two ways to run</h3>
+<ul>
+  <li><b>Director mode (MVP 2, the main path):</b> Claude in Claude Code runs the scripts and MCP tools. No story LLM is needed, no paid API.</li>
+  <li><b>API mode:</b> the FastAPI app runs the same steps as jobs with approval gates. A local LLM (Ollama, qwen3:4b) or an optional
+    Claude API director (opt-in, paid, built but not run: no key on this machine) writes stories; a template story is the last fallback.</li>
+</ul>
+
+<h3>3.4 Fallback tiers</h3>
+<p>The system degrades instead of failing. T0 is CPU only (2D procedural renderer, OS voice, MVP mixer); T1 adds the GPU engines.
+  If Blender is missing the 2D renderer serves; if the voice server is down the OS voice speaks. Since 20 Nov a shot that Blender
+  <i>refuses</i> stops the job with a clear error: only a <i>missing</i> engine falls back, so a fault can never hide behind the 2D look.</p>
+</div>
+
+<!-- ============ 4. KIDS FLOW ============ -->
+<div class="section">
+<h2>4. How a kids' cartoon is made, step by step</h2>
+<div class="flow"><span>Script JSON</span><i>►</i><span>Story review</span><i>►</i><span>Dress rehearsal</span><i>►</i><span>Godot animatic</span><i>►</i><span>Motion plans</span><i>►</i><span>Voices</span><i>►</i><span>Blender shots</span><i>►</i><span>Stickers + FX</span><i>►</i><span>Music, hits, mix</span><i>►</i><span>Cut, captions</span><i>►</i><span>QC + checks</span><i>►</i><span>Contact sheet + look</span></div>
+<table>
+<tr><th style="width:4%">#</th><th style="width:17%">Step</th><th>What happens</th><th style="width:22%">Tools</th></tr>
+<tr><td>1</td><td>Script</td><td>Claude writes the episode JSON: cast from the series bible, set, shots with framing (wide, medium, close-up, angle),
+  beats (walk, reach, give, hop, take, look, sit), lines with feeling, sound cues, stickers, music mood.</td><td>Claude, <code>make-cartoon</code> skill</td></tr>
+<tr><td>2</td><td>Story review</td><td>Rules from craft: no runs of wide shots, a new picture every few seconds, lines fit their shots, continuity
+  (no one jumps or swaps screen side between cuts), set-ups frame where people really are.</td><td><code>services/story/craft.py</code>, <code>continuity.py</code></td></tr>
+<tr><td>3</td><td>Dress rehearsal</td><td>The whole film's motion is solved without rendering: every frame is checked for arms inside heads or
+  bodies, hands that cannot reach, props on faces, refused shots. About 1.5 min, and stills on request. Stops the render if anything fails.</td><td><code>scripts/rehearse.py</code>, <code>touch.py</code>, <code>contactplan.py</code></td></tr>
+<tr><td>4</td><td>Animatic</td><td>Godot plays the film fast (a 67 s film's animatic in 27 s) and an overlap report lists any walk-through between
+  bodies and furniture.</td><td>forge-previs (Godot 4.7.2)</td></tr>
+<tr><td>5</td><td>Motion</td><td>Library clips (CC0 mocap retargeted to our skeleton) are blended with keyed walk and run cycles, foot lock keeps
+  planted feet still, then the acting layer adds overlap, takes, hand grips, reaches, looks, blinks and eye darts.</td><td>forge-motion, <code>gaits.py</code>, <code>footlock.py</code>, <code>acting</code>, <code>hands.py</code></td></tr>
+<tr><td>6</td><td>Voices</td><td>Each line is spoken by Chatterbox Turbo cloned from the character's designed voice, with feeling tags
+  ([whispering], laughs). A take with a blocked word is thrown away (child safety) and Kokoro speaks it instead. Mouth shapes come from the audio.</td><td>forge-audio <code>synthesize</code>, <code>lipsync</code></td></tr>
+<tr><td>7</td><td>Render</td><td>Blender EEVEE renders each shot headless: characters with skinned soft limbs, painted face atlas, real fingers,
+  window and lamp light, sun shadows, contact shadows, textured floors and walls, KayKit props, depth of field. One Blender per shot, cached.</td><td>forge-blender (Blender 5.2 LTS)</td></tr>
+<tr><td>8</td><td>Stickers and FX</td><td>Emoji bubbles, stars, punch frames, shakes and whips are burned on after render using the head's projected
+  position, so changing one needs no re-render.</td><td>forge-assembly</td></tr>
+<tr><td>9</td><td>Music and mix</td><td>A CC0/CC-BY music bed is re-timed so a beat lands on each big hit; orchestra stings (VSCO 2 samples) play
+  in the key and chord of the music at that moment; the music stops a beat before a take; ducks 0.3 s ahead of every line;
+  scene ambience (birds, room tone) under it; mixed to -14 LUFS.</td><td>forge-audio <code>mix_shorts</code>, <code>beatfit.py</code>, <code>orchestra.py</code></td></tr>
+<tr><td>10</td><td>Cut and captions</td><td>Shots joined by stream copy (re-encoding lost a frame per shot), kinetic captions burned in.</td><td>forge-assembly</td></tr>
+<tr><td>11</td><td>Checks</td><td>QC (resolution, length, loudness, true peak, black frames), every line heard back by Whisper and timed against its own
+  audio, every hit timed to the frame, voice level above the mix, foot sliding, engine version per shot, licences.</td><td><code>qc</code>, <code>hear.py</code>, <code>hit_check.py</code>, footQC</td></tr>
+<tr><td>12</td><td>Look</td><td>Claude reads the contact sheet and stills of every shot before calling a film good.</td><td><code>contact_sheet</code></td></tr>
+</table>
+<p class="small">Time on the 4 GB laptop: a 26 s Short takes about 1 to 1.5 hours; living-room shots about 7 minutes each; E5 (156 s) took 74 minutes of
+  render. A one-shot change costs minutes thanks to the cache.</p>
+</div>
+
+<!-- ============ 5. SHORTS FLOW ============ -->
+<div class="section">
+<h2>5. How a documentary Short is made, step by step</h2>
+<div class="flow"><span>Research (2+ sources)</span><i>►</i><span>Script JSON</span><i>►</i><span>Review (length, pace)</span><i>►</i><span>Paint pictures</span><i>►</i><span>Look at sheet</span><i>►</i><span>Depth maps</span><i>►</i><span>Camera moves / Wan video</span><i>►</i><span>Take + people checks</span><i>►</i><span>Narrator</span><i>►</i><span>Words heard</span><i>►</i><span>Music bed + mix</span><i>►</i><span>Grade, captions, fit</span><i>►</i><span>QC + contact sheet</span></div>
+<table>
+<tr><th style="width:4%">#</th><th style="width:17%">Step</th><th>What happens</th><th style="width:22%">Tools</th></tr>
+<tr><td>1</td><td>Research</td><td>Every claim is checked against at least two good sources; anything disputed is left out (for example "80 million
+  trees" at Tunguska, and a quoted captain at Krakatoa).</td><td>Claude, web sources</td></tr>
+<tr><td>2</td><td>Script and review</td><td>One JSON file: lines (spoken text and caption with red key words), pictures with prompts and seeds, shots with
+  cut points on exact words, moves, weather, motion prompts, music mood. The review checks pace (a new picture every 2-3 s, first cut by 3 s),
+  forbidden sound (whooshes, booms), risky motion words, and length: the film must stay under 60 s.</td><td><code>make_faceless.py --check</code>, <code>doc_short.py</code></td></tr>
+<tr><td>3</td><td>Pictures</td><td>Each picture is painted at 832x1472 and upscaled. Z-Image Turbo for most (about 75-95 s each); FLUX.2 klein for
+  period ships and repaints (about 30 s, and it repaints a seed exactly). Several tries side by side when one is doubtful.</td><td>forge-comfy <code>paint_plates</code>, <code>plate_candidates.py</code></td></tr>
+<tr><td>4</td><td>Picture checks</td><td>A sheet of all pictures for Claude to judge; an automatic check for extremes (blank, burnt, speckled).</td><td>forge-plates <code>plate_sheet</code>, <code>check_plates</code></td></tr>
+<tr><td>5</td><td>Camera moves</td><td>A depth map per picture (Depth Anything V2 Small), then push-ins, drifts, rises, vertigo moves with real parallax,
+  plus rain, mist, snow, sea spray, ripples on water only where asked, drifting clouds, lamp flicker.</td><td>forge-plates <code>depth_maps</code>, <code>render_plate</code></td></tr>
+<tr><td>6</td><td>Real AI video</td><td>Where things naturally move (sea, ice, smoke, floods), Wan 2.2 turns the picture into video: about 3 min of machine time
+  per second on 4 GB. Calm prompts only: "moves gently, the light does not change".</td><td>forge-comfy <code>animate_plate</code>, forge-plates <code>finish_clip</code></td></tr>
+<tr><td>7</td><td>Take checks</td><td>Each take is compared with its picture: melted detail, blown colour, or a new smooth shape (a ghost orb) refuses it and the
+  next seed is tried, up to 3. A picture critic (Qwen3-VL-2B) refuses a take where a person walked into an empty scene.</td><td>forge-plates <code>check_take</code>, <code>look_for_people</code></td></tr>
+<tr><td>8</td><td>Narrator</td><td>"Narrator B": Chatterbox, calm (exaggeration 0.35, natural speed), cloned from a Kokoro reference, so no real person's
+  voice is copied. Whisper hears every line back and times every word for the captions and cuts.</td><td>forge-audio <code>synthesize</code>, <code>align_words</code></td></tr>
+<tr><td>9</td><td>Length guard</td><td>If the spoken film is over 60 s it stops right after the voices: YouTube blocks worldwide a Short over a minute that
+  gets any Content ID claim, even a false one.</td><td><code>doc_short.too_long()</code></td></tr>
+<tr><td>10</td><td>Music and mix</td><td>One human-composed piece (Kevin MacLeod, CC-BY, credit in the description), started at its steadiest stretch,
+  swells held to 3 dB, highs softened, sitting 20 dB under the narrator with breaths bridged so it never pumps.</td><td>forge-audio <code>pick_music</code>, <code>mix_shorts</code></td></tr>
+<tr><td>11</td><td>Finish</td><td>Film grade, word-by-word captions (Anton font), fit for upload (1080x1920, -14 LUFS), QC, contact sheet, upload text
+  with title, description, tags, sources, credits and the reminder to set AI use to Yes.</td><td>forge-assembly <code>grade</code>, <code>burn_captions</code>, <code>fit_for_upload</code>, <code>qc</code></td></tr>
+</table>
+<p class="small">Time: about 2 minutes a picture, 10-15 minutes for the rest of a film without AI video; each Wan shot of about 2.5 s costs about 8 minutes per take.
+  We never upload: the user uploads and sets YouTube's AI-use field to Yes.</p>
+</div>
+
+<!-- ============ 6. MCP SERVERS ============ -->
+<div class="section">
+<h2>6. The 7 MCP servers and their 62 tools</h2>
+<p>MCP (Model Context Protocol) is the standard wire between Claude and a tool. All seven servers are <b>our own code</b> (MIT), written on the
+  official MCP Python SDK (pinned 2.3.0). Each one wraps free engines and runs in its own process. Their tool lists are snapshotted in
+  <code>docs/provider_snapshots/</code> and contract tests fail if a tool changes by accident.</p>
+<table>
+<tr><th style="width:13%">Server</th><th style="width:30%">Tools</th><th>Engine inside, source and licence</th><th style="width:24%">What we found</th></tr>
+<tr><td><b>forge-blender</b><br><span class="small">11 tools, Phase 2</span></td><td>build_character, build_environment, concept_sheet, expression_sheet,
+  environment_layout, shot_still, render_playblast, render_shot, render_doc_shot, render_vehicle_shot, health</td>
+  <td>Blender 5.2.2 LTS (blender.org, GPL-2.0+, run as a separate process with <code>--factory-startup</code>, nothing linked). Our runtime
+  scripts inside Blender are MIT.</td><td>EEVEE at 24 samples is fast enough on 4 GB; Blender 5 removed old APIs (Action.fcurves); edit runtime files only when no render is running.</td></tr>
+<tr><td><b>forge-motion</b><br><span class="small">7 tools, Phase 4</span></td><td>plan_shot, analyze_shot, search_clips, get_clip, text_to_motion (library search),
+  video_to_motion, health</td><td>Quaternius Universal Animation Library 1+2 (CC0, opengameart.org/quaternius.com), retargeted by our pure-Python
+  retargeter; optional MediaPipe 1.1.0 + BlazePose GHUM (Apache-2.0) for motion from video.</td><td>Text-to-motion models were all non-commercial or region-limited in Oct, so "text to motion" is a smart library search.</td></tr>
+<tr><td><b>forge-previs</b><br><span class="small">2 tools, Phase 5</span></td><td>render_previs, health</td><td>Godot 4.7.2 (godotengine.org, MIT), compatibility renderer,
+  off-screen movie mode, our own player script.</td><td>The public godot-mcp has no render tool, so we wrote our own. Godot fails inside a long-running app: restart it per episode.</td></tr>
+<tr><td><b>forge-comfy</b><br><span class="small">11 tools, Phase 3</span></td><td>paint_plates, upscale_plate, animate_plate, concept_art, texture, background, turnaround,
+  restyle_frames, run_workflow, list_workflows, health</td><td>ComfyUI v0.39.0 portable cu126 (github.com/comfyanonymous, GPL-3.0, separate process, loopback only);
+  models Z-Image Turbo, FLUX.2 klein 4B, Wan 2.2 TI2V 5B, Real-ESRGAN x4plus, SD 1.5. Versioned workflow catalogue.</td><td>The build must match the driver (cu126 for 566.07). Custom nodes stay off for safety; native model files only.</td></tr>
+<tr><td><b>forge-plates</b><br><span class="small">10 tools</span></td><td>depth_maps, render_plate, finish_clip, lay_weather, plate_still, check_plates, check_take,
+  look_for_people, plate_sheet, health</td><td>Depth Anything V2 <b>Small</b> (Apache-2.0; Base/Large/Giant are non-commercial), OpenCV (Apache-2.0), FFmpeg;
+  Qwen3-VL-2B critic (Apache-2.0) on the CPU.</td><td>Depth moves are reliable; take checks catch melts and orbs but not every ghost or colour drift (see section 13).</td></tr>
+<tr><td><b>forge-audio</b><br><span class="small">11 tools, Phase 1</span></td><td>synthesize, list_voices, lipsync, align_words, compose_music, pick_music, mix, mix_shorts,
+  voice_over_music, master, health</td><td>Kokoro-82M (Apache-2.0), Chatterbox + Turbo (Resemble AI, MIT), Rhubarb lip-sync (MIT), whisper.cpp (MIT),
+  VSCO 2 CE orchestra samples (CC0), FFmpeg EBU R128 loudness.</td><td>Turbo is faster (0.66 vs 1.62 s per spoken second) and whispers for real. Whisper is our ears.</td></tr>
+<tr><td><b>forge-assembly</b><br><span class="small">10 tools, Phase 1</span></td><td>assemble, mux, build_captions, burn_captions, grade, fit_for_upload, contact_sheet,
+  thumbnail, qc, health</td><td>FFmpeg 7.1 (via imageio-ffmpeg, GPL build as a separate process), Anton and Luckiest Guy fonts (OFL, Apache-2.0).</td>
+  <td>Stream copy for joins (re-encoding drifted 0.34 s); QC passes what eyes do not, so contact sheets are always read.</td></tr>
+</table>
+
+<h3>6.1 Other MCP servers and agent tools we use or checked</h3>
+<table>
+<tr><th style="width:24%">Server / tool</th><th>Use</th><th style="width:30%">Decision</th></tr>
+<tr><td>Claude Code (Anthropic)</td><td>The director: runs skills, scripts and all forge tools.</td><td><b>Main path.</b> Covered by the user's Claude plan, no API cost.</td></tr>
+<tr><td>Claude Artifacts</td><td>Private report pages and a slide deck, published to share.</td><td>Used for reports.</td></tr>
+<tr><td>Claude Browser / web search</td><td>Fact checking for Shorts, licence pages, R&amp;D.</td><td>Used for research only.</td></tr>
+<tr><td>godot-mcp (Coding-Solo, MIT)</td><td>14 editor-automation tools.</td><td>Verified, <b>not used</b>: no render tool.</td></tr>
+<tr><td>blender-mcp (ahujasid, MIT)</td><td>Live Blender with a window; runs any Python.</td><td>Skipped for production: needs a window, no guard on code; a vendor blog reports CVEs.</td></tr>
+<tr><td>video-audio-mcp and other FFmpeg MCPs</td><td>Basic editing.</td><td>Skipped: forge-assembly does more.</td></tr>
+<tr><td>OpenMontage (AGPL-3.0)</td><td>A faceless-video agent framework.</td><td>Ideas only (skills per stage, contact-sheet gates), <b>no code</b>: AGPL would force us to publish our source.</td></tr>
+</table>
+<div class="box"><b>Key finding:</b> more MCP servers would not have made the films better. MCP is only the wire. Quality came from fixing the
+  characters, faces, motion, light and sound in our own code, so we kept our seven servers and added none from outside.</div>
+</div>
+
+<!-- ============ 7. TOOLS CATALOGUE ============ -->
+<div class="section">
+<h2>7. Every tool, model and asset: source, licence, what we found</h2>
+<p><span class="tag t0">BEST</span> = gives our best results today. <span class="tag tb">USED</span> = in the pipeline. <span class="tag tg">FALLBACK</span> = backup path.</p>
+
+<h3>7.1 3D, animation and rendering</h3>
+<table>
+<tr><th style="width:18%">Tool</th><th style="width:16%">Source / licence</th><th>What it does for us and what we found</th><th style="width:9%">Status</th></tr>
+<tr><td>Blender 5.2.2 LTS, EEVEE</td><td>blender.org, GPL-2.0+</td><td>All 3D: characters, sets, light, render. 0.9 s a frame at 720p for cars; living-room shots about 7 min each. Compositor for bloom, vignette, grade.</td><td><span class="tag t0">BEST</span></td></tr>
+<tr><td>Our toon characters</td><td>our code</td><td>Toy-proportion bodies built in code, soft skinned limbs (dual-quaternion), painted face atlas (5 layers swapped by UV), jaw and cheeks with mass, real fingers (thumb + 3 fingers x 3 bones), spring hair and ears.</td><td><span class="tag t0">BEST</span></td></tr>
+<tr><td>Quaternius UAL 1+2, UBC, Outfits</td><td>quaternius.com, CC0</td><td>36 retargeted mocap clips (walk, run, pick up, give, sit, cheer...) plus 43 clips for the kit skeleton; 2 base bodies, outfits, hair.</td><td><span class="tag tb">USED</span></td></tr>
+<tr><td>KayKit packs</td><td>GitHub (Kay Lousberg), CC0</td><td>235 chunky props (furniture, restaurant, city) matching the toy style. Pinned to a commit.</td><td><span class="tag tb">USED</span></td></tr>
+<tr><td>Poly Haven</td><td>polyhaven.com API, CC0</td><td>Real models for any object a story names (searched and chosen automatically, md5-checked) and floor/wall textures (wood, plaster). Big scans (0.9-2.9 M polygons) are too heavy for 4 GB.</td><td><span class="tag tb">USED</span></td></tr>
+<tr><td>Godot 4.7.2</td><td>godotengine.org, MIT</td><td>Animatics and the walk-through report: 67 s film in 27 s, 118 MB of GPU.</td><td><span class="tag tb">USED</span></td></tr>
+<tr><td>MediaPipe + BlazePose</td><td>Google, Apache-2.0</td><td>Motion from a single-person video (in place, no root travel yet). Optional.</td><td><span class="tag tb">USED</span></td></tr>
+<tr><td>2D procedural renderer</td><td>our code (Pillow, NumPy)</td><td>The original MVP look; now only the fallback when no GPU engine exists.</td><td><span class="tag tg">FALLBACK</span></td></tr>
+</table>
+
+<h3>7.2 AI pictures and video</h3>
+<table>
+<tr><th style="width:18%">Tool</th><th style="width:16%">Source / licence</th><th>What it does for us and what we found</th><th style="width:9%">Status</th></tr>
+<tr><td>ComfyUI v0.39.0 cu126</td><td>GitHub, GPL-3.0</td><td>Runs every image and video model as a locked-down child process. ~65 s first start; 7 s a picture warm for SD 1.5.</td><td><span class="tag tb">USED</span></td></tr>
+<tr><td>Z-Image Turbo (int8 + Qwen3-4B fp4 encoder)</td><td>Comfy-Org on Hugging Face, Apache-2.0</td><td>Main painter for Shorts: about 75-95 s per 832x1472 picture. Best for aircraft and general scenes. Faults: modern houses in 1587, doubled engines, text on fuselages. Its seed does not repaint exactly on 4 GB.</td><td><span class="tag t0">BEST</span></td></tr>
+<tr><td>FLUX.2 [klein] 4B fp8</td><td>Black Forest Labs, Apache-2.0 (VAE checked tensor by tensor)</td><td>About 30 s a picture; best period ships; repaints a chosen seed exactly.</td><td><span class="tag t0">BEST</span></td></tr>
+<tr><td>Wan 2.2 TI2V 5B</td><td>Alibaba Wan, Apache-2.0</td><td>Real AI video on 4 GB at 544x960 (<code>--lowvram</code>, shift 8, cfg 5, 20 steps). Excellent for sea, sky, ice, floods. Not repeatable on 4 GB (same seed gave 3 different takes); dark rooms melt; can invent pale orbs or people.</td><td><span class="tag t0">BEST</span></td></tr>
+<tr><td>Depth Anything V2 Small</td><td>Hugging Face, Apache-2.0</td><td>Depth for parallax camera moves. Only the Small size is commercial.</td><td><span class="tag tb">USED</span></td></tr>
+<tr><td>Real-ESRGAN x4plus</td><td>BSD-3</td><td>Upscales pictures. A second AI paint pass was tested against it and lost (softer, confetti on dark mist).</td><td><span class="tag tb">USED</span></td></tr>
+<tr><td>Qwen3-VL-2B</td><td>Alibaba Qwen, Apache-2.0</td><td>Picture critic on the CPU (~1 min): trusted for one question only, "is a person visible". In tests it missed headphones, a modern bed, garbled dials.</td><td><span class="tag tb">USED</span></td></tr>
+<tr><td>Stable Diffusion 1.5</td><td>CreativeML OpenRAIL-M</td><td>First real image model (Phase 3) for concept art and textures; superseded for Shorts.</td><td><span class="tag tg">FALLBACK</span></td></tr>
+</table>
+
+<h3>7.3 Voice, music and sound</h3>
+<table>
+<tr><th style="width:18%">Tool</th><th style="width:16%">Source / licence</th><th>What it does for us and what we found</th><th style="width:9%">Status</th></tr>
+<tr><td>Chatterbox Turbo</td><td>Resemble AI, MIT</td><td>Kids' voices with feeling tags. 0.66 s per spoken second, 3.35 GB, voice match 0.871, word error 0.11. Its [whispering] really whispers. Output carries an inaudible watermark.</td><td><span class="tag t0">BEST</span></td></tr>
+<tr><td>Chatterbox (standard)</td><td>Resemble AI, MIT</td><td>The documentary narrator ("narrator B", chosen by the user). 25-30 s a line, 3.8 GB of 4 GB.</td><td><span class="tag t0">BEST</span></td></tr>
+<tr><td>Qwen3-TTS VoiceDesign 1.7B</td><td>Alibaba Qwen, Apache-2.0</td><td>Designs a new voice from a text description: made the child voices (Mimi ~480-500 Hz, Tobi ~335 Hz, Leo ~280-320 Hz, Biscuit ~450-480 Hz). CPU only, 12-17 min a take; used once per character.</td><td><span class="tag tb">USED</span></td></tr>
+<tr><td>Kokoro-82M</td><td>hexgrad, Apache-2.0</td><td>Fast voice; makes the reference clips the clones start from, and is the safe fallback.</td><td><span class="tag tg">FALLBACK</span></td></tr>
+<tr><td>whisper.cpp</td><td>ggml-org, MIT</td><td>Our "ears": hears every line back, times every word. Standalone exe, no Python packages added.</td><td><span class="tag t0">BEST</span></td></tr>
+<tr><td>Rhubarb Lip Sync</td><td>MIT</td><td>Mouth shapes from audio.</td><td><span class="tag tb">USED</span></td></tr>
+<tr><td>ACE-Step 1.5</td><td>MIT weights</td><td>Sung songs and scores on 4 GB: about 1 min per 50 s take, 3.1 GB. Takes often ignore the key, so many seeds are measured.</td><td><span class="tag tb">USED</span></td></tr>
+<tr><td>VSCO 2 Community Edition</td><td>Versilian Studios, CC0</td><td>743 orchestra samples for stings played in the music's own chord.</td><td><span class="tag t0">BEST</span></td></tr>
+<tr><td>Kevin MacLeod music</td><td>incompetech, CC-BY-4.0</td><td>Documentary beds (Sad Trio, Long Note Four, Lightless Dawn). Credit in every description.</td><td><span class="tag tb">USED</span></td></tr>
+<tr><td>Kids' music and SFX</td><td>Kenney, OpenGameArt authors (CC0); Matthew Pablo, Bruno Belotti, Gregor Quendel (CC-BY)</td><td>Music beds (Caketown, Curious Critters, polka), boings, whooshes, crowd. Credits recorded.</td><td><span class="tag tb">USED</span></td></tr>
+<tr><td>noixer recordings</td><td>GitHub (from Freesound), CC0</td><td>Real birds, waves, crickets, street, crowd, rain. Room tones are made in code.</td><td><span class="tag tb">USED</span></td></tr>
+<tr><td>FFmpeg 7.1, Rubber Band</td><td>GPL build, separate process</td><td>All editing, loudness (EBU R128), re-timing music by up to 8% without changing pitch.</td><td><span class="tag tb">USED</span></td></tr>
+</table>
+
+<h3>7.4 Language models, fonts and project tooling</h3>
+<table>
+<tr><th style="width:18%">Tool</th><th style="width:16%">Source / licence</th><th>What it does for us and what we found</th><th style="width:9%">Status</th></tr>
+<tr><td>Claude (Claude Code)</td><td>Anthropic</td><td>Director, writer, reviewer, coder. Best story and craft quality; everything else is checked by tools.</td><td><span class="tag t0">BEST</span></td></tr>
+<tr><td>Ollama + qwen3:4b</td><td>Apache-2.0</td><td>Local story writer in API mode. Cannot model geometry (tried); fine for choosing object names.</td><td><span class="tag tg">FALLBACK</span></td></tr>
+<tr><td>Claude API director</td><td>Anthropic, paid</td><td>Built (structured outputs, review loop, cost estimate), off by default. Not run: no API key.</td><td><span class="tag tg">OPTIONAL</span></td></tr>
+<tr><td>Fonts</td><td>Google Fonts: Luckiest Guy (Apache-2.0), Anton (OFL)</td><td>Kids' captions and documentary captions.</td><td><span class="tag tb">USED</span></td></tr>
+<tr><td>NASA maps</td><td>NASA media</td><td>Globe shots in early Shorts. Credit NASA, never imply endorsement.</td><td><span class="tag tb">USED</span></td></tr>
+<tr><td>Python stack</td><td>FastAPI, Pydantic, NumPy, OpenCV, Pillow, pytest, ruff, mypy</td><td>The app, checks and CI. Dependencies pinned; new packages must be at least ~30 days old (fresh releases broke installs).</td><td><span class="tag tb">USED</span></td></tr>
+</table>
+</div>
+
+<!-- ============ 8. REJECTED ============ -->
+<div class="section">
+<h2>8. Tools we checked and rejected, and why</h2>
+<table>
+<tr><th style="width:22%">Tool</th><th style="width:20%">Licence / issue</th><th>Why we did not use it</th></tr>
+<tr><td>FLUX.1-dev</td><td>Non-commercial</td><td>Refused by the licence gate and by the downloader while commercial mode is on.</td></tr>
+<tr><td>F5-TTS weights</td><td>CC-BY-NC</td><td>Non-commercial weights (an early table listed it wrongly as MIT; corrected).</td></tr>
+<tr><td>MoMask, MDM (text-to-motion)</td><td>Trained on AMASS, non-commercial</td><td>Cannot be sold.</td></tr>
+<tr><td>HY-Motion (Tencent)</td><td>Community licence excluding EU/UK/South Korea</td><td>A product sold globally cannot exclude regions.</td></tr>
+<tr><td>Depth Anything V2 Base/Large/Giant</td><td>CC-BY-NC</td><td>Only the Small size is Apache-2.0.</td></tr>
+<tr><td>ChatTTS</td><td>AGPL-3.0</td><td>AGPL.</td></tr>
+<tr><td>Orpheus TTS</td><td>Sources conflict (Apache vs Llama terms)</td><td>On hold until the licence is settled.</td></tr>
+<tr><td>OpenMontage, MoneyPrinterV2</td><td>AGPL-3.0</td><td>Ideas only, no code.</td></tr>
+<tr><td>Unity, PINOC, three.ws</td><td>Proprietary / freemium SaaS</td><td>Blocked by the licence gate (zero-cost rule).</td></tr>
+<tr><td>Paid video APIs (Kling, Veo)</td><td>Paid</td><td>Zero-cost rule; also characters change between clips.</td></tr>
+<tr><td>Text-to-3D (TripoSR) for characters</td><td>MIT</td><td>Rough results; our toy style is easy to build in code. Kept as a "maybe later" for props.</td></tr>
+<tr><td>Second AI paint pass ("refine")</td><td>ours</td><td>Tested on three pictures against Real-ESRGAN: softer on two, broke into confetti on one.</td></tr>
+<tr><td>ComfyUI-GGUF custom node</td><td>safety</td><td>Installing custom nodes was refused by the safety check; we use native model files only.</td></tr>
+<tr><td>Blender-built Shorts worlds</td><td>ours</td><td>The procedural 3D documentary look (Tunguska to Krakatoa) was called poor by the user; replaced by painted pictures + Wan.</td></tr>
+<tr><td>Kenney site, BigSoundBank, OpenGameArt (automated)</td><td>robots.txt / HTTP 403</td><td>These sites bar automated download; we respect that. A person downloads by hand.</td></tr>
+</table>
+</div>
+
+<!-- ============ 9. PHASES ============ -->
+<div class="section">
+<h2>9. Phases of work: what was built, challenges, how we overcame them, new tools</h2>
+
+<div class="phase"><h3>Baseline: local MVP</h3><div class="meta">19 Oct 2026 · commit b56264f · 52 tests</div>
+<p><b>Built:</b> brief to storyboard (local LLM) to characters (3 options, locked identity) to scenes to shot planning with real speech timing,
+  preview and final MP4 with voice and music; 4 approval gates; retries and resume; versioned artifacts; audit log; web UI. 2D procedural look.</p>
+<p><b>Challenge:</b> the look was flat 2D cut-outs, far from the "Pixar-like 3D" in the spec. <b>Answer:</b> a phased plan to a multi-MCP, 3D-first architecture.</p></div>
+
+<div class="phase"><h3>Phase 0: foundation</h3><div class="meta">19 Oct · licence gate, AnimationIR, provider verification</div>
+<p><b>Built:</b> the licence gate (permissive / copyleft as separate process / OpenRAIL / community with notice / non-commercial and
+  proprietary blocked / unknown blocked), AnimationIR with canonical hashing and JSON-Patch edits, <code>verify_providers</code>, licence-aware LLM chain.</p>
+<p><b>Challenge:</b> knowing what is legally safe to sell. <b>Answer:</b> make licence a property of every provider, checked by code, and record every asset in each film's <code>LICENSES.json</code>.</p></div>
+
+<div class="phase"><h3>Phase 1: MCP gateway, forge-audio, forge-assembly</h3><div class="meta">20 Oct · new tools: official MCP SDK 2.3.0, Kokoro-82M, Rhubarb, FFmpeg EBU R128</div>
+<p><b>Built:</b> the gateway (manifests, supervised sessions, circuit breaker, cache, router, audit), first two real MCP servers with fallbacks to the in-process MVP.</p>
+<p><b>Challenges and answers:</b></p>
+<ul><li>The MCP SDK 2.x reports errors only as text: we made every error a stable code (<code>[CODE] message</code>), and the router decides on codes, never on message text.</li>
+<li>Printing before the server starts breaks the stdio protocol: servers write nothing to stdout except MCP.</li>
+<li>A fresh install pulled packages released 0-11 days earlier: dependencies are now pinned and audited (<code>scripts/audit_deps.py</code>).</li>
+<li>Kokoro's phonemizer is GPL-3.0 inside the audio process: recorded in LICENSING.md, with a GPL-free path on the hardening list.</li></ul></div>
+
+<div class="phase"><h3>Phase 2: Blender 3D production path</h3><div class="meta">23 Oct · new tools: Blender 5.2 LTS headless, forge-blender</div>
+<p><b>Built:</b> characters generated in code, sets, shots, playblasts, one Blender process per job, render cache.</p>
+<p><b>Challenges:</b> Blender 5 removed APIs used by every tutorial (<code>Action.fcurves</code>); render time grows with samples; Windows Modern Standby pauses
+  long renders. <b>Answers:</b> wrote against the 5.x API and tested on the real engine; 24 samples for finals; keep-awake before long jobs.</p></div>
+
+<div class="phase"><h3>Phase 3: AI images (forge-comfy)</h3><div class="meta">25-28 Oct · new tools: ComfyUI v0.39.0 cu126, SD 1.5, GPU leases, driver-aware installer</div>
+<p><b>Challenges and answers:</b></p>
+<ul><li>The default ComfyUI build needs a newer driver (580+) than the laptop's 566.07: the installer reads the driver and picks the cu126 build. Verified: torch sees the RTX 3050 in fp16.</li>
+<li>Home internet dropped DNS for minutes at a time during the 6 GB download: the fetcher resumes with HTTP Range and only gives up after 20 minutes with no progress; sizes are checked because a cut connection looks like success.</li>
+<li>Blender and ComfyUI both want the 4 GB card: GPU leases make them take turns (max 3000 of 3686 MB).</li>
+<li>Bugs only real hardware showed: a child server fell to the CPU tier; two figures and a magenta wall from prompt weights. Fixed and covered by integration tests that run on the real engine.</li></ul></div>
+
+<div class="phase"><h3>Phase 4: motion (forge-motion)</h3><div class="meta">28 Oct · new tools: Quaternius UAL 1+2 (CC0), pure-Python retargeter, foot lock, foot QC, MediaPipe</div>
+<p><b>Challenges and answers:</b></p>
+<ul><li>All text-to-motion models were non-commercial or region-limited: we built a 22-word motion vocabulary and a library search instead.</li>
+<li>The procedural walk skated: a foot-sliding QC measures planted-foot speed and flags it; library clips with foot lock replace it.</li>
+<li>YAML read <code>no</code>/<code>yes</code> as booleans and "latest" URLs were not pins: quoted values, sha-pinned downloads.</li>
+<li>Rendering and looking found a walk through a co-star: planner picks the entry side free of other actors.</li></ul></div>
+
+<div class="phase"><h3>Phase 5: previs (forge-previs)</h3><div class="meta">29 Oct · new tools: Godot 4.7.2 (MIT)</div>
+<p><b>Built:</b> a compiler turns the IR into <code>previs.json</code> + binary tracks; Godot only plays them. Collision report in pure Python at 24 fps against set boxes from Blender.</p>
+<p><b>Challenge:</b> the public godot-mcp has no render tool. <b>Answer:</b> our own server with Godot's movie mode, off-screen window, project generated per render.</p></div>
+
+<div class="phase"><h3>Demo-quality sprint</h3><div class="meta">30-31 Oct · runtime 0.4 to 0.7 · new: vehicle simulation, Poly Haven object search</div>
+<p><b>Feedback:</b> "extremely poor, not enthusiastic", then "characters don't move or do things, no soup in hand, car drowning in road, same bodies".</p>
+<p><b>Answers:</b> story fidelity (kitchen set, prop vocabulary), cinematic cars (speed ramp to 30% slow motion, orbit and wheel cameras, film look),
+  any object a story names becomes a real CC0 model from Poly Haven, blocking (characters walk to marks), business (pick up, carry, give, drop with
+  physics), distinct bodies (child proportions, skirts, beards). The city ground sat above the road (the sinking car): fixed.
+  Lessons: fake headlight cones render as solid slabs; a 4B LLM cannot build geometry; library "pick up" clips use the <i>left</i> hand.</p></div>
+
+<div class="phase"><h3>Claude as director, MVP 2 (zero cost)</h3><div class="meta">1-2 Nov · new: shot grammar, director mode, Quaternius kit characters</div>
+<p><b>Built:</b> Claude director (API, opt-in) and then MVP 2 where Claude in Claude Code directs and calls the forge servers directly: no Ollama, no API key,
+  zero cost. Shot grammar (shot size, subject, angle), kit characters with face shape keys for lip-sync.</p>
+<p><b>Challenge:</b> Claude Code ignores <code>cwd</code> in <code>.mcp.json</code>, so servers failed with "Connection closed". <b>Answer:</b> <code>write_mcp_json.py</code> sets <code>PYTHONPATH</code>.</p></div>
+
+<div class="phase"><h3>Kids' cartoons and the toon profile</h3><div class="meta">2-9 Nov · new: own toy characters, face atlas, series bible, KayKit, Chatterbox, whisper.cpp, noixer ambience, ACE-Step</div>
+<p><b>Goal:</b> beat 7 reference videos of popular kids' Shorts. We measured them (cut rate, motion, detail, colour, loudness) and ours with the same code.</p>
+<p><b>Built:</b> vinyl-toy look, own characters with 2D painted faces, sets as validated data, stickers and frame FX after render, camera set-ups
+  (follow, crash, zolly, orbit, crane), gag props and weather, acting voices, scene sound, E1-E7. Contact layer for E5 (two-bone arm IK, arm clearance,
+  spring bones, balloons on verlet strings, <code>rehearse.py</code>). Sung lullaby with ACE-Step.</p>
+<p><b>Challenges and answers:</b> grain came from shadow rays (fixed settings); joining shots by re-encoding drifted 0.34 s (stream copy); KayKit paths broke
+  Windows' 260-character limit (short copies); a ticking clock passed the eye but failed true peak (crest cap); child voices were pitched-up adults (later designed voices).</p></div>
+
+<div class="phase"><h3>Faceless documentary Shorts</h3><div class="meta">8-15 Nov · new: Z-Image Turbo, Depth Anything V2, Wan 2.2, forge-plates, FLUX.2 klein, Qwen3-VL critic</div>
+<p><b>Pivot:</b> the first Shorts were Blender-built worlds; the user called them poor. We moved to painted pictures with depth moves and real AI video.</p>
+<p><b>Challenges and answers:</b> Wan 2.2 "needs 8 GB" but runs on 4 GB with low-VRAM mode at 544x960; QC passed a blown-up clip, so <code>check_take</code> was
+  built (limits calibrated on 15 then 45 real takes judged by eye); Wan floated pale orbs in dark scenes (blob check); Wan walked a man into an empty ocean
+  (people critic); Z-Image drew the wrong aircraft and modern houses (FLUX.2 klein head-to-head, precise prompts); "a sudden high violin" (steady-start
+  music bed, swells capped at 3 dB); the mix pumped 13 dB (documentary mix, 20 dB under voice).</p></div>
+
+<div class="phase"><h3>Frame-audit fixes</h3><div class="meta">14-15 Nov · runtime 0.16 · rigging, walk, swapping, hands through bodies, pick-ups, expressions</div>
+<p><b>Root causes found in frames and code:</b> rigid one-part limbs, a sine-wave walk, acting walks never foot-locked, held objects at the fingertips, no continuity check.
+  <b>Fixes:</b> soft skinned limbs (dual-quaternion), keyed walk and run cycles, foot lock on every walk, grips in the palm, reach by leaning, sightlines (set pieces never cross a face),
+  a continuity check (no jumps or side swaps between cuts), blinks and brow lifts. A camera pass fixed wides cutting walks at the knees and drifts sliding too far.</p></div>
+
+<div class="phase"><h3>Enterprise steps 1-3: safety net, API jobs, strict gates, TV look</h3><div class="meta">19-20 Nov · new: CI (ruff, mypy ratchet, pytest, golden films)</div>
+<p><b>Built:</b> CI with five gates; episodes and Shorts as API jobs with gates; strict quality gates (doubt flags, true footprints, per-film report); TV look
+  (face-tracking focus, bloom, vignette, dressed rooms), music 17 dB under voices (was 4.7).</p>
+<p><b>Challenges:</b> the rig reads its profile once per process, so rehearsals run in their own process; shrinking golden takes changed their verdicts, so they stay full size;
+  a set file with a forbidden key made a film silently fall back to 2D, so a refused render now stops the job.</p></div>
+
+<div class="phase"><h3>Two-week upgrade U1-U7, showcase, new films</h3><div class="meta">24 Nov - 7 Dec · see section 10</div>
+<p>The brief: hands, characters, motion, objects intermixing, voices, background sound, expressions, backgrounds. All seven updates, then the showcase
+  films (5 Dec), three new kids' films (6 Dec) and three new Shorts with the one-minute length guard (7 Dec, committed 9 Dec as 388b8bc).</p></div>
+</div>
+
+<!-- ============ 10. U1-U7 ============ -->
+<div class="section">
+<h2>10. The two-week upgrade (U1 to U7) in detail</h2>
+<p>A fixed test reel of five short shots (pick-up, take, fetch, sorry, let go) was re-rendered after every update so each gain could be compared against the same baseline (v0 to v11).</p>
+<table>
+<tr><th style="width:9%">Update</th><th style="width:22%">Fault</th><th>What we built</th><th style="width:22%">Measured result / new tools</th></tr>
+<tr><td><b>U1</b> 24 Nov</td><td>Non-human hands, props floating</td><td>Thumb + 3 fingers x 3 bones, a pose library, fingers curl until they touch the object's surface (box, ball, cylinder), objects seated in the palm.</td><td>Runtime 0.18. Fingers close on every held object.</td></tr>
+<tr><td><b>U2</b> 24 Nov</td><td>Stiff motion, dead faces</td><td>Overlapping action (each joint on its own timing), live cross-fades, idle arms that breathe; Tom-and-Jerry style takes (anticipation, eye-pop, hold); faces with mass (jaw, rising cheeks); blinks with a human rhythm; arms kept out of other people's heads.</td><td>Runtime 0.19-0.21. Golden references re-recorded.</td></tr>
+<tr><td><b>U3</b> 24 Nov</td><td>Voices</td><td>Chatterbox Turbo with feeling tags; voices designed with Qwen3-TTS VoiceDesign; child-safe take check; music ducks 0.3 s ahead of each line; each line heard alone and timed by correlation.</td><td>Turbo 0.66 vs 1.62 s per spoken second; child pitches 280-500 Hz (were adult 120-156 Hz). 16/16 lines heard.</td></tr>
+<tr><td><b>U4</b> 25 Nov</td><td>Background sound doesn't match action</td><td>Beat grid from the music, tempo map that bends up to 8% so a beat lands on each big hit (pitch kept), orchestra stings in the music's chord, music stops a beat before a take, one hit per moment.</td><td>6/6 hits within one frame, all on a beat. New: VSCO 2 CE, Rubber Band.</td></tr>
+<tr><td><b>U5</b> 26 Nov</td><td>Flat background scenes</td><td>Window area lights aimed at mid-stage, lamp bulbs, light linking, set colours capped below white; CC0 wood and plaster textures; eye darts (glances away and back).</td><td>Runtime 0.23. Reel v8: 16/16 lines, 2/2 hits.</td></tr>
+<tr><td><b>U6</b> 29 Nov</td><td>Show it all in one clip</td><td>15 s showcase "The Last Cookie": a take with gasp and love face, a give, hop and ta-da.</td><td>15.26 s; 6/6 lines, 2/2 hits, 6/6 foot QC.</td></tr>
+<tr><td><b>U7</b> 30 Nov</td><td>Characters don't sit in the world</td><td>Standing turns that step the feet round (no skating), a give that holds the object up until the hand-over, sun as the key light outdoors so the cast casts a shadow, painted contact shadows under each shoe indoors.</td><td>Runtime 0.26.0. Reel v11: 16/16 lines, 2/2 hits, 5/5 clips pass all checks.</td></tr>
+</table>
+<figure><img src="../updates/media/u5_rooms_before_after.jpg"><figcaption>U5: rooms before and after window and lamp light (living room, bedroom, kitchen).</figcaption></figure>
+<figure><img src="../updates/media/u7_outdoor_before_after.jpg" style="width:58%"><figcaption>U7: outdoor sets before and after. The sun is now the key light and the characters cast shadows on the ground.</figcaption></figure>
+</div>
+
+<!-- ============ 11. TESTING ============ -->
+<div class="section">
+<h2>11. Testing and verification</h2>
+<h3>11.1 The CI safety net (run before every commit)</h3>
+<table>
+<tr><th style="width:15%">Gate</th><th>What it checks</th><th style="width:28%">Last run (9 Dec 2026)</th></tr>
+<tr><td>lint</td><td>ruff on the whole code base</td><td>pass, 0 s</td></tr>
+<tr><td>types</td><td>mypy ratchet: known errors may only go down, never up</td><td>pass, 198 known (was 216), none new</td></tr>
+<tr><td>tests</td><td>unit and contract tests, including every MCP server's tools against a snapshot</td><td><b>1,543 passed</b> in 8.5 min</td></tr>
+<tr><td>e2e</td><td>30 full pipeline runs through the API with real servers</td><td><b>30 passed</b> in 18 min</td></tr>
+<tr><td>golden</td><td>27 golden films and sets: rehearsal faults, set layouts and render references must match stored versions</td><td><b>27 passed</b> in 8 min</td></tr>
+</table>
+<h3>11.2 Testing on the real engines</h3>
+<p>Fakes cannot prove a real engine, so integration tests run on real Blender, ComfyUI, Godot and voices (they skip on a machine without them). A full real-engine run
+  on 31 Oct: 1,017 passed. Every launch flag was checked against ComfyUI's own <code>--help</code>; every workflow node against the running engine.</p>
+<h3>11.3 Every film is verified, not only tested</h3>
+<ul>
+<li><b>Engine version per shot</b> (no stale cached shot slips in).</li>
+<li><b>Every line heard back</b> by Whisper and timed by correlating its own audio in the film (within 0.16 s).</li>
+<li><b>Every hit timed</b> on the mix's own hits track, to the frame.</li>
+<li><b>Voice above the mix</b> in dB per line; pitch per character.</li>
+<li><b>Foot QC</b>: planted-foot speed p95 under 0.15 m/s.</li>
+<li><b>Rehearsal and walk-throughs</b>: zero faults required.</li>
+<li><b>Loudness and true peak</b>: -14 LUFS, under -1 dBTP.</li>
+<li><b>Licences</b>: every asset in <code>LICENSES.json</code> with its credit.</li>
+<li><b>Eyes</b>: the contact sheet and stills of every moving shot.</li></ul>
+<h3>11.4 Things we learned about testing</h3>
+<ul>
+<li>Calibrate a check against broken examples, not by tuning until good films pass (take-check limits came from 45 takes judged by eye).</li>
+<li>Real frames found faults no test found: a hop that squashed 24% at any height, eyes out of focus, a grin that read as a grimace, a camera aimed at a fridge.</li>
+<li>Whisper's whole-film timestamps are loose; "missing first words" were a checker fault, not the film. Hear each line alone.</li>
+<li>Checks have blind spots (section 13). Where a check is weak we say so and look by eye.</li></ul>
+</div>
+
+<!-- ============ 12. RESULTS ============ -->
+<div class="section">
+<h2>12. Results: the films and their measurements</h2>
+<h3>12.1 Kids' films</h3>
+<table>
+<tr><th>Film</th><th>Date</th><th>Length</th><th>Measured</th></tr>
+<tr><td>E1 The Red Ball, E2, E3</td><td>2 Nov (upgraded 9 Nov)</td><td>36-44 s</td><td>QC pass</td></tr>
+<tr><td>E4 The Runaway Balloon</td><td>3 Nov</td><td>81.3 s</td><td>30 cuts, voices 11.2 dB over background</td></tr>
+<tr><td>E5 Goodnight Little Star (+ sung version)</td><td>5 Nov</td><td>156.1 s</td><td>18 shots, contact clean; best long film</td></tr>
+<tr><td>E6 Big Yellow Umbrella, E7 Oops Biscuit!</td><td>9 Nov (E7 re-made 15 Nov)</td><td>E7 99.3 s</td><td>QC pass</td></tr>
+<tr><td>E8 Tidy Up Time, E9</td><td>15 Nov</td><td>36.9 s, 32.2 s</td><td>QC pass; E9 music 17 dB under voices at 1080p</td></tr>
+<tr><td>The Last Cookie (U6 showcase)</td><td>29 Nov, re-made 4 Dec</td><td>15.3 s</td><td>6/6 lines, 2/2 hits</td></tr>
+<tr><td>Where's the Ball?, Splat!, Bubble Trouble</td><td>showcase, 5 Dec</td><td>Shorts</td><td>quietest line 6.3-6.6 dB over the mix</td></tr>
+<tr><td>Ready or Not!, Copy Me!, Shh! Hiccups!</td><td>6 Dec</td><td>26 s, 26 s, 41 s</td><td>23/23 lines, 6/6 hits within a frame, 0 rehearsal faults, 0 walk-throughs</td></tr>
+</table>
+<h3>12.2 Documentary Shorts (latest three, 7 Dec)</h3>
+<table>
+<tr><th>Short</th><th>Length</th><th>Shots</th><th>AI video shots</th><th>Words heard</th><th>Loudness / peak</th><th>Music (CC-BY)</th><th>Under voice</th></tr>
+<tr><td>Franklin Expedition</td><td>57.8 s</td><td>24</td><td>3</td><td>82-100%</td><td>-14.1 LUFS / -2.5 dBTP</td><td>Sad Trio</td><td>20.1 dB</td></tr>
+<tr><td>Molasses Flood 1919</td><td>58.8 s</td><td>23</td><td>4</td><td>78-100%</td><td>-14.1 LUFS / -2.5 dBTP</td><td>Long Note Four</td><td>20.0 dB</td></tr>
+<tr><td>Dyatlov Pass</td><td>58.4 s</td><td>27</td><td>1</td><td>91-100%</td><td>-14.0 LUFS / -2.5 dBTP</td><td>Lightless Dawn</td><td>20.0 dB</td></tr>
+</table>
+<p class="small">Words "missed" were only digits, plurals and ship names spelled differently by Whisper. Earlier Shorts: Mary Celeste 58.5 s (14 Wan shots), Flannan Isles (film look and a 3D look; film look clearly stronger), Roanoke 49.3 s, Flight 19 48.1 s.</p>
+<div class="posters">
+  <div><img src="../updates/media/new_ready_or_not_poster.jpg">Ready or Not!</div>
+  <div><img src="../updates/media/new_copy_me_poster.jpg">Copy Me!</div>
+  <div><img src="../updates/media/new_shh_hiccups_poster.jpg">Shh! Hiccups!</div>
+  <div><img src="../updates/media/short_franklin_poster.jpg">Franklin</div>
+  <div><img src="../updates/media/short_molasses_poster.jpg">Molasses Flood</div>
+  <div><img src="../updates/media/short_dyatlov_poster.jpg">Dyatlov Pass</div>
+</div>
+</div>
+
+<!-- ============ 13. WEAK ============ -->
+<div class="section">
+<h2>13. What is still weak (honest list)</h2>
+<table>
+<tr><th style="width:20%">Area</th><th>Weakness</th></tr>
+<tr><td>Faces</td><td>Faces are painted 2D layers swapped on a 3D head, with jaw and cheek mass added. They do not deform like a sculpted facial rig (no real mouth shapes, brow muscles or squash of the head).</td></tr>
+<tr><td>Animation craft</td><td>Motion is library mocap plus procedural acting. It lacks hand-keyed cartoon poses: strong silhouettes, squash and stretch of the body, smears, big arcs, exaggerated timing.</td></tr>
+<tr><td>Character design</td><td>Bodies are built from shapes in code; appealing but not at studio-sculpt level. Toy proportions limit reach (a child's arm cannot reach her own eyes or nose).</td></tr>
+<tr><td>Light and look</td><td>No coloured bounce light; no window-frame shadows; set dressing is sparse; EEVEE only (no path-traced finals).</td></tr>
+<tr><td>Give business</td><td>The giver stands 0.8 m from the receiver regardless of the script mark, so props can cross a face during a hand-over.</td></tr>
+<tr><td>AI video checks</td><td><code>check_take</code> passed a ghosted subject (Franklin ice floes) and a colour drift (molasses brown turning grey); <code>check_plates</code> missed glitch blocks. Six hand-made measures could not separate these from good sea takes. Eyes are still the final check.</td></tr>
+<tr><td>AI pictures</td><td>Occasional wrong details: a tent missing in a Dyatlov picture, only 2 beds in a hospital ward, pointed mountain. Wan 2.2 is not repeatable on 4 GB.</td></tr>
+<tr><td>Speed and scale</td><td>One 4 GB laptop: a 26 s Short takes about 1-1.5 h; 1080p and long episodes are slow; the laptop sleeping kills jobs.</td></tr>
+<tr><td>Product</td><td>Web studio (Phase 6: accounts, organisations) and Kubernetes scale-out (Phase 7) are not started; queue and remote GPU workers (roadmap step 4) not started.</td></tr>
+<tr><td>Legal before selling</td><td>Review FFmpeg/H.264, GPL source offers for Blender/ComfyUI, OpenRAIL terms for SD 1.5, an image-safety filter, COPPA for kids' content, a trademark search on series names.</td></tr>
+<tr><td>Audience</td><td>Not tested on real children or real analytics; the gentle pace is a judgement call.</td></tr>
+</table>
+</div>
+
+<!-- ============ 14. GAP ============ -->
+<div class="section">
+<h2>14. R&amp;D: the gap to famous-cartoon and animated-movie level</h2>
+<p>We studied what makes the reference standards work (Tom and Jerry for timing and gags; Doraemon: Stand By Me for appealing 3D characters, soft deforming
+  faces and warm light; feature animation for overall polish) and compared each with AnimationForge today. We learn the craft, never copy the designs.</p>
+<table>
+<tr><th style="width:17%">Area</th><th style="width:30%">What the best films have</th><th style="width:27%">AnimationForge today</th><th>Gap</th></tr>
+<tr><td>Characters</td><td>Sculpted, appealing designs with clear silhouettes, made by character artists</td><td>Code-built toy bodies, painted faces</td><td><b>Large</b></td></tr>
+<tr><td>Faces</td><td>Full facial rigs: dozens of mouth and brow shapes, squash of the whole head, eyes that change shape</td><td>2D atlas + jaw and cheek mass, blinks, glances</td><td><b>Large</b></td></tr>
+<tr><td>Body animation</td><td>Hand-keyed poses, anticipation, overshoot, squash and stretch, smears, arcs, holds</td><td>Mocap clips + procedural acting, takes, overlap</td><td><b>Large</b></td></tr>
+<tr><td>Timing and gags</td><td>Frame-precise comic timing, music written to the picture</td><td>Hits on the beat within a frame, stings, music stops for takes</td><td>Medium</td></tr>
+<tr><td>Contact and physics</td><td>Every touch, sit and hold is exact; cloth and hair move</td><td>Real fingers, IK reaches, spring hair; no cloth simulation</td><td>Medium</td></tr>
+<tr><td>Look and light</td><td>Path-traced or carefully art-directed light, bounce colour, rich sets, atmosphere</td><td>EEVEE with window/lamp/sun light, contact shadows, textured sets</td><td>Medium</td></tr>
+<tr><td>Voices</td><td>Professional actors</td><td>Designed AI voices with feeling tags</td><td>Medium</td></tr>
+<tr><td>Sound</td><td>Foley for every action, composed score</td><td>CC0 SFX, CC music re-timed to hits, sampled orchestra</td><td>Medium</td></tr>
+<tr><td>Scale</td><td>Render farms</td><td>One 4 GB laptop</td><td><b>Large</b> for long films</td></tr>
+</table>
+<div class="box"><b>Conclusion:</b> the biggest gaps are <b>characters, faces and hand-keyed animation craft</b>. These are mostly a matter of rigging and animation
+  technique, which Blender already supports for free. Compute (a bigger GPU) matters for speed, 1080p and AI video quality, and is cheap to rent. The expensive items
+  (artists, actors, a composer) give the biggest jump but are only worth it once there is a paying customer.</div>
+</div>
+
+<!-- ============ 15. OPTIONS ============ -->
+<div class="section">
+<h2>15. R&amp;D per area: zero-cost, low-cost and high-cost options</h2>
+<p><span class="tag t0">ZERO</span> free and commercial-safe, runs on our laptop. <span class="tag t1">LOW</span> needs a rented GPU or a small spend (about $0.3-0.7 an hour). <span class="tag t2">HIGH</span> needs people or hardware (hundreds to thousands of dollars).
+  Licence notes come from the sources in the appendix; anything not yet read in full is marked <i>to verify</i>.</p>
+
+<h3>15.1 Characters and faces</h3>
+<table>
+<tr><th style="width:8%">Cost</th><th style="width:25%">Option</th><th>What it gives, and notes</th></tr>
+<tr><td><span class="tag t0">ZERO</span></td><td>Sculpted heads + facial shape keys in Blender</td><td>Model our cast's heads as real meshes with 20-40 shape keys (mouth shapes for every sound, brows, cheeks, eye squash) driven by the existing lip-sync and expressions. The single biggest visible upgrade. Blender is free; it is our time.</td></tr>
+<tr><td><span class="tag t0">ZERO</span></td><td>Rigify-style body rig with stretch</td><td>Add stretchy limbs, a squash-and-stretch spine and head, and a toe bone (our shoes cannot bend now).</td></tr>
+<tr><td><span class="tag t1">LOW</span></td><td>NVIDIA Audio2Face-3D (open models and SDK)</td><td>Facial animation from the voice track. Models under the NVIDIA Open Model License (<i>to verify for commercial output</i>); needs a bigger GPU; test on a rented card.</td></tr>
+<tr><td><span class="tag t1">LOW</span></td><td>TRELLIS.2 (Microsoft, 4B, image-to-3D)</td><td>Reported MIT; depends on NVIDIA nvdiffrast (own licence, <i>to verify</i>). Good for props and set dressing from a painted concept, not for hero characters (no rig).</td></tr>
+<tr><td><span class="tag t1">LOW</span></td><td>UniRig / SkinTokens (auto-rigging)</td><td>Predicts skeleton and skin weights for a mesh; needs 8 GB+; full checkpoints still being released; licence <i>to verify</i>.</td></tr>
+<tr><td><span class="tag t2">HIGH</span></td><td>A professional character designer + rigger</td><td>Original hero cast designed and rigged to studio standard, owned by us. The highest-value paid item; one-off cost (quote needed).</td></tr>
+</table>
+
+<h3>15.2 Body animation and acting</h3>
+<table>
+<tr><th style="width:8%">Cost</th><th style="width:25%">Option</th><th>What it gives, and notes</th></tr>
+<tr><td><span class="tag t0">ZERO</span></td><td>Cartoon animation layer</td><td>Pose-to-pose keys with anticipation, overshoot and settle; body squash and stretch on impacts; smear frames on fast moves; arcs for hands and heads; a library of strong key poses we author once.</td></tr>
+<tr><td><span class="tag t0">ZERO</span></td><td>Acting from reference video</td><td>forge-motion already reads one person's video (MediaPipe, Apache-2.0). Add root travel and hands, then the user acts a line on a phone and the character copies it.</td></tr>
+<tr><td><span class="tag t0">ZERO</span>/<span class="tag t1">LOW</span></td><td>NVIDIA Kimodo (text-to-motion, Mar 2026)</td><td>Code Apache-2.0; SOMA and G1 checkpoints say "ready for commercial use" under the NVIDIA Open Model License; the SMPL-X checkpoint is research-only. Would give new motions from text. <i>To verify</i>: licence clauses on outputs, GPU memory, retarget to our skeleton.</td></tr>
+<tr><td><span class="tag t2">HIGH</span></td><td>Motion capture suit or studio sessions; professional animators</td><td>Best acting quality; ongoing cost.</td></tr>
+</table>
+
+<h3>15.3 Look, light and rendering</h3>
+<table>
+<tr><th style="width:8%">Cost</th><th style="width:25%">Option</th><th>What it gives, and notes</th></tr>
+<tr><td><span class="tag t0">ZERO</span></td><td>Toon look: Blender Line Art + toon shading</td><td>Clean outlines and banded shading for a 2D-cartoon feel (Tom-and-Jerry style), as a style option beside the soft 3D (Doraemon style).</td></tr>
+<tr><td><span class="tag t0">ZERO</span></td><td>Bounce light and set dressing</td><td>Fake coloured bounce with area lights; window-frame shadow cards; more props per set from KayKit and Poly Haven.</td></tr>
+<tr><td><span class="tag t1">LOW</span></td><td>Cycles path-traced finals on a rented GPU</td><td>Real bounce light and soft shadows. Too slow on 4 GB; practical on a rented 24 GB card.</td></tr>
+</table>
+
+<h3>15.4 AI pictures and video (Shorts and backgrounds)</h3>
+<table>
+<tr><th style="width:8%">Cost</th><th style="width:25%">Option</th><th>What it gives, and notes</th></tr>
+<tr><td><span class="tag t0">ZERO</span></td><td>A learned glitch detector</td><td>Train a small classifier on our own labelled takes (good, melted, ghosted, colour drift) to replace the hand-made measures that failed.</td></tr>
+<tr><td><span class="tag t1">LOW</span></td><td>Wan 2.2 at 720p/1080p and the 14B model on a rented 24 GB GPU</td><td>Sharper, longer, steadier AI video; repeatable seeds. Same Apache-2.0 licence.</td></tr>
+<tr><td><span class="tag t1">LOW</span></td><td>LTX-2 / LTX-2.5 (Lightricks, open weights)</td><td>Video with sound and multi-shot. LTX Community License: free under a revenue threshold (reported $10M a year), paid above. <i>To verify</i> on the licence text. Needs a large GPU.</td></tr>
+<tr><td><span class="tag t2">HIGH</span></td><td>Paid video APIs (Veo, Kling)</td><td>Strong results but per-clip cost and characters change between clips; outside our rules.</td></tr>
+</table>
+
+<h3>15.5 Voice, music and sound</h3>
+<table>
+<tr><th style="width:8%">Cost</th><th style="width:25%">Option</th><th>What it gives, and notes</th></tr>
+<tr><td><span class="tag t0">ZERO</span></td><td>More CC0 Foley, hand-downloaded</td><td>Kenney and BigSoundBank packs (sites bar automated download, so a person fetches them).</td></tr>
+<tr><td><span class="tag t0">ZERO</span></td><td>Scene-scored music with ACE-Step</td><td>Short cues per scene instead of one bed, measured for key and tempo. Must be disclosed as AI music if shared.</td></tr>
+<tr><td><span class="tag t2">HIGH</span></td><td>Voice actors, a composer</td><td>Human performance and an original theme for a series; per-episode cost.</td></tr>
+</table>
+
+<h3>15.6 Compute and scale</h3>
+<table>
+<tr><th style="width:8%">Cost</th><th style="width:25%">Option</th><th>What it gives, and notes</th></tr>
+<tr><td><span class="tag t0">ZERO</span></td><td>Queue + remote worker code (roadmap step 4)</td><td>Jobs go to a queue; any GPU machine can take them. Needed before renting anything.</td></tr>
+<tr><td><span class="tag t1">LOW</span></td><td>Rent an RTX 4090 (24 GB) by the hour</td><td>RunPod Community about $0.34/h, Secure about $0.69/h; Vast.ai about $0.27-0.50/h (prices change hourly). 40 hours a month is roughly $14-28.</td></tr>
+<tr><td><span class="tag t1">LOW</span></td><td>Rent an A100 80 GB when needed</td><td>RunPod from about $1.19/h (Community) to $2.09/h (Secure). For the biggest video models only.</td></tr>
+<tr><td><span class="tag t2">HIGH</span></td><td>Own a 24-32 GB GPU workstation</td><td>No hourly cost and no waiting; worth it only with steady production.</td></tr>
+</table>
+</div>
+
+<!-- ============ 16. PLAN ============ -->
+<div class="section">
+<h2>16. The chosen next upgrades and the plan</h2>
+<p><b>How we chose:</b> (1) biggest visible gain toward famous-cartoon level, (2) lowest cost, (3) commercial-safe licence, (4) builds toward the enterprise
+  product. The biggest gaps (faces, animation craft, characters) can be closed at <b>zero cost</b> with Blender and our own code, so they come first. Renting
+  a GPU comes only when 1080p, longer films and better AI video need it, and only after the queue exists so we pay by the hour, not for idle time.</p>
+
+<table>
+<tr><th style="width:9%">Order</th><th style="width:24%">Upgrade</th><th>Why, and how we will prove it</th><th style="width:10%">Cost</th></tr>
+<tr><td><b>N1</b></td><td>Real facial rigs for the cast</td><td>Largest gap. Sculpted heads with shape keys driven by lip-sync and expressions. Proof: side-by-side close-ups on the test reel; speech still heard 100%.</td><td><span class="tag t0">ZERO</span></td></tr>
+<tr><td><b>N2</b></td><td>Cartoon animation layer</td><td>Squash and stretch, anticipation and overshoot, smears, arcs, authored key poses. Proof: the "take" and "fetch" reel shots before and after; foot QC and rehearsal still pass.</td><td><span class="tag t0">ZERO</span></td></tr>
+<tr><td><b>N3</b></td><td>Toon outline look as a style option</td><td>A 2D-cartoon feel from the same 3D scenes (Line Art + toon shading). Proof: the five reel shots in both styles.</td><td><span class="tag t0">ZERO</span></td></tr>
+<tr><td><b>N4</b></td><td>Learned glitch detector for AI video</td><td>Closes the blind spot in Shorts. Proof: catches the known ghosted and drifted takes and passes the good ones on a held-out set.</td><td><span class="tag t0">ZERO</span></td></tr>
+<tr><td><b>N5</b></td><td>Acting from reference video; Kimodo trial</td><td>The user acts on a phone, the character copies it; Kimodo tried for new motions after its licence is read in full. Proof: foot QC and a reel shot.</td><td><span class="tag t0">ZERO</span></td></tr>
+<tr><td><b>N6</b></td><td>Queue and remote GPU workers (roadmap step 4)</td><td>Enterprise need and the base for renting compute. Proof: a film rendered on a second machine through the queue, same golden results.</td><td><span class="tag t0">ZERO</span></td></tr>
+<tr><td><b>N7</b></td><td>Rented 24 GB GPU for 1080p, Wan 14B, Cycles finals</td><td>Sharper, faster films. Proof: the same Short and episode at 1080p, measured time and cost per film.</td><td><span class="tag t1">LOW</span> ~$15-30/month</td></tr>
+<tr><td><b>N8</b></td><td>Trials on the rented GPU: Audio2Face-3D, TRELLIS.2 props, LTX-2</td><td>Each kept only if it beats what we have on the test reel and its licence is clear.</td><td><span class="tag t1">LOW</span></td></tr>
+<tr><td><b>N9</b></td><td>Professional character design for the hero cast</td><td>Biggest jump in appeal; only once there is a paying customer or series commitment.</td><td><span class="tag t2">HIGH</span></td></tr>
+</table>
+
+<h3>16.1 Suggested timeline</h3>
+<table>
+<tr><th style="width:18%">When</th><th>Work</th><th style="width:20%">Spend</th></tr>
+<tr><td>Weeks 1-3</td><td>N1 facial rigs, N2 animation layer, N3 toon look, all on the fixed test reel with 2-day updates and before/after clips.</td><td>$0</td></tr>
+<tr><td>Weeks 3-5</td><td>N4 glitch detector, N5 acting from video, N6 queue and remote workers.</td><td>$0</td></tr>
+<tr><td>From week 5</td><td>N7 rented GPU for 1080p and better AI video; N8 trials.</td><td>about $15-30 a month (40 GPU hours)</td></tr>
+<tr><td>With a customer</td><td>N9 professional character design; voice actors or a composer for a flagship series; Phase 6 web studio and Phase 7 scale-out.</td><td>quote needed</td></tr>
+</table>
+<div class="box good"><b>In one line:</b> close the face and animation-craft gap for free first, build the queue, then rent a GPU by the hour for 1080p and better AI video,
+  and spend real money on people only when a customer pays for it.</div>
+</div>
+
+<!-- ============ 17. SOURCES ============ -->
+<div class="section">
+<h2>17. Appendix: sources for the R&amp;D</h2>
+<p class="small">Read in December 2026 by web search. Licence summaries are from these pages and must be confirmed on each project's own licence text before use.</p>
+<ul class="small">
+<li>TRELLIS.2: huggingface.co/microsoft/trellis.2-4b; microsoft.github.io/TRELLIS.2; cgworld.jp/flashnews/01-202601-TRELLIS2.html (nvdiffrast licence note)</li>
+<li>Hunyuan3D licence and regions: 3daistudio.com/state-of-ai-3d-generation-2026; creativeainews.com/articles/best-open-source-ai-3d-models-2026</li>
+<li>LTX-2 / LTX-2.5: en.wikipedia.org/wiki/LTX-2; ltx.io/blog/ltx-2-is-now-open-source; magichour.ai/blog/ltx-2-3-vs-wan-2-2 (Community License, revenue threshold); venturebeat.com (LTX-2.5)</li>
+<li>Kimodo: huggingface.co/nvidia/Kimodo-SOMA-SEED-v1.1; huggingface.co/nvidia/Kimodo-G1-RP-v1; research.nvidia.com/labs/sil/projects/kimodo</li>
+<li>HY-Motion: arxiv.org/html/2512.23464; cgworld.jp/flashnews/01-202601-HY-Motion.html</li>
+<li>Audio2Face: developer.nvidia.com/blog/nvidia-open-sources-audio2face-animation-model; huggingface.co/nvidia/Audio2Face-3D-v2.3-Mark</li>
+<li>UniRig: github.com/VAST-AI-Research/UniRig; arxiv.org/abs/2504.12451</li>
+<li>GPU prices: runpod.io/pricing; vast.ai/blog/how-much-does-it-cost-to-rent-a-gpu-in-the-cloud; spheron.network/blog/gpu-cloud-pricing-comparison-runpod-vs-vastai-2026</li>
+<li>YouTube Shorts over one minute with a Content ID claim: support.google.com/youtube/answer/15424877</li>
+<li>YouTube AI disclosure: support.google.com/youtube/answer/14328491</li>
+</ul>
+<p class="small">Earlier research (Oct-Nov 2026) is in the repository: <code>docs/RESEARCH_TOOLS_AND_MCPS.md</code>, <code>docs/LICENSING.md</code>, <code>docs/PROVIDER_VERIFICATION.md</code>,
+  <code>research_notes/</code>, and the published update report.</p>
+</div>
+
+</body>
+</html>

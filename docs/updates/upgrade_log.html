@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AnimationForge Upgrade Log</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: a screening-room logbook. One column of updates, newest first; each update leads with its before/after reel. */
+:root {
+  --bg: #F6F7F9; --panel: #FFFFFF; --ink: #16181D; --muted: #5B6270; --line: #DDE1E8;
+  --accent: #2B59C3; --accent-soft: #E3EAFB; --good: #1F8A55; --good-soft: #E1F3E9; --warn: #A15C07; --warn-soft: #FBEEDB;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0F1115; --panel: #171A21; --ink: #E8EBF1; --muted: #9AA3B2; --line: #2A2F3A;
+  --accent: #8AA9FF; --accent-soft: #1C2742; --good: #5CCB8E; --good-soft: #15291F; --warn: #F0B45E; --warn-soft: #2E2312; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0F1115; --panel: #171A21; --ink: #E8EBF1; --muted: #9AA3B2; --line: #2A2F3A;
+  --accent: #8AA9FF; --accent-soft: #1C2742; --good: #5CCB8E; --good-soft: #15291F; --warn: #F0B45E; --warn-soft: #2E2312; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 15px/1.6 var(--body); }
+.wrap { max-width: 1040px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 24px; font-weight: 600; }
+h3 { font-size: 17px; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { color: var(--muted); font-size: 16px; margin-top: 10px; }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+header.top { display: flex; flex-direction: column; gap: 6px; margin-bottom: 26px; }
+.schedule { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; margin-top: 18px; }
+.slot { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--panel); min-width: 0; }
+.slot b { display: block; font: 600 13px/1.3 var(--display); }
+.slot span { font-size: 12px; color: var(--muted); }
+.slot.done { border-color: var(--good); background: var(--good-soft); }
+.slot.now { border-color: var(--accent); background: var(--accent-soft); }
+@media (max-width: 700px) { .schedule { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+section.update { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 24px; margin-top: 22px; display: flex; flex-direction: column; gap: 20px; }
+.uhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 16px; }
+.pill { font: 600 12px/1 var(--body); padding: 6px 10px; border-radius: 999px; background: var(--good-soft); color: var(--good); }
+.pill.next { background: var(--accent-soft); color: var(--accent); }
+ul.tight { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 72ch; }
+.reel { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+figure { margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+video, figure img { width: 100%; max-width: 100%; border-radius: 8px; background: #000; display: block; }
+figcaption { font-size: 13px; color: var(--muted); }
+figcaption b { color: var(--ink); font-weight: 600; }
+.nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.num { border-left: 3px solid var(--good); padding: 4px 0 4px 12px; }
+.num strong { display: block; font: 700 24px/1.1 var(--display); font-variant-numeric: tabular-nums; }
+.num span { font-size: 13px; color: var(--muted); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.two > div { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.weak { background: var(--warn-soft); border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.weak h3 { color: var(--warn); }
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+th { font: 600 12px/1.3 var(--body); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+td:first-child { font-weight: 600; white-space: nowrap; }
+code { font: 500 13px var(--mono); background: var(--accent-soft); color: var(--ink); padding: 1px 5px; border-radius: 4px; }
+.foot { margin-top: 26px; color: var(--muted); font-size: 13px; }
+.show { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 24px; align-items: start; }
+.show > div { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+@media (max-width: 700px) { .show { grid-template-columns: minmax(0, 1fr); } }
+ol.beats { margin: 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+ol.beats li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; }
+ol.beats .t { font: 500 13px/1.5 var(--mono); color: var(--accent); font-variant-numeric: tabular-nums; }
+ol.beats .u { font-size: 12px; color: var(--muted); }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">AnimationForge · two-week upgrade · 24 Nov to 8 Dec 2026</span>
+    <h1>Upgrade log</h1>
+    <p class="lede">Every two days: what was researched, what changed in the engine, and the same five test clips rendered again, before and after, with the automatic checks that prove each fix. Targets: the timing and sound of Tom and Jerry, the hands, faces and warm sets of Stand By Me Doraemon. Free tools only.</p>
+    <div class="schedule" aria-label="Update schedule">
+      <div class="slot done"><b>Update 1</b><span>hands</span></div>
+      <div class="slot done"><b>Update 2</b><span>motion, takes, sound, faces</span></div>
+      <div class="slot done"><b>Update 3</b><span>voices, orchestra</span></div>
+      <div class="slot done"><b>Update 4</b><span>music on the gag</span></div>
+      <div class="slot done"><b>Update 5</b><span>room light, eyes</span></div>
+      <div class="slot done"><b>Update 6</b><span>showcase clip</span></div>
+      <div class="slot done"><b>Update 7</b><span>final reel</span></div>
+      <div class="slot done"><b>6 Dec</b><span>three more films</span></div>
+      <div class="slot done"><b>7 Dec</b><span>three new Shorts</span></div>
+    </div>
+  </header>
+
+  <section class="update" id="new-shorts">
+    <div class="uhead">
+      <h2>Three new Shorts: true stories, every fact checked, each under a minute</h2>
+      <span class="pill">Made 6 to 7 Dec</span>
+    </div>
+    <p>Three documentary Shorts made end to end by the engine's own tools: painted pictures, real AI motion where things move (sea, ice, sky, a flood), the calm narrator, and one steady piece of music. Every line was checked against at least two good sources, and anything disputed was left out. Making them showed four things the checks missed. The film length is now guarded twice in the engine, with tests. The other three are picture faults still caught only by eye, listed below. Vertical 1080×1920. Turn the sound on.</p>
+
+    <div class="reel">
+      <div class="stack">
+        <figure>
+          <video controls playsinline preload="metadata" poster="media/short_franklin_poster.jpg" src="media/short_franklin.mp4"></video>
+          <figcaption><b>129 Men Sailed Into The Ice</b> (58 s). The Franklin expedition, 1845, and the wrecks found in 2014 and 2016.</figcaption>
+        </figure>
+        <ol class="beats">
+          <li><span class="t">0.0 s</span><span>"A hundred and twenty-nine men sailed into the ice. Not one came home." Two ships, frozen in. <span class="u">AI motion</span></span></li>
+          <li><span class="t">4.8 s</span><span>England, 1845: Erebus and Terror set out for the Northwest Passage. The ice closes around them.</span></li>
+          <li><span class="t">18.0 s</span><span>Franklin dies; by April 1848, 24 men are dead. The rest set out on foot, heading south. None makes it home.</span></li>
+          <li><span class="t">31.8 s</span><span>A note in a pile of stones. 150 years lost. Inuit accounts lead searchers to Erebus, then Terror.</span></li>
+          <li><span class="t">53.1 s</span><span>"The ships were found at last. But the hundred and twenty-nine men never came home..."</span></li>
+        </ol>
+      </div>
+      <div class="stack">
+        <figure>
+          <video controls playsinline preload="metadata" poster="media/short_molasses_poster.jpg" src="media/short_molasses.mp4"></video>
+          <figcaption><b>A Wave Of Molasses</b> (59 s). Boston, 15 January 1919.</figcaption>
+        </figure>
+        <ol class="beats">
+          <li><span class="t">0.0 s</span><span>"A wave of molasses once swept through a city, and killed twenty-one people." <span class="u">AI motion: the flood</span></span></li>
+          <li><span class="t">8.4 s</span><span>A tank 50 feet tall, 2.3 million gallons, painted brown to hide the leaks. It groans when filled.</span></li>
+          <li><span class="t">22.8 s</span><span>A mild day after a freeze. Just after noon the tank splits; the rivets pop like gunfire.</span></li>
+          <li><span class="t">33.0 s</span><span>A wall of molasses at 35 mph knocks a fire station off its foundation, then thickens like glue in the cold.</span></li>
+          <li><span class="t">49.6 s</span><span>The company blamed a bomb; the court blamed the tank. For decades the streets smelled of molasses on hot days.</span></li>
+        </ol>
+      </div>
+      <div class="stack">
+        <figure>
+          <video controls playsinline preload="metadata" poster="media/short_dyatlov_poster.jpg" src="media/short_dyatlov.mp4"></video>
+          <figcaption><b>Nine Hikers Cut Their Way Out</b> (58 s). The Dyatlov Pass incident, 1959.</figcaption>
+        </figure>
+        <ol class="beats">
+          <li><span class="t">0.0 s</span><span>"Nine hikers cut their tent open from the inside, and fled into the snow." <span class="u">AI motion</span></span></li>
+          <li><span class="t">4.6 s</span><span>The Urals, 1959. Ten set out; one turns back, ill. The nine camp on a mountain known as Dead Mountain.</span></li>
+          <li><span class="t">15.9 s</span><span>Searchers find the tent cut from inside, boots left behind, footprints in socks and bare feet.</span></li>
+          <li><span class="t">26.5 s</span><span>Two by a burnt-out fire, three on the slope, four in a ravine in May. Crushed chests, a broken skull, no outer wounds.</span></li>
+          <li><span class="t">44.4 s</span><span>"A compelling natural force"; in 2020, an avalanche; a small slab of snow could have done it. "But many still ask..."</span></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="nums">
+      <div class="num"><strong>3 of 3</strong><span>films under a minute (57.8, 58.8 and 58.4 s) and passing the video check: −14.0 to −14.1 LUFS, true peak −2.5 dBTP</span></div>
+      <div class="num"><strong>46 of 46</strong><span>lines spoken clearly. The speech model's misses were numbers it wrote as digits, a plural, and the ship names Erebus and Terror</span></div>
+      <div class="num"><strong>8</strong><span>moving AI shots, each looked at frame by frame. Two were bad, and the take check had passed both</span></div>
+      <div class="num"><strong>2</strong><span>new length guards in the engine, before painting and after the voices, each with a test</span></div>
+    </div>
+
+    <h3>Measured in each finished film</h3>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Measured</th><th>Franklin</th><th>Molasses</th><th>Dyatlov</th></tr></thead>
+        <tbody>
+          <tr><td>Length</td><td>57.8 s</td><td>58.8 s</td><td>58.4 s</td></tr>
+          <tr><td>Shots (moving AI shots)</td><td>24 (3)</td><td>23 (4)</td><td>27 (1)</td></tr>
+          <tr><td>Words heard back, per line</td><td>82 to 100 %</td><td>78 to 100 %</td><td>91 to 100 %</td></tr>
+          <tr><td>Music under the voice</td><td>20.1 dB (Sad Trio)</td><td>20.0 dB (Long Note Four)</td><td>20.0 dB (Lightless Dawn)</td></tr>
+          <tr><td>Loudness, true peak</td><td>−14.1 LUFS, −2.5 dBTP</td><td>−14.1 LUFS, −2.5 dBTP</td><td>−14.0 LUFS, −2.5 dBTP</td></tr>
+          <tr><td>Sources</td><td>Wikipedia, Royal Museums Greenwich, Parks Canada, NPR, National Geographic</td><td>Wikipedia, History.com</td><td>Wikipedia (2), National Geographic</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="two">
+      <div>
+        <h3>Found and fixed while making them</h3>
+        <ul class="tight">
+          <li><b>Two films ran over a minute.</b> Molasses came out at 64 s and Dyatlov at 67 s, though the story review passed both. The review assumed the old narrator's 3.4 words a second; the calm narrator speaks 2.83 to 2.96. YouTube blocks worldwide any Short over a minute that gets a Content ID claim, even a false one. The review now uses 2.85 words a second and counts the closing hold. Both the script and the API job also stop right after the voices if the real length is over 60 s, before any filming. Both scripts were tightened to 58 to 59 s, with no facts lost.</li>
+          <li><b>Pictures that got history wrong</b> were painted again, after several tries were compared side by side (new tools: <code>plate_candidates.py</code>, <code>keep_candidate.py</code>): Franklin's sailing ships drawn as steamships, sails set while frozen in; Dyatlov's fire still burning (the searchers found ashes), a pyramid tent, an alpine peak (the real mountain is a rounded dome); an undamaged fire station; white sea foam on a molasses wave.</li>
+          <li><b>Pictures held too long.</b> Eleven holds of 3.7 to 4.8 s were split with new pictures, so the picture now changes every 2 to 3 s.</li>
+          <li><b>Two lines the speech model misheard</b>: "are hurt" as "a hertz" (reworded to "are injured", now heard word for word), and "blamed" as "blinged" (an earlier, clearer recording of the line is used).</li>
+        </ul>
+      </div>
+      <div>
+        <div class="weak">
+          <h3>Still weak</h3>
+          <ul class="tight">
+            <li><b>The take check passes two kinds of fault</b>: a subject that ghosts or melts while the frame keeps its detail (Franklin's ships among floes, like Flight 19's plane), and colours that drift (Molasses' brown flood turning grey). Both were caught by eye and replaced. Six measures were tried for each, but none could tell them apart from good moving sea.</li>
+            <li><b>The picture check misses glitch blocks</b> (scrambled panels in three pictures); it flags only the worst glitter. Every picture was looked at.</li>
+            <li>The first cut lands at 3.2 s (Dyatlov) and 3.4 s (Franklin), not under 3. Shorter shots would mean filming new AI takes, about 10 minutes each.</li>
+            <li>Small: Dyatlov's "back to the tent" slope shows no tent, and its closing mountain is pointed, not rounded. The hospital ward in Molasses shows two beds.</li>
+            <li>Older scripts (Flannan, Mary Celeste) now fail the length review if filmed again with the calm narrator: each would need a line cut.</li>
+            <li>Measured, not heard: please watch with the sound on.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="update" id="more-films">
+    <div class="uhead">
+      <h2>Three more films, and three checks made sharper</h2>
+      <span class="pill">Made Sun 6 Dec</span>
+    </div>
+    <p>Two new Shorts and a new 41-second cartoon, written after the showcase and made by the same engine (0.26.0) from one-page scripts, with no hand edits to the films. Making them showed three places where the engine's own checks misjudged a film. Those checks are fixed, each with a test, and the films were made again with the fixes. Vertical 1080×1920. Turn the sound on.</p>
+
+    <div class="reel">
+      <div class="stack">
+        <figure>
+          <video controls playsinline preload="metadata" poster="media/new_ready_or_not_poster.jpg" src="media/new_ready_or_not.mp4"></video>
+          <figcaption><b>Ready or Not!</b> (Short, 26 s). Hide and seek, and Biscuit hides in the best place of all: right behind her.</figcaption>
+        </figure>
+        <ol class="beats">
+          <li><span class="t">0.0 s</span><span>A sunny playground. Mimi turns her back to count: "One, two, three!" Biscuit shushes us and tiptoes off. <span class="u">Sun shadows, full sky</span></span></li>
+          <li><span class="t">5.2 s</span><span>"Ready or not, here I come!" She looks all round. He is right behind her.</span></li>
+          <li><span class="t">10.7 s</span><span>She turns one way, he zips the other. "Biscuit was right behind her!"</span></li>
+          <li><span class="t">17.5 s</span><span>Out he jumps: WOOF!</span></li>
+          <li><span class="t">18.1 s</span><span>Mimi's take, in a crash close-up: the music stops and the brass stab lands on it, on the beat. <span class="u">Takes, music on the gag</span></span></li>
+          <li><span class="t">21.4 s</span><span>"Where would YOU hide?" Biscuit spins; ta-da on the beat.</span></li>
+        </ol>
+      </div>
+      <div class="stack">
+        <figure>
+          <video controls playsinline preload="metadata" poster="media/new_copy_me_poster.jpg" src="media/new_copy_me.mp4"></video>
+          <figcaption><b>Copy Me!</b> (Short, 26 s). A copying game, until Biscuit leads and Mimi barks back.</figcaption>
+        </figure>
+        <ol class="beats">
+          <li><span class="t">0.0 s</span><span>The playroom. "Biscuit, copy me!" Arms up high; Biscuit, very serious, copies. <span class="u">Window light, contact shadows</span></span></li>
+          <li><span class="t">5.2 s</span><span>"Now jump!" She hops, he hops.</span></li>
+          <li><span class="t">7.5 s</span><span>"Now spin!" Two spins, each a small hop so the feet never skate. <span class="u">Feet (U7)</span></span></li>
+          <li><span class="t">10.7 s</span><span>"Your turn, Biscuit!" He thinks hard, has an idea, and lets out his biggest "Woof!"</span></li>
+          <li><span class="t">16.1 s</span><span>Mimi crouches and copies him: "Woof, woof!"</span></li>
+          <li><span class="t">17.4 s</span><span>Biscuit's take: she barked! The music stops, the stab lands. <span class="u">Takes, music on the gag</span></span></li>
+          <li><span class="t">21.2 s</span><span>"Can YOU copy me?" A big hop together; ta-da on the beat.</span></li>
+        </ol>
+      </div>
+      <div class="stack">
+        <figure>
+          <video controls playsinline preload="metadata" poster="media/new_shh_hiccups_poster.jpg" src="media/new_shh_hiccups.mp4"></video>
+          <figcaption><b>Shh! Hiccups!</b> (cartoon, 41 s). Papa Joe naps on his feet, and Biscuit gets the hiccups.</figcaption>
+        </figure>
+        <ol class="beats">
+          <li><span class="t">0.0 s</span><span>After lunch, Papa Joe falls asleep standing up. <span class="u">Window light, contact shadows</span></span></li>
+          <li><span class="t">5.3 s</span><span>Mimi and Biscuit bounce in. "Shh! Papa is sleeping."</span></li>
+          <li><span class="t">11.0 s</span><span>In the quiet: HIC! Biscuit jumps. "Oh no! Biscuit had the hiccups."</span></li>
+          <li><span class="t">15.2 s</span><span>"Hold your breath, Biscuit!" Cheeks puffed, trembling, in close-up... then a bigger HIC. <span class="u">Faces that move</span></span></li>
+          <li><span class="t">20.0 s</span><span>"Drink some water." Mimi hands him the cup, hand to hand; he drinks it all, gulp. <span class="u">Hands, hand-over</span></span></li>
+          <li><span class="t">27.4 s</span><span>Peace... then from Papa: HIC! Mimi and Biscuit jump out of their skins. The music stops, the stab lands. <span class="u">Takes, music on the gag</span></span></li>
+          <li><span class="t">30.8 s</span><span>"Oh! Now I have the hiccups!" He laughs, and hiccups in the middle of it.</span></li>
+          <li><span class="t">35.9 s</span><span>"What do YOU do for hiccups?" Ta-da on the beat.</span></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="nums">
+      <div class="num"><strong>23 of 23</strong><span>lines heard word for word by a speech model and on their frame (barks timed only)</span></div>
+      <div class="num"><strong>6 of 6</strong><span>music hits within a frame of their animation (a third of a frame at worst), each on a beat</span></div>
+      <div class="num"><strong>3 of 3</strong><span>films pass the dress rehearsal, the walk-through check, the foot check, the video check and the licence check</span></div>
+      <div class="num"><strong>3</strong><span>checks of the engine itself fixed while making them, each with a test (1541 tests pass)</span></div>
+    </div>
+
+    <h3>Every update, checked in every film</h3>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Measured in the finished film</th><th>Ready or Not!</th><th>Copy Me!</th><th>Shh! Hiccups!</th></tr></thead>
+        <tbody>
+          <tr><td>Shots made by the final engine (0.26.0)</td><td>5 of 5</td><td>5 of 5</td><td>8 of 8</td></tr>
+          <tr><td>U1 Hands: passed hand to hand</td><td>none (a hiding game)</td><td>none (a copying game)</td><td>cup, Mimi → Biscuit</td></tr>
+          <tr><td>U2 Motion: the cartoon take</td><td>at 18.1 s</td><td>at 17.4 s</td><td>at 27.9 s</td></tr>
+          <tr><td>U3 Voices: lines heard back word for word</td><td>8 of 8</td><td>7 of 7</td><td>8 of 8</td></tr>
+          <tr><td>U3 Voices: quietest line above the rest of the mix</td><td>9.5 dB</td><td>10.0 dB</td><td>8.1 dB</td></tr>
+          <tr><td>U4 Music: hits within a frame, on a beat</td><td>2 of 2</td><td>2 of 2</td><td>2 of 2</td></tr>
+          <tr><td>U5 and U7 Light and shadow</td><td>sun shadows, full sky</td><td>window light, contact shadows</td><td>window light, contact shadows</td></tr>
+          <tr><td>U7 Feet: foot check passed</td><td>10 of 10</td><td>10 of 10</td><td>21 of 21</td></tr>
+          <tr><td>Rehearsal faults, walk-throughs, licence issues</td><td>0, 0, 0</td><td>0, 0, 0</td><td>0, 0, 0</td></tr>
+          <tr><td>Loudness, true peak (video check)</td><td>−14.2 LUFS, −2.4 dBTP</td><td>−14.5 LUFS, −1.6 dBTP</td><td>−15.0 LUFS, −1.6 dBTP</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="two">
+      <div>
+        <h3>Found and fixed while making them</h3>
+        <ul class="tight">
+          <li><b>The Shorts check measured the wrong camera.</b> Camera key times are rounded to a tenth of a millisecond, so at a cut at 1.58333 s the next set-up's first key (1.5833) fell inside the close-up before it. The check measured the wide that follows and failed a close-up for filling 21 % of the frame. Keys within a millisecond of a cut now belong to the cut after it.</li>
+          <li><b>The story review read labels, not the camera.</b> It missed close-ups inside a shot's set-ups and called two "two-shot" labels in a row a jump cut, though the first shot ended on a wide. It now reads the director's set-ups: the framing that ends one shot against the one that opens the next.</li>
+          <li><b>The dress rehearsal let through a shot the renderer refuses.</b> <code>"gait": "run"</code> passed as a printed note and stopped the real render. A shot the renderer's schema refuses is now a rehearsal fault, both in the rehearsal tool and in the check every episode job runs before rendering.</li>
+          <li><b>The walk-through check caught a mark in the armchair.</b> On its first render the episode's animatic could not start (the animatic engine fails in a long-running app; restarting the app clears it), so nothing was checked. On the second, the check stopped the render: Mimi's walk-in began 13 cm inside the armchair. Her start moved 30 cm forward.</li>
+          <li>The first hiccup, a click out of silence, pushed the sound to +3.5 dBTP after encoding and failed the video check. It is softer now: −1.6 dBTP.</li>
+          <li>Biscuit's WOOF sat only 3.5 dB above the mix, under a dash's zip and a boing. Both are gone and Mimi's take is 0.15 s later: 12.8 dB.</li>
+          <li>The speech model heard "Hop!" as "Help!" and "Spin!" as "finn". The lines are now "Now jump!" and "Now spin!", heard word for word. The spins slid the feet; each spin is now a small hop, and the foot check passes 10 of 10.</li>
+          <li>Mimi's hands cannot reach her eyes (10 cm short), so she counts with her back turned. Her cup rose to her chin while she waited; she now holds it at her chest until the hand-over.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="weak">
+          <h3>Still weak</h3>
+          <ul class="tight">
+            <li>Nothing changes hands in the two Shorts (games of movement), so the story review notes it for both.</li>
+            <li>The review cannot see camera distance: its new jump-cut note on Ready or Not! (shots 2 to 3, two-shot to two-shot) is a false alarm. The second two-shot is twice as far back.</li>
+            <li>Copy Me!'s ta-da reaches −1.6 dBTP after encoding (−2.4 before the fix), inside the limit.</li>
+            <li>Measured, not watched by a person yet: please watch them with the sound on.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="update" id="showcase">
+    <div class="uhead">
+      <h2>The finale: three new films, made with everything</h2>
+      <span class="pill">Ready Fri 4 Dec</span>
+    </div>
+    <p>Two Shorts and one cartoon, written for this page, not cut from older episodes. The engine made each one end to end from a one-page script, with no hand edits to the films. Each uses all seven updates at once: hands that hold and hand over, cartoon takes, faces that move, child voices, music that stops for the gag and lands on it, window light and contact shadows indoors, sun shadows and full skies outdoors. All three are vertical 1080×1920, the format of YouTube Shorts and Reels. A <a href="media/showreel.mp4">44-second showreel</a> cuts their best moments together with The Last Cookie and a documentary Short. Turn the sound on.</p>
+
+    <div class="reel">
+      <div class="stack">
+        <figure>
+          <video controls playsinline preload="metadata" poster="media/show_u7_splat_poster.jpg" src="media/show_u7_splat.mp4"></video>
+          <figcaption><b>Splat!</b> (Short, 26 s). Papa Joe's cream pie, Biscuit's nose, and gravity.</figcaption>
+        </figure>
+        <ol class="beats">
+          <li><span class="t">0.0 s</span><span>The camera cranes down into a sunny kitchen. <span class="u">Window light</span></span></li>
+          <li><span class="t">6.4 s</span><span>Papa turns to offer Mimi a taste; his feet step round. Biscuit tiptoes in. <span class="u">Feet (U7)</span></span></li>
+          <li><span class="t">8.9 s</span><span>Bump! The pie flies up.</span></li>
+          <li><span class="t">11.6 s</span><span>The music stops dead, the pie drops, and the brass stab lands on the splat, on the beat. <span class="u">Takes, music on the gag</span></span></li>
+          <li><span class="t">13.3 s</span><span>"Mmm... strawberry!" The cream stays on his face to the end. <span class="u">Running gag</span></span></li>
+          <li><span class="t">17.4 s</span><span>He hands Biscuit the dish, hand to hand. <span class="u">Hands, hand-over (U7)</span></span></li>
+          <li><span class="t">23.6 s</span><span>Mimi asks: "What makes YOU laugh?" Ta-da on the beat.</span></li>
+        </ol>
+      </div>
+      <div class="stack">
+        <figure>
+          <video controls playsinline preload="metadata" poster="media/show_u7_bubbles_poster.jpg" src="media/show_u7_bubbles.mp4"></video>
+          <figcaption><b>Bubble Trouble</b> (Short, 26 s). Biscuit against the bubbles, in full sun.</figcaption>
+        </figure>
+        <ol class="beats">
+          <li><span class="t">0.0 s</span><span>A sunny park: shadows on the grass, a sky full of clouds. Leo blows bubbles. <span class="u">Sun light (U7)</span></span></li>
+          <li><span class="t">6.8 s</span><span>Biscuit's flip. His shadow follows him on the grass; the timpani lands with him, on the beat.</span></li>
+          <li><span class="t">12.0 s</span><span>One bubble settles on the tip of his nose. He goes cross-eyed.</span></li>
+          <li><span class="t">12.3 s</span><span>POP: the music stops a beat before, the stab hits on it. Then a sneeze. <span class="u">Takes, music on the gag</span></span></li>
+          <li><span class="t">15.6 s</span><span>"Your turn, Mimi!" Leo turns and hands her the bottle. <span class="u">Hand-over</span></span></li>
+          <li><span class="t">22.7 s</span><span>A cloud of bubbles; "Who will YOU give a turn to?" Biscuit flips, ta-da.</span></li>
+        </ol>
+      </div>
+      <div class="stack">
+        <figure>
+          <video controls playsinline preload="metadata" poster="media/show_u7_ball_poster.jpg" src="media/show_u7_ball.mp4"></video>
+          <figcaption><b>Where's the Ball?</b> (cartoon, 40 s). A small mystery, from a morning room to the park.</figcaption>
+        </figure>
+        <ol class="beats">
+          <li><span class="t">0.0 s</span><span>The camera cranes down into the morning room. Biscuit stretches awake. <span class="u">Window light, contact shadows</span></span></li>
+          <li><span class="t">5.5 s</span><span>"Where was his ball?" He hunts for it, nose to the floor.</span></li>
+          <li><span class="t">8.9 s</span><span>Puppy eyes in close-up: "Biscuit felt a little sad." <span class="u">Faces that move</span></span></li>
+          <li><span class="t">13.4 s</span><span>Mimi walks in, the ball in her fingers: "Looking for this?" <span class="u">Hands</span></span></li>
+          <li><span class="t">14.9 s</span><span>Biscuit's take: the music stops, and the brass stab lands on it, on the beat. <span class="u">Takes, music on the gag</span></span></li>
+          <li><span class="t">18.4 s</span><span>In the park: "Ready? Go get it!" She throws from beside her head; the landing sting falls on a beat. <span class="u">Sun shadows</span></span></li>
+          <li><span class="t">23.0 s</span><span>"Biscuit was very, very fast." Speed lines; he scoops up the ball and runs it back.</span></li>
+          <li><span class="t">29.4 s</span><span>He gives it back, paw to hand. "Good catch, Biscuit!" <span class="u">Hand-over</span></span></li>
+          <li><span class="t">35.4 s</span><span>"What's YOUR favourite game?" Ta-da on the beat.</span></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="nums">
+      <div class="num"><strong>25 of 25</strong><span>lines heard word for word by a speech model and on their frame (barks timed only)</span></div>
+      <div class="num"><strong>9 of 9</strong><span>music hits within a frame of their animation (a tenth of a frame out), each on a beat of the music</span></div>
+      <div class="num"><strong>3 of 3</strong><span>films pass the dress rehearsal, the walk-through check, the foot check, the video check and the licence check, with no warnings</span></div>
+      <div class="num"><strong>0</strong><span>hand edits to the films: every fix below went into the one-page scripts, and the engine made the films again</span></div>
+    </div>
+
+    <h3>Every update, checked in every film</h3>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Measured in the finished film</th><th>Where's the Ball?</th><th>Splat!</th><th>Bubble Trouble</th><th>The Last Cookie</th></tr></thead>
+        <tbody>
+          <tr><td>Shots made by the final engine (0.26.0)</td><td>6 of 6</td><td>5 of 5</td><td>5 of 5</td><td>3 of 3 (made again 4 Dec)</td></tr>
+          <tr><td>U1 Hands: passed hand to hand</td><td>ball, Biscuit → Mimi</td><td>dish, Papa → Biscuit</td><td>bottle, Leo → Mimi</td><td>cookie, Mimi → Biscuit</td></tr>
+          <tr><td>U2 Motion: the cartoon take</td><td>at 14.9 s</td><td>at 11.7 s</td><td>at 12.3 s</td><td>at 8.4 s</td></tr>
+          <tr><td>U3 Voices: lines heard back word for word</td><td>9 of 9</td><td>9 of 9</td><td>7 of 7</td><td>6 of 6</td></tr>
+          <tr><td>U3 Voices: quietest line above the rest of the mix</td><td>6.5 dB</td><td>6.6 dB</td><td>6.3 dB</td><td>12.0 dB</td></tr>
+          <tr><td>U4 Music: hits within a frame, on a beat</td><td>3 of 3</td><td>2 of 2</td><td>4 of 4</td><td>2 of 2</td></tr>
+          <tr><td>U5 and U7 Light and shadow</td><td>window light and contact shadows, then sun shadows</td><td>window light, contact shadows</td><td>sun shadows, full sky</td><td>window light, contact shadows</td></tr>
+          <tr><td>U7 Feet: foot check passed</td><td>11 of 11</td><td>15 of 15</td><td>13 of 13</td><td>6 of 6</td></tr>
+          <tr><td>Rehearsal faults, walk-throughs, licence issues</td><td>0, 0, 0</td><td>0, 0, 0</td><td>0, 0, 0</td><td>0, 0, 0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="lede">Every number comes from the finished films: the engine version recorded with each rendered shot, a speech model listening to each line (barks are timed only), each line's voice measured against everything else in the film's sound, the music hits timed against the picture, and the foot check on every character in every shot.</p>
+
+    <div class="two">
+      <div>
+        <h3>Found and fixed while making them</h3>
+        <ul class="tight">
+          <li><b>Stills before renders.</b> Each film's key moments were rendered as stills first (13 s each) and fixed there: four rounds for the pie.</li>
+          <li>The engine reads the story for objects to hold: the word "pie" made it hand Papa a cake of its own, as well as the pie. Naming the animated pie "pie" tells the engine it is the director's.</li>
+          <li>The cream first landed on Papa's chin, then floated in front of his face: his adult head is wider and flatter than the children's. It is now pinned to his head bone at measured points on his face, so it turns with him.</li>
+          <li>The first bubble swallowed Biscuit's whole head; it now sits on the tip of his nose, and the pop is a fine spray.</li>
+          <li>The engine's walk-through check stopped the cartoon before its final render: Biscuit stood 20 cm inside the low table, and Mimi walked out of the armchair. Both marks moved.</li>
+          <li>Measured after the first renders: the music stopped for Papa's small jolt, not for the splat; the flip had no landing hit; a cut hid the hand-over; two of Mimi's lines sat only 2 and 3 dB above a sticker's sound and a music hit (the lines and the hits now sit apart: 9 and 8 dB); and the music library's polka has too loose a beat to re-time. All fixed and rendered again, then measured again.</li>
+          <li>The speech model heard "Fetch, Biscuit!" as "Catch, butch-it" in all three voice takes: a fault of the voice engine, not the mix. The line is now "Ready? Go get it!", heard word for word.</li>
+          <li>Mimi lifted the ball to her mouth as she called Biscuit, as if biting it. She now lifts it beside her head, with the hand on the side she throws to.</li>
+          <li><b>A stale cache, caught on 4 Dec.</b> The Last Cookie, made again on the final engine, still lowered the cookie to Mimi's knee before the hand-over: its motion plans came back from the cache, made before the 30 Nov fix. The motion server's cache version now includes the planner's own code, with a test, and the film was made again. Only the hand-over shot changed.</li>
+          <li><b>A frame-by-frame review, 5 Dec.</b> Biscuit's dish cut through his snout as he licked it, Mimi's bubble bottle pressed on her chin in the close-up, and Leo's cap peak crossed Mimi's face. Fixed in the scripts alone (where a hand holds a prop, where Leo looks), checked as stills first. Two narrator lines were also moved clear of sound effects, and Leo's "Catch them, Biscuit!" was re-voiced nearer his own pitch (235 to 307 Hz). Both Shorts were made again; each was kept only because every check came back equal or better.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="weak">
+          <h3>Still weak</h3>
+          <ul class="tight">
+            <li>The faces are painted, with a jaw and cheeks that move. A Stand By Me face would squash around the pie; ours stays rigid under it.</li>
+            <li>Soap bubbles are clear and thin, as real ones are: in a wide shot on a phone they are faint.</li>
+            <li>Vertical only. A 16:9 cartoon needs the camera and caption rules made for it first.</li>
+            <li>Measured, not watched by a person yet: please watch them with the sound on.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="update" id="update-7">
+    <div class="uhead">
+      <h2>Update 7: the final reel, against 24 November</h2>
+      <span class="pill">Ready Mon 30 Nov, eight days early</span>
+    </div>
+    <p>The same five test clips, rendered by today's engine, side by side with the engine as it was on 24 November. Turn the sound on: the sound in each video is today's. Before the final render I used the spare days to fix the two weak points Update 6 left (feet that skated on a fast turn, and an arm that dipped before a hand-over) and two more the last reel showed: outdoors nobody had a shadow, and indoors the cast looked as if it stood on nothing.</p>
+
+    <div class="reel">
+      <figure>
+        <video controls playsinline preload="metadata" poster="media/u7_r1_pickup_poster.jpg" src="media/u7_r1_pickup.mp4"></video>
+        <figcaption><b>Pick it up.</b> Before: the block is pushed into Mimi's skirt, Biscuit's ball floats by his knee, and the room is lit evenly from all round. Now: fingers close round the block and the ball, daylight comes in through the window, and a soft shadow sits under every shoe.</figcaption>
+      </figure>
+      <figure>
+        <video controls playsinline preload="metadata" poster="media/u7_r2_take_poster.jpg" src="media/u7_r2_take.mp4"></video>
+        <figcaption><b>The wobble.</b> Before: Biscuit eases into a shocked pose. Now: a cartoon take (squash, stretch, overshoot, settle), his muzzle opens with his mouth, and the music stops a beat early so the brass stab lands on the take.</figcaption>
+      </figure>
+      <figure>
+        <video controls playsinline preload="metadata" poster="media/u7_r3_fetch_poster.jpg" src="media/u7_r3_fetch.mp4"></video>
+        <figcaption><b>Fetch.</b> Before: Leo "lifts the ball high" with no ball in his hand, and nobody casts a shadow. Now: the ball is in his fingers and then in Biscuit's, the sun throws everyone's shadow on the grass, the sky is full, and the timpani lands on the landing.</figcaption>
+      </figure>
+      <figure>
+        <video controls playsinline preload="metadata" poster="media/u7_r4_sorry_poster.jpg" src="media/u7_r4_sorry.mp4"></video>
+        <figcaption><b>Sorry.</b> Before: flat orange planks, and Biscuit's painted face stays shut while he says sorry. Now: a wood-grain floor with the window's light on it, a soft shadow under each shoe, and his muzzle opens on his "woof".</figcaption>
+      </figure>
+      <figure>
+        <video controls playsinline preload="metadata" poster="media/u7_r5_letgo_poster.jpg" src="media/u7_r5_letgo.mp4"></video>
+        <figcaption><b>Let go.</b> Before: Mimi has an adult voice pitched up, and her fist swaps to an open hand in one frame. Now: she has a child's voice, and her fingers open one by one before the string slides out.</figcaption>
+      </figure>
+    </div>
+
+    <div class="nums">
+      <div class="num"><strong>16 of 16</strong><span>lines in the five clips heard and on their frame (the two barks timed only)</span></div>
+      <div class="num"><strong>2 of 2</strong><span>music hits within a frame of their animation (0.58 and 0.10 of a frame), each on a beat</span></div>
+      <div class="num"><strong>5 of 5</strong><span>clips pass the foot check, the dress rehearsal (no body through a body), the video check and the licence check</span></div>
+      <div class="num"><strong>All green</strong><span>full test run: lint, types, 1,538 tests, 30 end-to-end pipelines, 27 film gates, and the GPU render check (5 of 5 frames)</span></div>
+    </div>
+
+    <h3>Two weeks in one table</h3>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Fault named on 24 Nov</th><th>Then</th><th>Now</th><th>Update</th></tr></thead>
+        <tbody>
+          <tr><td>Mitten hands</td><td>Four mitten shapes swapped by size; props pasted on</td><td>A thumb and three fingers that close on the object's real shape (0.0 mm inside it)</td><td>1</td></tr>
+          <tr><td>Procedural motion</td><td>Hips, arms and head start and stop on the same frame</td><td>Hips lead, hands trail; cartoon takes with squash, stretch and overshoot</td><td>2</td></tr>
+          <tr><td>Faces</td><td>A painted sticker on a rigid head</td><td>Jaw and cheeks move with the mouth; blinks; eyes that glance away</td><td>2, 5</td></tr>
+          <tr><td>Voices</td><td>Adult voices pitched up for the children</td><td>Designed child voices, 2.5× faster on the 4 GB card</td><td>3</td></tr>
+          <tr><td>Music and sound</td><td>Library music; effects only, anywhere on the beat</td><td>An orchestra in the music's key, and a beat that lands on each gag, within a frame</td><td>3, 4</td></tr>
+          <tr><td>Rooms</td><td>Lit evenly from all round; the cast stood on nothing</td><td>Daylight through the windows, warm lamps, a soft shadow under each shoe</td><td>5, 7</td></tr>
+          <tr><td>Outdoors</td><td>No shadows; near-white grass; an empty sky</td><td>The sun casts the shadows (ground 36 to 44% darker in them); fuller skies</td><td>7</td></tr>
+          <tr><td>Feet</td><td>Skated on any fast turn on the spot</td><td>Stay planted and step round</td><td>7</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="two">
+      <div>
+        <figure>
+          <img src="media/u7_outdoor_before_after.jpg" alt="Beach, forest, camp, park and snow sets with Mimi and Leo, before and after the sun-led light: after, each has a shadow on the ground" loading="lazy">
+          <figcaption><b>Five outdoor sets, before and after.</b> The rim lights behind the cast used to light the ground exactly where the sun's shadows fall. By day the sun now leads, and the rims skip everything under 20 cm.</figcaption>
+        </figure>
+      </div>
+      <div>
+        <figure>
+          <img src="media/u7_contact_shadows.jpg" alt="Mimi's and Biscuit's feet on the living-room rug, before and after, with a heat map showing the floor darkened only right under each shoe" loading="lazy">
+          <figcaption><b>Contact shadows indoors (reel clip 1).</b> A room is lit by many soft lights, so no light casts a shadow at the feet. A soft dark patch now follows each shoe, darkest while it is down and gone a hand's height up. The bottom row is where the picture got darker: only under the shoes.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="two">
+      <div>
+        <h3>What changed in the engine</h3>
+        <ul class="tight">
+          <li><b>Feet that stay planted on a turn.</b> A quick turn on the spot made the feet skate (0.22 m a second), because the foot lock let go of a foot moving fast. While a body stands, a planted foot now stays planted and steps round in a small arc. Same shot: 0.0008 m a second.</li>
+          <li><b>No dip before a hand-over.</b> A give started from a hanging arm, so the held thing dropped (26 cm for the cookie in Update 6) and came back up. It is now held up until the hands meet; in the test shot it never drops more than 6 cm (it dropped 21).</li>
+          <li><b>The sun leads outdoors.</b> By day the sun is the main light and sits at 38°, as in a real afternoon; the soft lights round the cast are turned down. Ground in shadow is 36 to 44% darker than in the sun, and faces are as bright as before or brighter. Rooms and nights are lit as before.</li>
+          <li><b>Fuller skies.</b> Nine bigger, higher clouds over the eleven on the horizon, so the top third of a tall frame isn't an empty blue.</li>
+          <li><b>Contact shadows indoors.</b> A soft patch under each shoe, on the floor or on the rug it stands on; it fades as the foot lifts, and a body that has toppled over has none.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Found and fixed on the way</h3>
+        <ul class="tight">
+          <li>A smaller window light (3 m to 0.5 m) and a rule for the rim lights indoors were both measured and changed nothing at the feet; they are left out.</li>
+          <li>The first contact patches were grainy (dark specks round the shoes); they are now blended smoothly.</li>
+          <li>Extra clouds would have shifted every set's random layout; they draw from their own generator, and the sets are unchanged (0.77 of 255).</li>
+          <li>The final render of clip 4 stopped twice with no message: the render server had outlived the window it was started from, so the check it starts died on launch. Restarted, it passed; a dress rehearsal run by hand found 0 faults. That error now says how the check died.</li>
+          <li>The GPU render check compares real frames with references from 24 Nov. Four of five no longer matched: the same bodies and poses, under the new window light and sun. After a look at each pair, the references were recorded again.</li>
+        </ul>
+        <div class="weak">
+          <h3>Still weak</h3>
+          <ul class="tight">
+            <li>The look is still a vinyl toy: rigid bodies, and painted faces with a moving jaw. Stand By Me's soft, deforming faces were out of reach in two weeks with free tools.</li>
+            <li>Indoor contact shadows are painted, not cast: at eye level they show as a thin dark edge at each sole. Furniture and bodies still cast no shadow across a room's floor.</li>
+            <li>Eye glances seldom show in these clips: most shots hold an expression with its own eyes.</li>
+            <li>The rooms are still sparse next to Stand By Me's lived-in clutter.</li>
+            <li>The clips' writing notes ("opens close", "no caption in the first second") come from cutting each test clip out of an episode to test one fault; they are not faults in the engine.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="update" id="update-6">
+    <div class="uhead">
+      <h2>Update 6: the 15-second showcase, "The Last Cookie"</h2>
+      <span class="pill">Ready Sun 29 Nov, five days early</span>
+    </div>
+    <p>One new scene that uses everything from Updates 1 to 5 at once. It was written for this update, not cut from an older episode, and the engine made it end to end from a one-page script, with no hand edits. Turn the sound on.</p>
+
+    <div class="show">
+      <figure>
+        <video controls playsinline preload="metadata" poster="media/u6_last_cookie_poster.jpg" src="media/u6_last_cookie.mp4"></video>
+        <figcaption><b>The Last Cookie</b> (15.3 s, 1080×1920). Mimi has the last cookie. Biscuit has his best puppy eyes. The puppy eyes win.</figcaption>
+      </figure>
+      <div>
+        <h3>What to watch for</h3>
+        <ol class="beats">
+          <li><span class="t">0.0 s</span><span>The camera cranes down into the sunlit living room. <span class="u">Room light (Update 5)</span></span></li>
+          <li><span class="t">0.5 s</span><span>Mimi's fingers are closed round the cookie, and it stays in her hand in every shot. <span class="u">Hands (Update 1)</span></span></li>
+          <li><span class="t">5.1 s</span><span>"No, Biscuit. Mine!" in her designed child's voice; she turns away. <span class="u">Voices (Update 3)</span></span></li>
+          <li><span class="t">8.4 s</span><span>The take: the music stops a beat before, the whistle rises, and the brass stab lands on her heart-eyed gasp. <span class="u">Takes (Update 2), music on the gag (Update 4)</span></span></li>
+          <li><span class="t">11.5 s</span><span>She hands the cookie over; it passes from her hand to his. <span class="u">Hands (Update 1)</span></span></li>
+          <li><span class="t">12.9 s</span><span>Biscuit hops for joy and the ta-da lands with him, on a beat of the music. <span class="u">Updates 2 and 4</span></span></li>
+          <li><span class="t">13.6 s</span><span>He lifts the cookie to his mouth and munches. <span class="u">New in this update: a reach to the mouth</span></span></li>
+        </ol>
+      </div>
+    </div>
+
+    <figure>
+      <img src="media/u6_beats.jpg" alt="Eight frames of the showcase: the sunlit room, Biscuit's puppy eyes, Mimi cross, the heart-eyed take, the hand-off, the hop and the bite" loading="lazy">
+      <figcaption><b>The story in eight frames.</b> Every face change is a story beat: yum, puppy eyes, cross, worried, love, happy, excited, yum.</figcaption>
+    </figure>
+
+    <div class="nums">
+      <div class="num"><strong>6 of 6</strong><span>lines heard and on time (the bark and the "Awww" timed only)</span></div>
+      <div class="num"><strong>2 of 2</strong><span>music hits within a tenth of a frame of their animation, each on a beat</span></div>
+      <div class="num"><strong>6 of 6</strong><span>foot checks pass (no planted foot slides), 0 dress-rehearsal faults</span></div>
+      <div class="num"><strong>−14.0 LUFS</strong><span>loudness, on the target for Shorts; every quality check passed, no warnings</span></div>
+    </div>
+
+    <div class="two">
+      <div>
+        <h3>Found and fixed while making it (three renders)</h3>
+        <ul class="tight">
+          <li><b>Render 1:</b> at the end Biscuit held the cookie low, mostly out of the frame. He now lifts it to his mouth with the engine's own "mouth" reach, and munches.</li>
+          <li><b>Render 2:</b> the bite was cut off. The engine moves time to shots whose lines need more room, and the narrator's long first lines took 1.1 s from the last shot. Shorter wording ("Uh-oh. Puppy eyes.") lets every shot keep its time.</li>
+          <li><b>Renders 1 and 2:</b> the foot check failed for Mimi: her quick turn-away made her feet skate (22 cm a second). Out of frame here, but it would show in a wider shot. A slower turn keeps her feet planted.</li>
+          <li>The Shorts check asked for a caption in the first second: "The last cookie!".</li>
+        </ul>
+      </div>
+      <div>
+        <div class="weak">
+          <h3>Still weak (next update)</h3>
+          <ul class="tight">
+            <li>Any fast turn on the spot makes the feet skate: the foot lock takes a fast-moving planted foot for a step. Worked around here; the engine fix is next.</li>
+            <li>Mimi's arm dips to her hip before she offers the cookie, because the library's give motion starts from a hanging arm. It reads as a wind-up, but a hand-off from where the cookie already is would be cleaner.</li>
+            <li>The look is still a vinyl toy: rigid bodies and painted faces. Stand By Me's soft, deforming faces are out of reach in two weeks with free tools.</li>
+            <li>Measured, not heard: please watch it with the sound on.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="update" id="update-5">
+    <div class="uhead">
+      <h2>Update 5: daylight through the window, and eyes that glance away</h2>
+      <span class="pill">Ready Sun 29 Nov, three days early</span>
+    </div>
+    <p>The rooms in Stand By Me Doraemon are lit like real rooms: daylight comes in through the window and falls across the floor and the furniture, and the lamps glow warm. Ours were lit evenly from all round, so every room looked flat and beige. Now every indoor set gets daylight through its own windows, by the time of day, and a warm bulb in each lamp. The characters' eyes also glance away now, as people's do when they think.</p>
+
+    <figure>
+      <img src="media/u5_rooms_before_after.jpg" alt="Living room, bedroom and kitchen, each before and after the new room light" loading="lazy">
+      <figcaption><b>Three rooms, same camera, before and after.</b> Warm daylight lands on the floor, the sofa and the rug in front of the window; the kitchen keeps its white cabinets white without blowing them out.</figcaption>
+    </figure>
+
+    <div class="reel">
+      <figure>
+        <video controls playsinline preload="metadata" poster="media/u5_r1_pickup_poster.jpg" src="media/u5_r1_pickup.mp4"></video>
+        <figcaption><b>Pick up.</b> The living room by day: the back wall, the sofa and the floor catch the window's warmth.</figcaption>
+      </figure>
+      <figure>
+        <video controls playsinline preload="metadata" poster="media/u5_r2_take_poster.jpg" src="media/u5_r2_take.mp4"></video>
+        <figcaption><b>The wobble.</b> Same gag, same music hit; the room behind Biscuit is warmer, and so is his close-up.</figcaption>
+      </figure>
+      <figure>
+        <video controls playsinline preload="metadata" poster="media/u5_r4_sorry_poster.jpg" src="media/u5_r4_sorry.mp4"></video>
+        <figcaption><b>Sorry.</b> The rug and the floor in front of the sofa are sunlit; the room reads as a place with a window, not a box.</figcaption>
+      </figure>
+    </div>
+    <p>The two outdoor clips (fetch in the park, the star at night) look the same as before: the new light is for rooms only.</p>
+
+    <div class="nums">
+      <div class="num"><strong>7.6 to 11.8</strong><span>how much the three rooms' pictures changed, on average per pixel, out of 255</span></div>
+      <div class="num"><strong>121 → 140</strong><span>brightness of the living room's floor near the camera, where the window light now lands</span></div>
+      <div class="num"><strong>under 1%</strong><span>of any room's picture blown out to white, after the fix (kitchen 0.75 → 0.74%, bedroom 0.73 → 0.38%, living room 0 → 0.14%)</span></div>
+      <div class="num"><strong>16 of 16</strong><span>lines in the re-rendered reel still heard word for word; 2 of 2 music hits still within a frame</span></div>
+    </div>
+
+    <div class="two">
+      <div>
+        <h3>What changed in the engine</h3>
+        <ul class="tight">
+          <li><b>Daylight through each window.</b> Every window in a room set becomes a soft light the size of its glass, shining in and down onto the floor in front of it. Its colour and strength follow the time of day: warm in the morning, white at noon, amber in the evening, a faint blue at night.</li>
+          <li><b>Warm lamps.</b> Every lamp in a set gets a warm bulb.</li>
+          <li><b>No paint whiter than real paint.</b> Real white paint reflects about 80 to 85% of the light; ours reflected all of it, so white trim and cabinets blew out the moment the sun came in. Set colours are now capped like real paint.</li>
+          <li><b>The window wall stays in its own shade.</b> The window's light skips the wall it sits in, as in a real room, so the trim beside the glass doesn't flare.</li>
+          <li><b>Eye glances.</b> In a long line a character glances away for a moment, about halfway through, as people do when they think; at rest they look round every few seconds. A glance is a one-frame swap of the painted eyes, like the eye darts of hand-drawn animation, and it never fights a look the story asks for, a blink, or a change of face.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Found and fixed on the way</h3>
+        <ul class="tight">
+          <li>The first window lights shone at the wall, not into the room (a sign error), found on the first still.</li>
+          <li>Shiny kitchen tiles glared; the window's reflections are cut to a quarter.</li>
+          <li>The floor nearest the camera washed out; each window is now aimed by its height.</li>
+          <li>Blender's bounce light (a baked light probe) was measured and changed our rooms by less than 1 step in 255, for 32 seconds more per shot. It is left off.</li>
+          <li>The reel's render stopped twice when the laptop slept; nothing in the engine was wrong, and it resumed.</li>
+        </ul>
+        <div class="weak">
+          <h3>Still weak (next updates)</h3>
+          <ul class="tight">
+            <li>The light through a window is a soft pool: no crisp shadows of the window frame on the floor yet, and the glass is still a painted pale-blue panel with no view outside.</li>
+            <li>No coloured bounce: a sunlit orange floor doesn't yet warm the characters from below.</li>
+            <li>Glances are rare in this reel: 6 of 37 planned glances showed, because most shots hold an expression with its own eyes, or the story already says where to look. In a wide shot a glance is a few pixels.</li>
+            <li>The rooms are still sparse next to Stand By Me's lived-in clutter: set dressing is untouched.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="update" id="update-4">
+    <div class="uhead">
+      <h2>Update 4: music that lands on the gag</h2>
+      <span class="pill">Ready Wed 25 Nov, five days early</span>
+    </div>
+    <p>In Tom and Jerry the music and the action are cut to the same beat: MGM timed every gag on bar sheets so the impact falls on the music's beat (Mark Mayerson, "Bar Sheets and Metronomes"; at 24 frames a second a 12-frame beat is 120 BPM). Our music is finished library recordings, so the engine now does it the other way round: it finds each track's beat and re-times the track so a beat lands on every take, landing and ta-da. Turn the sound on.</p>
+
+    <div class="reel">
+      <figure>
+        <video controls playsinline preload="metadata" poster="media/u4_r2_take_poster.jpg" src="media/u4_r2_take.mp4"></video>
+        <audio controls preload="none" src="media/u4_r2_take_before.mp3"></audio>
+        <figcaption><b>The wobble, with the music on the beat.</b> A beat before Biscuit's take the music stops dead, the whistle rises into the silence, the brass stab lands on the take's accent frame (measured: 0.6 of a frame), and the music comes back on the next beat. Under it: the same clip's sound from Update 3.</figcaption>
+      </figure>
+      <figure>
+        <video controls playsinline preload="metadata" poster="media/u4_r3_fetch_poster.jpg" src="media/u4_r3_fetch.mp4"></video>
+        <audio controls preload="none" src="media/u4_r3_fetch_before.mp3"></audio>
+        <figcaption><b>Fetch.</b> The landing's timpani falls on a beat of the music (measured: a tenth of a frame): with one hit in the clip, the track simply starts where a beat meets it.</figcaption>
+      </figure>
+    </div>
+
+    <h3>In a whole episode: "Oops, Biscuit!" rendered again</h3>
+    <div class="reel">
+      <figure>
+        <video controls playsinline preload="metadata" poster="media/u4_e07_tower_poster.jpg" src="media/u4_e07_tower.mp4"></video>
+        <figcaption><b>Biscuit knocks the tower (22.5 s).</b> The music stops a beat before his take and the stab lands on it, on a beat of the music.</figcaption>
+      </figure>
+      <figure>
+        <video controls playsinline preload="metadata" poster="media/u4_e07_ending_poster.jpg" src="media/u4_e07_ending.mp4"></video>
+        <figcaption><b>The new tower falls (79.6 s).</b> Mimi lands and Biscuit takes in the same instant: one hit now, not two stabs smeared together. His second take 2.3 s later gets a dip, not another stop.</figcaption>
+      </figure>
+    </div>
+
+    <h3>Hear the difference</h3>
+    <div class="two">
+      <figure>
+        <audio controls preload="none" src="media/u4_stings_after.mp3"></audio>
+        <figcaption><b>Update 3:</b> the orchestra plays each gag in the music's key, but the music's own beat falls anywhere.</figcaption>
+      </figure>
+      <figure>
+        <audio controls preload="none" src="media/u4_stings_on_the_beat.mp3"></audio>
+        <figcaption><b>Update 4:</b> the same gags; the music now puts a beat on the take, the landing and the ta-da (re-timed between 125 and 130 BPM), and stops for the take.</figcaption>
+      </figure>
+    </div>
+
+    <div class="nums">
+      <div class="num"><strong>19 of 21</strong><span>planned hits landed within one frame of a beat, measured on five library tracks (before: 4 of 25, by chance)</span></div>
+      <div class="num"><strong>≤ 8%</strong><span>the most the music speeds up or slows down between two hits; the pitch never changes</span></div>
+      <div class="num"><strong>6 of 6</strong><span>big hits in Episode 7 and the test reel heard within a frame of their animation frame, every one on a beat of its music</span></div>
+      <div class="num"><strong>28 of 28</strong><span>lines of Episode 7 still heard word for word over the re-timed music</span></div>
+    </div>
+
+    <div class="two">
+      <div>
+        <h3>What changed in the engine</h3>
+        <ul class="tight">
+          <li><b>Beat finding.</b> Each library track's tempo and beat, found from where its notes start, and how steady it is.</li>
+          <li><b>A tempo map planned over the whole film.</b> All the hits are planned together so that as many as possible land on a strong beat, bending the tempo as little as possible; the change is made at a hit, under the stab, where the ear expects it. Rubber Band (in ffmpeg) re-times without changing pitch, so the orchestra stays in the music's key.</li>
+          <li><b>Silence before a take.</b> The music stops dead one beat before a wild take and returns on the next beat. At most once every 8 seconds: a silence is for the big moments.</li>
+          <li><b>Hit check.</b> A new check finds every hit in a finished film and measures it in frames, with where the music put its beat.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Bugs found and fixed on the way</h3>
+        <ul class="tight">
+          <li>The new hit check found Biscuit's take firing two orchestra hits 60 ms apart (a landing sting and the take's stab), smeared two frames each way; in Episode 7 one character's landing and another's take met 10 ms apart. One moment is now one hit, the bigger one.</li>
+          <li>The hit check itself was fooled at first: in a full mix it picked a crash 160 ms before a take, or a line of dialogue, as the hit. It now times each hit on a track of the hits alone, plus the film's own measured offset (1 ms).</li>
+          <li>Episode 7's first render stalled when the laptop went to sleep for 83 minutes overnight; nothing in the engine was wrong.</li>
+          <li>Two tracks put a strong accent on the off-beat at the start; the first planner landed hits there, half a beat off. It now picks the pulse the music leads into.</li>
+        </ul>
+        <div class="weak">
+          <h3>Still weak (next updates)</h3>
+          <ul class="tight">
+            <li>A hit no beat can reach within 8% stays off the beat (2 of 21 in the measurement); the check reports each one.</li>
+            <li>The polka's tempo drifts like a live performance, so it is never re-timed.</li>
+            <li>Measured, not heard: please listen.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="update" id="update-3">
+    <div class="uhead">
+      <h2>Update 3: children who sound like children, and a cartoon orchestra on every gag</h2>
+      <span class="pill">Ready Tue 24 Nov, four days early</span>
+    </div>
+    <p>The voices and the background sound were not good enough yet. This update replaces the voice model, gives the children new voices of their own, and adds a real orchestra that plays each gag in the music's own key. Turn the sound on for everything below.</p>
+
+    <div class="reel">
+      <figure>
+        <video controls playsinline preload="metadata" poster="media/u3_r5_letgo_poster.jpg" src="media/u3_r5_letgo.mp4"></video>
+        <audio controls preload="none" src="media/u3_r5_letgo_before.mp3"></audio>
+        <figcaption><b>Mimi comforts the star.</b> The video has the new sound; the player under it is the same clip's sound from Update 2. Mimi had an adult voice pitched up; now she has a child's. Pizzicato strings tip-toe with her and a harp rises.</figcaption>
+      </figure>
+      <figure>
+        <video controls playsinline preload="metadata" poster="media/u3_r3_fetch_poster.jpg" src="media/u3_r3_fetch.mp4"></video>
+        <audio controls preload="none" src="media/u3_r3_fetch_before.mp3"></audio>
+        <figcaption><b>Fetch.</b> Leo's new voice, with orchestral stings under the action, in the key of the music.</figcaption>
+      </figure>
+      <figure>
+        <video controls playsinline preload="metadata" poster="media/u3_r2_take_poster.jpg" src="media/u3_r2_take.mp4"></video>
+        <audio controls preload="none" src="media/u3_r2_take_before.mp3"></audio>
+        <figcaption><b>The take.</b> Biscuit's surprise now lands on a brass stab; the music dips for a moment so the hit reads.</figcaption>
+      </figure>
+    </div>
+
+    <h3>The children's voices, before and after</h3>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Voice</th><th>Before (adult voice pitched up)</th><th>After (designed child voice)</th><th>Pitch, as spoken in a film</th></tr></thead>
+        <tbody>
+          <tr><td>Mimi</td><td><audio controls preload="none" src="media/u3_mimi_old.mp3"></audio></td><td><audio controls preload="none" src="media/u3_mimi_new.mp3"></audio></td><td>276 → 480-500 Hz</td></tr>
+          <tr><td>Tobi</td><td><audio controls preload="none" src="media/u3_tobi_old.mp3"></audio></td><td><audio controls preload="none" src="media/u3_tobi_new.mp3"></audio></td><td>171 → 333-343 Hz</td></tr>
+          <tr><td>Leo</td><td><audio controls preload="none" src="media/u3_leo_old.mp3"></audio></td><td><audio controls preload="none" src="media/u3_leo_new.mp3"></audio></td><td>157 → 282-324 Hz</td></tr>
+          <tr><td>Biscuit</td><td><audio controls preload="none" src="media/u3_biscuit_old.mp3"></audio></td><td><audio controls preload="none" src="media/u3_biscuit_new.mp3"></audio></td><td>156 → 444-480 Hz</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Real children speak at about 250 to 400 Hz; adult women about 200, men about 120. The old voices sat at adult pitch. Each new voice was written as a description (age, energy, warmth), generated in two versions by an open voice-design model, and the better one chosen by measurement: pitch, how clearly a speech model understands it, and how faithfully the acting voice copies it. Hear the new acting voice say a full line: <audio controls preload="none" src="media/u3_mimi_turbo.mp3"></audio></p>
+
+    <h3>The orchestra, before and after</h3>
+    <div class="two">
+      <figure>
+        <audio controls preload="none" src="media/u3_stings_before.mp3"></audio>
+        <figcaption><b>Before:</b> five moments over the same library music, with effects only: a dash, a wild take, a topple and its landing, a plan that fails, a win.</figcaption>
+      </figure>
+      <figure>
+        <audio controls preload="none" src="media/u3_stings_after.mp3"></audio>
+        <figcaption><b>After:</b> the same moments with the orchestra: piccolo run (E minor), brass and timpani take (G), bassoon fall and landing (D), sad trombone (D), ta-da (D, the home chord). Each chord is read from the music at that instant.</figcaption>
+      </figure>
+    </div>
+
+    <div class="nums">
+      <div class="num"><strong>About 2×</strong><span>higher pitch for the children's voices, now in the range of real children</span></div>
+      <div class="num"><strong>14 of 14</strong><span>spoken lines in the test clips heard word for word by a speech model; all 16, barks included, start on their exact frame</span></div>
+      <div class="num"><strong>2.5×</strong><span>faster voice model (0.66 s per spoken second, was 1.62), in less memory (3.35 GB, was 3.72)</span></div>
+      <div class="num"><strong>743</strong><span>real orchestral samples (CC0) playing the gags</span></div>
+    </div>
+
+    <div class="two">
+      <div>
+        <h3>What changed in the engine</h3>
+        <ul class="tight">
+          <li><b>A new acting voice</b> (Chatterbox Turbo, MIT) that takes feeling tags: a whisper really whispers, a sigh sighs, a giggle laughs. The story's emotion picks the tag.</li>
+          <li><b>Designed child voices.</b> Qwen3-TTS VoiceDesign (Apache-2.0) generates a voice from a written description, on the CPU, so the graphics card stays free.</li>
+          <li><b>A cartoon orchestra.</b> Brass stab and timpani for a take, piccolo for a dash, bassoon for a fall, marimba for a hop, harp, xylophone and pizzicato tip-toes, played from VSCO 2 Community Edition samples (CC0) in the chord of the music at that moment, like a Scott Bradley score.</li>
+          <li><b>The music makes room.</b> It dips 8 dB around each hit, and now ducks a moment before each line instead of after it starts.</li>
+          <li><b>A child-safe take check.</b> Every take is heard; if the listener hears a word a child must not hear, the take is thrown away, and if every take fails the line is recorded in the plain voice.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Bugs found and fixed on the way</h3>
+        <ul class="tight">
+          <li>Short first words ("One block in!") were masked: the music only dipped once a line had started. It now ducks just before.</li>
+          <li>The voice check itself misjudged lines: over a whole film the speech model's timestamps are coarse. It now hears each line on its own and finds the line's exact recording in the film's sound.</li>
+          <li>The speech model heard a cheerful "Look!" as a swear word; the safety check throws such takes away.</li>
+          <li>Measured over 24 keys, the first brass voicing was heard in the wrong chord in some keys; the ta-da landed on a minor chord; the timpani rang for 4 seconds. All fixed by measurement.</li>
+        </ul>
+        <div class="weak">
+          <h3>Still weak (next updates)</h3>
+          <ul class="tight">
+            <li>All of this is checked by measurement and a speech model, not by a human ear: please listen.</li>
+            <li>The adults (Mama, Papa, Nana, the narrator) keep their voices: their pitch was already right.</li>
+            <li>Biscuit's woofs are the voice saying "woof"; a real puppy bark sample may suit better.</li>
+            <li>Designing a new voice takes about 15 minutes per version on the CPU.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="update" id="update-2">
+    <div class="uhead">
+      <h2>Update 2: motion that flows, Tom and Jerry takes, sound on the frame, faces with mass</h2>
+      <span class="pill">Ready Tue 24 Nov, four days early</span>
+    </div>
+    <p>Four layers from the frame audit of 24 Nov, built on the same craft rules the research found in Tom and Jerry and Stand By Me. The test clips below are the same shots as the baseline from 24 Nov, rendered again with everything so far.</p>
+
+    <div class="reel">
+      <figure>
+        <video controls playsinline preload="metadata" poster="media/u2_r2_poster.jpg" src="media/u2_r2_take_before_after.mp4"></video>
+        <figcaption><b>The wobble, with sound on.</b> Before: Biscuit eases into his shocked pose. After: a real cartoon take, squash down, pop up stretched, overshoot, springy settle, fingers splayed, and a slide whistle that peaks on the accent.</figcaption>
+      </figure>
+      <figure>
+        <video controls playsinline preload="metadata" poster="media/u2_r3_poster.jpg" src="media/u2_r3_fetch_before_after.mp4"></video>
+        <figcaption><b>Fetch.</b> Hands that hold (Update 1), plus the body moving in sequence: hips lead, the shoulders and head follow, the hands arrive last.</figcaption>
+      </figure>
+    </div>
+
+    <figure>
+      <img src="media/u2_take_strip.jpg" alt="Seven frames of Biscuit's surprise, before and after. After: he squashes down, pops up tall and stretched, lands in the shocked pose with spread fingers and settles.">
+      <figcaption><b>The take, frame by frame</b> (top: before; bottom: after). 3.75 s squash, 3.85 s deepest squash with the eyes scrunched, 3.92 s popped up and stretched, 4.0 s shocked pose with spread fingers, then the settle.</figcaption>
+    </figure>
+
+    <div class="two">
+      <figure>
+        <img src="media/u2_faces_mimi.jpg" alt="Mimi in six expressions, paint only above and with face mass below: the mouths open taller and the lower face lengthens on laugh, shocked and wail.">
+        <figcaption><b>Faces with mass, Mimi.</b> Top: the painted face alone. Bottom: the jaw drops as the mouth opens and the cheeks rise into a smile.</figcaption>
+      </figure>
+      <figure>
+        <img src="media/u2_faces_biscuit.jpg" alt="Biscuit in six expressions, paint only above and with face mass below: his muzzle stretches open on laugh and shocked.">
+        <figcaption><b>Faces with mass, Biscuit.</b> His muzzle now opens with the mouth instead of the paint sliding over a rigid head.</figcaption>
+      </figure>
+    </div>
+
+    <div class="nums">
+      <div class="num"><strong>0 → 0.13 s</strong><span>how far the hands trail the hips in a pose change (they used to move on the same frame)</span></div>
+      <div class="num"><strong>70° → 0</strong><span>the biggest one-frame jump when two poses come close together</span></div>
+      <div class="num"><strong>+2 to 4 dB</strong><span>measured in the quarter second before the take's accent: the whistle is there, on time</span></div>
+      <div class="num"><strong>1,436</strong><span>automated tests passing, 23 of them new in this update</span></div>
+    </div>
+
+    <div class="two">
+      <div>
+        <h3>What changed in the engine</h3>
+        <ul class="tight">
+          <li><b>Overlapping action.</b> In every pose change the hips lead, the spine follows, then the shoulders and head, and the hands arrive last, so the body flows instead of moving like a puppet.</li>
+          <li><b>Cross-fades from live motion.</b> A new pose starts from where the body really is, keeping its speed, so quick gestures never jump.</li>
+          <li><b>Living idle.</b> Resting arms bend unevenly and drift on their own; the weight shift tilts the hips with the spine leaning back against them.</li>
+          <li><b>Takes.</b> Surprise plays as a Tom and Jerry take: 6 frames of squash, a 1 to 2 frame pop into a stretch, a 28% overshoot, a springy settle, with the head's own eye-pop and the volume kept.</li>
+          <li><b>Sound on the frame.</b> A take's whistle, a footfall on each landing, a falling whistle and a bonk for a topple, a zip for a dash, a tick when a hand takes a prop and a thump where it lands, all timed from the animation's own numbers.</li>
+          <li><b>Faces with mass.</b> Under the painted face, a jaw that drops with the open mouth (a frame ahead of the sound) and cheeks that rise into a smile.</li>
+          <li><b>Camera check.</b> The story review now flags three wide shots in a row or a film made mostly of wides; it caught Episodes 7 and 8.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Bugs found and fixed on the way</h3>
+        <ul class="tight">
+          <li>A face or look change in the middle of a move restarted the move and snapped the arms to their end pose.</li>
+          <li>Two poses close together made a forearm leap 70 degrees in one frame (as old as the acting layer).</li>
+          <li>Adding a layer to a mesh while building the head invalidated its vertices; caught by a Blender render, fixed.</li>
+        </ul>
+        <div class="weak">
+          <h3>Still weak (next updates)</h3>
+          <ul class="tight">
+            <li>Faces only show in close shots, and many episode shots are wides: the new camera check now asks for closer shots.</li>
+            <li>Voices are still the old voice model; music does not yet hit the gags (Updates 3 and 4).</li>
+            <li>Sound effects were checked by timing and measurement, not by ear.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="update" id="update-1">
+    <div class="uhead">
+      <h2>Update 1: hands that really hold</h2>
+      <span class="pill">Ready Tue 24 Nov, two days early</span>
+    </div>
+    <p>The characters had mitten hands: four fixed shapes swapped by size, so nothing was ever gripped. A held block pressed into a skirt, a ball floated beside a knee, and a ball "held up high" sat buried inside the hand. Each hand now has a thumb and three fingers with three joints each, and a grip solver curls every finger until it touches the object's real shape.</p>
+
+    <div class="reel">
+      <figure>
+        <video controls muted playsinline preload="metadata" poster="media/r1_poster.jpg" src="media/r1_pickup_before_after.mp4"></video>
+        <figcaption><b>Pick it up.</b> Before: the block is pushed into the skirt; Biscuit's ball floats by his knee. After: the block is held clear of the body and the ball sits in his glove's fingers.</figcaption>
+      </figure>
+      <figure>
+        <video controls muted playsinline preload="metadata" poster="media/r3_poster.jpg" src="media/r3_fetch_before_after.mp4"></video>
+        <figcaption><b>Fetch.</b> Before: Leo "lifts the ball high" with no ball in his hand (it was buried by a size bug). After: the red ball is in his fingers, and in Biscuit's.</figcaption>
+      </figure>
+      <figure>
+        <video controls muted playsinline preload="metadata" poster="media/r5_poster.jpg" src="media/r5_letgo_before_after.mp4"></video>
+        <figcaption><b>Let go.</b> Close on the fist round a balloon string. Before: the fist swaps to an open hand in one frame. After: it opens finger by finger, index first, thumb last, and only then does the string slide out.</figcaption>
+      </figure>
+    </div>
+
+    <div class="nums">
+      <div class="num"><strong>0 → 24</strong><span>finger bones per character (12 per hand)</span></div>
+      <div class="num"><strong>0.0 mm</strong><span>deepest finger inside a held object (ball, block, rod tests)</span></div>
+      <div class="num"><strong>62</strong><span>frames where Mimi's arm was moved so the block clears her body</span></div>
+      <div class="num"><strong id="tests-count">1,413</strong><span>automated tests passing, 25 of them new for hands</span></div>
+    </div>
+
+    <div class="two">
+      <div>
+        <h3>What changed in the engine</h3>
+        <ul class="tight">
+          <li><b>Real fingers.</b> A thumb and three fingers, three joints each, drawn 15% larger than life so a grip reads in a wide shot.</li>
+          <li><b>Grip solver.</b> Each finger closes until it touches the object's true shape (box, ball, rod), stopping 3 mm short so it never sinks in. The thumb closes last, against the fingers. Same maths in the check and in the render.</li>
+          <li><b>Seating.</b> A held object sits against the inside of the palm, just clear of the open hand, by its real size.</li>
+          <li><b>Body clearance.</b> The arm solver now knows the hips, the skirt and what the hand is carrying, and keeps them apart.</li>
+          <li><b>Hand animation.</b> Hands open wide just before a grab (anticipation), close without popping, and move finger by finger. A director can slow a hand for an emotional moment with one setting, <code>hand_time</code>.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Bugs found and fixed on the way</h3>
+        <ul class="tight">
+          <li>A ball's size is its radius, but the hand treated it as a diameter: held balls sank about 4.5 cm into the palm.</li>
+          <li>The walk-through check measured scattered grass as one solid 6 m block and stopped Episode 5 from rendering.</li>
+          <li>A body was rebuilt field by field and silently lost its hips and skirt, so the new clearance did nothing until fixed.</li>
+          <li>A test caught a one-frame "pop" in the finger motion; the spring now uses an exact formula that is smooth at any speed.</li>
+          <li>The new slow hand opening collided with the balloon's release time; the shot was re-timed so the string leaves an open hand.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="weak">
+      <h3>Still weak (next updates)</h3>
+      <ul class="tight">
+        <li>Motion still reads as procedural: in every pose change the hips, arms and head start and stop on the same frame. Fixed next (Update 2).</li>
+        <li>The wobble gag and the "sorry" scene barely change yet: they depend on timing, faces and sound, which are Updates 3 to 5.</li>
+        <li>Faces are still painted stickers on a rigid head; music does not yet hit the action.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="update" id="research">
+    <div class="uhead">
+      <h2>Research: what Tom and Jerry, Stand By Me and the AI tools do</h2>
+      <span class="pill">7 tracks, licence-checked</span>
+    </div>
+    <p>Main finding: both benchmarks ran on written rules, and the commercial AI tools mostly win with a correction pass added after the motion. Both can be rebuilt in our own code, free, on this laptop.</p>
+    <div class="two">
+      <div>
+        <h3>The craft, as numbers we can code</h3>
+        <ul class="tight">
+          <li><b>Tom and Jerry timing.</b> Bill Hanna timed every short on musical bar sheets. An action needs about 5 frames to register; the anticipation starts 4 to 5 frames before the hit. Tempo follows the timing: BPM = 60 × fps ÷ frames per beat.</li>
+          <li><b>Takes.</b> Start, ease into anticipation, pop into the accent, overshoot, settle, hold. A wild take needs a wild sound.</li>
+          <li><b>Stand By Me faces.</b> Sculpted face shapes matched to the art director's drawings, with graphic tricks kept in materials. We keep our painted eyes and add face shapes underneath.</li>
+          <li><b>Stand By Me look.</b> Handmade miniature sets, soft skin, warm light, fine texture. Our version: real materials, bounce light, haze, a foreground object.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Free tools chosen (commercial-safe)</h3>
+        <ul class="tight">
+          <li><b>Hands and contact:</b> our own grip solver on Blender's built-ins (no commercial grasp dataset exists).</li>
+          <li><b>Motion:</b> Quaternius animation libraries (CC0), CMU motion capture; springs and the Cartoon Animation Filter in our code.</li>
+          <li><b>Faces and lip-sync:</b> Rhubarb (MIT), sculpted shape keys, blink and eye-dart rules from research.</li>
+          <li><b>Sound:</b> VSCO 2 and VCSL orchestral samples (CC0), hits placed on the exact frame by our engine.</li>
+          <li><b>Voices:</b> Chatterbox Turbo (MIT) with laugh tags; original voices designed from text with Qwen3-TTS (Apache).</li>
+        </ul>
+      </div>
+    </div>
+    <h3>AI animation tools, reverse-engineered</h3>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Tool</th><th>What it does better</th><th>How (from papers and docs)</th><th>Our free version</th></tr></thead>
+        <tbody>
+          <tr><td>Cascadeur</td><td>Weight, believable jumps</td><td>Centre of mass forced onto a parabola in the air, corrected every frame</td><td>Same correction in Blender Python</td></tr>
+          <tr><td>DeepMotion</td><td>No sliding feet</td><td>Per-frame foot lock modes</td><td>Foot lock already in our engine; contact windows next</td></tr>
+          <tr><td>Kimodo, Uthana</td><td>Hands and feet hit their targets</td><td>Motion model plus hard hand and foot constraints</td><td>Our grip solver and IK (Update 1)</td></tr>
+          <tr><td>Hedra, OmniHuman</td><td>Face, voice and gesture agree</td><td>One model conditioned on text, audio and pose</td><td>Our director plans gesture beats; the voice drives the face</td></tr>
+          <tr><td>Veo 3, Seedance, Sora 2</td><td>Sound made with the picture</td><td>Joint audio-video generation</td><td>Sound placed from the contact events our engine already knows</td></tr>
+          <tr><td>ElevenLabs video-to-SFX</td><td>Effects match the action</td><td>A vision model describes frames, then an effects model generates</td><td>Skip the guessing: we know every hit's frame</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="update" id="plan">
+    <div class="uhead">
+      <h2>The plan, as set on 24 Nov</h2>
+      <span class="pill">All seven done by Mon 30 Nov</span>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Update</th><th>Delivers</th><th>Proved by</th></tr></thead>
+        <tbody>
+          <tr><td>3 · Sat 28 Nov</td><td>Livelier voices: the newer Chatterbox Turbo with laughs and gasps, and original child voices designed from a description (no real person cloned)</td><td>The "sorry" clip; speed and memory measured on our 4 GB card</td></tr>
+          <tr><td>4 · Mon 30 Nov</td><td>Music that hits the gags: orchestral stings on takes and landings, the music dipping before a hit</td><td>The wobble clip; every hit within one frame (measured)</td></tr>
+          <tr><td>5 · Wed 2 Dec</td><td>One set re-dressed with real textures and warm bounce light; research-timed blinks and eye darts</td><td>A/B frames of the living room</td></tr>
+          <tr><td>6 · Fri 4 Dec</td><td>A new 15-second showcase clip directed close, to show hands, takes, faces and sound together</td><td>The clip and its checks</td></tr>
+          <tr><td>7 · Tue 8 Dec</td><td>Final reel against the 24 Nov baseline; full test run</td><td>All checks green; side-by-side videos</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="foot">How the tests work: five fixed 12 to 17 second clips cut from our episodes, each aimed at one fault from the frame audit, rendered again at every update on the same shots. Before clips come from the engine as it was on 24 Nov. Every model and asset used is free and allows commercial use (CC0, MIT, Apache, BSD); anything with a custom licence waits until its terms are read in full.</p>
+</div>

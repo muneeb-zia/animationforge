@@ -1,0 +1,386 @@
+<title>AnimationForge Product Report</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a production bible. A sticky contents rail beside one reading column; diagrams and tables sit on light "light-table" panels. */
+:root {
+  --bg: #F3F5F8; --surface: #FFFFFF; --ink: #161A22; --muted: #5A6372; --line: #DCE1E8;
+  --accent: #C4561E; --accent-soft: #F6E3D7; --blue: #2F5B9A; --good: #23805B; --warn: #A86A08; --bad: #B33A2B;
+  --panel: #FFFFFF; --code: #EEF1F5;
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", Roboto, Arial, sans-serif;
+  --mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #10131A; --surface: #171B24; --ink: #E7EAF0; --muted: #9AA3B2; --line: #2A303C;
+  --accent: #F08A4B; --accent-soft: #3A2418; --blue: #7FA6E6; --good: #4CC08E; --warn: #E0A43C; --bad: #EE7766;
+  --panel: #F7F8FA; --code: #1E2330; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #10131A; --surface: #171B24; --ink: #E7EAF0; --muted: #9AA3B2; --line: #2A303C;
+  --accent: #F08A4B; --accent-soft: #3A2418; --blue: #7FA6E6; --good: #4CC08E; --warn: #E0A43C; --bad: #EE7766;
+  --panel: #F7F8FA; --code: #1E2330; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font: 16px/1.65 var(--body); margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.page { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 48px; max-width: 1180px; margin: 0 auto; padding-block: 40px 96px; }
+nav.toc { position: sticky; top: calc(24px + env(safe-area-inset-top, 0px)); align-self: start; font-size: 13.5px; }
+nav.toc b { font-family: var(--display); letter-spacing: .08em; text-transform: uppercase; font-size: 11.5px; color: var(--muted); }
+nav.toc ol { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; counter-reset: s; }
+nav.toc a { color: var(--ink); text-decoration: none; display: block; padding: 3px 8px; border-left: 2px solid var(--line); }
+nav.toc a:hover, nav.toc a:focus-visible { border-left-color: var(--accent); color: var(--accent); outline: none; }
+main { min-width: 0; max-width: 780px; }
+header.hero { padding-bottom: 28px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.eyebrow { font-family: var(--mono); font-size: 12.5px; letter-spacing: .06em; color: var(--accent); text-transform: uppercase; }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(34px, 5vw, 52px); line-height: 1.05; margin: 10px 0 14px; text-wrap: balance; letter-spacing: -.01em; }
+h2 { font-family: var(--display); font-weight: 800; font-size: 28px; line-height: 1.2; margin: 64px 0 12px; text-wrap: balance; scroll-margin-top: 24px; }
+h2 .n { color: var(--accent); font-family: var(--mono); font-size: 15px; font-weight: 500; display: block; letter-spacing: .04em; margin-bottom: 4px; }
+h3 { font-family: var(--display); font-weight: 700; font-size: 19px; margin: 32px 0 6px; text-wrap: balance; }
+p { margin: 0 0 14px; max-width: 68ch; }
+.lede { font-size: 18.5px; color: var(--ink); max-width: 64ch; }
+.muted { color: var(--muted); }
+a { color: var(--blue); }
+code, .mono { font-family: var(--mono); font-size: .88em; background: var(--code); padding: .08em .35em; border-radius: 4px; }
+ul.tight { margin: 0 0 16px; padding-left: 20px; } ul.tight li { margin: 4px 0; max-width: 66ch; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin: 22px 0 6px; }
+.fact { background: var(--surface); padding: 14px 16px; }
+.fact .v { font-family: var(--display); font-weight: 800; font-size: 26px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.fact .k { font-size: 13px; color: var(--muted); }
+.panel { background: var(--panel); color: #161A22; border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 18px 0 8px; overflow-x: auto; }
+.panel pre.mermaid { margin: 0; background: transparent; font-family: var(--body); }
+.cap { font-size: 13.5px; color: var(--muted); margin: 6px 0 18px; }
+.tbl { overflow-x: auto; margin: 16px 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14.2px; min-width: 620px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--display); font-weight: 700; font-size: 12.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); background: var(--surface); }
+tr:last-child td { border-bottom: 0; }
+td.k { font-weight: 600; white-space: nowrap; }
+.tag { display: inline-block; font-family: var(--mono); font-size: 11.5px; padding: 1px 7px; border-radius: 99px; border: 1px solid currentColor; white-space: nowrap; }
+.tag.good { color: var(--good); } .tag.warn { color: var(--warn); } .tag.bad { color: var(--bad); } .tag.info { color: var(--blue); }
+.timeline { border-left: 2px solid var(--line); margin: 18px 0 8px 6px; padding-left: 22px; display: grid; gap: 18px; }
+.timeline .ev { position: relative; }
+.timeline .ev::before { content: ""; position: absolute; left: -29px; top: 7px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); }
+.timeline .d { font-family: var(--mono); font-size: 12.5px; color: var(--accent); }
+.timeline .t { font-family: var(--display); font-weight: 700; font-size: 16.5px; }
+figure { margin: 18px 0 10px; }
+figure img { border-radius: 8px; border: 1px solid var(--line); display: block; }
+figcaption { font-size: 13.5px; color: var(--muted); margin-top: 6px; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; }
+.row figure { flex: 1 1 160px; min-width: 0; margin: 0; }
+.callout { border: 1px solid var(--line); border-left: 4px solid var(--accent); background: var(--surface); padding: 14px 16px; border-radius: 8px; margin: 18px 0; }
+.callout p:last-child { margin-bottom: 0; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.two > div { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.two h4 { font-family: var(--display); margin: 0 0 6px; font-size: 15px; }
+footer { margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+@media (max-width: 900px) { .page { grid-template-columns: minmax(0, 1fr); gap: 8px; } nav.toc { position: static; } nav.toc ol { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); } .two { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<div class="page">
+<nav class="toc" aria-label="Contents">
+  <b>Contents</b>
+  <ol>
+    <li><a href="#summary">Summary</a></li>
+    <li><a href="#product">What the product does</a></li>
+    <li><a href="#architecture">Architecture</a></li>
+    <li><a href="#lines">How a film is made</a></li>
+    <li><a href="#tools">MCP servers and tools</a></li>
+    <li><a href="#quality">The quality system</a></li>
+    <li><a href="#phases">How we built it</a></li>
+    <li><a href="#problems">Problems and fixes</a></li>
+    <li><a href="#latest">This week's upgrade</a></li>
+    <li><a href="#constraints">Limits and trade-offs</a></li>
+    <li><a href="#roadmap">Road to a product</a></li>
+    <li><a href="#paid">What money buys</a></li>
+    <li><a href="#plan">Next 90 days</a></li>
+    <li><a href="#risks">Risks</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="hero">
+  <div class="eyebrow">Product report · November 2026</div>
+  <h1>AnimationForge: AI animation studio on a 4 GB GPU, at zero cost</h1>
+  <p class="lede">A product that turns a short written document into a finished vertical film: a kids' cartoon episode with acting characters, voices and music, or a faceless documentary Short with painted pictures, real motion and a narrator. Every step is a job with review stops, automatic quality checks and a stored report, and every tool in it is free and cleared for commercial use.</p>
+</header>
+
+<h2 id="summary"><span class="n">01</span>Summary</h2>
+<p>AnimationForge was built in one month, from 19 October to 20 November 2026, on a laptop with an NVIDIA RTX 3050 (4 GB of video memory). It started as a 2D slideshow MVP and is now a 3D and AI-video production engine run by an API, with seven tool servers speaking the Model Context Protocol (MCP), a review workflow in a web app, and a test system that refuses any change that would bring a known fault back.</p>
+<div class="facts">
+  <div class="fact"><div class="v">4</div><div class="k">production lines: episodes, Shorts, story films, vehicle shots</div></div>
+  <div class="fact"><div class="v">7</div><div class="k">MCP tool servers, 60+ tools</div></div>
+  <div class="fact"><div class="v">~1,430</div><div class="k">automated checks: 1,388 tests, 30 end-to-end, 27 golden, 5 render</div></div>
+  <div class="fact"><div class="v">$0</div><div class="k">licence and running cost; every model and asset commercial-safe</div></div>
+  <div class="fact"><div class="v">4 GB</div><div class="k">GPU: video, image, 3D and voice models share one laptop card</div></div>
+  <div class="fact"><div class="v">21</div><div class="k">finished films: 9 episodes, 10 Shorts, 2 vehicle clips</div></div>
+</div>
+<p class="cap">Counts from the CI run of 20 November 2026 and the films folder.</p>
+<div class="callout"><p><b>Why it matters.</b> Studios pay for animation by the second. This engine shows that the whole chain (writing check, characters, blocking, motion, camera, lighting, voices, music, captions, quality control, licences) can be automated, made reliable and run on modest hardware. The same architecture scales up by swapping the free models for larger or paid ones, without changing the product around them.</p></div>
+
+<h2 id="product"><span class="n">02</span>What the product does</h2>
+<p>A user, or an AI director such as Claude, creates a project in the web app or through the REST API. The project's <em>kind</em> picks its production line. Each line is a chain of steps with review stops ("gates") where a person approves the work so far or sends it back with a note.</p>
+<div class="tbl"><table>
+<tr><th>Line</th><th>Made from</th><th>What comes out</th><th>Review stops</th></tr>
+<tr><td class="k">Kids' episode</td><td>An episode document: scenes, shots, marks, acting beats, dialogue</td><td>A 9:16 cartoon (40-160 s) with the series cast, voices, music, captions, contact sheet</td><td>storyboard, characters, scenes, preview</td></tr>
+<tr><td class="k">Documentary Short</td><td>A Short's script: narration lines, pictures to paint, cuts tied to spoken words, sources</td><td>A 9:16 Short (45-60 s): painted period pictures, real video motion, narrator, music bed, word-by-word captions, upload text</td><td>pictures, takes, finished cut</td></tr>
+<tr><td class="k">Story film</td><td>A plain-language brief</td><td>A short film written by a story model (local or Claude, opt-in)</td><td>storyboard, characters, scenes, preview</td></tr>
+<tr><td class="k">Vehicle shot</td><td>A sentence about a car</td><td>A drift or race shot with physics-driven engine and tyre sound</td><td>preview</td></tr>
+</table></div>
+<p>Every finished film carries its quality report (each check passed, warned or failed), a manifest, a licence bill of materials (<code>LICENSES.json</code>) and, for Shorts, the upload text with sources and credits.</p>
+<div class="row">
+  <figure><img src="img/short_roanoke.jpg" alt="Frame from the Roanoke Short: two sailing ships at sea with a caption"><figcaption>Roanoke 1587</figcaption></figure>
+  <figure><img src="img/short_flight19.jpg" alt="Frame from the Flight 19 Short"><figcaption>Flight 19</figcaption></figure>
+  <figure><img src="img/short_mary_celeste.jpg" alt="Frame from the Mary Celeste Short"><figcaption>Mary Celeste</figcaption></figure>
+</div>
+
+<h2 id="architecture"><span class="n">03</span>Architecture</h2>
+<p>Five layers, each with one job. The top two decide <em>what</em> to make and in what order; the gateway decides <em>who</em> does each piece of work; the servers and engines do the work.</p>
+<div class="panel"><pre class="mermaid">
+flowchart TB
+  U["Web app / REST API client / Claude (director)"] --> API["FastAPI app<br/>projects, gates, files, export"]
+  API --> ORCH["Orchestrator<br/>lines, state machine, retries, versioned assets"]
+  ORCH --> DB[("Database<br/>SQLite or Postgres")]
+  ORCH --> FS[("Project files<br/>local disk or MinIO")]
+  ORCH --> GW["MCP gateway<br/>registry, router, circuit breakers,<br/>result cache, GPU budget, sandbox, licence gate"]
+  GW --> S1["forge-blender"] & S2["forge-comfy"] & S3["forge-audio"] & S4["forge-plates"] & S5["forge-motion"] & S6["forge-previs"] & S7["forge-assembly"]
+  S1 --> E1["Blender 5.2 (EEVEE)"]
+  S2 --> E2["ComfyUI: Z-Image, FLUX.2 klein,<br/>Wan 2.2, Real-ESRGAN"]
+  S3 --> E3["Chatterbox, Kokoro, whisper.cpp,<br/>Rhubarb, ACE-Step"]
+  S4 --> E4["Depth Anything V2, OpenCV,<br/>Qwen3-VL critic"]
+  S5 --> E5["CC0 motion library, retargeting"]
+  S6 --> E6["Godot 4 animatic"]
+  S7 --> E7["FFmpeg"]
+</pre></div>
+<p class="cap">Claude Code can call the same seven servers directly as tools, which is how films are directed by an AI agent without any paid API.</p>
+
+<h3>The layers in plain words</h3>
+<ul class="tight">
+  <li><b>App and API</b> (FastAPI, Pydantic). Projects, gates (approve, reject with a note), choosing a take, replacing a project's document, files and export. API-key auth, server-sent events for progress.</li>
+  <li><b>Orchestrator.</b> Each line is a list of steps. After every step the whole job state is saved, so a job can pause at a gate for days, survive a server restart and resume exactly where it stopped. Failed steps retry with backoff; a permanent fault (for example, a script that cannot be filmed as written) fails at once with a clear reason. Every file a step makes is stored as a versioned asset with a SHA-256 checksum.</li>
+  <li><b>MCP gateway.</b> Each tool server publishes a manifest: its capabilities, timeouts, GPU memory need, which arguments are file paths, and its licence. The router picks the best provider for a capability, falls back to the next if one fails, opens a circuit breaker on a failing server, caches results, and leases GPU memory so two heavy jobs never collide on the 4 GB card. Servers run in a sandbox: they may only touch the project folders, and secrets never reach them.</li>
+  <li><b>Tool servers</b> (MCP over stdio). Seven small programs, each wrapping one engine family behind typed tools. Swapping an engine (for example, a larger video model) means changing one server, not the product.</li>
+  <li><b>Engines.</b> Blender, Godot, ComfyUI with its models, voice and music models, FFmpeg. All run locally.</li>
+</ul>
+
+<h3>Why MCP</h3>
+<p>MCP (Model Context Protocol) is an open standard for connecting AI agents to tools. Using it for every engine gives three things: the product's orchestrator and an AI agent (Claude) use exactly the same tools; every tool has a typed contract that is snapshotted and tested, so a change to a tool's interface fails CI; and engines run in separate processes, so a crash in Blender or ComfyUI never takes down the app, and licence boundaries (for example, GPL engines) stay at the process edge.</p>
+
+<h2 id="lines"><span class="n">04</span>How a film is made</h2>
+<h3>A kids' episode</h3>
+<div class="panel"><pre class="mermaid">
+flowchart LR
+  A["Episode document"] --> B["Check: toon cast,<br/>series bible, length"]
+  B --> C["Storyboard +<br/>dress rehearsal"]
+  C -->|"gate: storyboard"| D["Characters"]
+  D -->|"gate"| E["Sets"]
+  E -->|"gate"| F["Shots, motion, voices,<br/>lip-sync"]
+  F --> G["Animatic preview +<br/>walk-through check"]
+  G -->|"gate: preview"| H["Final render<br/>(Blender, 1080x1920)"]
+  H --> I["Mix, captions,<br/>stickers"]
+  I --> J["Export: MP4, contact sheet,<br/>QC, licences, quality report"]
+</pre></div>
+<ul class="tight">
+  <li><b>Dress rehearsal</b> (before anything renders): every frame of the finished motion is measured for a body or hand through a body, feet off the floor or sinking, a jump across a cut, a body held bent over. Any fault refuses the job.</li>
+  <li><b>Motion</b>: motion-capture clips (CC0) retargeted to the cast, a foot lock that plants every step, two-bone arm IK so a hand really reaches a cup or a friend, spring bones for hair and ears, and cartoon acting poses on top.</li>
+  <li><b>Walk-throughs</b>: the animatic measures each character at its own size against each prop's true outline, slice by slice in height. A character through a prop stops the job before the final render.</li>
+  <li><b>Voices</b>: Chatterbox gives each character an acting voice from a reference clip, with emotion set per line; Rhubarb turns each line into mouth shapes.</li>
+</ul>
+<h3>A documentary Short</h3>
+<div class="panel"><pre class="mermaid">
+flowchart LR
+  A["Short script"] --> B["Story review<br/>(length, pacing, hook)"]
+  B --> C["Narration +<br/>word timing"]
+  C --> D["Paint pictures<br/>(Z-Image / FLUX.2)"]
+  D -->|"gate: pictures"| E["Film each shot:<br/>Wan 2.2 takes or<br/>depth camera moves"]
+  E --> F{"Take check +<br/>people check"}
+  F -->|"no clean take<br/>or a doubt"| G["gate: takes"]
+  F -->|"all clean"| H["Cut, music bed,<br/>grade, captions, QC"]
+  G --> H
+  H -->|"gate: finished cut"| I["Deliver: MP4, thumbnail,<br/>sheet, upload text,<br/>licences, quality report"]
+</pre></div>
+<ul class="tight">
+  <li><b>Cuts on words</b>: every shot ends on a word of the narration, timed by whisper.cpp, so the picture changes exactly as the narrator says the word.</li>
+  <li><b>Real motion</b>: Wan 2.2 turns a still picture into a 2-4 s clip (about 3 minutes of machine time per second on the 4 GB card). Each take is checked against its picture; a take that blew up, melted, grew orbs or a person is refused and another seed is tried, up to three times, and then a person decides.</li>
+  <li><b>Sound</b>: a calm documentary mix: one steady music bed 20 dB under the narrator, never a sudden swell, loudness at -14 LUFS for YouTube.</li>
+</ul>
+
+<h2 id="tools"><span class="n">05</span>MCP servers and tools</h2>
+<p>Every engine is downloaded once and runs on the machine. Each sits behind one of our own MCP servers, which the orchestrator (and Claude) call through the gateway.</p>
+<div class="tbl"><table>
+<tr><th>Server</th><th>What it does</th><th>Engines and models inside</th><th>Licences</th></tr>
+<tr><td class="k">forge-blender</td><td>Builds characters and sets, renders shots and stills, lays out sets for the checks</td><td>Blender 5.2 (EEVEE Next), KayKit props, toy-rig characters</td><td>Blender GPL (separate process); assets CC0</td></tr>
+<tr><td class="k">forge-motion</td><td>Plans motion for each actor, retargets mocap clips, measures foot sliding</td><td>Quaternius animation library (CC0), own retargeter</td><td>CC0, MIT (ours)</td></tr>
+<tr><td class="k">forge-previs</td><td>Fast animatic of a whole film for the preview gate, with the overlap report</td><td>Godot 4.7</td><td>MIT</td></tr>
+<tr><td class="k">forge-comfy</td><td>Paints pictures, sharpens them, animates them, runs fixed workflows</td><td>ComfyUI (GPL, separate process); Z-Image Turbo, FLUX.2 klein 4B, Wan 2.2 TI2V-5B, Real-ESRGAN, SD 1.5</td><td>Apache-2.0 models; SD 1.5 OpenRAIL-M</td></tr>
+<tr><td class="k">forge-plates</td><td>Gives pictures depth, films camera moves on them, lays weather, checks pictures and takes, looks for people</td><td>Depth Anything V2 Small, OpenCV, Qwen3-VL-2B (CPU)</td><td>Apache-2.0</td></tr>
+<tr><td class="k">forge-audio</td><td>Voices, word timing, lip-sync, music, sound effects, the mix, loudness</td><td>Chatterbox, Kokoro-82M, whisper.cpp, Rhubarb, ACE-Step 1.5, CC0/CC-BY music library</td><td>MIT / Apache-2.0; music credited</td></tr>
+<tr><td class="k">forge-assembly</td><td>Joins shots, muxes sound, grades, burns captions, fits for upload, QC, contact sheets</td><td>FFmpeg</td><td>FFmpeg GPL (separate process)</td></tr>
+</table></div>
+<p class="cap">Paid and optional: the story writer can use Claude (off by default, a few cents a story) or a local Qwen3-4B through Ollama. Nothing else is paid.</p>
+<h3>How a tool call works</h3>
+<ol class="tight">
+  <li>A step asks the gateway for a <em>capability</em>, for example <code>plate.check_take</code>, with its arguments.</li>
+  <li>The router finds the servers offering it, ranked by quality, speed and reliability, skipping one whose circuit breaker is open.</li>
+  <li>It checks the paths are inside the project's sandbox, leases GPU memory if the server needs it, and looks in the result cache.</li>
+  <li>The server runs the engine and returns a typed result. The router records provider, timing and a hash of input and output for provenance.</li>
+</ol>
+
+<h2 id="quality"><span class="n">06</span>The quality system</h2>
+<p>Real frames found faults that tests never did, so every fault found by eye was turned into an automatic check, and every check into a test that keeps it working. Three levels: checks inside each job, a stored report per film, and CI on every change.</p>
+<div class="tbl"><table>
+<tr><th>Check</th><th>What it catches</th><th>When it acts</th></tr>
+<tr><td class="k">Story review</td><td>Too long, too much talk, a weak first cut, a missing hook or loop</td><td>Refuses the job on a must-fix</td></tr>
+<tr><td class="k">Dress rehearsal</td><td>Body or hand through a body, feet floating or sinking, jumps across cuts, a body held bent over</td><td>Before any render</td></tr>
+<tr><td class="k">Walk-throughs</td><td>A character through a prop, with true sizes and true footprints</td><td>Before the final render</td></tr>
+<tr><td class="k">Foot contact</td><td>Sliding and sinking feet in the motion</td><td>Reported at the preview gate</td></tr>
+<tr><td class="k">Picture check</td><td>Plates too dark, blown out, flat, glittering</td><td>Flagged at the picture review</td></tr>
+<tr><td class="k">Take check</td><td>Video that blew up, melted, lost its picture, or grew a smooth new shape (orbs)</td><td>Refuses the take; tries another seed</td></tr>
+<tr><td class="k">Take doubts</td><td>Faint stripes and smeared colour too weak to refuse on</td><td>Stops at the takes review for a person</td></tr>
+<tr><td class="k">People check</td><td>A person walking into a shot that should be empty (local vision model)</td><td>Refuses the take</td></tr>
+<tr><td class="k">Music balance</td><td>Music too close to the narrator</td><td>Remixes until 20 dB under (Shorts)</td></tr>
+<tr><td class="k">Video QC</td><td>Decoding, length, A/V sync, black or frozen picture, silence, loudness, clipping</td><td>On every export</td></tr>
+<tr><td class="k">Licences</td><td>A non-commercial or unknown licence anywhere in the film</td><td>Blocked in commercial mode</td></tr>
+</table></div>
+<h3>CI and the golden suite</h3>
+<p><code>python scripts/ci.py</code> runs the same gates on a laptop and a CI server: lint (ruff), types (mypy, as a ratchet: it began at 216 old errors, is 212 now, and no new one is allowed), 1,366 unit and contract tests, and the production-line API test on every change; nightly, 30 end-to-end pipelines, the 27 golden film checks (every episode re-rehearsed, real Wan takes with known verdicts, the vision critic on a known frame, the music start) and a GPU render of five reference frames compared by SSIM.</p>
+<p>A golden check stores real evidence (a take that melted, a frame with a man in it) and the verdict it must keep. If a change makes the take check pass the melted take again, the build fails.</p>
+
+<h2 id="phases"><span class="n">07</span>How we built it</h2>
+<div class="timeline">
+  <div class="ev"><div class="d">19 Oct</div><div class="t">Phase 0: MVP and foundations</div><p>A 2D procedural MVP (52 tests). The licence gate (commercial mode refuses non-commercial models), the Animation IR (one description of a film that every renderer reads), a licence-aware LLM chain.</p></div>
+  <div class="ev"><div class="d">20-23 Oct</div><div class="t">Phases 1-2: MCP gateway and 3D</div><p>The gateway and the first servers (audio, assembly), then Blender as the 3D renderer behind forge-blender.</p></div>
+  <div class="ev"><div class="d">25-28 Oct</div><div class="t">Phase 3: AI images</div><p>forge-comfy and the shared GPU budget; a driver-aware installer that picks the CUDA build the laptop's driver can run; verified on real ComfyUI.</p></div>
+  <div class="ev"><div class="d">28-29 Oct</div><div class="t">Phases 4-5: motion and previs</div><p>CC0 mocap library, retargeting, foot lock and foot-sliding QC (forge-motion); a Godot animatic with an overlap report at the preview gate (forge-previs).</p></div>
+  <div class="ev"><div class="d">30-31 Oct</div><div class="t">Demo sprint</div><p>Story fidelity, real CC0 object models for anything a story names, blocking and object business (characters carry and hand things), vehicle shots with cinematic cameras.</p></div>
+  <div class="ev"><div class="d">2 Nov</div><div class="t">Claude as director; MVP 2</div><p>Claude Code drives every step through the MCP servers, no paid API. Kit characters, vertical kids' Shorts style.</p></div>
+  <div class="ev"><div class="d">3-9 Nov</div><div class="t">Kids' cartoons and documentary Shorts</div><p>The toon cast with painted faces, acting voices (Chatterbox), the contact layer (IK hands, spring bones), sung songs (ACE-Step). A new line: faceless documentary Shorts, moved from procedural 3D to painted plates with real Wan 2.2 motion after the first review.</p></div>
+  <div class="ev"><div class="d">14-19 Nov</div><div class="t">Frame audit and R&D</div><p>Every fault in the audit traced to its cause and fixed in the engine: limbs, walks, feet, swapping, hands, pick-ups, expressions, camera. Tools tested head to head (FLUX.2 klein, Qwen3-VL critic, voices). The Shorts' sound made calm.</p></div>
+  <div class="ev"><div class="d">19-20 Nov</div><div class="t">Enterprise steps 1-3</div><p>CI and the golden suite; episodes and Shorts as API jobs with review gates; strict, accurate quality gates (take doubts, true footprints, per-film quality report).</p></div>
+  <div class="ev"><div class="d">20-21 Nov</div><div class="t">Visual and sound upgrade</div><p>Art direction for the vertical frame, cinematic lighting, face-tracking focus, a finishing grade, 1080x1920 delivery, a steady TV-style music bed for episodes.</p></div>
+</div>
+
+<h2 id="problems"><span class="n">08</span>Problems we hit and how we solved them</h2>
+<p>The method was the same every time: look at real frames and listen to real mixes, find the root cause in the code, fix it in the engine (never by hand in one film), then add a check and a test so it cannot come back.</p>
+<div class="tbl"><table>
+<tr><th>Problem</th><th>Root cause</th><th>Fix</th></tr>
+<tr><td class="k">Feet floating or sinking</td><td>Acting walks were never foot-locked; the floor clamp only lifted bodies</td><td>Every frame set onto the floor; a check fails above 1.5 cm float or 0.8 cm sink</td></tr>
+<tr><td class="k">Robotic walks</td><td>A sine-wave gait</td><td>Keyed walk and run cycles: heel strike, knee bend, hip sway, arm swing, timed to the distance</td></tr>
+<tr><td class="k">Characters jumping between cuts</td><td>Marks not carried across a cut; story text making duplicate objects</td><td>Continuity check across cuts; one object per name</td></tr>
+<tr><td class="k">Hands through bodies</td><td>Fixed arm angles that knew nothing about body size</td><td>Two-bone IK with clearance against every body, every frame</td></tr>
+<tr><td class="k">A character folded in half</td><td>Reach lean added up frame after frame</td><td>Lean computed from the base pose; a "held bent over" check</td></tr>
+<tr><td class="k">Planes flying opposite ways</td><td>Picture prompts did not fix a direction</td><td>Direction written into prompts; pictures checked against history</td></tr>
+<tr><td class="k">Orbs, a man, an island invented by the video model</td><td>Wan 2.2 invents in dark or empty scenes</td><td>A blob check for smooth new shapes; a local vision model looks for people; empty scenes use depth camera moves</td></tr>
+<tr><td class="k">A striped, melted take passed the checks</td><td>Stripes add fine detail, so the "melted" measure read it as healthy</td><td>Measured 94 takes: a "doubt" level (colour spread, row ripple) sends it to a person</td></tr>
+<tr><td class="k">The vision critic missed a man</td><td>Asked for one word, the 2B model said "no"</td><td>Describe first, then answer; caught by a golden test</td></tr>
+<tr><td class="k">Music pumping, a violin burst</td><td>Deep ducking between lines; the track picked at a swell</td><td>A steady bed with bridged pauses; the steadiest stretch of the track; a high-shelf cut</td></tr>
+<tr><td class="k">Episodes' music too close to voices</td><td>The kids' mix ducked 13 dB and jumped back in every pause</td><td>The same steady, bridged bed, tuned for TV: voices 17 dB over it on Episode 9 (was 5 dB)</td></tr>
+<tr><td class="k">Out-of-memory and fights over the 4 GB card</td><td>Image, video, 3D and voice models all want the GPU</td><td>GPU leases in the gateway; models unloaded after each job; low-VRAM modes; the critic on CPU</td></tr>
+<tr><td class="k">Tests passed alone, failed together</td><td>The rig reads its body type once per process</td><td>Rehearsals run in their own process; documented</td></tr>
+<tr><td class="k">A lamp "walked through"</td><td>Props measured as bounding boxes, people as one adult size</td><td>True footprints slice by slice in height; real body sizes</td></tr>
+<tr><td class="k">Every line with a year "fluffed"</td><td>The narrator says "eighteen forty-five"; the word timer writes "1845"; nothing matched</td><td>Numbers spelled out the way a narrator says them before matching; captions keep the script's words</td></tr>
+<tr><td class="k">A 1080p episode delivered in 2D with QC "pass"</td><td>A set file carried two values the renderer's strict schema forbids; Blender refused every shot and the job quietly fell back to the 2D renderer</td><td>Only a missing engine may fall back now; a refused shot stops the job and says why. The gateway hands every provider's error code to the caller as data (a first fix that read codes from message text was caught by an end-to-end test). The set was fixed and the episode re-made in 3D</td></tr>
+<tr><td class="k">Voice timing flagged "late" by up to 1.1 s</td><td>The speech model's word times are loose</td><td>Each line's own audio found in the finished film by cross-correlation: every voice within 0.16 s of its mark</td></tr>
+<tr><td class="k">Flaky end-to-end test</td><td>Random fake pictures sometimes collided in colour</td><td>Test fixed to the real rule; the full suite joined nightly CI</td></tr>
+</table></div>
+
+<h2 id="latest"><span class="n">09</span>This week's upgrade</h2>
+<p>A frank audit of the cartoons against TV animation found five gaps: characters small in a frame whose top half was an empty wall, flat even lighting, no depth, 720p delivery, and a music bed that pumped against the voices. All five were fixed in the engine:</p>
+<ul class="tight">
+  <li><b>Art direction for the vertical frame</b>: the upper wall dressed (high windows, a garland, shelves, A-B-C posters), as preschool shows do.</li>
+  <li><b>Cinematic light</b>: stronger warm key, darker fill for shape, a cool rim that separates characters from the background.</li>
+  <li><b>Focus on faces</b>: depth of field now rides on the subject's real head bone, wherever the animation takes it; backgrounds go soft.</li>
+  <li><b>Finishing grade</b>: soft bloom on highlights and a gentle vignette in Blender's compositor, on every frame.</li>
+  <li><b>Delivery</b>: 1080x1920, what YouTube shows best.</li>
+  <li><b>Sound</b>: a steady, bridged music bed for episodes.</li>
+</ul>
+<figure><img src="img/look_before.jpg" alt="Four stills of Episode 8 before the upgrade: plain empty walls, flat light"><figcaption>Before: Episode 8, four moments. Empty upper wall, flat light.</figcaption></figure>
+<figure><img src="img/look_after.jpg" alt="The same four moments after the upgrade: dressed walls, warmer shaped light, soft backgrounds"><figcaption>After: the same moments. Dressed set, shaped light, face focus, finishing grade.</figcaption></figure>
+<div class="row">
+  <figure><img src="img/e08_old_frame.jpg" alt="The delivered Episode 8 at 30 seconds, 720p"><figcaption>The film as delivered last week (720x1280)</figcaption></figure>
+  <figure><img src="img/e08_new_frame.jpg" alt="The new Episode 8 at 30 seconds, 1080p, with the dressed set"><figcaption>The same moment in the new film (1080x1920, music 9 dB under the voices instead of 5)</figcaption></figure>
+</div>
+<h3>The review gates at work: a new Short</h3>
+<p>A new documentary Short, the lost Franklin Expedition of 1845, was made as a product job, with its gates reviewed the way a customer's reviewer would. At the picture review, two faults showed: the picture for "a man remembers a mast rising from the water" showed a whole boat afloat, and the job's pacing check flagged five shots held over 4 seconds (one at 6.2 s, longer than the video model can make). The reviewer sent a corrected script through the API; the job started again, kept the narration and the eleven pictures that still fitted, and painted only four.</p>
+<figure><img src="img/franklin_plates.jpg" alt="The Franklin Short's first picture sheet: ships in ice, a dock, floes, a frozen hull, aurora, sledges, a cairn, a note, a wreck, a boat, a bell, a deck, a cabin, tracks"><figcaption>The first picture sheet as the reviewer saw it. The "mast" picture (a boat afloat) was sent back.</figcaption></figure>
+<p>At the takes review the gates earned their place again. Of the moving shots, the wreck had no take that passed every check; the reviewer looked at the frames, refused the take in which a dark figure grew out of the water, and kept the clean one. The mast's best take passed the checks but carried a doubt (row ripple 4.8 times the picture's); its frames showed scan-line stripes in the water, so the shot became a depth camera move on the still picture instead.</p>
+<figure><img src="img/franklin_takes.jpg" alt="Four rows of video frames: a clean wreck take, a wreck take where a dark figure appears, a mast take with stripes in the water, and a mast take that breaks into noise"><figcaption>The takes as the reviewer saw them, picture first. Row 2: a figure appears beside the wreck. Row 3: stripes in the water (the doubt). Row 4: refused by the checks.</figcaption></figure>
+<p>The finished Short: 52.8 s at 1080x1920, quality report pass, 97% of the script heard back by the speech model (the year lines now match), and the music 18 dB under the narrator.</p>
+<figure><img src="img/franklin_final.jpg" alt="Contact sheet of the finished Franklin Short: ships in ice, a dock, ships among floes, a hull, aurora, a cabin lantern, sledge haulers, an abandoned sledge, a note, the wreck, a ship's bell, a mast in water, the wreck"><figcaption>The finished Franklin Short, one frame every four seconds.</figcaption></figure>
+<h3>Episode 9 on the new look</h3>
+<p>Episode 9 (Fetch) was re-made at 1080p on the upgraded engine: 32.2 s, quality report pass, all nine lines heard, each voice within 0.16 s of its mark, and the music 17 dB under the voices (Episode 8 measured 5 dB before the sound fix and 9 dB after its first step; the bed was lowered once more for this run).</p>
+<figure><img src="img/e09_sheet.jpg" alt="Contact sheet of Episode 9: Leo, Mimi and Biscuit the puppy in a sunny playground with a red ball"><figcaption>Episode 9, one frame every four seconds.</figcaption></figure>
+<h3>The melting check, by evidence</h3>
+<div class="row">
+  <figure><img src="img/melt_take.jpg" alt="A Wan take breaking into stripes and blocks"><figcaption>A take that broke into 16 px blocks and streaks: every refusal passed it.</figcaption></figure>
+  <figure><img src="img/clean_take.jpg" alt="A clean take of the same island"><figcaption>The same picture, seed and prompt, run again: clean. The model is not repeatable on 4 GB.</figcaption></figure>
+</div>
+<p>Five pixel measures and the local vision model were tested on 94 real takes from ten Shorts. The vision model raised no false alarm but missed the subtle break. Colour spread and row ripple marked the broken takes and no good one, with margins too thin to refuse on and wide enough to ask a person. That became the "doubt" level.</p>
+
+<h2 id="constraints"><span class="n">10</span>Limits and trade-offs</h2>
+<div class="two">
+  <div><h4>4 GB of video memory</h4><p class="muted">Every model is the largest that fits: Wan 2.2 5B (not 14B) at 544x960 with tiled decoding; Z-Image Turbo in int8; FLUX.2 klein 4B in fp8; the critic on the CPU. A second of real video costs about 3 minutes; an episode about 15-25 minutes; a Short 30-60.</p></div>
+  <div><h4>Free and commercial-safe only</h4><p class="muted">Apache-2.0, MIT, CC0 and OFL; CC-BY with credit. Non-commercial models (Fish Speech, several video-to-audio models) and AGPL code are refused by the licence gate. GPL engines run as separate processes.</p></div>
+  <div><h4>Generated video is not repeatable</h4><p class="muted">The same seed gave three different takes. So every take is measured, kept, and chosen by checks and, where in doubt, by a person.</p></div>
+  <div><h4>Machines cannot hear or see taste</h4><p class="muted">Loudness, balance, timing and whisper transcripts are measured; whether a voice sounds charming is not. The review gates keep a person in the loop for exactly those calls.</p></div>
+</div>
+
+<h2 id="roadmap"><span class="n">11</span>Road to a product</h2>
+<p>A six-step engineering plan; steps 1-3 are done.</p>
+<div class="tbl"><table>
+<tr><th>Step</th><th>What</th><th>Status</th></tr>
+<tr><td class="k">1. Safety net</td><td>CI on every change, golden suite of real faults, nightly GPU render</td><td><span class="tag good">done</span></td></tr>
+<tr><td class="k">2. Lines as API jobs</td><td>Episodes and Shorts with stages, gates, retries, stored artifacts, reviewer UI</td><td><span class="tag good">done</span></td></tr>
+<tr><td class="k">3. Strict, accurate gates</td><td>True footprints, blocking walk-throughs, take doubts, per-film quality report</td><td><span class="tag good">done</span></td></tr>
+<tr><td class="k">4. GPU scheduling and scale</td><td>One job queue with GPU and RAM leases across machines; persistent Blender and ComfyUI workers; remote GPU workers over networked MCP</td><td><span class="tag info">next</span></td></tr>
+<tr><td class="k">5. Security and compliance</td><td>SSO/OIDC, roles, per-tenant storage, audit log, quotas and metering, content-safety filters, hash-locked dependencies with an SBOM, legal review of GPL and H.264</td><td><span class="tag info">planned</span></td></tr>
+<tr><td class="k">6. Observability</td><td>Metrics and tracing across every tool call; dashboards for render time, refused takes, QC failures, cost per finished minute</td><td><span class="tag info">planned</span></td></tr>
+</table></div>
+<h3>From engine to product</h3>
+<ul class="tight">
+  <li><b>Workspaces and brands</b>: a customer's own series bible, characters, sets, voices, music and caption style, reused across films.</li>
+  <li><b>Templates</b>: episode and Short templates a non-technical user fills in; an AI writer drafts the document from a brief, and the story review checks it.</li>
+  <li><b>Review and collaboration</b>: comments on frames, version comparison, approvals by role.</li>
+  <li><b>Publishing</b>: direct export to YouTube, TikTok and Instagram with captions, disclosures and the licence bill attached.</li>
+  <li><b>Billing</b>: plans by finished minutes; cost per minute measured by the observability step.</li>
+  <li><b>SDK and webhooks</b>: for agencies that drive the API from their own tools.</li>
+</ul>
+
+<h2 id="paid"><span class="n">12</span>What money buys</h2>
+<p>The architecture was built for this: each upgrade is a new provider behind an existing capability, chosen by the router, so the product does not change. Prices below are late-2026 public figures from aggregator sites; confirm on each provider's page before budgeting.</p>
+<div class="tbl"><table>
+<tr><th>Upgrade</th><th>Options</th><th>Approximate cost</th><th>What it improves</th></tr>
+<tr><td class="k">GPU capacity</td><td>Cloud GPUs (RunPod, Lambda, Vast.ai): RTX 4090 24 GB, L40S 48 GB, H100 80 GB</td><td>4090 ~$0.35-0.70/h; L40S ~$0.80/h; H100 ~$2-4/h</td><td>Wan 2.2 14B at 720p, 10x faster takes, Cycles path-traced renders, parallel jobs</td></tr>
+<tr><td class="k">Premium video generation</td><td>Google Veo 3.x, Kling, Runway Gen-4.x (APIs)</td><td>~$0.03-0.40 per second of video by tier</td><td>Cinematic, coherent motion with native sound; far fewer refused takes</td></tr>
+<tr><td class="k">Voices</td><td>ElevenLabs (commercial plans and API)</td><td>~$0.05-0.10 per 1,000 characters; plans from ~$6/month</td><td>Studio-grade acting voices, more languages, voice design</td></tr>
+<tr><td class="k">Story and direction</td><td>Claude API (already wired in, off by default)</td><td>Cents per story</td><td>Better scripts, shot lists and review notes from a brief</td></tr>
+<tr><td class="k">Music</td><td>Licensed libraries (Epidemic Sound, Artlist) or commissioned scores</td><td>Subscription per seat</td><td>A larger catalogue of human-made music, cleared for platforms</td></tr>
+<tr><td class="k">3D assets and motion</td><td>Paid asset packs; markerless motion capture (for example Move.ai, Rokoko)</td><td>One-off packs; subscriptions</td><td>Richer sets and characters; custom performances for key scenes</td></tr>
+<tr><td class="k">Render farm</td><td>Cloud Blender rendering</td><td>Per frame or per GPU hour</td><td>Path-traced lighting (Cycles) at film quality</td></tr>
+</table></div>
+<div class="callout"><p><b>Recommended first paid step</b>: one rented 24-48 GB GPU worker (about $0.35-0.80 an hour, so a few dollars a day of production) behind the existing gateway. It unlocks the larger free models (Wan 2.2 14B, larger critics) with no licence change and gives the biggest quality jump per dollar. Premium video APIs come second, for hero shots only.</p></div>
+
+<h2 id="plan"><span class="n">13</span>Next 90 days</h2>
+<div class="tbl"><table>
+<tr><th>When</th><th>Milestone</th><th>Done means</th></tr>
+<tr><td class="k">Weeks 1-2</td><td>Remote GPU worker; job queue with GPU leases</td><td>A Short renders on a cloud GPU through the same API, 5x faster</td></tr>
+<tr><td class="k">Weeks 3-4</td><td>Series 1 consistent: Episodes 1-6 on the fixed engine</td><td>Every episode passes every gate with zero allowed faults</td></tr>
+<tr><td class="k">Weeks 5-6</td><td>Accounts, SSO, roles, per-tenant storage, audit log</td><td>Two test customers in one deployment, isolated</td></tr>
+<tr><td class="k">Weeks 7-8</td><td>Templates and brand kits; AI writer for documents</td><td>A non-technical user makes a Short from a topic in the web app</td></tr>
+<tr><td class="k">Weeks 9-10</td><td>Observability and cost per minute; content-safety filters</td><td>A dashboard of render time, refused takes and cost per finished minute</td></tr>
+<tr><td class="k">Weeks 11-12</td><td>Publishing integrations; pilot with real users</td><td>Ten pilot films published, with feedback measured</td></tr>
+</table></div>
+
+<h2 id="risks"><span class="n">14</span>Risks</h2>
+<div class="tbl"><table>
+<tr><th>Risk</th><th>Mitigation</th></tr>
+<tr><td class="k">Model licences change</td><td>Licence gate on every model and asset; licence bill shipped with each film; models pinned by hash</td></tr>
+<tr><td class="k">Generated video quality varies</td><td>Every take measured; doubts go to a person; paid video providers as a router fallback</td></tr>
+<tr><td class="k">GPL engines (Blender, ComfyUI, FFmpeg)</td><td>Run as separate processes, never linked; legal review of source offers and H.264 before launch</td></tr>
+<tr><td class="k">Platform rules on AI content</td><td>Upload text carries disclosures; original characters only; sources checked for every fact</td></tr>
+<tr><td class="k">Single-machine limits</td><td>Step 4: queue and remote GPU workers; the MCP boundary already makes engines movable</td></tr>
+</table></div>
+
+<footer>AnimationForge · built October-November 2026 · repository branch <span class="mono">main</span>. Sources for prices: apiframe.ai, cometapi.com, runpod.io, tech-insider.org, neurohive.io, elevenlabs.io (accessed 20 November 2026).</footer>
+</main>
+</div>
