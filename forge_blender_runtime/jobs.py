@@ -479,10 +479,11 @@ def job_casting(job: dict) -> dict:
             files[f"{r.id}_{view}"] = str(out / f"{r.id}_{view}.png")
             _render_still(scene, files[f"{r.id}_{view}"])
         r.armature.rotation_euler = yaw_matrix(0.0).to_euler()
-        scene.render.resolution_x, scene.render.resolution_y = 360, 360
+        close = bool(job.get("close"))  # face close-ups, big enough to judge eyes, lids and brows
+        scene.render.resolution_x = scene.render.resolution_y = 720 if close else 360
         for emotion in job.get("expressions", []):
             set_static_face(r, emotion)
-            cam.data.lens = 62
+            cam.data.lens = 105 if close else 62
             cam.location = (x, -max(1.2, h * 1.35), h * 0.84)
             target.location = (x, 0.0, h * 0.8)
             scene.frame_set(1)

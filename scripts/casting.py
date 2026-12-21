@@ -95,6 +95,7 @@ def main() -> None:
     ap.add_argument("--only", default="")
     ap.add_argument("--expressions", default=",".join(EXPRESSIONS))
     ap.add_argument("--poses", action="store_true", help="the pose library on the first character, instead")
+    ap.add_argument("--close", action="store_true", help="expressions as big face close-ups")
     a = ap.parse_args()
     from core.config import get_settings
     from services.render.face_atlas import ensure_atlases
@@ -110,7 +111,7 @@ def main() -> None:
     out = a.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     job = {"kind": "casting", "style": bible.get("style", "vinyl_toy"), "identities": idents,
-           "expressions": list(expressions), "out_dir": str(out / "stills")}
+           "expressions": list(expressions), "out_dir": str(out / "stills"), "close": a.close}
     if a.poses:
         from forge_blender_runtime.acting import POSES
 

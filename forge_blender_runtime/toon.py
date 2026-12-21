@@ -497,6 +497,7 @@ class ToonRig:
     accessories_unmapped: list[str]
     face_tree: bpy.types.NodeTree
     plan: dict
+    face_parts: dict | None = None  # 3D eyes, lids and brows (``faceparts``) when the design asks for a rigged face
 
 
 def build_toon(ident: dict, style: str, collection: bpy.types.Collection, armature: bpy.types.Object,
@@ -524,8 +525,16 @@ def build_toon(ident: dict, style: str, collection: bpy.types.Collection, armatu
     if style == "toon":  # ink lines round the silhouette (inverted hull), after the skin so they follow every pose
         styles.add_outline(body, OUTLINE)
     body.parent = armature
-    return ToonRig(id=ident["id"], armature=armature, body=body, mouth=hidden_mouth, kind=plan["kind"],
-                   accessories_used=used, accessories_unmapped=unmapped, face_tree=face.node_tree, plan=plan)
+    parts = None
+    if plan["face"] == "rig":
+        from forge_blender_runtime import faceparts
+
+        parts = faceparts.build(plan, style, collection, armature, ident["id"])
+    rig = ToonRig(id=ident["id"], armature=armature, body=body, mouth=hidden_mouth, kind=plan["kind"],
+                  accessories_used=used, accessories_unmapped=unmapped, face_tree=face.node_tree, plan=plan, face_parts=parts)
+    if parts is not None:
+        set_static_face(rig, "neutral")
+    return rig
 
 
 _VALUE = 'nodes["map_{}"].inputs["Location"].default_value'
@@ -542,6 +551,11 @@ def bake_face(baker, rig: ToonRig, track: list[dict[str, str]], frame_start: int
         for i, (jaw, cheeks) in enumerate(facemass.track(track, fps)):
             baker.add(keys, 'key_blocks["fm_jaw"].value', 0, frame_start + i, jaw)
             baker.add(keys, 'key_blocks["fm_cheeks"].value', 0, frame_start + i, cheeks)
+    parts = getattr(rig, "face_parts", None)
+    if parts:  # 3D eyes and brows: eased keys every frame; the painted eyes show only for the drawn ones (hearts, stars)
+        from forge_blender_runtime import faceparts, rigface
+
+        faceparts.bake(baker, parts, rigface.track(track, fps), frame_start)
     last: dict[str, Any] = {}
     for i, cells in enumerate(track):  # noqa: B007
         lift = float(cells.get("lift", 0.0))
@@ -552,18 +566,33 @@ def bake_face(baker, rig: ToonRig, track: list[dict[str, str]], frame_start: int
             if last.get(layer) == state:
                 continue
             last[layer] = state
-            ox, oy = toonface.cell_offset(layer, cell)
-            if layer == "brows" and lift:  # the brows rise inside their own cell (the texture slides down to lift them)
+            ox, oy = _painted_offset(rig, layer, cell)
+            if layer == "brows" and lift and not parts:  # the brows rise inside their own cell (the texture slides down)
                 oy -= lift * toonface.BROW_SHIFT * toonface.cell_scale("brows")[1]
             baker.step(rig.face_tree, _VALUE.format(layer), 0, frame_start + i, ox)
             baker.step(rig.face_tree, _VALUE.format(layer), 1, frame_start + i, oy)
 
 
+def _painted_offset(rig: ToonRig, layer: str, cell: str) -> tuple[float, float]:
+    """The texture offset of a painted layer's cell. With 3D eyes and brows the painted eyes show only the drawn cells
+    (hearts, stars ...) and the painted brows never show."""
+    if getattr(rig, "face_parts", None):
+        from forge_blender_runtime import faceparts, rigface
+
+        if layer == "brows" or (layer == "eyes" and cell not in rigface.PAINTED_EYES):
+            return faceparts.BLANK[0], faceparts.BLANK[1]
+    return toonface.cell_offset(layer, cell)
+
+
 def set_static_face(rig: ToonRig, expression: str) -> None:
     eyes, brows, mouth, extras = toonface.expression(toonface.EMOTION_FACE.get(expression, expression))
     for layer, cell in (("eyes", eyes), ("brows", brows), ("mouth", mouth), ("extras", extras)):
-        ox, oy = toonface.cell_offset(layer, cell)
+        ox, oy = _painted_offset(rig, layer, cell)
         rig.face_tree.nodes[f"map_{layer}"].inputs["Location"].default_value = (ox, oy, 0.0)
+    if getattr(rig, "face_parts", None):
+        from forge_blender_runtime import faceparts, rigface
+
+        faceparts.pose(rig.face_parts, rigface.track([{"eyes": eyes, "brows": brows}], 24.0)[0])
     keys = rig.body.data.shape_keys if getattr(rig, "body", None) is not None else None
     if keys is not None and "fm_jaw" in keys.key_blocks:  # the face's mass under the paint (``facemass``)
         from forge_blender_runtime import facemass

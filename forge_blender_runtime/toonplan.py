@@ -79,6 +79,7 @@ def plan_toon(ident: dict[str, Any]) -> dict[str, Any]:
         "accessories": [str(a).lower() for a in ident.get("accessories", [])],
         "belly": str(d.get("belly") or "#FFF1DC"),
         "accent": accent,
+        "face": "rig" if d.get("face") == "rig" else "painted",  # rig: 3D eyes, lids and brows (rigface, faceparts)
     }
 
 
