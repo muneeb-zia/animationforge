@@ -25,6 +25,7 @@ from forge_blender_runtime.colors import adjust
 from forge_blender_runtime.toonplan import plan_toon
 
 LAYER_ORDER = ("decal", "extras", "mouth", "eyes", "brows")  # bottom to top
+OUTLINE = 0.011  # m: the ink line round a character in the toon style (about 1 % of a child's height)
 
 
 def atlas_path(layer: str) -> Path:
@@ -44,8 +45,13 @@ def _face_material(name: str, plan: dict, style: str) -> bpy.types.Material:
     mat = styles.material(style, "skin", plan["skin"]).copy()
     mat.name = f"{name}_face"
     nt = mat.node_tree
-    bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
-    skin = bsdf.inputs["Base Color"].default_value[:]
+    bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+    if bsdf is not None:
+        skin = bsdf.inputs["Base Color"].default_value[:]
+        target = bsdf.inputs["Base Color"]
+    else:  # the toon style: the painted colour goes into the cel bands' multiply (styles._toon)
+        skin = nt.nodes["toon_color"].outputs[0].default_value[:]
+        target = nt.nodes["toon_bands"].inputs[6]
     coord = nt.nodes.new("ShaderNodeTexCoord")
     prev = None
     from forge_blender_runtime.colors import hex_to_linear
@@ -77,7 +83,7 @@ def _face_material(name: str, plan: dict, style: str) -> bpy.types.Material:
         else:
             nt.links.new(tex.outputs["Color"], mix.inputs[7])
         prev = mix.outputs[2]
-    nt.links.new(prev, bsdf.inputs["Base Color"])
+    nt.links.new(prev, target)
     return mat
 
 
@@ -414,8 +420,9 @@ def _accessories(pm: PartMesh, plan: dict, style: str) -> tuple[list[str], list[
         if "glasses" in a or "spectacle" in a:
             frame = styles.material(style, "plastic", "#2B2B36")
             ex, ez = toonface.face_point(0.69, 0.44, h["face_w"], h["face_h"], z)
+            rim = 0.006 if style == "toon" else 0.012  # the toon style's ink line doubles a frame: draw it thinner
             for s in (1, -1):
-                pm.torus(0.094, 0.012, trs((s * ex, _front_y(plan, ex, ez) - 0.016, ez), rot=(90, 0, 0)), frame, "head", seg=28, ring=8)
+                pm.torus(0.094, rim, trs((s * ex, _front_y(plan, ex, ez) - 0.016, ez), rot=(90, 0, 0)), frame, "head", seg=28, ring=8)
                 pm.capsule((s * (ex + 0.092), _front_y(plan, ex, ez) - 0.008, ez), (s * rx * 0.99, -0.02, ez + 0.01), 0.008, frame, "head")
             pm.capsule((-ex + 0.09, _front_y(plan, 0.0, ez) - 0.022, ez + 0.012), (ex - 0.09, _front_y(plan, 0.0, ez) - 0.022, ez + 0.012), 0.009, frame, "head")
         elif "cap" in a:
@@ -514,6 +521,8 @@ def build_toon(ident: dict, style: str, collection: bpy.types.Collection, armatu
     mod = body.modifiers.new("rig", "ARMATURE")
     mod.object = armature
     mod.use_deform_preserve_volume = True  # dual-quaternion skinning: a soft limb keeps its thickness where it bends
+    if style == "toon":  # ink lines round the silhouette (inverted hull), after the skin so they follow every pose
+        styles.add_outline(body, OUTLINE)
     body.parent = armature
     return ToonRig(id=ident["id"], armature=armature, body=body, mouth=hidden_mouth, kind=plan["kind"],
                    accessories_used=used, accessories_unmapped=unmapped, face_tree=face.node_tree, plan=plan)

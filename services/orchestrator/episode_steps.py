@@ -59,10 +59,14 @@ async def validate_episode(ctx: StageContext) -> None:
     limit = get_settings().max_duration_seconds
     if not 5 <= seconds <= limit:
         raise ValidationError(f"The episode runs {seconds:.1f} s; this server makes films of 5 to {limit} s (MAX_DURATION_SECONDS).")
+    from services.ir.compile3d import STYLES_3D
+
     b = dict(ctx.state.brief)
     title = str(story.get("title") or b.get("project_name") or "Episode")
+    series_look = str((story.get("style_guide") or {}).get("style") or "")  # a series bible's own look ("toon")
     b.update({"brief": str(story.get("logline") or title)[:4000], "duration_seconds": seconds, "format": "9:16",
-              "style": b.get("style") or "vinyl_toy", "voice": True, "music": True})
+              "style": b.get("style") or (series_look if series_look in STYLES_3D else "vinyl_toy"),
+              "voice": True, "music": True})
     ctx.state.brief = b
 
 

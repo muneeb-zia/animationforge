@@ -255,6 +255,16 @@ def test_an_episode_takes_its_length_title_and_look_from_its_document(tmp_path, 
     assert (b["format"], b["style"]) == ("9:16", "vinyl_toy") and b["brief"]
 
 
+@pytest.mark.parametrize(("look", "style"), [("toon", "toon"), ("a warm storybook feel", "vinyl_toy")])
+def test_a_series_or_episode_can_choose_a_real_look_and_free_words_fall_back_to_the_toy_look(tmp_path, monkeypatch, look, style):
+    from forge_blender_runtime import rig
+
+    monkeypatch.setattr(rig, "PROFILE", "toon")
+    ctx = ctx_for(tmp_path, monkeypatch, {"kind": "episode", "episode": {**E08, "style_guide": {"style": look}}, "format": "9:16"})
+    asyncio.run(es.validate_episode(ctx))
+    assert ctx.state.brief["style"] == style
+
+
 def test_the_dress_rehearsal_refuses_an_episode_with_a_body_through_a_body(tmp_path, monkeypatch):
     from services.review import rehearsal
 

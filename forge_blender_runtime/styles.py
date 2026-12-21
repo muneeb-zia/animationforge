@@ -72,8 +72,14 @@ def _emission(name: str, color: str, strength: float) -> bpy.types.Material:
     return mat
 
 
+TOON_BANDS = ((0.0, 0.62), (0.18, 1.0), (0.62, 1.16))  # (light level where a band starts, how bright it paints the colour)
+
+
 def _toon(name: str, color: str) -> bpy.types.Material:
-    """Cel shading: two hard light bands plus a highlight band, unaffected by light colour casts."""
+    """Cel shading: the surface colour times hard light bands (shadow, lit, highlight), unaffected by light colour casts.
+
+    The colour is one node, ``toon_color``, and the bands multiply it in ``toon_bands``: a painted face (``toon``) feeds
+    its layered colour into the same multiply, so the face is banded exactly like the skin around it."""
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     nt = mat.node_tree
@@ -83,19 +89,27 @@ def _toon(name: str, color: str) -> bpy.types.Material:
     to_rgb = nt.nodes.new("ShaderNodeShaderToRGB")
     bw = nt.nodes.new("ShaderNodeRGBToBW")
     ramp = nt.nodes.new("ShaderNodeValToRGB")
+    base = nt.nodes.new("ShaderNodeRGB")
+    base.name = "toon_color"
+    base.outputs[0].default_value = hex_to_linear(color)
+    mul = nt.nodes.new("ShaderNodeMix")
+    mul.name = "toon_bands"
+    mul.data_type = "RGBA"
+    mul.blend_type = "MULTIPLY"
+    mul.inputs[0].default_value = 1.0
     em = nt.nodes.new("ShaderNodeEmission")
     ramp.color_ramp.interpolation = "CONSTANT"
     els = ramp.color_ramp.elements
-    els[0].position = 0.0
-    els[0].color = hex_to_linear(adjust(color, light=0.62, sat=1.1))
-    els[1].position = 0.18
-    els[1].color = hex_to_linear(color)
-    hi = els.new(0.62)
-    hi.color = hex_to_linear(adjust(color, light=1.18, sat=0.95))
+    for i, (pos, gain) in enumerate(TOON_BANDS):
+        el = els[i] if i < len(els) else els.new(pos)
+        el.position = pos
+        el.color = (gain, gain, gain, 1.0)
     nt.links.new(diffuse.outputs["BSDF"], to_rgb.inputs["Shader"])
     nt.links.new(to_rgb.outputs["Color"], bw.inputs["Color"])
     nt.links.new(bw.outputs["Val"], ramp.inputs["Fac"])
-    nt.links.new(ramp.outputs["Color"], em.inputs["Color"])
+    nt.links.new(base.outputs[0], mul.inputs[6])
+    nt.links.new(ramp.outputs["Color"], mul.inputs[7])
+    nt.links.new(mul.outputs[2], em.inputs["Color"])
     nt.links.new(em.outputs["Emission"], out.inputs["Surface"])
     mat.diffuse_color = hex_to_linear(color)
     return mat

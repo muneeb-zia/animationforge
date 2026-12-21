@@ -87,7 +87,8 @@ def _pip_mesh(kit: Kit, r: float, color: str, style: str, name: str) -> tuple[bp
     from forge_blender_runtime import toon
 
     plan = {"skin": color, "decal": "none", "brow": "#8A5A12"}
-    face = toon._face_material(f"{name}_face", plan, style)
+    # its glow is the effect, so the star keeps the vinyl face (an emission it can brighten) in every style
+    face = toon._face_material(f"{name}_face", plan, "vinyl_toy")
     nt = face.node_tree
     bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
     source = bsdf.inputs["Base Color"].links[0].from_socket

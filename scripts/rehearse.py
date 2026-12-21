@@ -43,7 +43,10 @@ def specs_of(episode: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
         ident["design"] = by_id.get(c.id, {}).get("design") or c.model_dump().get("design") or {}
         identities[c.id] = ident
     tl = build_timeline(sb, identities, width=720, height=1280, fps=FPS)
-    ir = build_ir(sb.model_dump(mode="json"), tl, project_id="rehearse", brief={"format": "9:16", "style": "vinyl_toy"})
+    from services.ir.compile3d import STYLES_3D
+
+    look = sb.style_guide.style if sb.style_guide.style in STYLES_3D else "vinyl_toy"  # a series' own look, as episodes do
+    ir = build_ir(sb.model_dump(mode="json"), tl, project_id="rehearse", brief={"format": "9:16", "style": look})
     return shot_specs(ir, tl, identities), {"timeline": tl, "storyboard": raw}
 
 

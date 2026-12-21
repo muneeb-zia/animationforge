@@ -151,9 +151,10 @@ class Kit:
     def clouds(self, rng: random.Random) -> None:
         """Puffy white clouds far behind the set: a blue gradient alone reads as a backdrop."""
         white = self.m("cloth", "#FFFFFF").copy()  # glows softly: a cloud is the brightest thing in the picture
-        bsdf = next(n for n in white.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-        bsdf.inputs["Emission Color"].default_value = (1.0, 1.0, 1.0, 1.0)
-        bsdf.inputs["Emission Strength"].default_value = 1.7
+        bsdf = next((n for n in white.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        if bsdf is not None:  # the toon style's cel material is flat white already (styles._toon)
+            bsdf.inputs["Emission Color"].default_value = (1.0, 1.0, 1.0, 1.0)
+            bsdf.inputs["Emission Strength"].default_value = 1.7
 
         def puff(pm: PartMesh, x: float, y: float, z: float, s: float) -> None:
             for dx, dz, r in ((0, 0, 1.0), (-1.1, -0.18, 0.72), (1.15, -0.2, 0.78), (0.45, 0.42, 0.72), (-0.55, 0.3, 0.6)):
