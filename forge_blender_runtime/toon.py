@@ -362,7 +362,7 @@ def _hands(pm: PartMesh, side: str, s: float, mat) -> None:
 
 
 def _creature_parts(pm: PartMesh, plan: dict, style: str) -> None:
-    """A pup, kitty, bunny or bear: ears, a nose and a tail on the toy body."""
+    """A pup, kitty, bunny, bear or fox: ears, a nose and a tail on the toy body."""
     h = plan["head"]
     fur = styles.material(style, "cloth", plan["top"]["color"])
     dark = styles.material(style, "cloth", plan["hair"]["color"])
@@ -380,6 +380,10 @@ def _creature_parts(pm: PartMesh, plan: dict, style: str) -> None:
             pm.cylinder(0.115, 0.012, 0.2, trs((s * rx * 0.68, 0, z + h["rz"] + 0.045), rot=(0, s * 12, 0)), fur, "head", seg=4)
             pm.cylinder(0.07, 0.008, 0.13, trs((s * rx * 0.68, -0.04, z + h["rz"] + 0.03), rot=(0, s * 12, 0)), inner, "head",
                         seg=4)
+        elif species == "fox":  # taller, wider-set pointed ears than a kitty's: the fox's silhouette
+            pm.cylinder(0.125, 0.01, 0.27, trs((s * rx * 0.66, 0, z + h["rz"] + 0.07), rot=(0, s * 14, 0)), fur, "head", seg=4)
+            pm.cylinder(0.075, 0.006, 0.18, trs((s * rx * 0.66, -0.045, z + h["rz"] + 0.05), rot=(0, s * 14, 0)), inner, "head",
+                        seg=4)
         elif species == "bunny":
             pm.superellipsoid((0.065, 0.045, 0.21), 0.85, trs((s * 0.13, 0.0, z + h["rz"] + 0.15), rot=(0, s * 7, 0)), fur, "head",
                               cuts=6)
@@ -391,6 +395,9 @@ def _creature_parts(pm: PartMesh, plan: dict, style: str) -> None:
         pm.capsule((0, 0.14, 0.68), (0, 0.33, 0.86), 0.042, dark, "hips", r_end=0.055)
     elif species == "bunny":
         pm.sphere(0.09, trs((0, 0.2, 0.66)), inner, "hips", seg=14, rings=8)
+    elif species == "fox":  # a big bushy tail swept up behind, with a cream tip
+        pm.superellipsoid((0.085, 0.16, 0.09), 0.92, trs((0, 0.27, 0.74), rot=(-38, 0, 0)), fur, "hips", cuts=6)
+        pm.sphere(0.075, trs((0, 0.4, 0.86)), inner, "hips", seg=14, rings=8)
     else:
         pm.capsule((0, 0.14, 0.66), (0, 0.32, 0.72), 0.045, fur, "hips", r_end=0.03)
 

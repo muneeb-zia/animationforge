@@ -1,0 +1,194 @@
+{
+ "series": "Hopscotch Hollow",
+ "audience": "ages 3-7",
+ "promise": "Every episode: a little adventure in a woodland village, one feeling named out loud, and one brave, kind idea a child can try today.",
+ "world": "Hopscotch Hollow is a tiny woodland village of animal friends: a treehouse clubhouse in the biggest oak, Grandpa Bramble's bakery with its round window, a meadow with a kite hill, a pond with a wooden pier, and a lookout hill where the whole village watches the stars.",
+ "format": "9:16",
+ "style": "vinyl_toy",
+ "narrator": {
+  "id": "narrator",
+  "name": "Narrator",
+  "kind": "human",
+  "voice": "female",
+  "accent": "british",
+  "note": "A warm storyteller voice. Children of 3-5 cannot read the captions: the narrator tells the story.",
+  "design": {
+   "voice_id": "bf_emma"
+  }
+ },
+ "characters": [
+  {
+   "id": "pip",
+   "name": "Pip",
+   "role": "bunny girl",
+   "kind": "creature",
+   "age": "child",
+   "build": "slim",
+   "gender": "female",
+   "description": "A small pale-lilac bunny girl, five, with tall ears, round glasses and a teal backpack full of tools",
+   "personality": "full of plans, fearless, talks fast, builds wobbly inventions that almost work",
+   "catchphrase": "I've got a plan!",
+   "colors": {
+    "primary": "#D9C8EE",
+    "secondary": "#14B8A6",
+    "accent": "#FB923C"
+   },
+   "voice": "female",
+   "accent": "american",
+   "accessories": [
+    "glasses",
+    "backpack"
+   ],
+   "design": {
+    "species": "bunny",
+    "head": "egg",
+    "top_color": "#D9C8EE",
+    "hair_color": "#B9A3D0",
+    "brow": "#6B4E7A",
+    "belly": "#FFD3E2",
+    "shoes": "#FB923C",
+    "decal": "muzzle",
+    "voice_id": "af_sky",
+    "pitch": 3.0
+   }
+  },
+  {
+   "id": "bo",
+   "name": "Bo",
+   "role": "bear cub",
+   "kind": "creature",
+   "age": "child",
+   "build": "heavy",
+   "gender": "male",
+   "description": "A big, soft cinnamon-brown bear cub, six, with a red scarf, the biggest hugs in the village and a fear of tiny things",
+   "personality": "gentle giant, kind, slow to speak, secretly scared of very small things like bugs and noises",
+   "catchphrase": "Bear hug!",
+   "colors": {
+    "primary": "#B0723F",
+    "secondary": "#2563EB",
+    "accent": "#DC2626"
+   },
+   "voice": "male",
+   "accent": "american",
+   "accessories": [
+    "scarf"
+   ],
+   "design": {
+    "species": "bear",
+    "head": "round",
+    "top_color": "#B0723F",
+    "hair_color": "#6B4226",
+    "brow": "#4A2E1A",
+    "belly": "#F2D9B3",
+    "shoes": "#DC2626",
+    "decal": "muzzle",
+    "voice_id": "am_puck",
+    "pitch": 2.0
+   }
+  },
+  {
+   "id": "lulu",
+   "name": "Lulu",
+   "role": "kitty girl",
+   "kind": "creature",
+   "age": "child",
+   "build": "slim",
+   "gender": "female",
+   "description": "A tiny blue-grey kitty girl, four, with a pink bow, who dances everywhere and makes everything a big show",
+   "personality": "dramatic, bubbly, brave on stage, gets big feelings fast and says so",
+   "catchphrase": "Ta-daaa!",
+   "colors": {
+    "primary": "#A9B4D0",
+    "secondary": "#DB2777",
+    "accent": "#DB2777"
+   },
+   "voice": "female",
+   "accent": "american",
+   "accessories": [
+    "bow"
+   ],
+   "design": {
+    "species": "kitty",
+    "head": "bean",
+    "top_color": "#A9B4D0",
+    "hair_color": "#5B6478",
+    "brow": "#4B5563",
+    "belly": "#FFFFFF",
+    "shoes": "#DB2777",
+    "decal": "muzzle",
+    "voice_id": "af_nova",
+    "pitch": 4.0
+   }
+  },
+  {
+   "id": "fennel",
+   "name": "Fennel",
+   "role": "fox explorer",
+   "kind": "creature",
+   "age": "child",
+   "build": "average",
+   "gender": "male",
+   "description": "An orange fox boy, five, with a green explorer cap, a big bushy tail and a map for everything",
+   "personality": "quick, curious, loves maps and shortcuts, a little bossy, always says sorry when he is wrong",
+   "catchphrase": "Follow me!",
+   "colors": {
+    "primary": "#F97316",
+    "secondary": "#3F6212",
+    "accent": "#16A34A"
+   },
+   "voice": "male",
+   "accent": "american",
+   "accessories": [
+    "cap"
+   ],
+   "design": {
+    "species": "fox",
+    "head": "egg",
+    "top_color": "#F97316",
+    "hair_color": "#3F2A1E",
+    "brow": "#3F2A1E",
+    "belly": "#FFF7ED",
+    "shoes": "#3F2A1E",
+    "decal": "muzzle",
+    "voice_id": "am_echo",
+    "pitch": 3.0
+   }
+  },
+  {
+   "id": "bramble",
+   "name": "Grandpa Bramble",
+   "role": "grandpa bear, the village baker",
+   "kind": "creature",
+   "age": "elder",
+   "build": "heavy",
+   "gender": "male",
+   "description": "A big silver-brown grandpa bear in a white apron and little round glasses, who bakes for the whole village",
+   "personality": "slow, warm, funny, hums while he bakes, always has one more bun in his pocket",
+   "catchphrase": "Well, butter my buns!",
+   "colors": {
+    "primary": "#8D6E63",
+    "secondary": "#FDE68A",
+    "accent": "#FFFFFF"
+   },
+   "voice": "male",
+   "accent": "british",
+   "accessories": [
+    "glasses",
+    "apron"
+   ],
+   "design": {
+    "species": "bear",
+    "head": "wide",
+    "top_color": "#8D6E63",
+    "hair_color": "#5D4037",
+    "brow": "#D7CCC8",
+    "belly": "#EFE3D3",
+    "shoes": "#5D4037",
+    "decal": "muzzle",
+    "voice_id": "bm_george",
+    "pitch": -1.0
+   }
+  }
+ ],
+ "pace": "gentle"
+}

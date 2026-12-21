@@ -115,6 +115,9 @@ def _hair_spheres(plan: Mapping[str, Any], gain: float) -> tuple[tuple[float, fl
     elif plan.get("species") == "bunny":
         for s in (1, -1):
             raw.append((s * 0.13, 0.0, top + 0.15, 0.09))
+    elif plan.get("species") == "fox":  # the tall pointed ears (toon._creature_parts)
+        for s in (1, -1):
+            raw.append((s * rx * 0.68, 0.0, top + 0.08, 0.08))
     if any("cap" in str(a) or "hat" in str(a) for a in plan.get("accessories", [])):
         raw.append((0.0, -0.02, top - 0.04, 0.22))
     return tuple((x * gain, y * gain, base + (zz - base) * gain, r * gain) for x, y, zz, r in raw)

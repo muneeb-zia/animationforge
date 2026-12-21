@@ -16,7 +16,7 @@ HAIR_STYLES = ("none", "short", "swoop", "bob", "pigtails", "bun", "puffs", "cur
 TOPS = ("tee", "tank", "hoodie", "sweater", "dress", "cardigan", "overalls")
 BOTTOMS = ("shorts", "pants", "skirt")
 EMBLEMS = ("none", "star", "heart", "circle", "bolt")
-SPECIES = ("pup", "kitty", "bunny", "bear")
+SPECIES = ("pup", "kitty", "bunny", "bear", "fox")
 # torso half width, half depth, half height, limb thickness
 BUILD = {"slim": (0.19, 0.15, 0.215, 0.92), "average": (0.215, 0.165, 0.22, 1.0), "heavy": (0.27, 0.235, 0.24, 1.14)}
 FACE_W, FACE_H = 0.888, 0.92  # the painted face covers this share of the head's half width and half height

@@ -107,8 +107,9 @@ def test_the_painted_face_stays_on_the_head() -> None:
         assert plan["head"]["face_w"] < plan["head"]["rx"] and plan["head"]["face_h"] < plan["head"]["rz"]
 
 
-def test_the_series_bible_is_complete() -> None:
-    bible = load_series("mimi_and_biscuit")
+@pytest.mark.parametrize("series", ["mimi_and_biscuit", "hopscotch_hollow"])
+def test_the_series_bible_is_complete(series: str) -> None:
+    bible = load_series(series)
     assert 4 <= len(bible["characters"]) <= 8
     silhouettes = set()
     for c in bible["characters"]:
@@ -116,6 +117,17 @@ def test_the_series_bible_is_complete() -> None:
         assert c["catchphrase"] and c["design"]["voice_id"]
         silhouettes.add((plan["head"]["name"], plan["hair"]["style"], plan["top"]["style"], plan["species"]))
     assert len(silhouettes) == len(bible["characters"])  # nobody can be mistaken for anybody else
+
+
+def test_a_fox_is_a_species_whose_tall_ears_count_in_the_contact_check() -> None:
+    from forge_blender_runtime import touch
+
+    fox = plan_toon({**IDENT, "kind": "creature", "design": {"species": "fox"}})
+    kitty = plan_toon({**IDENT, "kind": "creature", "design": {"species": "kitty"}})
+    assert fox["species"] == "fox" and fox["decal"] == "muzzle" and fox["hair"]["style"] == "none"
+    top = fox["head"]["z"] + fox["head"]["rz"]
+    ears = [s for s in touch._hair_spheres(fox, 1.0) if s[2] > top]
+    assert len(ears) == 2 and len(touch._hair_spheres(kitty, 1.0)) < len(touch._hair_spheres(fox, 1.0))
 
 
 # ── acting ──────────────────────────────────────────────
