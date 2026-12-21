@@ -12,6 +12,8 @@ import bmesh
 import bpy
 from mathutils import Euler, Matrix, Vector
 
+from forge_blender_runtime.flatshape import flat_surface_point, is_flat
+
 
 def trs(loc=(0.0, 0.0, 0.0), rot=(0.0, 0.0, 0.0), scale=(1.0, 1.0, 1.0)) -> Matrix:
     """Location / rotation (degrees, XYZ) / scale matrix."""
@@ -258,13 +260,18 @@ class PartMesh:
         p = 2.0 / e
         rx, ry, rz = radii
         grid: dict[tuple[int, int, int], object] = {}
+        flat = is_flat(radii)  # a pond, an apron, a cap's brim: laid out to reach its full width (flatshape)
 
         def vert(i: int, j: int, k: int):
             key = (i, j, k)
             if key not in grid:
-                d = Vector((2 * i / n - 1, 2 * j / n - 1, 2 * k / n - 1)).normalized()
-                t = (abs(d.x / rx) ** p + abs(d.y / ry) ** p + abs(d.z / rz) ** p) ** (-1.0 / p)
-                grid[key] = self.bm.verts.new(m @ (d * t))
+                c = (2 * i / n - 1, 2 * j / n - 1, 2 * k / n - 1)
+                if flat:
+                    grid[key] = self.bm.verts.new(m @ Vector(flat_surface_point(c, radii, p)))
+                else:
+                    d = Vector(c).normalized()
+                    t = (abs(d.x / rx) ** p + abs(d.y / ry) ** p + abs(d.z / rz) ** p) ** (-1.0 / p)
+                    grid[key] = self.bm.verts.new(m @ (d * t))
             return grid[key]
 
         for a in range(n):

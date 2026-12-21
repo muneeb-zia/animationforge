@@ -1,0 +1,217 @@
+{
+ "ambience": "garden",
+ "floor": {
+  "pattern": "grass"
+ },
+ "items": [
+  {
+   "kit": "clouds"
+  },
+  {
+   "kit": "hills",
+   "opts": {
+    "y": 18.0,
+    "n": 9
+   }
+  },
+  {
+   "kit": "mountains",
+   "opts": {
+    "y": 40.0,
+    "n": 7,
+    "color": "#9DB4D6"
+   }
+  },
+  {
+   "kit": "path",
+   "at": [
+    0.3,
+    3.0
+   ],
+   "opts": {
+    "rot": 90,
+    "width": 1.4,
+    "length": 22.0,
+    "color": "#E9D7AE"
+   }
+  },
+  {
+   "kit": "bakery_front",
+   "at": [
+    0.4,
+    5.4
+   ],
+   "opts": {
+    "color": "#FFE7C2",
+    "awning": "#DC2626"
+   }
+  },
+  {
+   "text": "BAKERY",
+   "at": [
+    0.4,
+    5.22
+   ],
+   "z": 3.5,
+   "size": 0.5,
+   "color": "#9A3412"
+  },
+  {
+   "kit": "cottage",
+   "at": [
+    -3.6,
+    4.6
+   ],
+   "scale": 0.8,
+   "opts": {
+    "color": "#FDE2C4",
+    "roof": "#7C3AED",
+    "window": 0.8
+   }
+  },
+  {
+   "kit": "cottage",
+   "at": [
+    4.2,
+    4.8
+   ],
+   "scale": 0.8,
+   "opts": {
+    "color": "#E0F2FE",
+    "roof": "#0EA5E9",
+    "window": 0.8
+   }
+  },
+  {
+   "kit": "cottage",
+   "at": [
+    -8.0,
+    7.0
+   ],
+   "scale": 0.9,
+   "opts": {
+    "color": "#FCE7F3",
+    "roof": "#16A34A",
+    "window": 0.8
+   }
+  },
+  {
+   "kit": "cottage",
+   "at": [
+    8.6,
+    7.4
+   ],
+   "scale": 0.9,
+   "opts": {
+    "color": "#FEF9C3",
+    "roof": "#EA580C",
+    "window": 0.8
+   }
+  },
+  {
+   "kit": "tree_big",
+   "at": [
+    -6.0,
+    3.0
+   ]
+  },
+  {
+   "kit": "tree_big",
+   "at": [
+    6.6,
+    3.4
+   ],
+   "opts": {
+    "color": "#2E7D4F"
+   }
+  },
+  {
+   "kit": "well",
+   "at": [
+    2.1,
+    2.5
+   ]
+  },
+  {
+   "kit": "mushroom",
+   "at": [
+    -2.0,
+    2.0
+   ],
+   "scale": 0.7
+  },
+  {
+   "kit": "mushroom",
+   "at": [
+    -1.6,
+    2.5
+   ],
+   "scale": 0.45,
+   "opts": {
+    "color": "#F59E0B"
+   }
+  },
+  {
+   "kit": "fence",
+   "at": [
+    -4.6,
+    1.8
+   ],
+   "opts": {
+    "n": 6,
+    "color": "#FFFFFF"
+   }
+  },
+  {
+   "kit": "bush",
+   "at": [
+    -2.8,
+    2.7
+   ]
+  },
+  {
+   "kit": "bush",
+   "at": [
+    3.4,
+    2.5
+   ],
+   "opts": {
+    "berries": "#DC2626"
+   }
+  },
+  {
+   "kit": "flowers",
+   "at": [
+    0.0,
+    1.9
+   ],
+   "opts": {
+    "n": 30,
+    "spread": 3.0
+   }
+  },
+  {
+   "kit": "tufts",
+   "opts": {
+    "n": 140,
+    "radius": 6.0
+   }
+  },
+  {
+   "kit": "fairy_lights",
+   "opts": {
+    "a": "-2.6,4.4,2.6",
+    "b": "0.4,5.2,3.3",
+    "n": 12
+   }
+  },
+  {
+   "kit": "fairy_lights",
+   "opts": {
+    "a": "0.4,5.2,3.3",
+    "b": "3.4,4.6,2.6",
+    "n": 12
+   }
+  }
+ ]
+}
