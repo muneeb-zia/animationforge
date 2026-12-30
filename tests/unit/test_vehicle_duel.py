@@ -133,7 +133,10 @@ def test_two_cars_heard_from_the_same_cameras(plan) -> None:
 
 def test_the_raised_lamps_stand_where_the_closed_ones_lie() -> None:
     """A hinge at the back edge stands the lamps up on the hood and leaves a hole where they belong. The lens must rise over its own opening, in the front half of it."""
-    cfg = json.loads((Path(__file__).resolve().parents[2] / "assets_library/cars/ae86_hd/car.json").read_text(encoding="utf-8"))
+    car = Path(__file__).resolve().parents[2] / "assets_library/cars/ae86_hd/car.json"
+    if not car.is_file():
+        pytest.skip("car model not installed")
+    cfg = json.loads(car.read_text(encoding="utf-8"))
     pop = cfg["popups"]
     hx, hz = pop["hinge"]
     angle = math.radians(pop["open"])

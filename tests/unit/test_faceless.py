@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 from scripts.make_faceless import Clock, cards_of, display_words, plan_shots, timed, upload_text
 from services.audio import shorts_audio as sa
@@ -137,6 +138,8 @@ def test_a_running_year_holds_steady_for_its_whole_moment():
     from services.render.stickers import draw_overlays
 
     font = Path(__file__).resolve().parents[2] / "assets_library" / "fonts" / "Anton-Regular.ttf"
+    if not font.is_file():
+        pytest.skip("caption font not installed")
     year = [{"kind": "year", "text": "1927", "t0": 1.0, "t1": 1.2, "track": [[0.0, 0.5, 0.2]], "scale": 1.4}]
     def at(t):
         return draw_overlays(Image.new("RGBA", (360, 640), (0, 0, 0, 255)), year, t, font)
