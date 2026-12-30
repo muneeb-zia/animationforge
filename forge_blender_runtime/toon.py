@@ -589,10 +589,11 @@ def set_static_face(rig: ToonRig, expression: str) -> None:
     for layer, cell in (("eyes", eyes), ("brows", brows), ("mouth", mouth), ("extras", extras)):
         ox, oy = _painted_offset(rig, layer, cell)
         rig.face_tree.nodes[f"map_{layer}"].inputs["Location"].default_value = (ox, oy, 0.0)
-    if getattr(rig, "face_parts", None):
+    parts = getattr(rig, "face_parts", None)  # a kit character has a face tree but no 3D parts
+    if parts is not None:
         from forge_blender_runtime import faceparts, rigface
 
-        faceparts.pose(rig.face_parts, rigface.track([{"eyes": eyes, "brows": brows}], 24.0)[0])
+        faceparts.pose(parts, rigface.track([{"eyes": eyes, "brows": brows}], 24.0)[0])
     keys = rig.body.data.shape_keys if getattr(rig, "body", None) is not None else None
     if keys is not None and "fm_jaw" in keys.key_blocks:  # the face's mass under the paint (``facemass``)
         from forge_blender_runtime import facemass
