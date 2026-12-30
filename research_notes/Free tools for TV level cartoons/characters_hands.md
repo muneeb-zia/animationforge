@@ -24,13 +24,13 @@ VRoid/VRM has the right anime appeal and the right data (finger bones and expres
   - Each finger has three bones plus a leaf: `thumb|index|middle|ring|pinky_01..03_l/r` and `*_04_leaf_l/r`. Legs are thigh/calf/foot/ball/ball_leaf.
   - There are no jaw, eye or face bones.
   - Meshes "Face", "Face.001" and the body have 0 morph targets. The file has 14,318 triangles in total.
-  - Source: [local file: assets_library/quaternius/universal-base-characters/Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Male_FullBody.gltf](file:///C:/Users/ziamu/OneDrive/Desktop/AI%20ENGINEERING/ANIMATIONS_BUILDER/animationforge/assets_library/quaternius/universal-base-characters/)
+  - Source: [local file: assets_library/quaternius/universal-base-characters/Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Male_FullBody.gltf](../../assets_library/quaternius/universal-base-characters/)
 - Our own engine code agrees with that check:
   - kitplan.py says UBC, the Fantasy outfits and UAL are "all CC0 and all on one 65-bone UE-style skeleton with fingers".
   - kit.py says the face shape keys must be added by us because "the free kit has none". The kit face is "one closed skin", and the lips are painted.
   - jobs.py and kitdrive.py hold a constant finger pose sampled from a native UAL clip.
-  - Sources: [kitplan.py](file:///C:/Users/ziamu/OneDrive/Desktop/AI%20ENGINEERING/ANIMATIONS_BUILDER/animationforge/forge_blender_runtime/kitplan.py), [kit.py](file:///C:/Users/ziamu/OneDrive/Desktop/AI%20ENGINEERING/ANIMATIONS_BUILDER/animationforge/forge_blender_runtime/kit.py), [kitdrive.py](file:///C:/Users/ziamu/OneDrive/Desktop/AI%20ENGINEERING/ANIMATIONS_BUILDER/animationforge/forge_blender_runtime/kitdrive.py)
-- A note in our assets.yaml says UAL v3 (2026-06) uses "the same 65-bone UE-style rig as the base characters", and that the OpenGameArt copy predates the bone rename ("DEF-hips ..."). — [config/assets.yaml](file:///C:/Users/ziamu/OneDrive/Desktop/AI%20ENGINEERING/ANIMATIONS_BUILDER/animationforge/config/assets.yaml)
+  - Sources: [kitplan.py](../../forge_blender_runtime/kitplan.py), [kit.py](../../forge_blender_runtime/kit.py), [kitdrive.py](../../forge_blender_runtime/kitdrive.py)
+- A note in our assets.yaml says UAL v3 (2026-06) uses "the same 65-bone UE-style rig as the base characters", and that the OpenGameArt copy predates the bone rename ("DEF-hips ..."). — [config/assets.yaml](../../config/assets.yaml)
 - UAL 2 has 130+ animations (Standard: 42 free) and is CC0. Versions: v2.0 (16/6/2026), v2.1 (5/7/2026), v2.2 (28/9/2026). The page also says it supports Mixamo-style rigs. — [itch.io UAL2](https://quaternius.itch.io/universal-animation-library-2)
 - UAL 1 has "120+ animations, created using a universal humanoid rig ... ready for retargeting". — [Godot Asset Store](https://store.godotengine.org/asset/quaternius/universal-animation-library/)
 - Retargeting pitfall: FBX skeletons often export finger leaf bones without orientation, which breaks finger retargeting. The fix is to drop the leaf bones and align the last real bone. — [Diffeomorphic issue](https://bitbucket.org/Diffeomorphic/import_daz/issues/2033/bvh-retarget-some-small-issues)
@@ -281,7 +281,7 @@ All the well-known real grasp datasets checked are non-commercial: GRAB, MANO, A
 - **Commercial-safe pose sources:**
   - Storm includes "a pose library with hand poses" (CC-BY). — [Storm](https://studio.blender.org/characters/storm)
   - Ellie relies on its pose library for fists and grabs (CC-BY). — [Ellie](https://studio.blender.org/characters/ellie/)
-  - UAL clips animate the kit's own finger bones (CC0), and our engine already samples a finger pose from one. — [kitdrive.py](file:///C:/Users/ziamu/OneDrive/Desktop/AI%20ENGINEERING/ANIMATIONS_BUILDER/animationforge/forge_blender_runtime/kitdrive.py)
+  - UAL clips animate the kit's own finger bones (CC0), and our engine already samples a finger pose from one. — [kitdrive.py](../../forge_blender_runtime/kitdrive.py)
 
 ### Inferences
 

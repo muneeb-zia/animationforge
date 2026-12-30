@@ -1,7 +1,7 @@
 # Licensing
 
-AnimationForge is built to be sold. That means no component enabled by default may forbid commercial use,
-and every export must say what went into it. The policy is enforced in code (`forge_gateway/licensing.py`),
+AnimationForge's own code is MIT (see `LICENSE`), and the films it makes should be free to use commercially. That
+means no component enabled by default may forbid commercial use, and every export must say what went into it. The policy is enforced in code (`forge_gateway/licensing.py`),
 not by convention.
 
 ## The gate

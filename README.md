@@ -5,6 +5,29 @@ final render — **entirely on your own machine, with no paid APIs**.
 
 `Brief → Storyboard → Characters → Scenes → Shots → Voice + Music → Final MP4` (2D storybook or 3D via Blender)
 
+![Four finished films, playing side by side](docs/media/films.gif)
+
+*Where's the Ball?, Splat!, Shh! Hiccups! and the Franklin expedition. Each was made from a one-page script on a laptop
+with a 4 GB GPU. **[Watch the films with sound](https://github.com/muneeb-zia/animationforge/releases/tag/films).***
+
+## At a glance
+
+- **Seven MCP servers, 62 tools.** Blender, Godot, ComfyUI, speech, motion, painted plates and final assembly each sit
+  behind their own [Model Context Protocol](https://modelcontextprotocol.io) server, with a gateway that handles
+  routing, caching, circuit breaking and GPU memory.
+- **Two production lines.** 3D kids' cartoons with original characters, and documentary Shorts from painted pictures
+  with AI motion.
+- **Films are checked, not just rendered.** Speech is transcribed back and compared with the script, music hits are
+  timed against the action, feet are checked for sliding, and loudness is measured.
+- **Licences are enforced in code.** A model or asset that forbids commercial use is refused, and each film ships with a
+  list of what went into it.
+- **About 1,750 automated tests**, plus lint and a type-error ratchet.
+
+Read more: [architecture](docs/ARCHITECTURE.md) · [kids' cartoons](docs/GUIDE_KIDS_CARTOONS.md) ·
+[production lines](docs/PRODUCTION_LINES.md) · [licensing](docs/LICENSING.md)
+
+## How it runs
+
 You stay in control: the pipeline pauses at four approval gates (storyboard, characters, scenes,
 preview cut) so nothing is rendered at full quality until you are happy.
 
@@ -217,3 +240,8 @@ isn't verified in that mode.
 - **No voice** — the status chip shows `Voice: none`. On Linux install `espeak-ng`; on Windows/macOS the OS voice is used.
 - **Port in use** — change `API_PORT` in `.env`.
 - **Slow render** — choose *Draft (faster)* quality or 480p; renders are CPU-bound.
+
+## Licence
+
+The code is [MIT](LICENSE). Engines, model weights and asset packs are not in this repository: the fetch scripts download
+them, and each keeps its own licence (see [docs/LICENSING.md](docs/LICENSING.md)). The characters and stories are original.
