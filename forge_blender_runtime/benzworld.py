@@ -411,7 +411,7 @@ def _garter(scene: bpy.types.Scene, col: bpy.types.Collection, seconds: float, f
     n = 260
     births = np.sort(np.concatenate([rng.normal(c * seconds, 0.02, n // 4) for c in (0.05, 0.10, 0.17, 0.24)]))
     starts = np.stack([rng.uniform(-0.02, 0.02, n), np.full(n, -0.004), rng.normal(0, 0.003, n)], axis=1)
-    cs.thrown_dust(col, births, starts, rng.normal(0, 0.45, (n, 3)) + [0, -0.1, 0.3], np.full(n, 0.0011), cs.glow("spark", (1.0, 0.72, 0.34), 26.0), 4.0, fps, life=0.35, floor=-0.5)
+    cs.thrown_dust(col, births, starts, rng.normal(0, 1, (n, 3)) * [0.42, 0.10, 0.42] + [0, 0.05, 0.25], 0.00016 + 0.00042 * rng.random(n) ** 2, cs.glow("spark", (1.0, 0.34, 0.05), 9.0), 5.0, fps, life=0.35, floor=-0.5, balls=True)
 
     def cam(tt: float) -> dict[str, Any]:
         u = cs.sine_ease(tt / seconds)
