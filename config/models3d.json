@@ -1,0 +1,256 @@
+{
+ "schema": "animationforge.models3d/1",
+ "models": [
+  {
+   "slug": "porsche_930",
+   "title": "Porsche 911 Turbo (930), 1975",
+   "url": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-042/8568d9d14a994b9cae59499f0dbed21e.glb",
+   "sha256": "ad7cb84e3bcf65eee57fdf99316f8fe0985906d876faa7581b2b169c2298885e",
+   "size": 21969080,
+   "license": "CC-BY-4.0",
+   "author": "Karol Miklas",
+   "source": "https://sketchfab.com/3d-models/8568d9d14a994b9cae59499f0dbed21e",
+   "credit": "\"FREE 1975 Porsche 911 (930) Turbo\" by Karol Miklas, CC BY 4.0, https://sketchfab.com/3d-models/8568d9d14a994b9cae59499f0dbed21e",
+   "model": {
+    "scale": 0.879,
+    "turn": 90,
+    "drop": [
+     "Object_140$",
+     "wunderbaum"
+    ],
+    "body_paint": "paint",
+    "smooth": false,
+    "wheels": [
+     {
+      "at": [
+       1.41,
+       -0.757,
+       0.3982
+      ],
+      "radius": 0.3147,
+      "front": true
+     },
+     {
+      "at": [
+       1.41,
+       0.757,
+       0.3982
+      ],
+      "radius": 0.3147,
+      "front": true
+     },
+     {
+      "at": [
+       -0.8632,
+       -0.7762,
+       0.3982
+      ],
+      "radius": 0.3147
+     },
+     {
+      "at": [
+       -0.8632,
+       0.7762,
+       0.3982
+      ],
+      "radius": 0.3147
+     }
+    ]
+   }
+  },
+  {
+   "slug": "porsche_911_early",
+   "title": "Porsche 911, early 1970s shape",
+   "url": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-117/e5d5f35870344bd4a005ef5599a63313.glb",
+   "sha256": "c1206eb92c835f9cefc6f80fc00f3b8dd1e12b5714419c0059fef6fb8417b7c5",
+   "size": 5212296,
+   "license": "CC-BY-4.0",
+   "author": "Philipp Busse",
+   "source": "https://sketchfab.com/3d-models/e5d5f35870344bd4a005ef5599a63313",
+   "credit": "\"Porsche 911\" by Philipp Busse, CC BY 4.0, https://sketchfab.com/3d-models/e5d5f35870344bd4a005ef5599a63313",
+   "model": {
+    "scale": 0.00908,
+    "turn": 90,
+    "smooth": false,
+    "wheels": [
+     {
+      "at": [
+       1.2164,
+       0.6119,
+       0.2802
+      ],
+      "radius": 0.3097,
+      "front": true
+     },
+     {
+      "at": [
+       1.2164,
+       -0.6119,
+       0.2802
+      ],
+      "radius": 0.3097,
+      "front": true
+     },
+     {
+      "at": [
+       -1.0514,
+       0.6119,
+       0.2802
+      ],
+      "radius": 0.3097
+     },
+     {
+      "at": [
+       -1.0514,
+       -0.6119,
+       0.2802
+      ],
+      "radius": 0.3097
+     }
+    ]
+   }
+  },
+  {
+   "slug": "benz_motorwagen",
+   "title": "Benz Patent-Motorwagen, 1880s",
+   "url": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-017/cf06fdb669bf4561b5e035f6221fa9e2.glb",
+   "sha256": "2d44730d9f0905ffc1b1cee6c8c544af7fb718b42195500365f0b0214bc34da1",
+   "size": 21889460,
+   "license": "CC-BY-4.0",
+   "author": "mawejjenikolas",
+   "source": "https://sketchfab.com/3d-models/cf06fdb669bf4561b5e035f6221fa9e2",
+   "credit": "\"Benzmotorwagen\" by mawejjenikolas, CC BY 4.0, https://sketchfab.com/3d-models/cf06fdb669bf4561b5e035f6221fa9e2",
+   "model": {
+    "scale": 1.0,
+    "turn": 90,
+    "wheels": [
+     {
+      "at": [
+       0.447,
+       0.014,
+       0.401
+      ],
+      "radius": 0.392,
+      "front": true
+     },
+     {
+      "at": [
+       -1.065,
+       0.645,
+       0.608
+      ],
+      "radius": 0.599
+     },
+     {
+      "at": [
+       -1.065,
+       -0.628,
+       0.608
+      ],
+      "radius": 0.599
+     }
+    ],
+    "paint": {
+     "BlackPaint": "black_enamel",
+     "\\|Copper": "copper",
+     "GoldChrome": "brass",
+     "\\|Rubber": "rubber",
+     "Glass": "glass",
+     "Red_Paint": "red_enamel",
+     "MetalGrey": "steel",
+     "Leather\\b|EXT_Leather": "leather",
+     "Transmission": "belt",
+     "EXT_Chassis": "green_enamel",
+     "EXT_Chain": "iron",
+     "steering_wood": "wood",
+     "Material_29": "wood",
+     "Material_49": "iron",
+     "EXT_Rim": "black_enamel",
+     "EXT_Tyre": "rubber"
+    }
+   }
+  },
+  {
+   "slug": "lunar_rover",
+   "title": "Lunar Roving Vehicle, 1971",
+   "url": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-139/82cab6e9ada74d12a98bd6a342e83048.glb",
+   "sha256": "3f5e6c6f1afe217fece63939be940e2b957fd412eb9daf9bbe60050c49abb9d4",
+   "size": 28241572,
+   "license": "CC-BY-4.0",
+   "author": "Versal",
+   "source": "https://sketchfab.com/3d-models/82cab6e9ada74d12a98bd6a342e83048",
+   "credit": "\"Lunar Rover\" by Versal, from an original model by ferdur, CC BY 4.0, https://sketchfab.com/3d-models/82cab6e9ada74d12a98bd6a342e83048",
+   "model": {
+    "scale": 0.348,
+    "turn": -90,
+    "wire_tyres": true,
+    "tyre_parts": "Object_(359|368|380|384|396|408|415|424|436|440|452|464)$",
+    "wheels": [
+     {
+      "at": [
+       1.1568,
+       0.8028,
+       0.0
+      ],
+      "radius": 0.338,
+      "front": true
+     },
+     {
+      "at": [
+       1.1254,
+       -0.8021,
+       0.0
+      ],
+      "radius": 0.338,
+      "front": true
+     },
+     {
+      "at": [
+       -1.1425,
+       0.7938,
+       0.0
+      ],
+      "radius": 0.338,
+      "front": false
+     },
+     {
+      "at": [
+       -1.1769,
+       -0.8021,
+       0.0
+      ],
+      "radius": 0.338,
+      "front": false
+     }
+    ],
+    "paint": {
+     ".": "aluminium",
+     "Object_(14|16|18|23|28|34|39)\\|": "blanket",
+     "Object_31\\|": "mirror",
+     "Object_(356|387|412|443)\\|": "fender",
+     "Object_76\\|": "dish_mesh",
+     "Object_(202|205|193|195|184|172|181)\\|": "webbing",
+     "Object_(325|327|330|304|307|298)\\|": "foil:gold_foil",
+     "Object_(161|291|187)\\|": "blanket",
+     "Object_(168|170|178)\\|": "aluminium"
+    }
+   }
+  },
+  {
+   "slug": "apollo_lm",
+   "title": "Apollo Lunar Module",
+   "url": "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/3D%20Models/Apollo%20Lunar%20Module/Apollo%20Lunar%20Module.glb",
+   "sha256": "379101dfcee399267addf771709107c35e826b0b9e5233272f123e4c8a585c4e",
+   "size": 716840,
+   "license": "NASA (no copyright; no endorsement implied)",
+   "author": "NASA",
+   "source": "https://github.com/nasa/NASA-3D-Resources",
+   "credit": "Apollo Lunar Module 3D model: NASA",
+   "model": {
+    "scale": 1.4,
+    "turn": 0,
+    "wheels": []
+   }
+  }
+ ]
+}

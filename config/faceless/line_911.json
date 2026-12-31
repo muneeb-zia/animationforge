@@ -1,0 +1,299 @@
+{
+ "resolution": [
+  864,
+  1536
+ ],
+ "slug": "line_911",
+ "title": "The Line That Saved The Porsche 911",
+ "description": "The Porsche 911 was first shown in 1963 as the 901, until Peugeot objected to the zero. By 1981 it was due to end, with the 924 and 928 taking over. The new boss, Peter Schutz, told how he saw a production chart on the wall of engineer Helmuth Bott's office: the line for the 911 stopped at the end of 1981. He picked up a marker, drew the line on past the end of the chart and onto the wall, and told Bott to make it happen. The one millionth 911 was built in May 2017.",
+ "tags": [
+  "#porsche",
+  "#911",
+  "#cars",
+  "#carhistory",
+  "#history",
+  "#shorts"
+ ],
+ "sources": [
+  "https://en.wikipedia.org/wiki/Peter_Schutz",
+  "https://en.wikipedia.org/wiki/Porsche_911",
+  "https://en.wikipedia.org/wiki/Porsche_901"
+ ],
+ "credits": [
+  "\"FREE 1975 Porsche 911 (930) Turbo\" 3D model by Karol Miklas, CC BY 4.0, https://sketchfab.com/3d-models/8568d9d14a994b9cae59499f0dbed21e (recoloured)",
+  "\"Porsche 911\" 3D model by Philipp Busse, CC BY 4.0, https://sketchfab.com/3d-models/e5d5f35870344bd4a005ef5599a63313 (some recoloured)",
+  "Skies, ground and furniture: Poly Haven (CC0). The chart is a reconstruction. This film is not connected with Porsche.",
+  "Music: original, written for this film. Played with VSCO 2 Community Edition samples (Versilian Studios, CC0)."
+ ],
+ "pinned": "One line on a wall. What would you have drawn?",
+ "look": {
+  "gamma": 1.0,
+  "contrast": 1.04,
+  "saturation": 1.04
+ },
+ "lines": [
+  {
+   "text": "In nineteen eighty one, one black line saved the Porsche nine eleven.",
+   "caption": "In 1981, one *black line* saved the Porsche 911.",
+   "lead": 0.1
+  },
+  {
+   "text": "It was born in nineteen sixty three, as the nine oh one.",
+   "caption": "It was born in 1963, as the *901*."
+  },
+  {
+   "text": "But Peugeot claimed the rights to names with a zero in the middle.",
+   "caption": "But Peugeot claimed the rights to names with a *zero* in the middle."
+  },
+  {
+   "text": "So the zero became a one."
+  },
+  {
+   "text": "Its engine hangs right out at the back, behind the rear wheels.",
+   "caption": "Its *engine* hangs right out at the back, behind the rear wheels."
+  },
+  {
+   "text": "Drivers loved it. But by nineteen eighty one, Porsche was ready to let it die.",
+   "caption": "Drivers loved it. But by 1981, Porsche was ready to let it *die*."
+  },
+  {
+   "text": "Then a new boss arrived. Peter Schutz."
+  },
+  {
+   "text": "As he told it, he saw a chart on an engineer's wall."
+  },
+  {
+   "text": "Two of the cars had lines that ran on for years."
+  },
+  {
+   "text": "The nine eleven's line just stopped.",
+   "caption": "The 911's line just *stopped*."
+  },
+  {
+   "text": "So he picked up a marker."
+  },
+  {
+   "text": "And he kept drawing. Past the last year. Off the chart. And onto the wall.",
+   "caption": "And he kept drawing. Past the last year. *Off the chart.* And onto the *wall*."
+  },
+  {
+   "text": "Then he told the engineer to make it happen."
+  },
+  {
+   "text": "In twenty seventeen, Porsche built the one millionth nine eleven.",
+   "caption": "In 2017, Porsche built the *one millionth* 911."
+  },
+  {
+   "text": "And that line? It still hasn't stopped.",
+   "gap": 0.0
+  }
+ ],
+ "cards": [
+  {
+   "text": "1963",
+   "from": {
+    "line": 1,
+    "word": "nineteen"
+   },
+   "to": {
+    "line": 1,
+    "word": "as"
+   },
+   "y": 0.2,
+   "scale": 1.8,
+   "style": "year"
+  },
+  {
+   "text": "{}",
+   "count": [
+    0,
+    1000000
+   ],
+   "rise": 1.1,
+   "from": {
+    "line": 13,
+    "word": "one"
+   },
+   "to": {
+    "line": 13,
+    "end": true
+   },
+   "y": 0.2,
+   "scale": 1.6
+  }
+ ],
+ "shots": [
+  {
+   "world": "porsche",
+   "view": "marker",
+   "until": [
+    0,
+    "saved"
+   ]
+  },
+  {
+   "world": "porsche",
+   "view": "hero",
+   "until": [
+    0
+   ]
+  },
+  {
+   "world": "porsche",
+   "view": "early",
+   "until": [
+    1
+   ]
+  },
+  {
+   "world": "porsche",
+   "view": "digits",
+   "until": [
+    3
+   ]
+  },
+  {
+   "world": "porsche",
+   "view": "xray",
+   "until": [
+    4
+   ]
+  },
+  {
+   "world": "porsche",
+   "view": "low",
+   "until": [
+    5,
+    "But"
+   ]
+  },
+  {
+   "world": "porsche",
+   "view": "dies",
+   "until": [
+    5
+   ]
+  },
+  {
+   "world": "porsche",
+   "view": "office",
+   "until": [
+    7
+   ]
+  },
+  {
+   "world": "porsche",
+   "view": "rows",
+   "until": [
+    8
+   ]
+  },
+  {
+   "world": "porsche",
+   "view": "stops",
+   "until": [
+    9
+   ]
+  },
+  {
+   "world": "porsche",
+   "view": "nib",
+   "until": [
+    10
+   ]
+  },
+  {
+   "world": "porsche",
+   "view": "draw",
+   "until": [
+    11
+   ]
+  },
+  {
+   "world": "porsche",
+   "view": "aerial",
+   "until": [
+    12
+   ]
+  },
+  {
+   "world": "porsche",
+   "view": "million",
+   "until": [
+    13
+   ]
+  },
+  {
+   "world": "porsche",
+   "view": "chase",
+   "until": [
+    14,
+    "It"
+   ]
+  },
+  {
+   "world": "porsche",
+   "view": "marker",
+   "until": null
+  }
+ ],
+ "score": {
+  "piece": "open_road",
+  "level": 1.4,
+  "under_voice": 18,
+  "sections": [
+   {
+    "style": "spark",
+    "until": [
+     0
+    ]
+   },
+   {
+    "style": "drive",
+    "until": [
+     5,
+     "But"
+    ],
+    "from_the_top": true
+   },
+   {
+    "style": "stop",
+    "until": [
+     5
+    ]
+   },
+   {
+    "style": "tick",
+    "until": [
+     8
+    ],
+    "from_the_top": true
+   },
+   {
+    "style": "stop",
+    "until": [
+     9
+    ]
+   },
+   {
+    "style": "tick",
+    "until": [
+     10
+    ]
+   },
+   {
+    "style": "line",
+    "until": [
+     12
+    ],
+    "from_the_top": true
+   },
+   {
+    "style": "triumph",
+    "until": null,
+    "rise": true,
+    "from_the_top": true
+   }
+  ]
+ }
+}

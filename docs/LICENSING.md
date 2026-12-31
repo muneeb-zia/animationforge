@@ -194,6 +194,21 @@ expect that it may not qualify for copyright protection in some countries.
 `car.json` credit goes into each film's `LICENSES.json`. Those fields are copied as written and nothing checks them, so the
 gate does not vouch for them. A CC-BY model still needs its credit shown, and no model licence covers a carmaker's or a show's rights.
 
+## Films with real vehicles and archive footage (Shorts phase 2)
+
+| What | Licence | Credit needed |
+|---|---|---|
+| Lunar Rover, 3D model by Versal after ferdur (Sketchfab) | CC-BY-4.0 | **yes** |
+| Porsche 911 (930) Turbo by Karol Miklas; Porsche 911 by Philipp Busse (Sketchfab) | CC-BY-4.0 | **yes** |
+| Benz Patent-Motorwagen by mawejjenikolas (Sketchfab) | CC-BY-4.0 | **yes** |
+| Apollo Lunar Module model, landing-site terrain, Apollo photographs and 16 mm film (NASA) | not copyrighted in the US; NASA media guidelines | asked for; must not suggest that NASA endorses the film |
+| VSCO 2 Community Edition samples, used by `storyscore.py` | CC0-1.0 | no |
+
+Each model's address, checksum, author and credit line are in `config/models3d.json`, and each archive item's in
+`config/archive.json`. The credits go into the upload text by themselves. A model's licence covers the model only: it gives
+no right to a carmaker's name, badge or design. The films name the cars to tell their history, say that they are not
+connected with the maker, and use no logo. Take advice before using one in an advertisement or on anything for sale.
+
 ## Adding a provider
 
 Declare the licence on the class — an undeclared licence is `unknown` and the provider will not enable:

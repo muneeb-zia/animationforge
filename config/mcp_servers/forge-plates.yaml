@@ -45,6 +45,16 @@ capabilities:
     timeout_s: 120
     path_args: [image, out_path]
     output_args: [out_path]
+  plate.photo:              # a real photograph from the archive, cropped into a plate
+    tool: photo_plate
+    timeout_s: 120
+    path_args: [out_path]
+    output_args: [out_path]
+  plate.film_clip:          # a piece of real archive film, framed for a phone
+    tool: film_clip
+    timeout_s: 600
+    path_args: [out_path]
+    output_args: [out_path]
   plate.check:
     tool: check_plates
     timeout_s: 120

@@ -102,10 +102,11 @@ async def main_async(a: argparse.Namespace) -> None:
     kinds = {s["doc"]["kind"] for s in cfg["shots"]}
     moving = any(s["doc"].get("motion") for s in cfg["shots"])
     weathered = any(s.get("overlay") for s in cfg["shots"])
-    servers = ["forge-audio", "forge-assembly", *(["forge-comfy"] if moving else []), *(["forge-plates"] if "plate" in kinds or weathered else []),
-               *(["forge-blender"] if kinds - {"plate"} else [])]
+    servers = ["forge-audio", "forge-assembly", *(["forge-comfy"] if moving else []), *(["forge-plates"] if kinds & {"plate", "film"} or weathered else []),
+               *(["forge-blender"] if kinds - {"plate", "film"} else [])]
     if "plate" in kinds:  # each GPU stage gets a session of its own: ending it is what gives the 4 GB card back
-        async with Mcp(["forge-comfy", "forge-plates"]) as mcp:
+        painted = any(p.get("prompt") for p in cfg["plates"].values())
+        async with Mcp([*(["forge-comfy"] if painted else []), "forge-plates"]) as mcp:
             await film.prepare_plates(mcp, cfg, folder)
     if a.plates:
         return
@@ -128,6 +129,8 @@ async def main_async(a: argparse.Namespace) -> None:
                     out = folder / "stills" / f"s{s['index']:02d}.png"
                     out.parent.mkdir(exist_ok=True)
                     t = time.time()
+                    if s["doc"]["kind"] == "film":
+                        continue
                     if s["doc"]["kind"] == "plate":
                         await mcp.call("forge-plates", "plate_still", image=str(plate_files(folder, s["doc"])), out_path=str(out), seconds=s["seconds"], doc=s["doc"], at=a.at, fps=FPS, width=size[0], height=size[1])
                     else:

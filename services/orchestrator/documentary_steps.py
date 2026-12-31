@@ -38,7 +38,7 @@ from services.story import doc_film as film
 logger = get_logger(__name__)
 
 REPAINT_STEP = 7919  # a repainted plate's seed moves this far
-PERMISSIVE_MUSIC = {"CC0-1.0", "CC-BY-3.0", "CC-BY-4.0"}  # what the music catalogue admits (services/audio/score.py)
+PERMISSIVE_MUSIC = {"CC0-1.0", "CC-BY-3.0", "CC-BY-4.0", "original"}  # what the music catalogue admits (services/audio/score.py), and a score written here
 
 
 class RouterTools:
@@ -158,7 +158,7 @@ async def validate_documentary(ctx: StageContext) -> None:
     kept = {k: ctx.state.story[k] for k in ("plate_seeds", "extra_takes", "refused_takes") if ctx.state.story.get(k)}
     ctx.state.story = {"kind": "documentary", "title": cfg["title"], "slug": cfg["slug"], "logline": str(cfg.get("description", ""))[:300],
                        "lines": [{"index": i, "text": ln["text"], "caption": ln.get("caption", ln["text"])} for i, ln in enumerate(cfg["lines"])],
-                       "plates": list(cfg["plates"]), "shot_count": len(cfg["shots"]), "review_notes": notes, **kept}
+                       "plates": list(cfg.get("plates") or {}), "shot_count": len(cfg["shots"]), "review_notes": notes, **kept}
     _replace_warnings(ctx, "Story review: ", notes)
 
 
@@ -195,6 +195,10 @@ async def record_narration(ctx: StageContext) -> None:
 async def paint_pictures(ctx: StageContext) -> None:
     """Paint what changed (and what the reviewer sent back), give it depth, measure it, lay it on one sheet."""
     tools, cfg, folder = RouterTools(ctx), _cfg(ctx), _folder(ctx)
+    if not cfg.get("plates"):  # every shot is filmed in 3D: there are no pictures to paint or to review
+        ctx.state.scenes, ctx.state.approvals["scenes"] = [], True
+        ctx.state.feedback.pop("scenes", None)
+        return
     seeds = {k: int(v) for k, v in (ctx.state.story.get("plate_seeds") or {}).items()}
     if "scenes" in ctx.state.feedback:
         note = ctx.state.feedback.pop("scenes").strip()

@@ -34,3 +34,12 @@ def test_a_year_in_digits_matches_the_scripts_words_and_keeps_its_spelling():
 def test_a_real_mishearing_still_counts_as_not_heard():
     _, share = fit_words("to Terror in twenty sixteen", heard(("to", 0, 0.2), ("Terra", 0.2, 0.6), ("in", 0.6, 0.7), ("2016", 0.7, 1.4)), 1.5)
     assert share == pytest.approx(4 / 5)
+
+
+def test_a_decimal_is_heard_and_its_words_share_its_time():
+    """The Moon film cut 0.8 s early: whisper wrote "2, 11.2" for "too. Eleven point two" and all three words landed on the "too"."""
+    heard = [{"start": s, "end": e, "text": t} for s, e, t in ((0.0, 0.5, "record"), (0.5, 1.2, "2,"), (1.2, 2.1, "11.2"), (2.1, 2.5, "miles"))]
+    words, share = fit_words("record too. Eleven point two miles", heard, 2.5)
+    at = {w["text"]: (w["start"], w["end"]) for w in words}
+    assert at["Eleven"] == (1.2, 1.5) and at["point"] == (1.5, 1.8) and at["two"] == (1.8, 2.1)
+    assert at["too."] == (0.5, 1.2) and share > 0.8

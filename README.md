@@ -12,11 +12,12 @@ with a 4 GB GPU. **[Watch the films with sound](https://github.com/muneeb-zia/an
 
 ## At a glance
 
-- **Seven MCP servers, 62 tools.** Blender, Godot, ComfyUI, speech, motion, painted plates and final assembly each sit
+- **Seven MCP servers, 65 tools.** Blender, Godot, ComfyUI, speech, motion, painted plates and final assembly each sit
   behind their own [Model Context Protocol](https://modelcontextprotocol.io) server, with a gateway that handles
   routing, caching, circuit breaking and GPU memory.
-- **Two production lines.** 3D kids' cartoons with original characters, and documentary Shorts from painted pictures
-  with AI motion.
+- **Two production lines.** 3D kids' cartoons with original characters, and Shorts: painted pictures with AI motion,
+  famous vehicles as real 3D models, public-domain archive film, or a furry storybook world. Each new Short gets an
+  original score, written by the engine to its cuts ([how](docs/GUIDE_SHORTS_2.md)).
 - **Films are checked, not just rendered.** Speech is transcribed back and compared with the script, music hits are
   timed against the action, feet are checked for sliding, and loudness is measured.
 - **Licences are enforced in code.** A model or asset that forbids commercial use is refused, and each film ships with a

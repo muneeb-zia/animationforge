@@ -276,6 +276,36 @@ def _asset_paths() -> tuple[Path, Path]:
 
 @app.tool()
 @guard
+async def write_score(piece: str, sections: list[dict[str, Any]], seconds: float, name: str, seed: int = 3) -> dict[str, Any]:
+    """Write a film's own music, bar by bar to its cuts, played by recorded instruments (VSCO 2 CE, CC0).
+
+    ``piece`` is ``snowflake`` (a storybook waltz), ``first_flight`` (a small bird with a large plan) or ``open_road`` (a driving piece); ``sections`` are
+    ``[{"t0", "t1", "style", "rise"}]``, see services.audio.storyscore. ``file`` in the reply is under the asset library, ready
+    for ``mix_shorts``'s ``song``."""
+    import re
+
+    from services.audio import orchestra, storyscore
+
+    library = _asset_paths()[1]
+    if not 1.0 <= seconds <= 600:
+        raise invalid("seconds must be between 1 and 600")
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", name):
+        raise invalid("name may hold letters, digits, - and _ only")
+    try:
+        storyscore.check(piece, sections)
+    except (KeyError, TypeError, ValueError) as exc:
+        raise invalid(f"the score cannot be written: {exc}") from exc
+    if not orchestra.available(library):
+        raise ForgeToolError(ErrorCode.ENGINE_ERROR, "the orchestra is not installed: run scripts/fetch_assets.py")
+    out = library / "audio" / "songs" / f"{name}_score.wav"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    await anyio.to_thread.run_sync(lambda: music.write_wav(out, storyscore.track(piece, sections, float(seconds), library, seed)))
+    bars = sum(storyscore.bars_in(piece, s["style"], float(s["t1"]) - float(s["t0"])) for s in sections)
+    return envelope({"path": str(out)}, VERSION, {"seconds": round(seconds, 2)}, file=out.relative_to(library).as_posix(), bars=bars)
+
+
+@app.tool()
+@guard
 async def align_words(wav_path: str, text: str) -> dict[str, Any]:
     """When each word of ``text`` is said in a voice clip, heard by whisper; the spelling stays the script's. ``heard`` is the share of words actually recognised."""
     from services.audio import align

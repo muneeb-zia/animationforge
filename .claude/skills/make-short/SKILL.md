@@ -73,6 +73,11 @@ You are the director. You write one JSON file and look at what comes back. The t
 - **sky** (clouds drift), **lightning** `[0.2]` (fractions of the shot), **lamp** (flicker), **shake**, **dim**, **focus**.
 - **people** on a plate (`"people": true`) allows a figure in that one picture. Ask for him seen from behind or far off and say "His face is not visible": the model draws faces badly.
 - **3D version**: a shot can be `{"view": "hero", "until": [0, "and"], "weather": ["rain"], "lightning": [0.2]}` instead of a picture. It is filmed in Blender in the 3D world (`world`, default `isle`: the Flannan Isles), with rain and mist laid on by forge-plates `lay_weather`. Views are listed by `forge_blender_runtime.docisle.views()`; `"room:beds"` is one of its rooms. `config/faceless/flannan_3d.json` shows them all. A 3D film needs no plates: the same script, music and cuts work for both looks.
+- **real cars and places in 3D**: `{"world": "moon"|"porsche"|"benz"|"snowstory", "view": "...", "until": [...]}`. Each world's `views()` lists its views. Look at stills before filming; a changed view needs a new `"take"` number, or the old clip is reused.
+- **real photographs and film**: a plate can be `{"photo": "apollo/...jpg", "centre": [x, y], "zoom": n}`, and a shot `{"film": "apollo/...mp4", "from": s, "frame": [l, t, r, b]}`. Install them with `scripts/fetch_archive.py` and `scripts/fetch_models3d.py`; add a new one to `config/archive.json` or `config/models3d.json` with its licence and credit.
+- **score**: `{"piece": "open_road"|"snowflake", "sections": [{"style": ..., "until": [...]}]}` writes music to the film's own cuts (forge-audio `write_score`). Use it in place of `music`.
+- **`"style": "story"`**: a storybook cartoon: characters with their own voices (`"who"`, `"voice"`), moving mouths, `sfx` and `ambience`. See docs/GUIDE_SHORTS_2.md.
+- **resolution**: `[864, 1536]` films three times faster than 1080x1920; the finish scales it up.
 - **water** `{"from": 0.7, "left": 0.4, "amount": 4}` ripples only that part of the painted picture (fractions of it, read off the plate sheet). Never put it over a hull, railing or anything solid, because it melts.
 - **music** moods: `mysterious`, `tense`, `ambient`, `sad`, `tragic`, `wonder`, `calm`, `curious`. `avoid` lists piece ids the last films used.
 

@@ -64,6 +64,9 @@ class FakeForge:
     def t_pick_music(self, **_: Any) -> dict[str, Any]:
         return dict(MUSIC)
 
+    def t_write_score(self, name: str, sections: list[dict[str, Any]], **_: Any) -> dict[str, Any]:
+        return {"file": f"audio/songs/{name}_score.wav", "bars": len(sections)}
+
     def t_mix_shorts(self, out_path: str, **_: Any) -> dict[str, Any]:
         return {"path": _wav(out_path)}
 
@@ -103,6 +106,12 @@ class FakeForge:
 
     def t_finish_clip(self, out_path: str, clip: str, **_: Any) -> dict[str, Any]:
         return {"path": _touch(out_path, Path(clip).read_bytes())}
+
+    def t_photo_plate(self, out_path: str, **_: Any) -> dict[str, Any]:
+        return {"path": _touch(out_path), "enlarged": 1.0}
+
+    def t_film_clip(self, out_path: str, **_: Any) -> dict[str, Any]:
+        return {"path": _touch(out_path)}
 
     def t_render_plate(self, out_path: str, **_: Any) -> dict[str, Any]:
         return {"path": _touch(out_path)}

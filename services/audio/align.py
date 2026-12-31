@@ -70,6 +70,9 @@ def _cardinal(n: int) -> list[str]:
 def spelled(token: str) -> list[str]:
     """How a narrator says a number whisper wrote in digits: a year as people read it ("1845" is "eighteen forty five",
     "2014" is "twenty fourteen"), any other number as a cardinal. Anything that is not a plain number comes back as itself."""
+    decimal = re.fullmatch(r"\W*(\d{1,6})\.(\d{1,4})\W*", token)
+    if decimal:  # "11.2" is "eleven point two"
+        return [*_cardinal(int(decimal[1])), "point", *(_ONES[int(d)] for d in decimal[2])]
     digits = norm(token)
     if not digits.isdigit() or len(digits) > 6:
         return [digits]
@@ -101,10 +104,13 @@ def fit_words(spoken: str, heard: list[dict[str, Any]], total: float) -> tuple[l
                 b.append(part)
                 b_of.append(j)
     times: list[tuple[float, float] | None] = [None] * len(want)
+    share_of = {j: b_of.count(j) for j in set(b_of)}  # one written number can be several spoken words: each gets its part of the time
     for m in difflib.SequenceMatcher(None, a, b, autojunk=False).get_matching_blocks():
         for k in range(m.size):
-            i, h = a_of[m.a + k], heard[b_of[m.b + k]]
-            s, e = float(h["start"]), float(h["end"])
+            i, src = a_of[m.a + k], b_of[m.b + k]
+            h, nth = heard[src], (m.b + k) - b_of.index(src)
+            t0, long = float(h["start"]), (float(h["end"]) - float(h["start"])) / share_of[src]
+            s, e = t0 + nth * long, t0 + (nth + 1) * long
             got = times[i]
             times[i] = (min(s, got[0]), max(e, got[1])) if got else (s, e)
     known = [i for i, x in enumerate(times) if x is not None]

@@ -113,6 +113,22 @@ def test_a_short_walks_to_its_picture_review_then_delivers_everything(tmp_path, 
     assert {a["asset_type"] for a in ctx.new_assets} >= {"story", "voice", "plate", "plate_sheet", "preview_video", "final_video", "licenses", "upload_text"}
 
 
+@pytest.mark.parametrize("name, first_gate", [("moon_cars", "scenes"), ("line_911", "preview"), ("snowflake_who_stayed", "preview")])
+def test_a_short_filmed_in_3d_with_real_footage_or_its_own_score_is_a_job_like_any_other(tmp_path, monkeypatch, name, first_gate):
+    """The new kinds of shot worked from the script and not from the API: their tools were in no manifest, and a cartoon with nothing to paint stopped at the paint step."""
+    doc = json.loads((ROOT / "config" / "faceless" / f"{name}.json").read_text(encoding="utf-8"))
+    forge = FakeForge()
+    ctx = doc_ctx(tmp_path, monkeypatch, forge, doc)
+    assert walk(ctx) == first_gate                                       # real photographs are looked at; with no pictures there is nothing to review
+    ctx.state.approvals.update(scenes=True, preview=True)
+    assert walk(ctx) is None
+    assert forge.count["paint_plates"] == 0 and forge.count["render_doc_shot"] == sum("world" in s for s in doc["shots"])
+    assert forge.count["film_clip"] == sum("film" in s for s in doc["shots"]) and forge.count["photo_plate"] == len(doc.get("plates", {}))
+    assert forge.count["write_score"] == int("score" in doc)
+    licences = json.dumps(json.loads((ctx.dir / ctx.state.final_output["licenses"]).read_text(encoding="utf-8")))
+    assert "unknown" not in licences
+
+
 def test_a_shot_with_no_clean_take_waits_for_the_reviewer_who_picks_one(tmp_path, monkeypatch):
     forge = FakeForge(refuse={"island"})
     ctx = doc_ctx(tmp_path, monkeypatch, forge)

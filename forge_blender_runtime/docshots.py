@@ -1078,16 +1078,32 @@ def build_doc_shot(scene: bpy.types.Scene, spec: dict[str, Any], fps: float) -> 
     """Build one documentary shot into *scene*: sets, lights, camera. Returns how many frames it has and what it made."""
     kind = spec["kind"]
     if kind not in BUILDERS:
-        from forge_blender_runtime import docisle, docworlds  # they build on the helpers above
+        from forge_blender_runtime import (  # they build on the helpers above
+            benzworld,
+            docisle,
+            docworlds,
+            flystory,
+            moonworld,
+            porscheworld,
+            snowstory,
+        )
 
         BUILDERS.update(docworlds.BUILDERS)
         BUILDERS.update(docisle.BUILDERS)
+        BUILDERS.update(moonworld.BUILDERS)
+        BUILDERS.update(benzworld.BUILDERS)
+        BUILDERS.update(porscheworld.BUILDERS)
+        BUILDERS.update(snowstory.BUILDERS)
+        BUILDERS.update(flystory.BUILDERS)
     if kind not in BUILDERS:
         raise ValueError(f"unknown documentary shot {kind!r}: {sorted(BUILDERS)}")
     frames = max(1, int(round(float(spec["seconds"]) * fps)))
     global HAZE_M
     HAZE_M = float(spec.get("haze", 620.0))
     info = BUILDERS[kind](scene, spec, fps, frames)
+    if info.get("own_camera"):  # a stage that flew its own camera (carstage.fly)
+        scene.render.use_lock_interface = True
+        return {"frames": frames, **info}
     cam = _camera(scene, spec.get("camera") or info["camera"], fps, frames, [tuple(p) for p in spec.get("shake", ())])  # a world may offer named views
     near, far = spec.get("clip") or info.get("clip") or (0.1, 9000.0)
     cam.data.clip_start, cam.data.clip_end = float(near), float(far)

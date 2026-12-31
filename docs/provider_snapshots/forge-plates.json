@@ -64,6 +64,73 @@
       "name": "depth_maps"
     },
     {
+      "description": "Real film from the archive, ``seconds`` from ``start``, framed for a phone over a blurred copy of itself. ``frame``: left, top, right, bottom of\nthe picture inside the file (0-1), to leave out black bars.",
+      "input_schema": {
+        "properties": {
+          "film": {
+            "title": "Film",
+            "type": "string"
+          },
+          "fps": {
+            "default": 24.0,
+            "title": "Fps",
+            "type": "number"
+          },
+          "frame": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Frame"
+          },
+          "height": {
+            "default": 1920,
+            "title": "Height",
+            "type": "integer"
+          },
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "seconds": {
+            "title": "Seconds",
+            "type": "number"
+          },
+          "speed": {
+            "default": 1.0,
+            "title": "Speed",
+            "type": "number"
+          },
+          "start": {
+            "title": "Start",
+            "type": "number"
+          },
+          "width": {
+            "default": 1080,
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "film",
+          "out_path",
+          "start",
+          "seconds"
+        ],
+        "title": "film_clipArguments",
+        "type": "object"
+      },
+      "name": "film_clip"
+    },
+    {
       "description": "Make a generated clip sit with the painted shots: full size, the plate's colour held steady, the same grain and vignette, cut to exactly ``seconds``.\n``doc`` may lay the plates' weather on top: ``fx`` and ``flash`` (seconds), as in render_plate.",
       "input_schema": {
         "properties": {
@@ -196,6 +263,58 @@
         "type": "object"
       },
       "name": "look_for_people"
+    },
+    {
+      "description": "A real photograph from the archive (``assets_library/archive``) cropped into a plate, to be filmed like a painted one. ``centre``: what the\ncrop is centred on, as fractions of the photo; ``zoom``: 1 keeps as much as the shape allows. ``enlarged`` over about 1.6 will look soft.",
+      "input_schema": {
+        "properties": {
+          "centre": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Centre"
+          },
+          "height": {
+            "default": 1920,
+            "title": "Height",
+            "type": "integer"
+          },
+          "out_path": {
+            "title": "Out Path",
+            "type": "string"
+          },
+          "photo": {
+            "title": "Photo",
+            "type": "string"
+          },
+          "width": {
+            "default": 1080,
+            "title": "Width",
+            "type": "integer"
+          },
+          "zoom": {
+            "default": 1.0,
+            "title": "Zoom",
+            "type": "number"
+          }
+        },
+        "required": [
+          "photo",
+          "out_path"
+        ],
+        "title": "photo_plateArguments",
+        "type": "object"
+      },
+      "name": "photo_plate"
     },
     {
       "description": "Every plate on one labelled sheet, for the director to look at.",

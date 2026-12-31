@@ -1,0 +1,299 @@
+{
+ "resolution": [
+  864,
+  1536
+ ],
+ "slug": "bertha_benz",
+ "title": "The First Road Trip Was A Secret",
+ "description": "In August 1888 Bertha Benz took her husband's Patent-Motorwagen without telling him and drove it about 106 km (66 miles) from Mannheim to Pforzheim with her sons Richard and Eugen: the first long drive by car. She bought fuel from a pharmacy in Wiesloch, cleared a blocked fuel line with a hat pin, used her garter as insulation, and had a cobbler put leather on the brakes. Afterwards she suggested improvements, including an extra gear for hills.",
+ "tags": [
+  "#berthabenz",
+  "#mercedes",
+  "#cars",
+  "#carhistory",
+  "#history",
+  "#shorts"
+ ],
+ "sources": [
+  "https://en.wikipedia.org/wiki/Bertha_Benz",
+  "https://en.wikipedia.org/wiki/Benz_Patent-Motorwagen"
+ ],
+ "credits": [
+  "\"Benzmotorwagen\" 3D model by mawejjenikolas, CC BY 4.0, https://sketchfab.com/3d-models/cf06fdb669bf4561b5e035f6221fa9e2 (recoloured). It shows the first type of Benz car; she drove a later one, the Model III.",
+  "Skies, ground and props: Poly Haven (CC0). The scenes are reconstructions, and the telegram's wording is not known. This film is not connected with Mercedes-Benz.",
+  "Music: original, written for this film. Played with VSCO 2 Community Edition samples (Versilian Studios, CC0)."
+ ],
+ "pinned": "What's in your pocket that could fix a car?",
+ "look": {
+  "gamma": 1.0,
+  "contrast": 1.03,
+  "saturation": 1.03
+ },
+ "lines": [
+  {
+   "text": "The first long drive in history began as a secret.",
+   "caption": "The first *long drive* in history began as a *secret*.",
+   "lead": 0.1
+  },
+  {
+   "text": "Carl Benz had invented a car. But selling it was harder.",
+   "caption": "Carl Benz had invented a *car*. But *selling* it was harder."
+  },
+  {
+   "text": "So one morning in eighteen eighty eight, his wife took it. She didn't tell him.",
+   "caption": "So one morning in 1888, his *wife* took it. She didn't tell him."
+  },
+  {
+   "text": "With her two sons, she set off to see her mother. Sixty six miles away.",
+   "caption": "With her two sons, she set off to see her *mother*. 66 miles away."
+  },
+  {
+   "text": "With no petrol stations, she bought her fuel from a chemist.",
+   "caption": "With no petrol stations, she bought her fuel from a *chemist*."
+  },
+  {
+   "text": "The fuel pipe blocked. She cleared it with her hat pin.",
+   "caption": "The fuel pipe blocked. She cleared it with her *hat pin*."
+  },
+  {
+   "text": "She needed insulation. She used her garter.",
+   "caption": "She needed insulation. She used her *garter*."
+  },
+  {
+   "text": "The brakes began to fail. So a cobbler covered them in leather.",
+   "caption": "The brakes began to fail. So a cobbler covered them in *leather*."
+  },
+  {
+   "text": "Those were the world's first brake linings.",
+   "caption": "Those were the world's first *brake linings*."
+  },
+  {
+   "text": "And on the hills, the boys got out and pushed.",
+   "caption": "And on the hills, the boys got out and *pushed*."
+  },
+  {
+   "text": "After dark, they made it. She sent her husband a telegram.",
+   "caption": "After dark, they *made it*. She sent her husband a *telegram*."
+  },
+  {
+   "text": "Their trip got the car all the attention it needed.",
+   "caption": "Their trip got the car all the *attention* it needed."
+  },
+  {
+   "text": "And she told him what to fix. Like an extra gear, for hills.",
+   "caption": "And she told him what to *fix*. Like an extra gear, for hills."
+  },
+  {
+   "text": "Her name was Bertha Benz. And her secret was out.",
+   "caption": "Her name was *Bertha Benz*. And her *secret* was out.",
+   "gap": 0.0
+  }
+ ],
+ "cards": [
+  {
+   "text": "1888",
+   "from": {
+    "line": 2,
+    "word": "eighteen"
+   },
+   "to": {
+    "line": 2,
+    "word": "his"
+   },
+   "y": 0.2,
+   "scale": 1.8,
+   "style": "year"
+  },
+  {
+   "text": "66 MILES",
+   "from": {
+    "line": 3,
+    "word": "Sixty"
+   },
+   "to": {
+    "line": 3,
+    "end": true
+   },
+   "y": 0.2,
+   "scale": 1.7,
+   "style": "year"
+  }
+ ],
+ "shots": [
+  {
+   "world": "benz",
+   "view": "road",
+   "until": [
+    0
+   ]
+  },
+  {
+   "world": "benz",
+   "view": "car",
+   "until": [
+    1,
+    "But"
+   ]
+  },
+  {
+   "world": "benz",
+   "view": "engine",
+   "until": [
+    1
+   ]
+  },
+  {
+   "world": "benz",
+   "view": "dawn",
+   "until": [
+    2
+   ]
+  },
+  {
+   "world": "benz",
+   "view": "high",
+   "until": [
+    3
+   ]
+  },
+  {
+   "world": "benz",
+   "view": "chemist",
+   "until": [
+    4
+   ]
+  },
+  {
+   "world": "benz",
+   "view": "pin",
+   "until": [
+    5
+   ]
+  },
+  {
+   "world": "benz",
+   "view": "garter",
+   "until": [
+    6
+   ]
+  },
+  {
+   "world": "benz",
+   "view": "brake",
+   "until": [
+    8
+   ]
+  },
+  {
+   "world": "benz",
+   "view": "hill",
+   "until": [
+    9
+   ]
+  },
+  {
+   "world": "benz",
+   "view": "town",
+   "until": [
+    10,
+    "She"
+   ]
+  },
+  {
+   "world": "benz",
+   "view": "telegram",
+   "until": [
+    10
+   ]
+  },
+  {
+   "world": "benz",
+   "view": "away",
+   "until": [
+    11
+   ]
+  },
+  {
+   "world": "benz",
+   "view": "engine",
+   "until": [
+    12
+   ],
+   "take": 2
+  },
+  {
+   "world": "benz",
+   "view": "name",
+   "until": null
+  }
+ ],
+ "score": {
+  "piece": "open_road",
+  "level": 1.4,
+  "under_voice": 18,
+  "sections": [
+   {
+    "style": "drive",
+    "until": [
+     0
+    ]
+   },
+   {
+    "style": "tick",
+    "until": [
+     1
+    ]
+   },
+   {
+    "style": "spark",
+    "until": [
+     2
+    ]
+   },
+   {
+    "style": "drive",
+    "until": [
+     4
+    ],
+    "from_the_top": true
+   },
+   {
+    "style": "tick",
+    "until": [
+     6
+    ]
+   },
+   {
+    "style": "tick",
+    "until": [
+     8
+    ],
+    "from_the_top": true
+   },
+   {
+    "style": "drive",
+    "until": [
+     9
+    ]
+   },
+   {
+    "style": "stop",
+    "until": [
+     10
+    ]
+   },
+   {
+    "style": "line",
+    "until": [
+     12
+    ],
+    "from_the_top": true
+   },
+   {
+    "style": "triumph",
+    "until": null,
+    "rise": true
+   }
+  ]
+ }
+}

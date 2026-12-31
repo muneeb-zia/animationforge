@@ -1,6 +1,6 @@
 """forge-plates MCP server: a painted plate and its depth map become a filmed shot.
 
-Tools: health, depth_maps, render_plate, finish_clip, lay_weather, plate_still, check_plates, check_take, plate_sheet.
+Tools: health, depth_maps, render_plate, finish_clip, lay_weather, plate_still, check_plates, check_take, plate_sheet, photo_plate, film_clip.
 
 Painting belongs to forge-comfy (``paint_plates``); this server makes the pictures move. The depth model runs in its own process.
 
@@ -20,6 +20,7 @@ from forge_servers.common.errors import guard, invalid
 from forge_servers.common.ffmpeg import ffmpeg_exe
 from forge_servers.common.runtime import envelope, make_server, safe_path
 from forge_servers.plates import depth as depth_engine
+from services.render import archive
 from services.render import plates as engine
 
 SERVER_VERSION = "0.1.0"
@@ -126,6 +127,41 @@ async def lay_weather(ctx: Context, clip: str, out_path: str, doc: dict[str, Any
     await ctx.report_progress(0.05, 1.0, f"weather on {src.stem}")
     frames = await anyio.to_thread.run_sync(lambda: engine.lay_weather(src, out, fps, settings, ffmpeg_exe()))
     return envelope({"path": str(out)}, VERSION, {"seconds": round(time.perf_counter() - t0, 2)}, path=str(out), frames=frames)
+
+
+@app.tool()
+@guard
+async def photo_plate(photo: str, out_path: str, centre: list[float] | None = None, zoom: float = 1.0, width: int = 1080, height: int = 1920) -> dict[str, Any]:
+    """A real photograph from the archive (``assets_library/archive``) cropped into a plate, to be filmed like a painted one. ``centre``: what the
+    crop is centred on, as fractions of the photo; ``zoom``: 1 keeps as much as the shape allows. ``enlarged`` over about 1.6 will look soft."""
+    size = _shot_args(1.0, 24.0, width, height)
+    out = safe_path(out_path, argument="out_path")
+    cx, cy = centre or (0.5, 0.5)
+    try:
+        src = archive.archive_file(photo)
+        made = await anyio.to_thread.run_sync(lambda: archive.photo_plate(src, out, size, (float(cx), float(cy)), float(zoom)))
+    except ValueError as exc:
+        raise invalid(str(exc)) from exc
+    return envelope({"path": str(out)}, VERSION, made, path=str(out), **made)
+
+
+@app.tool()
+@guard
+async def film_clip(film: str, out_path: str, start: float, seconds: float, frame: list[float] | None = None, speed: float = 1.0, fps: float = 24.0, width: int = 1080,
+                    height: int = 1920) -> dict[str, Any]:
+    """Real film from the archive, ``seconds`` from ``start``, framed for a phone over a blurred copy of itself. ``frame``: left, top, right, bottom of
+    the picture inside the file (0-1), to leave out black bars."""
+    size = _shot_args(seconds, fps, width, height)
+    out = safe_path(out_path, argument="out_path")
+    box = [float(v) for v in frame or (0.0, 0.0, 1.0, 1.0)]
+    if len(box) != 4 or not (0 <= box[0] < box[2] <= 1 and 0 <= box[1] < box[3] <= 1) or not 0.2 <= speed <= 4 or start < 0:
+        raise invalid("frame must be left, top, right, bottom between 0 and 1; speed 0.2 to 4; start 0 or later")
+    try:
+        src = archive.archive_file(film)
+    except ValueError as exc:
+        raise invalid(str(exc)) from exc
+    frames = await anyio.to_thread.run_sync(lambda: archive.film_clip(src, out, start, seconds, ffmpeg_exe(), size, fps, (box[0], box[1], box[2], box[3]), speed))
+    return envelope({"path": str(out)}, VERSION, {"frames": frames}, path=str(out), frames=frames)
 
 
 @app.tool()

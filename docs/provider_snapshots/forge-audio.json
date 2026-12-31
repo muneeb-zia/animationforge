@@ -522,6 +522,47 @@
         "type": "object"
       },
       "name": "voice_over_music"
+    },
+    {
+      "description": "Write a film's own music, bar by bar to its cuts, played by recorded instruments (VSCO 2 CE, CC0).\n\n``piece`` is ``snowflake`` (a storybook waltz), ``first_flight`` (a small bird with a large plan) or ``open_road`` (a driving piece); ``sections`` are\n``[{\"t0\", \"t1\", \"style\", \"rise\"}]``, see services.audio.storyscore. ``file`` in the reply is under the asset library, ready\nfor ``mix_shorts``'s ``song``.",
+      "input_schema": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "piece": {
+            "title": "Piece",
+            "type": "string"
+          },
+          "seconds": {
+            "title": "Seconds",
+            "type": "number"
+          },
+          "sections": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
+          "seed": {
+            "default": 3,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "piece",
+          "sections",
+          "seconds",
+          "name"
+        ],
+        "title": "write_scoreArguments",
+        "type": "object"
+      },
+      "name": "write_score"
     }
   ]
 }

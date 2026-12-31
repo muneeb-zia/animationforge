@@ -19,6 +19,8 @@ from collections.abc import Callable, Collection
 from pathlib import Path
 from typing import Any, Protocol
 
+from services.story.doc_short import _anchor
+
 FPS = 24
 MAX_TAKES = 3  # of one moving shot, before the least bad is used and the director is told to look at it
 TAIL = 0.6    # the picture holds a moment after the last line
@@ -132,19 +134,30 @@ def _resolve_u(node: Any, seconds: float) -> None:
 
 async def voices(tools: Tools, cfg: dict[str, Any], folder: Path, say: Say = _print) -> list[dict[str, Any]]:
     """Every line spoken and its words timed. A line already spoken in the same voice is kept."""
-    v = cfg["voice"]
     out = []
     folder.mkdir(parents=True, exist_ok=True)
     for i, ln in enumerate(cfg["lines"]):
+        v = {**cfg["voice"], **ln.get("voice", {})}  # a character in a story speaks in a voice of its own
         path = folder / f"line_{i:02d}_{hashlib.sha1((ln['text'] + json.dumps(v, sort_keys=True)).encode()).hexdigest()[:8]}.wav"
         if not path.is_file():
             await tools.call("forge-audio", "synthesize", text=ln["text"], out_path=str(path), character=v["character"], exaggeration=v["exaggeration"],
-                             cfg_weight=v["cfg_weight"], temperature=v["temperature"], post_speed=v["post_speed"], seed=11 + i)
+                             cfg_weight=v["cfg_weight"], temperature=v["temperature"], post_speed=v["post_speed"], seed=int(v.get("seed", 11 + i)), **({"pitch": float(v["pitch"])} if v.get("pitch") else {}))
         timing = await tools.call("forge-audio", "align_words", wav_path=str(path), text=ln["text"])
         out.append({**ln, "path": str(path), "seconds": timing["seconds"], "words": timing["words"], "heard": timing["heard"],
                     "shown": display_words(ln, timing["words"])})
         warn = "  <-- the narrator may have fluffed this line" if timing["heard"] < 0.6 else ""
         say(f"line {i:2d}: {timing['seconds']:5.2f} s  heard {timing['heard']:.0%}  {ln['text'][:60]}{warn}")
+    return out
+
+
+def speech_in(lines: list[dict[str, Any]], start: float, end: float) -> dict[str, list[list[float]]]:
+    """Who speaks in a shot, word by word in the shot's own seconds: a character's mouth follows its line."""
+    out: dict[str, list[list[float]]] = {}
+    for ln in lines:
+        if ln.get("who"):
+            spans = [[round(ln["at"] + w["start"] - start, 3), round(ln["at"] + w["end"] - start, 3)] for w in ln["words"]]
+            if inside := [s for s in spans if s[1] > 0 and s[0] < end - start]:
+                out.setdefault(str(ln["who"]), []).extend(inside)
     return out
 
 
@@ -154,7 +167,10 @@ def plan_shots(cfg: dict[str, Any], clock: Clock) -> list[dict[str, Any]]:
         end = frames_of(clock(s["until"]))
         if end <= start:
             raise ShortError(f"shot {i} ends before it starts: {s['until']}")
-        out.append({"index": i, "start": start, "seconds": round(end - start, 4), "doc": timed(s["doc"], end - start, start, clock), **({"overlay": s["overlay"]} if s.get("overlay") else {})})
+        doc = timed(s["doc"], end - start, start, clock)
+        if (said := speech_in(clock.lines, start, end)):
+            doc["speech"] = said
+        out.append({"index": i, "start": start, "seconds": round(end - start, 4), "doc": doc, **({"overlay": s["overlay"]} if s.get("overlay") else {})})
         start = end
     return out
 
@@ -183,9 +199,9 @@ def cards_of(cfg: dict[str, Any], clock: Clock) -> list[dict[str, Any]]:
 def upload_text(cfg: dict[str, Any]) -> str:
     title = f"{cfg['title']} {cfg['tags'][-1]}"
     credit = "\n".join(cfg.get("credits", []))
-    return (f"TITLE ({len(title)} of 100 characters)\n{title}\n\nDESCRIPTION\n{cfg['description']}\n\n{' '.join(cfg['tags'])}\n\nSources:\n" + "\n".join(cfg["sources"]) + "\n\n"
+    return (f"TITLE ({len(title)} of 100 characters)\n{title}\n\nDESCRIPTION\n{cfg['description']}\n\n{' '.join(cfg['tags'])}\n\n" + ("Sources:\n" + "\n".join(cfg["sources"]) + "\n\n" if cfg.get("sources") else "")
             + (credit + "\n" if credit else "") + cfg.get("made_with", "Computer animation. Narrated with a synthetic voice. Music generated with ACE-Step 1.5.") + "\n\n"
-            "IN YOUTUBE STUDIO\n- Show this Short to viewers: Not made for kids.\n- Attributes, AI use: choose Yes (" + cfg.get("ai_note", "the voice and music are AI generated") + "). It does not reduce reach or earnings.\n"
+            f"IN YOUTUBE STUDIO\n- Show this Short to viewers: {'Made for kids' if cfg.get('style') == 'story' else 'Not made for kids'}.\n- Attributes, AI use: choose Yes (" + cfg.get("ai_note", "the voice and music are AI generated") + "). It does not reduce reach or earnings.\n"
             + (f"\nPINNED COMMENT\n{cfg['pinned']}\n" if cfg.get("pinned") else ""))
 
 
@@ -203,16 +219,36 @@ def plate_specs(cfg: dict[str, Any], seeds: dict[str, int] | None = None) -> lis
     """What forge-comfy paints. ``seeds`` overrides a plate's seed: a reviewer asked for it to be painted again."""
     seeds = seeds or {}
     return [{"name": name, "prompt": p["prompt"], "seed": int(seeds.get(name, p.get("seed", 7))), **({"people": bool(p["people"])} if "people" in p else {}),
-             **({"engine": str(p["engine"])} if p.get("engine") else {})} for name, p in cfg["plates"].items()]
+             **({"engine": str(p["engine"])} if p.get("engine") else {})} for name, p in cfg["plates"].items() if p.get("prompt")]
+
+
+async def photo_plates(tools: Tools, cfg: dict[str, Any], folder: Path, say: Say = _print) -> list[str]:
+    """The real photographs, cropped into plates. One that has not changed is kept."""
+    made = []
+    for name, p in cfg["plates"].items():
+        if not p.get("photo"):
+            continue
+        out, note = folder / "plates" / f"{name}.png", folder / "plates" / f"{name}.photo.json"
+        want: dict[str, Any] = {"photo": str(p["photo"]), "centre": list(p.get("centre", (0.5, 0.5))), "zoom": float(p.get("zoom", 1.0)), "size": list(cfg["resolution"])}
+        if not (out.is_file() and note.is_file() and json.loads(note.read_text(encoding="utf-8")) == want):
+            done = await tools.call("forge-plates", "photo_plate", photo=want["photo"], out_path=str(out), centre=want["centre"], zoom=want["zoom"], width=want["size"][0], height=want["size"][1])
+            note.write_text(json.dumps(want), encoding="utf-8")
+            say(f"photo {name}: enlarged {done['enlarged']} times")
+        made.append(name)
+    return made
 
 
 async def prepare_plates(tools: Tools, cfg: dict[str, Any], folder: Path, say: Say = _print, seeds: dict[str, int] | None = None) -> dict[str, Any]:
     """Paint what changed, give it depth, measure it, and lay it all on one sheet for the director."""
     root = folder / "plates"
     plates = plate_specs(cfg, seeds)
-    done = await tools.call("forge-comfy", "paint_plates", plates=plates, folder=str(root), era=cfg.get("era", ""), people=bool(cfg.get("people")),
-                            upscale=bool(cfg.get("upscale", True)))
-    say(f"plates: painted {len(done['painted'])}, kept {len(done['kept'])}, {done['metrics']['seconds']:.0f} s")
+    photos = await photo_plates(tools, cfg, folder, say)
+    done: dict[str, Any] = {"painted": [], "kept": [], "metrics": {"seconds": 0.0}}
+    if plates:
+        done = await tools.call("forge-comfy", "paint_plates", plates=plates, folder=str(root), era=cfg.get("era", ""), people=bool(cfg.get("people")),
+                                upscale=bool(cfg.get("upscale", True)))
+        say(f"plates: painted {len(done['painted'])}, kept {len(done['kept'])}, {done['metrics']['seconds']:.0f} s")
+    plates += [{"name": n, "seed": 0, "prompt": f"photograph: {cfg['plates'][n]['photo']}"} for n in photos]
     images = [str(root / f"{p['name']}.png") for p in plates]
     depth = await tools.call("forge-plates", "depth_maps", images=images)
     measured = await tools.call("forge-plates", "check_plates", images=images)
@@ -344,6 +380,9 @@ async def render_shot(tools: Tools, shot: dict[str, Any], folder: Path, size: li
                              width=size[0], height=size[1], doc=on_top)
         else:
             await tools.call("forge-plates", "render_plate", image=str(plate), out_path=str(out), seconds=shot["seconds"], doc=doc, fps=FPS, width=size[0], height=size[1])
+    elif doc["kind"] == "film":
+        await tools.call("forge-plates", "film_clip", film=doc["film"], out_path=str(out), start=float(doc["from"]), seconds=shot["seconds"], frame=doc.get("frame"),
+                         speed=float(doc.get("speed", 1.0)), fps=FPS, width=size[0], height=size[1])
     else:
         raw = out.with_name(f"{out.stem}_raw.mp4") if shot.get("overlay") else out
         await tools.call("forge-blender", "render_doc_shot", doc=doc, out_path=str(raw), resolution=size, fps=FPS)
@@ -356,8 +395,28 @@ async def render_shot(tools: Tools, shot: dict[str, Any], folder: Path, size: li
 # ── sound and finish ─────────────────────────────────────
 
 
-async def choose_score(tools: Tools, cfg: dict[str, Any], folder: Path, seconds: float, say: Say = _print) -> dict[str, Any]:
+def sections_of(rows: list[dict[str, Any]], clock: Clock) -> list[dict[str, Any]]:
+    """An original score's sections, ``{"style", "until": [line, word], "rise"}``, on the film's clock: the music turns where the picture does."""
+    out, start = [], 0.0
+    for row in rows:
+        end = frames_of(clock(_anchor(row.get("until"))))
+        if end <= start:
+            raise ShortError(f"score section {row['style']!r} ends before it starts: {row.get('until')}")
+        out.append({"style": row["style"], "t0": round(start, 4), "t1": round(end, 4), **({"rise": True} if row.get("rise") else {}), **({"from_the_top": True} if row.get("from_the_top") else {})})
+        start = end
+    return out
+
+
+async def choose_score(tools: Tools, cfg: dict[str, Any], folder: Path, clock: Clock, say: Say = _print) -> dict[str, Any]:
     """The film's one piece of music. The choice is kept, so a re-render keeps its music."""
+    seconds = clock.end
+    if (cfg.get("score") or {}).get("piece"):  # written for this film, to its own cuts
+        want = cfg["score"]
+        made = await tools.call("forge-audio", "write_score", piece=want["piece"], sections=sections_of(want["sections"], clock), seconds=clock.end + 0.5,
+                                name=str(cfg.get("slug") or folder.name), seed=int(want.get("seed", 3)))
+        say(f"music: written for this film ({want['piece']}, {made['bars']} bars)")
+        return {"id": f"score-{want['piece']}", "file": made["file"], "start": 0.0, "level": float(want.get("level", 1.6)), "credit": "", "license": "original",
+                **({"under_voice": float(want["under_voice"])} if want.get("under_voice") else {})}
     if cfg.get("score"):
         return dict(cfg["score"])
     kept = folder / "music.json"
@@ -379,7 +438,7 @@ async def choose_score(tools: Tools, cfg: dict[str, Any], folder: Path, seconds:
 async def finish(tools: Tools, cfg: dict[str, Any], clock: Clock, shots: list[dict[str, Any]], folder: Path, picture: Path,
                  say: Say = _print) -> dict[str, Any]:
     """The picture becomes the film: music under the narrator, graded, captioned, fit for upload, checked and laid on a sheet."""
-    score = await choose_score(tools, cfg, folder, clock.end, say)
+    score = await choose_score(tools, cfg, folder, clock, say)
     pieces = []
     cursor = 0.0
     offset = float(score.get("start", 0.0))  # where in the recording the film starts

@@ -1,0 +1,319 @@
+{
+ "resolution": [
+  864,
+  1536
+ ],
+ "slug": "moon_cars",
+ "title": "There Are Three Cars Parked On The Moon",
+ "description": "NASA's Lunar Roving Vehicle was developed in seventeen months, flew to the Moon folded up on the side of the lander, and was driven on Apollo 15, 16 and 17. Its tyres were woven from steel wire. When astronaut Gene Cernan broke a fender on Apollo 17, the crew rebuilt it from maps, clamps and duct tape. All three rovers are still on the Moon.",
+ "tags": [
+  "#moon",
+  "#nasa",
+  "#apollo",
+  "#cars",
+  "#history",
+  "#shorts"
+ ],
+ "sources": [
+  "https://en.wikipedia.org/wiki/Lunar_Roving_Vehicle",
+  "https://en.wikipedia.org/wiki/Apollo_17",
+  "https://appel.nasa.gov/2008/11/11/ao_1-7_f_snapshot-html/"
+ ],
+ "credits": [
+  "Photographs: NASA (Apollo 15, 16 and 17). Film: Apollo 15 onboard 16 mm film, NASA, via the Internet Archive.",
+  "\"Lunar Rover\" 3D model by Versal, from an original model by ferdur, CC BY 4.0, https://sketchfab.com/3d-models/82cab6e9ada74d12a98bd6a342e83048",
+  "Apollo Lunar Module 3D model and Taurus-Littrow terrain: NASA. NASA does not endorse this film."
+ ],
+ "pinned": "If you could leave one thing on the Moon, what would it be?",
+ "music": {
+  "mood": "wonder"
+ },
+ "look": {
+  "gamma": 1.0,
+  "contrast": 1.04,
+  "saturation": 1.0,
+  "shadows": [
+   0.0,
+   0.0,
+   0.01
+  ]
+ },
+ "plates": {
+  "parked17": {
+   "photo": "apollo/as17-146-22367.jpg",
+   "centre": [
+    0.47,
+    0.5
+   ]
+  },
+  "cernan": {
+   "photo": "apollo/as17-147-22526.jpg",
+   "centre": [
+    0.46,
+    0.5
+   ]
+  },
+  "repair": {
+   "photo": "apollo/as17-137-20979.jpg",
+   "centre": [
+    0.5,
+    0.5
+   ]
+  },
+  "repair_close": {
+   "photo": "apollo/as17-137-20979.jpg",
+   "centre": [
+    0.5,
+    0.5
+   ],
+   "zoom": 1.5
+  },
+  "earth_dish": {
+   "photo": "apollo/as17-134-20473.jpg",
+   "centre": [
+    0.62,
+    0.5
+   ]
+  }
+ },
+ "lines": [
+  {
+   "text": "There are three cars parked on the Moon right now.",
+   "caption": "There are *three cars* parked on the *Moon* right now.",
+   "lead": 0.1
+  },
+  {
+   "text": "They were developed in just seventeen months.",
+   "caption": "They were developed in just 17 months."
+  },
+  {
+   "text": "Each one flew there folded up, on the side of the lander.",
+   "caption": "Each one flew there *folded up*, on the side of the lander."
+  },
+  {
+   "text": "The tyres held no air. They were woven from steel wire, with treads of titanium.",
+   "caption": "The tyres held *no air*. They were woven from *steel wire*, with treads of titanium."
+  },
+  {
+   "text": "And each car could carry twice its own weight."
+  },
+  {
+   "text": "On the last trip, Gene Cernan bumped a fender with his hammer, and a piece broke off.",
+   "caption": "On the last trip, Gene Cernan bumped a fender with his *hammer*, and a piece broke off."
+  },
+  {
+   "text": "Now every drive threw Moon dust all over them."
+  },
+  {
+   "text": "So they built a new one, out of maps, clamps, and duct tape.",
+   "caption": "So they built a new one, out of *maps*, clamps, and *duct tape*."
+  },
+  {
+   "text": "This is the real repair. And it worked."
+  },
+  {
+   "text": "Cernan holds the speed record, too. Eleven point two miles an hour.",
+   "caption": "Cernan holds the speed record, too. 11.2 miles an hour."
+  },
+  {
+   "text": "Before they left, he parked where the car's own camera could see the lander."
+  },
+  {
+   "text": "And it filmed them going home.",
+   "caption": "And it *filmed* them going home."
+  },
+  {
+   "text": "Up there, there's no wind. No rain. No rust.",
+   "caption": "Up there, there's no wind. No rain. No *rust*."
+  },
+  {
+   "text": "So all three are still where they were left."
+  },
+  {
+   "text": "And if you're ever up there, and you need a lift...",
+   "gap": 0.0
+  }
+ ],
+ "cards": [
+  {
+   "text": "11.2 MPH",
+   "from": {
+    "line": 9,
+    "word": "Eleven"
+   },
+   "to": {
+    "line": 9,
+    "end": true
+   },
+   "y": 0.22,
+   "scale": 1.8,
+   "style": "year"
+  },
+  {
+   "text": "17 MONTHS",
+   "from": {
+    "line": 1,
+    "word": "seventeen"
+   },
+   "to": {
+    "line": 1,
+    "end": true
+   },
+   "y": 0.2,
+   "scale": 1.6,
+   "style": "year"
+  }
+ ],
+ "shots": [
+  {
+   "world": "moon",
+   "view": "parked",
+   "until": [
+    0
+   ]
+  },
+  {
+   "world": "moon",
+   "view": "assemble",
+   "until": [
+    1
+   ]
+  },
+  {
+   "world": "moon",
+   "view": "beside_lander",
+   "until": [
+    2
+   ]
+  },
+  {
+   "world": "moon",
+   "view": "wheel",
+   "until": [
+    3,
+    "They"
+   ]
+  },
+  {
+   "world": "moon",
+   "view": "weave",
+   "until": [
+    3
+   ]
+  },
+  {
+   "take": 2, "film": "apollo/a15_16mm_1110.mp4",
+   "from": 30,
+   "frame": [
+    0.13,
+    0.03,
+    0.865,
+    0.955
+   ],
+   "until": [
+    4
+   ]
+  },
+  {
+   "picture": "cernan",
+   "move": "drift_left",
+   "until": [
+    5,
+    "bumped"
+   ]
+  },
+  {
+   "world": "moon",
+   "view": "fender",
+   "until": [
+    5
+   ]
+  },
+  {
+   "world": "moon",
+   "view": "drive_low",
+   "until": [
+    6
+   ],
+   "take": 2
+  },
+  {
+   "picture": "repair",
+   "move": "slow_push",
+   "until": [
+    7
+   ]
+  },
+  {
+   "picture": "repair_close",
+   "move": "drift_right",
+   "until": [
+    8
+   ]
+  },
+  {
+   "world": "moon",
+   "view": "drive",
+   "until": [
+    9,
+    "Eleven"
+   ]
+  },
+  {
+   "world": "moon",
+   "view": "ride",
+   "until": [
+    9
+   ]
+  },
+  {
+   "picture": "parked17",
+   "move": "push_in",
+   "until": [
+    10,
+    "where"
+   ]
+  },
+  {
+   "world": "moon",
+   "view": "eye",
+   "until": [
+    10
+   ]
+  },
+  {
+   "world": "moon",
+   "view": "leaving",
+   "until": [
+    11
+   ]
+  },
+  {
+   "picture": "earth_dish",
+   "move": "rise",
+   "until": [
+    12,
+    "No"
+   ]
+  },
+  {
+   "world": "moon",
+   "view": "prints",
+   "until": [
+    12
+   ]
+  },
+  {
+   "world": "moon",
+   "view": "alone",
+   "until": [
+    13
+   ]
+  },
+  {
+   "world": "moon",
+   "view": "home",
+   "until": null
+  }
+ ]
+}

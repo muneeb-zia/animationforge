@@ -1,0 +1,70 @@
+{
+ "slug": "one_whole_second",
+ "style": "story",
+ "resolution": [864, 1536],
+ "title": "One Whole Second",
+ "description": "Pom has two very small wings and one very big dream. He jumps. He flops. He tries a leaf. And then a bee tells him a secret. A tiny story about trying one more time. Original characters, original music.",
+ "tags": ["#kids", "#bedtimestory", "#cartoon", "#nevergiveup", "#animation", "#shorts"],
+ "credits": [
+  "Music: original, written for this film. Played with VSCO 2 Community Edition samples (Versilian Studios, CC0).",
+  "Sky, stump, rocks, trees and meadow plants: Poly Haven (CC0)."
+ ],
+ "score": {
+  "piece": "first_flight",
+  "level": 1.7,
+  "under_voice": 13,
+  "sections": [
+   {"style": "strut", "until": [0]},
+   {"style": "count", "until": [1], "from_the_top": true},
+   {"style": "flop", "until": [2]},
+   {"style": "friend", "until": [4], "from_the_top": true},
+   {"style": "try", "until": [8], "from_the_top": true},
+   {"style": "evening", "until": [9], "from_the_top": true},
+   {"style": "soar", "until": [10], "rise": true, "from_the_top": true},
+   {"style": "giggle", "until": [12], "from_the_top": true},
+   {"style": "home", "until": null, "from_the_top": true}
+  ]
+ },
+ "look": {"gamma": 1.0, "contrast": 1.03, "saturation": 1.06},
+ "lines": [
+  {"text": "Pom had two very small wings, and one very big dream.", "caption": "Pom had two very small wings, and one very *big* dream.", "lead": 0.5, "gap": 0.5},
+  {"text": "One. Two. Three. Fly!", "who": "pom", "voice": {"character": "tobi", "exaggeration": 0.8, "pitch": 2.0, "post_speed": 0.95}, "gap": 1.1},
+  {"text": "He did not fly.", "gap": 0.8},
+  {"text": "Do you want to know a secret?", "who": "bizz", "voice": {"character": "leo", "exaggeration": 0.6, "pitch": 1.5, "post_speed": 1.0}, "lead": 1.0, "gap": 0.35},
+  {"text": "I fell down a hundred times.", "who": "bizz", "voice": {"character": "leo", "exaggeration": 0.5, "pitch": 1.5, "post_speed": 0.95}, "gap": 0.9},
+  {"text": "So Pom flapped harder.", "caption": "So Pom flapped *harder*.", "gap": 0.9},
+  {"text": "And he ran faster.", "caption": "And he ran *faster*.", "gap": 1.0},
+  {"text": "And he tried a very big leaf.", "gap": 2.2},
+  {"text": "And every time he fell, he got up, one more time.", "caption": "And every time he fell, he got up, *one more time*.", "gap": 0.7},
+  {"text": "Until, just before the sun went down...", "gap": 1.5},
+  {"text": "Pom flew.", "caption": "Pom *flew*.", "gap": 2.6},
+  {"text": "One whole second!", "who": "pom", "voice": {"character": "tobi", "exaggeration": 0.9, "pitch": 2.0, "post_speed": 1.0}, "lead": 0.7, "gap": 1.0},
+  {"text": "Tomorrow, two!", "who": "pom", "voice": {"character": "tobi", "exaggeration": 0.7, "pitch": 2.0, "post_speed": 1.0}, "gap": 0.7},
+  {"text": "Every time you fall, you are a little bit closer to flying.", "caption": "Every time you fall, you are a little bit closer to *flying*.", "gap": 1.8}
+ ],
+ "sfx": [
+  {"tag": "whoosh", "line": 1, "word": "Fly", "gain": 0.30},
+  {"tag": "thud", "line": 1, "word": "Fly", "off": 0.44, "gain": 0.45},
+  {"tag": "whoosh", "line": 6, "word": "faster", "gain": 0.30},
+  {"tag": "chime_big", "line": 10, "start": true, "gain": 0.22},
+  {"tag": "pip_happy", "line": 11, "end": true, "gain": 0.25}
+ ],
+ "ambience": [
+  {"place": "garden", "until": {"line": null}}
+ ],
+ "shots": [
+  {"world": "flystory", "view": "proud", "until": [0]},
+  {"world": "flystory", "view": "flop", "until": [1]},
+  {"world": "flystory", "view": "upside", "until": [2]},
+  {"world": "flystory", "view": "bizz", "until": [3]},
+  {"world": "flystory", "view": "secret", "until": [4]},
+  {"world": "flystory", "view": "flap", "until": [5]},
+  {"world": "flystory", "view": "run", "until": [6]},
+  {"world": "flystory", "view": "leaf", "until": [7]},
+  {"world": "flystory", "view": "again", "until": [8]},
+  {"world": "flystory", "view": "once", "until": [10]},
+  {"world": "flystory", "view": "second", "until": [11]},
+  {"world": "flystory", "view": "tomorrow", "until": [12]},
+  {"world": "flystory", "view": "last", "until": null}
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "slug": "snowflake_who_stayed",
+ "style": "story",
+ "resolution": [864, 1536],
+ "title": "The Snowflake Who Stayed",
+ "description": "Pom has never seen snow before. Then one little snowflake lands on the end of his beak and says hello. A tiny story about friends who change, and stay. Original characters, original music.",
+ "tags": ["#kids", "#bedtimestory", "#cartoon", "#snow", "#animation", "#shorts"],
+ "credits": [
+  "Music: original, written for this film. Played with VSCO 2 Community Edition samples (Versilian Studios, CC0).",
+  "Sky, stump, rocks, trees and meadow plants: Poly Haven (CC0)."
+ ],
+ "score": {
+  "piece": "snowflake",
+  "level": 1.8,
+  "under_voice": 13,
+  "sections": [
+   {"style": "snowfall", "until": [1]},
+   {"style": "meet", "until": [2]},
+   {"style": "dance", "until": [3], "rise": true},
+   {"style": "slide", "until": [4]},
+   {"style": "night", "until": [5]},
+   {"style": "melt", "until": [8], "from_the_top": true},
+   {"style": "goodbye", "until": [10]},
+   {"style": "wait", "until": [11], "from_the_top": true},
+   {"style": "bloom", "until": null, "rise": true, "from_the_top": true}
+  ]
+ },
+ "look": {"gamma": 1.0, "contrast": 1.03, "saturation": 1.06},
+ "lines": [
+  {"text": "It was Pom's very first snow.", "lead": 0.9, "gap": 0.7},
+  {"text": "One little snowflake came floating down, and landed right on the end of his beak.", "caption": "One little *snowflake* came floating down, and landed right on the end of his beak.", "gap": 0.9},
+  {"text": "Hello! I'm Lumi!", "who": "lumi", "voice": {"character": "mimi", "exaggeration": 0.65, "pitch": 1.5, "post_speed": 1.0}, "gap": 0.9},
+  {"text": "All day long, they danced.", "gap": 0.8},
+  {"text": "They zoomed down every hill!", "gap": 0.6},
+  {"text": "And when the night came, Lumi glowed, so Pom was not afraid.", "caption": "And when the night came, Lumi *glowed*, so Pom was not afraid.", "gap": 0.7},
+  {"text": "But in the morning, the sun came back. And Lumi began to melt.", "caption": "But in the morning, the sun came back. And Lumi began to *melt*.", "gap": 0.5},
+  {"text": "Don't go!", "who": "pom", "voice": {"character": "tobi", "exaggeration": 0.8, "pitch": 2.0, "post_speed": 1.0}, "gap": 0.35},
+  {"text": "And he made her some shade, with two very small wings.", "gap": 0.5},
+  {"text": "I'm not going, Pom.", "who": "lumi", "voice": {"character": "mimi", "exaggeration": 0.4, "pitch": 1.0, "post_speed": 0.95}, "gap": 0.25},
+  {"text": "I'm only changing.", "who": "lumi", "voice": {"character": "mimi", "exaggeration": 0.35, "pitch": 1.0, "post_speed": 0.92}, "gap": 2.3},
+  {"text": "So Pom waited. And waited.", "gap": 1.2},
+  {"text": "And one spring morning, in the very same place...", "gap": 1.5},
+  {"text": "Lumi?", "who": "pom", "voice": {"character": "tobi", "exaggeration": 0.6, "pitch": 2.0, "post_speed": 0.95}, "lead": 1.7, "gap": 0.8},
+  {"text": "Some friends don't leave. They bloom.", "caption": "Some friends don't leave. They *bloom*.", "gap": 1.7}
+ ],
+ "sfx": [
+  {"tag": "sparkle", "line": 1, "word": "landed", "off": 0.75, "gain": 0.28},
+  {"tag": "pip_happy", "line": 2, "end": true, "gain": 0.25},
+  {"tag": "whoosh", "line": 4, "start": true, "gain": 0.35},
+  {"tag": "plink", "line": 6, "word": "melt", "gain": 0.3},
+  {"tag": "plink", "line": 8, "word": "small", "gain": 0.22},
+  {"tag": "chime_big", "line": 12, "end": true, "gain": 0.22}
+ ],
+ "ambience": [
+  {"place": "snow_hill", "until": {"line": 11, "word": "waited"}},
+  {"place": "garden", "until": {"line": null}}
+ ],
+ "shots": [
+  {"world": "snowstory", "view": "first_snow", "until": [0]},
+  {"world": "snowstory", "view": "land", "until": [1]},
+  {"world": "snowstory", "view": "hello", "until": [2]},
+  {"world": "snowstory", "view": "dance", "until": [3]},
+  {"world": "snowstory", "view": "slide", "until": [4]},
+  {"world": "snowstory", "view": "night", "until": [5]},
+  {"world": "snowstory", "view": "melting", "until": [6]},
+  {"world": "snowstory", "view": "shade", "until": [8]},
+  {"world": "snowstory", "view": "changing", "until": [10]},
+  {"world": "snowstory", "view": "waiting", "until": [11]},
+  {"world": "snowstory", "view": "sprout", "until": [12]},
+  {"world": "snowstory", "view": "touch", "until": [13]},
+  {"world": "snowstory", "view": "stayed", "until": null}
+ ]
+}

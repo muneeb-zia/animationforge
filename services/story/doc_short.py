@@ -48,6 +48,13 @@ DEFAULTS: dict[str, Any] = {
     "made_with": "Images made with AI (Z-Image Turbo) and animated by computer. Narrated with a synthetic voice.",
     "ai_note": "the pictures and voice are AI generated",
 }
+STORY: dict[str, Any] = {  # ``"style": "story"``: a storybook cartoon for children, told rather than reported
+    "voice": {"character": "narrator", "kokoro": "bf_emma", "exaggeration": 0.5, "cfg_weight": 0.4, "temperature": 0.7, "post_speed": 0.97},
+    "font": "fonts/LuckiestGuy-Regular.ttf",
+    "made_with": "3D animation made in Blender with original characters and original music. Spoken with synthetic voices.",
+    "ai_note": "the voices are AI generated",
+}
+MADE_3D = "3D scenes made in Blender. Photographs and film, where shown, are the real ones. Narrated with a synthetic voice."
 # The calmer narrator measured 2.83 and 2.96 words a second (Molasses, Dyatlov, 6 Dec 2026). At the lighthouse film's 3.4 the
 # review passed both scripts, and they came out at 64 and 67 seconds.
 WORDS_PER_SECOND = 2.85  # for a review before any voice exists
@@ -103,10 +110,15 @@ def expand_shot(shot: dict[str, Any], index: int, total: int, previous: str) -> 
         doc: dict[str, Any] = {"kind": f"{world}_room", "view": view.split(":", 1)[1]} if view.startswith("room:") else {"kind": world, "view": view}
         if shot.get("lightning"):
             doc["lightning_u"] = [[float(u)] for u in shot["lightning"]]
+        if shot.get("take"):  # a higher number films the shot again, after its world has changed
+            doc["take"] = int(shot["take"])
         done: dict[str, Any] = {"until": _anchor(shot.get("until")), "doc": doc}
         if shot.get("weather"):
             done["overlay"] = {"fx": _weather(list(shot["weather"]))}
         return done, previous
+    if shot.get("film"):  # real film from the archive, cut and framed but never altered
+        return {"until": _anchor(shot.get("until")), "doc": {"kind": "film", "film": str(shot["film"]), "from": float(shot.get("from", 0.0)),
+                                                             **{k: copy.deepcopy(shot[k]) for k in ("frame", "speed", "take") if k in shot}}}, previous
     if shot.get("motion"):  # real motion from the model: it brings its own camera, so only the weather and lightning laid on top still apply
         doc = {"kind": "plate", "image": shot["picture"], "motion": " ".join(str(shot["motion"]).split()), "motion_seed": int(shot.get("seed", 11))}
         if shot.get("weather"):
@@ -138,9 +150,11 @@ def expand_shot(shot: dict[str, Any], index: int, total: int, previous: str) -> 
 def expand(raw: dict[str, Any]) -> dict[str, Any]:
     """The whole film, with the house defaults filled in."""
     cfg = copy.deepcopy(raw)
-    if cfg.get("plates") or any(s.get("view") for s in cfg.get("shots", [])):
-        for key, value in DEFAULTS.items():
+    if cfg.get("plates") or any(s.get("view") or s.get("film") for s in cfg.get("shots", [])):
+        for key, value in {**DEFAULTS, **(STORY if raw.get("style") == "story" else {})}.items():
             cfg.setdefault(key, copy.deepcopy(value))
+        if raw.get("style") != "story" and not any(p.get("prompt") for p in cfg.get("plates", {}).values()) and "made_with" not in raw:  # nothing in it was painted by a model
+            cfg["made_with"], cfg["ai_note"] = MADE_3D, "the narrator's voice is AI generated"
     previous, shots = "", []
     for i, shot in enumerate(cfg["shots"]):
         done, previous = expand_shot(shot, i, len(cfg["shots"]), previous)
@@ -159,20 +173,22 @@ def _content(text: str) -> set[str]:
 
 def review(cfg: dict[str, Any]) -> tuple[list[str], list[str]]:
     """(must fix, worth a look). Nothing is painted until the first list is empty: every rule in it came from a film that did not work."""
-    must, notes = [], []
-    filmed = [s for s in cfg["shots"] if s["doc"].get("kind") == "plate" or "view" in s["doc"]]
+    must: list[str] = []
+    notes: list[str] = []
+    filmed = [s for s in cfg["shots"] if s["doc"].get("kind") in ("plate", "film") or "view" in s["doc"]]
     if not filmed:
         return must, notes
     plated = [s for s in filmed if s["doc"].get("kind") == "plate"]
-    for key in ("title", "description", "tags", "sources", "lines"):
+    story = cfg.get("style") == "story"
+    for key in ("title", "description", "tags", "lines", *(() if story else ("sources",))):
         if not cfg.get(key):
             must.append(f"the film has no {key}")
-    if len(cfg.get("sources", [])) < 2:
+    if not story and len(cfg.get("sources", [])) < 2:
         must.append("every claim needs checking against at least two sources: list them under sources")
     if not cfg.get("score") and not (cfg.get("music") or {}).get("mood"):
         must.append("name the music's mood under music: one piece runs under the whole film")
     for key in ("sfx", "ambience", "dropouts", "cut_whoosh"):
-        if cfg.get(key):
+        if cfg.get(key) and not story:  # a storybook has its own small sounds
             must.append(f"take out {key}: one simple track and nothing else, viewers hated the mixed-up sound")
     plates = cfg.get("plates", {})
     used = [s["doc"]["image"] for s in plated]
@@ -186,6 +202,8 @@ def review(cfg: dict[str, Any]) -> tuple[list[str], list[str]]:
         for name, plate in plates.items():
             if plate.get("people"):  # asked for on purpose: a figure from behind or far off
                 continue
+            if plate.get("photo"):  # a real photograph shows whoever was there
+                continue
             clean = re.sub(r"\b(no|without|nobody|empty of)\s+[\w']+", "", plate["prompt"], flags=re.I)
             if (m := _PEOPLE.search(clean)):
                 notes.append(f"picture '{name}' asks for '{m.group(0)}': the model draws people badly, and these films show none")
@@ -193,6 +211,8 @@ def review(cfg: dict[str, Any]) -> tuple[list[str], list[str]]:
         motion = s["doc"].get("motion", "")
         if (m := _EVENTFUL.search(motion)):
             notes.append(f"the motion for '{s['doc']['image']}' asks for '{m.group(0)}': the model overdoes events, so say what moves gently and what stays the same")
+    if (real := [n for n, p in plates.items() if p.get("photo")] + [s["doc"]["film"] for s in filmed if s["doc"].get("kind") == "film"]) and not cfg.get("credits"):
+        must.append(f"real pictures need their source under credits: {', '.join(real[:3])}")
     lines = cfg.get("lines", [])
     if not lines:
         return must, notes
@@ -204,7 +224,7 @@ def review(cfg: dict[str, Any]) -> tuple[list[str], list[str]]:
         must.append(f"the script runs about {total:.0f} s; keep it under {MAX_FILM:.0f}")
     if len(cfg["shots"]) < total / MAX_SHOT:
         notes.append(f"{len(cfg['shots'])} shots for about {total:.0f} s: the picture should change every two or three seconds")
-    if not (_content(lines[0]["text"]) & _content(lines[-1]["text"])) and not lines[-1]["text"].rstrip().endswith(("?", "...")):
+    if not story and not (_content(lines[0]["text"]) & _content(lines[-1]["text"])) and not lines[-1]["text"].rstrip().endswith(("?", "...")):
         notes.append("the last line neither returns to the first nor leaves a question: an ending that loops gets watched again")
     if len(cfg.get("title", "")) > 70:
         notes.append("the title is long: most of it will be cut off on a phone")

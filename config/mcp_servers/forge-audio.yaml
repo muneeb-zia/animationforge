@@ -53,6 +53,9 @@ capabilities:
   music.pick:
     tool: pick_music
     timeout_s: 120
+  music.write_score:        # an original score, its sections cut to the film's own cuts
+    tool: write_score
+    timeout_s: 300
   audio.measure_voice:
     tool: voice_over_music
     timeout_s: 120

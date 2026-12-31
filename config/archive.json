@@ -1,0 +1,152 @@
+{
+ "note": "Real pictures, film and terrain a documentary Short may show. scripts/fetch_archive.py installs them.",
+ "files": [
+  {
+   "name": "archive/apollo/as17-137-20979.jpg",
+   "title": "The repaired fender on the Apollo 17 rover",
+   "url": "https://images-assets.nasa.gov/image/as17-137-20979/as17-137-20979~large.jpg",
+   "sha256": "d59080b79fc65f9b7b180c0b730b78ac0a75addd2ea969d70c2eff0240218a91",
+   "size": 489171,
+   "license": "public domain (NASA)",
+   "credit": "Photograph: NASA, AS17-137-20979"
+  },
+  {
+   "name": "archive/apollo/as17-147-22526.jpg",
+   "title": "Gene Cernan drives the rover, Apollo 17",
+   "url": "https://images-assets.nasa.gov/image/as17-147-22526/as17-147-22526~large.jpg",
+   "sha256": "5efbdbe115f00ad8a78542673736bd0d0abba0bc8987e64a4c5c2dbd3f98b935",
+   "size": 530128,
+   "license": "public domain (NASA)",
+   "credit": "Photograph: NASA, AS17-147-22526"
+  },
+  {
+   "name": "archive/apollo/as17-146-22367.jpg",
+   "title": "The Apollo 17 rover at its final parking place",
+   "url": "https://images-assets.nasa.gov/image/as17-146-22367/as17-146-22367~large.jpg",
+   "sha256": "47d30a7012b0b938f6a9ca2195b554084101a31bd2aef7dc01d6b0790ac488fc",
+   "size": 341862,
+   "license": "public domain (NASA)",
+   "credit": "Photograph: NASA, AS17-146-22367"
+  },
+  {
+   "name": "archive/apollo/as17-134-20473.jpg",
+   "title": "The rover's dish aerial and the Earth, Apollo 17",
+   "url": "https://images-assets.nasa.gov/image/as17-134-20473/as17-134-20473~large.jpg",
+   "sha256": "d28ac9ed8a2bbc6fc3de5d10ed8ca9299e47530332a05545c2b2b9a3fd107f29",
+   "size": 234410,
+   "license": "public domain (NASA)",
+   "credit": "Photograph: NASA, AS17-134-20473"
+  },
+  {
+   "name": "archive/apollo/as17-134-20476.jpg",
+   "title": "The Apollo 17 rover",
+   "url": "https://images-assets.nasa.gov/image/as17-134-20476/as17-134-20476~large.jpg",
+   "sha256": "0463e96f5199fae091aa472c684263125484e9cdabf3e6be0dff36750ee13713",
+   "size": 395901,
+   "license": "public domain (NASA)",
+   "credit": "Photograph: NASA, AS17-134-20476"
+  },
+  {
+   "name": "archive/apollo/as15-88-11901.jpg",
+   "title": "The Apollo 15 rover from the side",
+   "url": "https://images-assets.nasa.gov/image/as15-88-11901/as15-88-11901~large.jpg",
+   "sha256": "6d314d8a4f75c086439d9f1297968330ab55d53b5635b1d34632ca6154a70354",
+   "size": 481844,
+   "license": "public domain (NASA)",
+   "credit": "Photograph: NASA, AS15-88-11901"
+  },
+  {
+   "name": "archive/apollo/as15-86-11603.jpg",
+   "title": "The Apollo 15 rover",
+   "url": "https://images-assets.nasa.gov/image/as15-86-11603/as15-86-11603~large.jpg",
+   "sha256": "d13424d851cb83d40899aa527dd3abdf86ef8c79e60813b6a2ce4f6533f96302",
+   "size": 444615,
+   "license": "public domain (NASA)",
+   "credit": "Photograph: NASA, AS15-86-11603"
+  },
+  {
+   "name": "archive/apollo/as16-107-17473.jpg",
+   "title": "The Apollo 16 rover",
+   "url": "https://images-assets.nasa.gov/image/as16-107-17473/as16-107-17473~large.jpg",
+   "sha256": "01c15b025c8aa30362abd915a87a4d14021e67da8042d04060b9148e74cd9b7f",
+   "size": 410635,
+   "license": "public domain (NASA)",
+   "credit": "Photograph: NASA, AS16-107-17473"
+  },
+  {
+   "name": "archive/apollo/as16-115-18559.jpg",
+   "title": "The Apollo 16 rover, tiny on the horizon",
+   "url": "https://images-assets.nasa.gov/image/as16-115-18559/as16-115-18559~large.jpg",
+   "sha256": "8d37bd7e3546c39d73ffa14da3702137dd4913869e8be9d0071e0c006baa62a5",
+   "size": 235225,
+   "license": "public domain (NASA)",
+   "credit": "Photograph: NASA, AS16-115-18559"
+  },
+  {
+   "name": "archive/apollo/a15_16mm_840.mp4",
+   "title": "Apollo 15 16 mm film, from second 840",
+   "url": "https://archive.org/download/Apollo15And1616mmOnboardFilm/apollo15_10_1.mp4",
+   "cut": [
+    840,
+    75
+   ],
+   "size": 6515722,
+   "license": "public domain (NASA)",
+   "credit": "Film: NASA, Apollo 15 16 mm onboard film"
+  },
+  {
+   "name": "archive/apollo/a15_16mm_1020.mp4",
+   "title": "Apollo 15 16 mm film, from second 1020",
+   "url": "https://archive.org/download/Apollo15And1616mmOnboardFilm/apollo15_10_1.mp4",
+   "cut": [
+    1020,
+    75
+   ],
+   "size": 6852605,
+   "license": "public domain (NASA)",
+   "credit": "Film: NASA, Apollo 15 16 mm onboard film"
+  },
+  {
+   "name": "archive/apollo/a15_16mm_1110.mp4",
+   "title": "Apollo 15 16 mm film, from second 1110",
+   "url": "https://archive.org/download/Apollo15And1616mmOnboardFilm/apollo15_10_1.mp4",
+   "cut": [
+    1110,
+    75
+   ],
+   "size": 6671831,
+   "license": "public domain (NASA)",
+   "credit": "Film: NASA, Apollo 15 16 mm onboard film"
+  },
+  {
+   "name": "archive/apollo/a15_16mm_5460.mp4",
+   "title": "Apollo 15 16 mm film, from second 5460",
+   "url": "https://archive.org/download/Apollo15And1616mmOnboardFilm/apollo15_10_1.mp4",
+   "cut": [
+    5460,
+    75
+   ],
+   "size": 6819287,
+   "license": "public domain (NASA)",
+   "credit": "Film: NASA, Apollo 15 16 mm onboard film"
+  },
+  {
+   "name": "textures/moon_terrain/ap15.stl",
+   "title": "Terrain of the Apollo 15 landing site",
+   "url": "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/3D%20Printing/Apollo%2015%20-%20Landing%20Site/Apollo%2015%20-%20Landing%20Site.stl",
+   "sha256": "371d79c3799a36647da7899557df296c201ed5b42d07ad45beb9852c77917f10",
+   "size": 7064884,
+   "license": "public domain (NASA)",
+   "credit": "Terrain: NASA 3D Resources, Apollo 15 landing site"
+  },
+  {
+   "name": "textures/moon_terrain/ap17.stl",
+   "title": "Terrain of the Apollo 17 landing site",
+   "url": "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/3D%20Printing/Apollo%2017%20-%20Landing%20Site/Apollo%2017%20-%20Landing%20Site.stl",
+   "sha256": "b7080c3b3685bc2b80ec12ed35eecaab4bfd80e9b099ba13938b175ac94667f9",
+   "size": 26675384,
+   "license": "public domain (NASA)",
+   "credit": "Terrain: NASA 3D Resources, Apollo 17 landing site"
+  }
+ ]
+}
