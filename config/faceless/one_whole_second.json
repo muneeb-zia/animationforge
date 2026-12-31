@@ -61,8 +61,8 @@
   {"world": "flystory", "view": "flap", "until": [5]},
   {"world": "flystory", "view": "run", "until": [6]},
   {"world": "flystory", "view": "leaf", "until": [7]},
-  {"world": "flystory", "view": "again", "take": 2, "until": [8]},
-  {"world": "flystory", "view": "once", "take": 2, "until": [10]},
+  {"world": "flystory", "view": "again", "take": 3, "until": [8]},
+  {"world": "flystory", "view": "once", "take": 3, "until": [10]},
   {"world": "flystory", "view": "second", "until": [11]},
   {"world": "flystory", "view": "tomorrow", "until": [12]},
   {"world": "flystory", "view": "last", "until": null}

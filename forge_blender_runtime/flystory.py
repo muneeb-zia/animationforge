@@ -474,6 +474,10 @@ def _once(scene: bpy.types.Scene, col: bpy.types.Collection, seconds: float, fps
         d = 1.18 - 0.10 * u
         return {"pos": (p.x + d * math.cos(a), d * math.sin(a), 0.16 + 0.20 * u), "aim": (p.x + 0.02, 0, p.z + 0.185), "lens": 34, "focus": (p.x + 0.08, -0.06, p.z + 0.2), "fstop": 2.4}
 
+    for k in range(5):  # the camera swings: clear the whole way it looks, or bits of a tree hang in the light
+        now = cam(seconds * k / 4)
+        _clearing(col, now["pos"], now["aim"], reach=9.0, half=24.0)
+
     def low(t: float) -> Vector:
         """Straight behind him, so that his edges burn; it comes out from behind his shoulder as he rises."""
         eye, p = Vector(cam(t)["pos"]), spot(t) + Vector((0, 0, 0.20))

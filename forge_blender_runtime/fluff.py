@@ -219,6 +219,9 @@ class Pose:
     kick: float = 0.0     # and scissored by this many degrees
 
 
+CUT = 0.25  # metres in one frame: nobody moves like that, so it is a new take, and his down must not be blown over his scarf
+
+
 @dataclass
 class Chick:
     root: Any
@@ -260,6 +263,8 @@ class Chick:
             self.squash.scale = (s**-0.5, s**-0.5, s)
             self.body.rotation_euler = (math.radians(-p.roll), math.radians(p.lean), 0)
             here = Vector((p.x, p.y, p.z + (R * 1.05 + LEG) * s))
+            if last is not None and (here - last).length > CUT:
+                lag, speed, last, lastv, swing, swing_v = Vector(), Vector(), None, Vector(), 0.0, 0.0
             v = (here - last) * fps if last is not None else Vector()
             push = (v - lastv) * 0.5 + v * 0.35 if last is not None else Vector()
             last, lastv = here, v
@@ -753,6 +758,8 @@ class Bee:
             here = Vector(k["pos"])
             turn = (math.radians(k.get("roll", 0.0)), math.radians(k.get("pitch", 0.0)), math.radians(k.get("yaw", 0.0)))
             self.root.location, self.root.rotation_euler = here, turn
+            if last is not None and (here - last).length > CUT:
+                lag, speed, last, lastv = Vector(), Vector(), None, Vector()
             v = (here - last) * fps if last is not None else Vector()
             push = (v - lastv) * 0.5 + v * 0.35 if last is not None else Vector()
             last, lastv = here, v
