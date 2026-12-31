@@ -27,7 +27,7 @@
  },
  "look": {"gamma": 1.15, "contrast": 1.07, "saturation": 1.14, "lights": [0.015, 0.0, -0.01]},
  "lines": [
-  {"text": "It was Pom's very first snow.", "lead": 0.9, "gap": 0.7},
+  {"text": "It was Pom's very first snow.", "captions_y": 0.2, "lead": 0.9, "gap": 0.7},
   {"text": "One little snowflake came floating down, and landed right on the end of his beak.", "caption": "One little *snowflake* came floating down, and landed right on the end of his beak.", "gap": 0.9},
   {"text": "Hello! I'm Lumi!", "who": "lumi", "voice": {"character": "mimi", "exaggeration": 0.65, "pitch": 1.5, "post_speed": 1.0}, "gap": 0.9},
   {"text": "All day long, they danced.", "gap": 0.8},

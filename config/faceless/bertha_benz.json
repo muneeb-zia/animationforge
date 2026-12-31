@@ -16,11 +16,13 @@
  ],
  "sources": [
   "https://en.wikipedia.org/wiki/Bertha_Benz",
-  "https://en.wikipedia.org/wiki/Benz_Patent-Motorwagen"
+  "https://en.wikipedia.org/wiki/Benz_Patent-Motorwagen",
+  "https://www.lindahall.org/bertha-benz/",
+  "https://www.germany.travel/en/nature-outdoor-activities/bertha-benz-memorial-route.html"
  ],
  "credits": [
   "\"Benzmotorwagen\" 3D model by mawejjenikolas, CC BY 4.0, https://sketchfab.com/3d-models/cf06fdb669bf4561b5e035f6221fa9e2 (recoloured). It shows the first type of Benz car; she drove a later one, the Model III.",
-  "Skies, ground and props: Poly Haven (CC0). The scenes are reconstructions, and the telegram's wording is not known. This film is not connected with Mercedes-Benz.",
+  "Skies, ground and props: Poly Haven (CC0). The scenes are reconstructions, and the telegram's wording is not known. Accounts differ on some details: a cobbler or a smith for the leather, and how much the trip helped sales. This film is not connected with Mercedes-Benz.",
   "Music: original, written for this film. Played with VSCO 2 Community Edition samples (Versilian Studios, CC0)."
  ],
  "pinned": "What's in your pocket that could fix a car?",
@@ -213,7 +215,7 @@
   },
   {
    "world": "benz",
-   "view": "engine",
+   "view": "gear",
    "until": [
     12
    ],

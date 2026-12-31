@@ -92,6 +92,11 @@ def phrases(words: Sequence[dict[str, Any]], most: int = 3, chars: int = 20) -> 
     return out
 
 
+def phrase_y(phrase: dict[str, Any], words_y: float) -> float:
+    """How high a phrase sits, as a share of the frame: its own first word's ``y`` when it has one, else the film's height."""
+    return float(phrase["words"][0].get("y", words_y))
+
+
 def render_phrase(words: Sequence[str], active: int, frame_w: int, font_path: Path, stress: Sequence[bool] = ()) -> Image.Image:
     """A phrase with the word being spoken in yellow, at most 88 % of the frame wide. ``stress``: words that stay red, the ones to remember."""
     texts = [w.upper() for w in words]
@@ -230,7 +235,7 @@ def burn(video_in: Path, video_out: Path, captions: Sequence[dict[str, Any]], fo
                 if grow < 1.0:  # each phrase lands with a small pop
                     s = 0.86 + 0.14 * grow
                     piece = piece.resize((max(1, int(piece.width * s)), max(1, int(piece.height * s))), Image.BILINEAR)
-                frame.alpha_composite(piece, ((width - piece.width) // 2, int(height * words_y - piece.height / 2)))
+                frame.alpha_composite(piece, ((width - piece.width) // 2, int(height * phrase_y(ph, words_y) - piece.height / 2)))
                 break
             try:
                 enc.stdin.write(frame.convert("RGB").tobytes() if frame is not None else buf)

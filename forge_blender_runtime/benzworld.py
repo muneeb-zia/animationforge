@@ -242,8 +242,8 @@ def _dawn(scene: bpy.types.Scene, col: bpy.types.Collection, seconds: float, fps
     return {"raytrace": True, "exposure": 0.35, "samples": 16}
 
 
-def _car_view(scene: bpy.types.Scene, col: bpy.types.Collection, seconds: float, fps: float, frames: int, engine: bool = False) -> dict[str, Any]:
-    """The car itself, in the lamplight: three wheels, a bench, and one big flywheel."""
+def _car_view(scene: bpy.types.Scene, col: bpy.types.Collection, seconds: float, fps: float, frames: int, engine: bool = False, gear: bool = False) -> dict[str, Any]:
+    """The car itself, in the lamplight: three wheels, a bench, and one big flywheel. ``gear``: down low, along the chain to the cog it drives."""
     cs.sky(scene, "brown_photostudio_02_1k.hdr", 0.10, tint=(0.8, 0.88, 1.1))
     _coach_house(scene, col, None, 1, wide=4.6)
     car = cs.load_vehicle(col, "benz_motorwagen")
@@ -251,9 +251,15 @@ def _car_view(scene: bpy.types.Scene, col: bpy.types.Collection, seconds: float,
     cs.area(col, (0.8, -2.3, 2.7), (0, 0, 0.6), (1.4, 0.8), 95, (1.0, 0.80, 0.56))
     cs.area(col, (-3.2, 1.9, 2.5), (-0.4, 0, 0.8), (0.8, 0.8), 80, (0.60, 0.76, 1.0))
     cs.area(col, (2.6, 1.6, 1.6), (0.4, 0, 0.6), (0.5, 1.2), 34, WARM)
+    if gear:
+        cs.area(col, (0.3, -1.7, 1.5), (-0.5, -0.35, 0.55), (0.5, 0.5), 46, (1.0, 0.84, 0.62))
+        cs.area(col, (-1.5, -1.3, 0.5), (-0.5, -0.3, 0.6), (0.3, 0.8), 16, (0.66, 0.80, 1.0))
 
     def cam(t: float) -> dict[str, Any]:
         u = cs.sine_ease(t / seconds)
+        if gear:
+            at, eye = cs.mix((-0.30, -0.36, 0.60), (-0.79, -0.42, 0.55), u), cs.mix((0.10, -1.22, 0.66), (-0.62, -1.36, 0.76), u)
+            return {"pos": eye, "aim": at, "lens": 40, "focus": math.dist(eye, at), "fstop": 2.0}
         a = math.radians((-152 + 26 * u) if engine else (-62 - 30 * u))
         d, h = (2.15 - 0.25 * u, 1.05 - 0.10 * u) if engine else (3.05 - 0.2 * u, 0.95 + 0.25 * u)
         aim = (-0.62, 0.0, 0.62) if engine else (-0.05, 0, 0.74)
@@ -707,7 +713,8 @@ def _name(scene: bpy.types.Scene, col: bpy.types.Collection, seconds: float, fps
 
 
 VIEWS: dict[str, Callable[..., dict[str, Any]]] = {
-    "dawn": _dawn, "car": _car_view, "engine": lambda scene, col, seconds, fps, frames: _car_view(scene, col, seconds, fps, frames, engine=True), "chemist": _chemist, "pin": _pin, "garter": _garter, "brake": _brake, "telegram": _telegram, "town": _town, "name": _name,
+    "dawn": _dawn, "car": _car_view, "engine": lambda scene, col, seconds, fps, frames: _car_view(scene, col, seconds, fps, frames, engine=True),
+    "gear": lambda scene, col, seconds, fps, frames: _car_view(scene, col, seconds, fps, frames, gear=True), "chemist": _chemist, "pin": _pin, "garter": _garter, "brake": _brake, "telegram": _telegram, "town": _town, "name": _name,
     **{k: _road_view(k) for k in ROADS},
 }
 

@@ -100,7 +100,7 @@
       "name": "build_captions"
     },
     {
-      "description": "Burn kinetic captions into a film: big bold upper-case words in the top third that pop in (scale overshoot)\nand fade out with their beat \u2014 how a Short tells its story. ``captions``: ``[{\"text\", \"start\", \"end\"}]`` in\nseconds. ``overlays``: stickers, words and confetti (``services.render.stickers``). ``words``: ``[{\"text\", \"start\", \"end\"}]``, word-by-word\ncaptions a few at a time with the spoken word lit, in ``font`` (a file under the asset library), centred at ``words_y`` of the height. The audio is copied unchanged.",
+      "description": "Burn kinetic captions into a film: big bold upper-case words in the top third that pop in (scale overshoot)\nand fade out with their beat \u2014 how a Short tells its story. ``captions``: ``[{\"text\", \"start\", \"end\"}]`` in\nseconds. ``overlays``: stickers, words and confetti (``services.render.stickers``). ``words``: ``[{\"text\", \"start\", \"end\"}]``, word-by-word\ncaptions a few at a time with the spoken word lit, in ``font`` (a file under the asset library), centred at ``words_y`` of the height; a word's own ``\"y\"`` moves its phrase. The audio is copied unchanged.",
       "input_schema": {
         "properties": {
           "captions": {

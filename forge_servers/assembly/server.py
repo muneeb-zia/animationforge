@@ -83,7 +83,7 @@ async def burn_captions(video: str, captions: list[dict[str, Any]], out_path: st
     """Burn kinetic captions into a film: big bold upper-case words in the top third that pop in (scale overshoot)
     and fade out with their beat — how a Short tells its story. ``captions``: ``[{"text", "start", "end"}]`` in
     seconds. ``overlays``: stickers, words and confetti (``services.render.stickers``). ``words``: ``[{"text", "start", "end"}]``, word-by-word
-    captions a few at a time with the spoken word lit, in ``font`` (a file under the asset library), centred at ``words_y`` of the height. The audio is copied unchanged."""
+    captions a few at a time with the spoken word lit, in ``font`` (a file under the asset library), centred at ``words_y`` of the height; a word's own ``"y"`` moves its phrase. The audio is copied unchanged."""
     from services.render.kinetic_captions import burn
 
     v = safe_path(video, must_exist=True, argument="video")
@@ -92,8 +92,8 @@ async def burn_captions(video: str, captions: list[dict[str, Any]], out_path: st
         raise invalid("captions must contain at most 200 entries, and there must be something to burn")
     if overlays and len(overlays) > 200:
         raise invalid("overlays must contain at most 200 entries")
-    if not 0.1 <= words_y <= 0.8:
-        raise invalid("words_y must be 0.1-0.8: lower down, the Shorts title covers the words")
+    if not all(0.1 <= float(y) <= 0.8 for y in (words_y, *(x["y"] for x in words or [] if "y" in x))):
+        raise invalid("words_y, and any word's y, must be 0.1-0.8: lower down, the Shorts title covers the words")
     clean = []
     for i, c in enumerate(captions):
         try:

@@ -12,7 +12,7 @@ from services.audio import shorts_audio as sa
 from services.audio.doc_sfx import TAGS
 from services.render.ffmpeg import ffmpeg_exe
 from services.render.grade import GRADES, look_filter
-from services.render.kinetic_captions import phrases
+from services.render.kinetic_captions import phrase_y, phrases
 from services.story import doc_short
 
 CONFIG = Path(__file__).resolve().parents[2] / "config" / "faceless" / "tunguska.json"
@@ -48,6 +48,17 @@ def test_phrases_are_short_break_on_punctuation_and_never_overlap():
     assert any(g["words"][-1]["text"] == "two." for g in groups)
     for a, b in zip(groups, groups[1:], strict=False):
         assert a["end"] <= b["start"]
+
+
+def test_a_line_can_lift_its_own_caption():
+    a, b = phrases([{"text": "Up.", "start": 0.0, "end": 0.4, "y": 0.2}, {"text": "Down.", "start": 0.6, "end": 1.0}])
+    assert (phrase_y(a, 0.745), phrase_y(b, 0.745)) == (0.2, 0.745)
+
+
+def test_a_caption_off_the_picture_is_refused():
+    shots = [{"doc": {"view": "x"}}]
+    for cfg in ({"captions_y": 0.95}, {"lines": [{"text": "Hello.", "captions_y": 0.02}]}):
+        assert any("captions_y" in m for m in doc_short.review({"shots": shots, "style": "story", **cfg})[0])
 
 
 def test_shot_times_scale_with_the_voice():

@@ -81,12 +81,14 @@ async def test_breaker_opens_and_the_dead_provider_is_skipped_without_being_call
 
 async def test_breaker_probes_again_after_the_cooldown_and_recovers():
     flaky = Fake("flaky", fail=boom())
-    r = build(flaky, Fake("good"), threshold=1, cooldown=0.05)
+    r = build(flaky, Fake("good"), threshold=1, cooldown=30.0)
+    now = [100.0]                                # the test moves the clock: a busy machine must not
+    r.breakers.get("flaky")._clock = lambda: now[0]
     await r.invoke("x", {})
     assert flaky.calls == 1
     await r.invoke("x", {})
     assert flaky.calls == 1                      # still cooling down
-    await asyncio.sleep(0.08)
+    now[0] += 31.0
     flaky.fail = None                            # the engine came back
     out = await r.invoke("x", {})
     assert out["_provider"] == "flaky" and r.breakers.snapshot()["flaky"] == "closed"

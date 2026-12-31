@@ -198,6 +198,9 @@ def review(cfg: dict[str, Any]) -> tuple[list[str], list[str]]:
 
         if cfg["grade"] not in GRADES:
             must.append(f"no grade is called {cfg['grade']}; there are: {', '.join(GRADES)}")
+    heights = [cfg.get("captions_y", 0.63), *(ln["captions_y"] for ln in cfg.get("lines", []) if "captions_y" in ln)]
+    if wrong_y := [y for y in heights if not 0.1 <= float(y) <= 0.8]:
+        must.append(f"captions_y {wrong_y[0]} is off the usable picture: keep it 0.1-0.8")
     if cfg.get("sfx"):
         from services.audio import doc_sfx, shorts_audio
 

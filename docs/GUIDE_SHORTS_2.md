@@ -42,6 +42,10 @@ and nothing in the file is run.
 "Made for kids" in the upload text. A line can belong to somebody: `"who": "lumi", "voice": {"pitch": 1.3, ...}`. The
 finished voices are measured, and each speaker's mouth moves with their own words (`doc["speech"]`).
 
+Words must not cover a face. `"captions_y"` sets their height for the film (0.63, or 0.745 in a story, just above the Shorts
+title), and the same key on one line moves only that line. Check it on the finished film: a character who starts low or
+far away may stand right behind the words.
+
 The look (`fluff.py`, `snowstory.py`, `flystory.py`): Pom's down is 92,000 single strands shaded with his skin's normals, which is what
 makes it look soft, and it lags behind his movements. The meadow is 110,000 blades made the same way. Fir trees are
 pictures of scanned ones: real needles cost 4 GB.

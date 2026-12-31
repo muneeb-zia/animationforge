@@ -475,7 +475,8 @@ async def finish(tools: Tools, cfg: dict[str, Any], clock: Clock, shots: list[di
     w, h = cfg["output"]
     big = folder / "big.mp4"
     await tools.call("forge-assembly", "grade", video=str(muxed), out_path=str(big), width=w, height=h, look=cfg.get("look", {}))
-    words = [{**w2, "start": round(ln["at"] + w2["start"], 3), "end": round(ln["at"] + w2["end"], 3)} for ln in cfg["lines"] for w2 in ln["shown"]]
+    words = [{**w2, "start": round(ln["at"] + w2["start"], 3), "end": round(ln["at"] + w2["end"], 3), "y": float(ln.get("captions_y", cfg["captions_y"]))}
+             for ln in cfg["lines"] for w2 in ln["shown"]]
     overlays = []
     for c in cfg.get("counters", []):
         a, b = clock(c["from"]), clock(c["to"])
