@@ -25,7 +25,7 @@
    {"style": "bloom", "until": null, "rise": true, "from_the_top": true}
   ]
  },
- "look": {"gamma": 1.0, "contrast": 1.03, "saturation": 1.06},
+ "look": {"gamma": 1.15, "contrast": 1.07, "saturation": 1.14, "lights": [0.015, 0.0, -0.01]},
  "lines": [
   {"text": "It was Pom's very first snow.", "lead": 0.9, "gap": 0.7},
   {"text": "One little snowflake came floating down, and landed right on the end of his beak.", "caption": "One little *snowflake* came floating down, and landed right on the end of his beak.", "gap": 0.9},
@@ -34,13 +34,13 @@
   {"text": "They zoomed down every hill!", "gap": 0.6},
   {"text": "And when the night came, Lumi glowed, so Pom was not afraid.", "caption": "And when the night came, Lumi *glowed*, so Pom was not afraid.", "gap": 0.7},
   {"text": "But in the morning, the sun came back. And Lumi began to melt.", "caption": "But in the morning, the sun came back. And Lumi began to *melt*.", "gap": 0.5},
-  {"text": "Don't go!", "who": "pom", "voice": {"character": "tobi", "exaggeration": 0.8, "pitch": 2.0, "post_speed": 1.0}, "gap": 0.35},
+  {"text": "Please don't go, Lumi!", "who": "pom", "voice": {"character": "tobi", "exaggeration": 0.8, "pitch": 2.0, "post_speed": 1.0}, "gap": 0.35},
   {"text": "And he made her some shade, with two very small wings.", "gap": 0.5},
   {"text": "I'm not going, Pom.", "who": "lumi", "voice": {"character": "mimi", "exaggeration": 0.4, "pitch": 1.0, "post_speed": 0.95}, "gap": 0.25},
   {"text": "I'm only changing.", "who": "lumi", "voice": {"character": "mimi", "exaggeration": 0.35, "pitch": 1.0, "post_speed": 0.92}, "gap": 2.3},
   {"text": "So Pom waited. And waited.", "gap": 1.2},
   {"text": "And one spring morning, in the very same place...", "gap": 1.5},
-  {"text": "Lumi?", "who": "pom", "voice": {"character": "tobi", "exaggeration": 0.6, "pitch": 2.0, "post_speed": 0.95}, "lead": 1.7, "gap": 0.8},
+  {"text": "Lumi? Is that you?", "who": "pom", "voice": {"character": "tobi", "exaggeration": 0.6, "pitch": 2.0, "post_speed": 0.95}, "lead": 1.7, "gap": 0.8},
   {"text": "Some friends don't leave. They bloom.", "caption": "Some friends don't leave. They *bloom*.", "gap": 1.7}
  ],
  "sfx": [

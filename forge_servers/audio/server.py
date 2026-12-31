@@ -307,7 +307,8 @@ async def write_score(piece: str, sections: list[dict[str, Any]], seconds: float
 @app.tool()
 @guard
 async def align_words(wav_path: str, text: str) -> dict[str, Any]:
-    """When each word of ``text`` is said in a voice clip, heard by whisper; the spelling stays the script's. ``heard`` is the share of words actually recognised."""
+    """When each word of ``text`` is said in a voice clip, heard by whisper; the spelling stays the script's. ``heard`` is the share of words actually recognised,
+    ``transcript`` what it sounded like."""
     from services.audio import align
 
     wav = safe_path(wav_path, must_exist=True, argument="wav_path")
@@ -316,13 +317,13 @@ async def align_words(wav_path: str, text: str) -> dict[str, Any]:
     if not text.strip():
         raise invalid("text must not be empty")
 
-    def run() -> tuple[list[dict[str, Any]], float, float]:
+    def run() -> tuple[list[dict[str, Any]], float, float, str]:
         total = align.seconds_of(wav)
-        words, heard = align.fit_words(text, align.transcribe(wav, ffmpeg_exe()), total)
-        return words, heard, total
+        said = align.transcribe(wav, ffmpeg_exe())
+        return *align.fit_words(text, said, total), total, " ".join(w["text"] for w in said)
 
-    words, heard, total = await anyio.to_thread.run_sync(run)
-    return envelope({}, VERSION, {"heard": heard}, words=words, heard=heard, seconds=round(total, 3))
+    words, heard, total, transcript = await anyio.to_thread.run_sync(run)
+    return envelope({}, VERSION, {"heard": heard}, words=words, heard=heard, seconds=round(total, 3), transcript=transcript)
 
 
 @app.tool()

@@ -25,7 +25,7 @@
    {"style": "home", "until": null, "from_the_top": true}
   ]
  },
- "look": {"gamma": 1.0, "contrast": 1.03, "saturation": 1.06},
+ "look": {"gamma": 1.15, "contrast": 1.07, "saturation": 1.14, "lights": [0.015, 0.0, -0.01]},
  "lines": [
   {"text": "Pom had two very small wings, and one very big dream.", "caption": "Pom had two very small wings, and one very *big* dream.", "lead": 0.5, "gap": 0.5},
   {"text": "One. Two. Three. Fly!", "who": "pom", "voice": {"character": "tobi", "exaggeration": 0.8, "pitch": 2.0, "post_speed": 0.95}, "gap": 1.1},
@@ -37,14 +37,14 @@
   {"text": "And he tried a very big leaf.", "gap": 2.2},
   {"text": "And every time he fell, he got up, one more time.", "caption": "And every time he fell, he got up, *one more time*.", "gap": 0.7},
   {"text": "Until, just before the sun went down...", "gap": 1.5},
-  {"text": "Pom flew.", "caption": "Pom *flew*.", "gap": 2.6},
+  {"text": "He flew.", "caption": "He *flew*.", "gap": 2.6},
   {"text": "One whole second!", "who": "pom", "voice": {"character": "tobi", "exaggeration": 0.9, "pitch": 2.0, "post_speed": 1.0}, "lead": 0.7, "gap": 1.0},
   {"text": "Tomorrow, two!", "who": "pom", "voice": {"character": "tobi", "exaggeration": 0.7, "pitch": 2.0, "post_speed": 1.0}, "gap": 0.7},
   {"text": "Every time you fall, you are a little bit closer to flying.", "caption": "Every time you fall, you are a little bit closer to *flying*.", "gap": 1.8}
  ],
  "sfx": [
   {"tag": "whoosh", "line": 1, "word": "Fly", "gain": 0.30},
-  {"tag": "thud", "line": 1, "word": "Fly", "off": 0.44, "gain": 0.45},
+  {"tag": "thump", "line": 1, "word": "Fly", "off": 0.44, "gain": 0.45},
   {"tag": "whoosh", "line": 6, "word": "faster", "gain": 0.30},
   {"tag": "chime_big", "line": 10, "start": true, "gain": 0.22},
   {"tag": "pip_happy", "line": 11, "end": true, "gain": 0.25}

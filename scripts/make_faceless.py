@@ -4,11 +4,15 @@
     python scripts/make_faceless.py config/faceless/flannan.json --plates    paint the pictures and stop, to look at them first
     python scripts/make_faceless.py config/faceless/flannan.json --stills    one frame of every shot
     python scripts/make_faceless.py config/faceless/flannan.json             the whole film
+    python scripts/make_faceless.py config/faceless/flannan.json --voices    record the narration and stop, to hear its length first
     python scripts/make_faceless.py config/faceless/flannan.json --api       the whole film as a job of the product's API
+    python scripts/make_faceless.py one.json two.json three.json             several films, one after another
 
 The filming itself is services/story/doc_film.py, the same code the product's API runs for a ``documentary`` job
 (services/orchestrator/documentary_steps.py, with its review gates in the web app). This script holds its own stdio
 session to each server, so it needs no app running. Work already done is reused.
+Several films have all their narration recorded first, in one go: the voice model needs some 7 GB of memory, so it should be
+loaded once, and never beside a render.
 Output: ``episodes/faceless/<slug>.mp4``, a contact sheet, and the upload text.
 """
 
@@ -80,6 +84,23 @@ class Mcp:
         if isinstance(res.structured_content, dict):
             return dict(res.structured_content)
         return json.loads(res.content[0].text)
+
+
+async def record(paths: Sequence[Path]) -> None:
+    """The narration of several films in one session of the voice engine. A line already spoken is kept."""
+    from services.story import doc_short
+
+    films = []
+    for path in paths:
+        cfg = doc_short.expand(json.loads(path.read_text(encoding="utf-8")))
+        if must := doc_short.review(cfg)[0]:
+            raise SystemExit(f"{path.name}: fix the story review first: " + "; ".join(must))
+        films.append(cfg)
+    async with Mcp(["forge-audio"]) as mcp:
+        for cfg in films:
+            print(f"== {cfg['slug']}", flush=True)
+            seconds = film.Clock(await film.voices(mcp, cfg, ROOT / "data" / "projects" / f"faceless-{cfg['slug']}")).end
+            print(f"{cfg['slug']}: {seconds:.1f} s spoken. {doc_short.too_long(seconds) or ''}", flush=True)
 
 
 async def main_async(a: argparse.Namespace) -> None:
@@ -187,10 +208,11 @@ def via_api(a: argparse.Namespace) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("config", type=Path)
+    ap.add_argument("config", type=Path, nargs="+")
     ap.add_argument("--api", action="store_true", help="make it as a job of the product's API (an app on --port)")
     ap.add_argument("--port", type=int, default=8010)
     ap.add_argument("--check", action="store_true", help="the story review only")
+    ap.add_argument("--voices", action="store_true", help="record the narration, then stop")
     ap.add_argument("--plates", action="store_true", help="paint and measure the pictures, then stop")
     ap.add_argument("--stills", action="store_true")
     ap.add_argument("--quick", action="store_true", help="preview quality for the stills")
@@ -198,11 +220,15 @@ def main() -> None:
     ap.add_argument("--at", type=float, default=0.6, help="how far into each shot a still is, 0-1")
     ap.add_argument("--out", type=Path, default=ROOT.parent / "episodes" / "faceless")
     a = ap.parse_args()
-    if a.api:
-        via_api(a)
-        return
+    films = [argparse.Namespace(**{**vars(a), "config": path}) for path in a.config]
     try:
-        asyncio.run(main_async(a))
+        if a.voices or (len(films) > 1 and not (a.api or a.check or a.plates)):
+            asyncio.run(record(a.config))
+        for one in films if not a.voices else ():
+            if a.api:
+                via_api(one)
+            else:
+                asyncio.run(main_async(one))
     except ShortError as exc:
         raise SystemExit(str(exc)) from exc
 

@@ -2,7 +2,7 @@
   "server": "forge-audio",
   "tools": [
     {
-      "description": "When each word of ``text`` is said in a voice clip, heard by whisper; the spelling stays the script's. ``heard`` is the share of words actually recognised.",
+      "description": "When each word of ``text`` is said in a voice clip, heard by whisper; the spelling stays the script's. ``heard`` is the share of words actually recognised,\n``transcript`` what it sounded like.",
       "input_schema": {
         "properties": {
           "text": {

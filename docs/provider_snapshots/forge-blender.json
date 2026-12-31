@@ -1786,7 +1786,7 @@
       "name": "health"
     },
     {
-      "description": "Render one faceless documentary shot to an MP4 (Eevee), graded with bloom, vignette and film grain, or one still to a PNG with ``still_at``.\n\n``doc``: ``{\"kind\": \"forest\" | \"porch\" | \"paper\" | \"comet\" | \"black_hole\" | \"saucer\" | \"diagram\" | \"sea\" | \"globe\" | \"barograph\" | \"sun\" | \"aurora\" | \"telegraph\" | \"strata\" | \"capsite\" | \"gears\" | \"seabed\", \"seconds\": 5.0, \"camera\": [{\"t\", \"pos\", \"aim\", \"lens\"}, ...]}``\nand what that kind takes (``forge_blender_runtime.docshots``): a forest's ``blast_at``, ``state``, ``fireball``, ``winters``.",
+      "description": "Render one faceless documentary shot to an MP4 (Eevee), graded with bloom, vignette and film grain, or one still to a PNG with ``still_at``.\n\n``doc``: ``{\"kind\": \"forest\" | \"porch\" | \"paper\" | \"comet\" | \"black_hole\" | \"saucer\" | \"diagram\" | \"sea\" | \"globe\" | \"barograph\" | \"sun\" | \"aurora\" | \"telegraph\" | \"strata\" | \"capsite\" | \"gears\" | \"seabed\", \"seconds\": 5.0, \"camera\": [{\"t\", \"pos\", \"aim\", \"lens\"}, ...]}``\nand what that kind takes (``forge_blender_runtime.docshots``): a forest's ``blast_at``, ``state``, ``fireball``, ``winters``. ``grade``: ``\"soft\"``\nfor a bright picture with hardly any vignette or grain.",
       "input_schema": {
         "properties": {
           "crf": {

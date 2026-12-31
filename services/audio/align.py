@@ -83,6 +83,16 @@ def spelled(token: str) -> list[str]:
     return _cardinal(n)
 
 
+def readings(token: str) -> list[list[str]]:
+    """Every way a narrator might say it: "911" is "nine hundred and eleven" or "nine eleven", "901" also "nine oh one", and "911's" ends in an s."""
+    if owned := re.fullmatch(r"\W*(\d{1,6})(['\u2019]?)s\W*", token):  # "the 911's line", "the 1980s"
+        return [[*said[:-1], norm(said[-1] + "'s") if owned[2] else said[-1][:-1] + "ies" if said[-1].endswith("y") else said[-1] + "s"] for said in readings(owned[1])]
+    out, digits = [spelled(token)], norm(token)
+    if len(digits) == 3 and digits.isdigit() and digits[1:] != "00":
+        out.append([_ONES[int(digits[0])], *(["oh", _ONES[int(digits[2])]] if digits[1] == "0" else _under_100(int(digits[1:])))])
+    return out
+
+
 def fit_words(spoken: str, heard: list[dict[str, Any]], total: float) -> tuple[list[dict[str, Any]], float]:
     """Every word of the script with when it is said, from what whisper heard, so the spelling stays the script's. Also how much of it was heard, 0-1.
 
@@ -96,10 +106,16 @@ def fit_words(spoken: str, heard: list[dict[str, Any]], total: float) -> tuple[l
             if norm(part):
                 a.append(norm(part))
                 a_of.append(i)
+    script = set(a)
+
+    def as_said(token: str) -> list[str]:
+        """Of the ways to say it, the one the script uses."""
+        return max(readings(token), key=lambda said: sum(p in script for p in said) / max(1, len(said)))
+
     b: list[str] = []
     b_of: list[int] = []
     for j, h in enumerate(heard):
-        for part in (p for w in str(h["text"]).split("-") for p in spelled(w)):
+        for part in (p for w in str(h["text"]).split("-") for p in as_said(w)):
             if part:
                 b.append(part)
                 b_of.append(j)

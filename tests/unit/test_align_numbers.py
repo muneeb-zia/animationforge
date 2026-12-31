@@ -36,6 +36,14 @@ def test_a_real_mishearing_still_counts_as_not_heard():
     assert share == pytest.approx(4 / 5)
 
 
+@pytest.mark.parametrize(("script", "written"), [("The nine eleven's line just stopped.", "The 911's line just stopped."), ("born as the nine oh one.", "born as the 901."),
+                                                 ("in the nineteen eighties", "in the 1980s"), ("a flight of nine hundred and eleven miles", "a flight of 911 miles")])
+def test_a_number_is_read_the_way_the_script_says_it(script, written):
+    """The Porsche film: "911's" matched nothing, and a clear line was reported as fluffed."""
+    heard = [{"start": i / 2, "end": i / 2 + 0.5, "text": w} for i, w in enumerate(written.split())]
+    assert fit_words(script, heard, len(heard) / 2)[1] == 1.0
+
+
 def test_a_decimal_is_heard_and_its_words_share_its_time():
     """The Moon film cut 0.8 s early: whisper wrote "2, 11.2" for "too. Eleven point two" and all three words landed on the "too"."""
     heard = [{"start": s, "end": e, "text": t} for s, e, t in ((0.0, 0.5, "record"), (0.5, 1.2, "2,"), (1.2, 2.1, "11.2"), (2.1, 2.5, "miles"))]

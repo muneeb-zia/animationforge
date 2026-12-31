@@ -28,7 +28,7 @@
  "music": {
   "mood": "wonder"
  },
- "look": {
+ "look": {"edges": "PI/6.5", 
   "gamma": 1.0,
   "contrast": 1.04,
   "saturation": 1.0,

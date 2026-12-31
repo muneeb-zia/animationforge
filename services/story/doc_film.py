@@ -145,7 +145,7 @@ async def voices(tools: Tools, cfg: dict[str, Any], folder: Path, say: Say = _pr
         timing = await tools.call("forge-audio", "align_words", wav_path=str(path), text=ln["text"])
         out.append({**ln, "path": str(path), "seconds": timing["seconds"], "words": timing["words"], "heard": timing["heard"],
                     "shown": display_words(ln, timing["words"])})
-        warn = "  <-- the narrator may have fluffed this line" if timing["heard"] < 0.6 else ""
+        warn = f"  <-- the narrator may have fluffed this line: it sounds like \"{timing.get('transcript', '')}\"" if timing["heard"] < 0.6 else ""
         say(f"line {i:2d}: {timing['seconds']:5.2f} s  heard {timing['heard']:.0%}  {ln['text'][:60]}{warn}")
     return out
 
@@ -170,6 +170,8 @@ def plan_shots(cfg: dict[str, Any], clock: Clock) -> list[dict[str, Any]]:
         doc = timed(s["doc"], end - start, start, clock)
         if (said := speech_in(clock.lines, start, end)):
             doc["speech"] = said
+        if cfg.get("grade") and doc["kind"] not in ("plate", "film"):
+            doc["grade"] = str(cfg["grade"])
         out.append({"index": i, "start": start, "seconds": round(end - start, 4), "doc": doc, **({"overlay": s["overlay"]} if s.get("overlay") else {})})
         start = end
     return out

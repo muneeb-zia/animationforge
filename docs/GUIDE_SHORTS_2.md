@@ -55,15 +55,25 @@ step higher, then the tune as wide as the sky) and `open_road` (an engine note i
 
 ## 5. What a frame costs (RTX 3050, 4 GB)
 
-Render time is pixels times samples; raytracing is almost free on these scenes.
+Render time is pixels times samples. Raytracing is almost free outdoors and in the office; the dark garage, where the whole floor
+reflects, costs four times as much.
 
 | Size, samples | Seconds a frame |
 |---|---|
 | 1080x1920, 16 | 4.8 |
 | 864x1536, 12 | 1.4 |
+| 864x1536, 16, raytraced garage | 3.1 to 6.8 |
 
 So a film is made at 864x1536 (`"resolution"` in the file) and the finishing step scales it up. The difference is hard to
 see on a phone; the 3x is not. A second Blender beside a running film makes both about three times slower.
+
+**Memory is the real limit (16 GB).** The voice model takes some 7 GB while it speaks. With a render beside it, fifteen lines took
+sixteen minutes. So give the script several films at once and it records all the narration first, in one session:
+
+```
+.venv\Scripts\python.exe scripts\make_faceless.py config\faceless\one.json config\faceless\two.json
+.venv\Scripts\python.exe scripts\make_faceless.py config\faceless\one.json --voices      # only the narration, to know the length
+```
 
 ## 6. Lessons from looking at frames
 
@@ -75,7 +85,17 @@ see on a phone; the 3x is not. A second Blender beside a running film makes both
   so sunsets were filmed facing the dark side of the sky. Four test frames per sky showed it; the numbers are in `SKY_SUN`.
 - **A wall is not a floor.** A scan laid flat smears down a wall into stripes. Pass `upright=True` to `scanned`.
 - **Numbers are spoken as several words.** Whisper writes "11.2" for "eleven point two", and a cut on "eleven" came 0.8 s
-  early. `services/audio/align.py` now spells decimals and shares the time between their words.
+  early. `services/audio/align.py` now spells decimals, shares the time between their words, and reads a number the way the script
+  does ("911's" is "nine eleven's").
+- **Walk every path once.** Pom ran straight through a tree stump. Two frames of each shot, early and late, show it.
+- **Whoever speaks shows their face.** Lying flat on his back he said his best line to the sky.
+- **A story is bright to the corners.** The documentary finish leaves the corners a third of their light. `"grade": "soft"` (the
+  default for a story, and right for a sunny day) hardly touches them. `"look": {"edges": "PI/6.5"}` gives a finished film its corners back.
+- **Look at the finished film, not only the shots.** ffmpeg's `eq` rounds both colour channels down whenever it changes the
+  saturation, so every film came out a little green. `services/render/grade.py` does it as a matrix now, resizes with exact
+  rounding, and writes the HD colour standard (BT.709) into the file. A test passes a grey card through every finish.
+- **Read what was heard, not only the score.** "Don't go!" was spoken as "Go, go, go!". Very short lines go wrong most often; give
+  them a few more words. The script prints what a doubtful line sounded like.
 - **Snow has to go from everything at once.** A time-lapse where the ground turned green and the stump stayed white looked
   like a mistake.
 - **Shut eyes need lashes** or they read as blank balls; a worried brow is up at the *inner* end, and the other way round

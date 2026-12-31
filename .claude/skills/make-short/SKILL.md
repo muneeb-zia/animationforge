@@ -22,6 +22,7 @@ You are the director. You write one JSON file and look at what comes back. The t
 
 ```
 .venv\Scripts\python.exe scripts\make_faceless.py config\faceless\<slug>.json --check
+.venv\Scripts\python.exe scripts\make_faceless.py config\faceless\<slug>.json --voices
 .venv\Scripts\python.exe scripts\make_faceless.py config\faceless\<slug>.json --plates
 .venv\Scripts\python.exe scripts\make_faceless.py config\faceless\<slug>.json
 ```

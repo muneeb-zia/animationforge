@@ -7,7 +7,7 @@ come from the voices, so every move is written as a fraction of the shot.
 from __future__ import annotations
 
 import math
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import Any
 
 import bpy
@@ -44,18 +44,28 @@ def _glade(scene: bpy.types.Scene, col: bpy.types.Collection, light: str = "spri
     return st, float(np.quantile(near, 0.93)) if len(near) else 0.3
 
 
+def _clearing(col: bpy.types.Collection, eye: Sequence[float], aim: Sequence[float], reach: float = 6.5, half: float = 15.0) -> None:
+    """No single tree close behind whoever is in the middle of the picture: against the low sun it is a black cut-out."""
+    way = Vector((aim[0] - eye[0], aim[1] - eye[1]))
+    for o in list(col.objects):
+        if o.name.startswith(("fir", "leafy")):
+            to = Vector((o.location.x - eye[0], o.location.y - eye[1]))
+            if to.length < reach and to.length > 0 and abs(math.degrees(way.angle(to))) < half:
+                bpy.data.objects.remove(o)
+
+
 def _seeds(col: bpy.types.Collection, fps: float, seconds: float, centre: Vector, count: int = 260, seed: int = 3, rise: float = 0.05, gold: bool = False) -> None:
     """Dandelion down adrift in the light. ``gold``: with the low sun in it."""
     rng = np.random.default_rng(seed)
     births = rng.uniform(-6.0, seconds * 0.6, count)
     starts = np.array(centre) + rng.uniform(-1, 1, (count, 3)) * np.array([1.0, 0.9, 0.35])
     speeds = np.stack([rng.normal(0.05, 0.03, count), rng.normal(0.02, 0.03, count), rng.normal(rise, 0.02, count)], axis=1)
-    cs.thrown_dust(col, births, starts, speeds, 0.0016 + 0.0030 * rng.random(count) ** 2, fluff._plain("seed", (1.0, 0.70, 0.30) if gold else (1.0, 0.94, 0.80), 0.8, emit=2.2 if gold else 0.9), 0.0, fps, life=9.0, floor=-0.5, balls=True)
+    cs.thrown_dust(col, births, starts, speeds, 0.0016 + 0.0030 * rng.random(count) ** 2, fluff._plain("seed", (1.0, 0.50, 0.12) if gold else (1.0, 0.94, 0.80), 0.8, emit=1.3 if gold else 0.9), 0.0, fps, life=9.0, floor=-0.5, balls=True)
 
 
 def _low_sun(col: bpy.types.Collection, frames: int, fps: float, at: Callable[[float], Vector], cam: Callable[[float], dict[str, Any]], size: float = 1.0) -> None:
     """The sun itself, low between the trees: a small bright heart and a wide golden bloom, always turned to the camera and added to what is behind it."""
-    for name, radius, strength, rgb, power in (("bloom", 1.9, 1.15, (1.0, 0.46, 0.13), 2.1), ("heart", 0.50, 3.4, (1.0, 0.74, 0.40), 1.5)):
+    for name, radius, strength, rgb, power in (("bloom", 1.9, 1.10, (1.0, 0.40, 0.09), 2.1), ("heart", 0.36, 1.5, (1.0, 0.58, 0.20), 1.2)):
         mat = bpy.data.materials.new(f"sun_{name}")
         mat.use_nodes = True
         nodes, links = mat.node_tree.nodes, mat.node_tree.links
@@ -181,7 +191,7 @@ def _upside(scene: bpy.types.Scene, col: bpy.types.Collection, seconds: float, f
         twitch = math.sin(24 * t) * (0.16 * seconds < t < 0.16 * seconds + 0.34 or 0.80 * seconds < t < 0.80 * seconds + 0.34)
         settle = math.exp(-3.4 * t) * math.sin(11 * t)
         seen = cs.smooth((t - turn) / 0.16)
-        look = cs.mix((0.9, -0.5, g + 0.75), (0.55, -1.3, g + 0.18), seen)
+        look = (0.9 - 0.35 * seen, -0.5 - 0.8 * seen, g + 0.75 - 0.57 * seen)
         return Pose(0.05, 0, g - 0.045, yaw=113 + 4 * settle, flip=180 + 9 * settle, roll=5 * settle, squash=0.94 + 0.05 * settle, look=look, lift=0.4 + 0.6 * seen, brow=-0.9 + 0.5 * seen, smile=0.0, beak=0.05,
                     wing_l=0.62 + 0.05 * twitch + 0.2 * settle, wing_r=0.56 - 0.05 * twitch, legs=0.040, kick=14 + 26 * twitch + 20 * settle)
 
@@ -387,6 +397,7 @@ def _again(scene: bpy.types.Scene, col: bpy.types.Collection, seconds: float, fp
     tries = 4
     each = seconds / tries
     x0 = STUMP[0] + OFF
+    _clearing(col, (x0 + 0.62, -1.50), (x0 + 0.40, 0))
     sun = st["sun"]
     styles = ((62, 0.0, 1.2), (12, 0.0, 0.15), (30, 360.0, 0.9), (-46, 0.0, 1.3))  # face first; feet first; a somersault; on his back
 
@@ -443,7 +454,7 @@ def _once(scene: bpy.types.Scene, col: bpy.types.Collection, seconds: float, fps
     pom.act(scene, frames, fps, at, blinks=(0.52 * seconds,))
     bee.act(frames, fps, lambda t: {"pos": tuple(spot(t) + Vector((0.16 * math.cos(1.1 * t + 0.7), 0.30 + 0.04 * math.sin(2 * t), 0.30 + 0.05 * math.sin(1.7 * t)))), "yaw": -50, "pitch": 6 * math.sin(3 * t), "roll": 10 * math.sin(2.2 * t), "look": tuple(spot(t) + Vector((0.1, 0, 0.2)))})
     _seeds(col, fps, seconds, Vector((x0 + 0.35, -0.05, 0.55)), 420, rise=0.07, gold=True)
-    _sparkle(col, fps, seconds, lambda t: spot(t) + Vector((-0.10, 0.12 * math.sin(9 * t), 0.02)) if t > lift else Vector((0, 0, -5)), 60, spread=0.05, life=1.4, rgb=(1.0, 0.66, 0.26))
+    _sparkle(col, fps, seconds, lambda t: spot(t) + Vector((-0.10, 0.12 * math.sin(9 * t), 0.02)) if t > lift else Vector((0, 0, -5)), 60, spread=0.05, life=1.4, rgb=(1.0, 0.45, 0.09))
 
     def cam(t: float) -> dict[str, Any]:
         u = cs.sine_ease(t / seconds)
@@ -465,7 +476,7 @@ def _once(scene: bpy.types.Scene, col: bpy.types.Collection, seconds: float, fps
 
 
 def _second(scene: bpy.types.Scene, col: bpy.types.Collection, seconds: float, fps: float, frames: int) -> dict[str, Any]:
-    """Flat on his back in the flowers, laughing. Bizz comes down onto his tummy."""
+    """Tipped over backwards in the flowers with his feet in the air, laughing. Bizz comes down onto his head."""
     st, _top = _glade(scene, col, "sunset")
     pom, bee = fluff.chick(col), fluff.bee(col)
     g = float(earth(0, 0))
@@ -473,14 +484,14 @@ def _second(scene: bpy.types.Scene, col: bpy.types.Collection, seconds: float, f
 
     def at(t: float) -> Pose:
         laugh = abs(math.sin(2 * math.pi * 2.6 * t)) * (0.55 + 0.45 * math.sin(1.3 * t))
-        return Pose(0.0, 0, g - 0.055 + 0.006 * laugh, yaw=-150, flip=-72, roll=4 * math.sin(3 * t), squash=0.97 + 0.035 * laugh, look=(-0.1, -0.35, g + 0.62), lift=0.8, smile=1.0, lid=0.30 + 0.35 * laugh, beak=0.45 + 0.4 * laugh, wing_l=0.75 + 0.2 * laugh, wing_r=0.80 + 0.2 * laugh)
+        return Pose(0.0, 0, g - 0.050 + 0.006 * laugh, yaw=-72, flip=-40 - 4 * laugh, roll=5 * math.sin(3 * t), squash=0.97 + 0.035 * laugh, look=(0.40, -1.0, g + 0.62), lift=0.8, smile=1.0, lid=0.22 + 0.35 * laugh, legs=0.028, kick=20 * math.sin(2 * math.pi * 2.6 * t), beak=0.45 + 0.4 * laugh, wing_l=0.75 + 0.2 * laugh, wing_r=0.80 + 0.2 * laugh)
 
     pom.act(scene, frames, fps, at, blinks=(99.0,))
 
     def spot(t: float) -> Vector:
         k = cs.smooth(t / down)
         shake = 0.008 * abs(math.sin(2 * math.pi * 2.6 * t)) * k
-        return Vector((-0.015 + 0.18 * (1 - k), -0.075 - 0.10 * (1 - k), g + 0.375 + 0.30 * (1 - k) + shake + 0.006 * math.sin(5 * t)))
+        return Vector((0.0 + 0.20 * (1 - k), 0.035 - 0.06 * (1 - k), g + 0.392 + 0.30 * (1 - k) + shake + 0.004 * math.sin(5 * t)))
 
     bee.act(frames, fps, lambda t: {"pos": tuple(spot(t)), "yaw": keys(((0, -100), (down, -62)), t), "pitch": -4, "roll": 7 * math.sin(4 * t), "look": (0.45, -0.95, g + 0.42) if t > 0.6 * seconds else (0, 0, g + 0.2)})
     _burst(col, fps, Vector((0, 0, 0.03)), -0.12, 80, seed=31, power=0.9)
@@ -488,7 +499,7 @@ def _second(scene: bpy.types.Scene, col: bpy.types.Collection, seconds: float, f
 
     def cam(t: float) -> dict[str, Any]:
         u = cs.sine_ease(t / seconds)
-        return {"pos": cs.mix((0.42, -1.02, g + 0.50), (0.32, -0.80, g + 0.46), u), "aim": (0.0, -0.02, g + 0.225), "lens": 36, "focus": (0.0, -0.10, g + 0.25), "fstop": 3.2}
+        return {"pos": cs.mix((0.42, -1.02, g + 0.50), (0.32, -0.80, g + 0.46), u), "aim": (0.0, -0.02, g + 0.235), "lens": 36, "focus": (0.02, -0.12, g + 0.22), "fstop": 4.0}
 
     _end(scene, frames, fps, cam)
     return st

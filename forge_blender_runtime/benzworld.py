@@ -37,6 +37,44 @@ def _hills(x: Any, y: Any) -> Any:
     return z * np.clip((d - 3.0) / 170.0, 0, 1) ** 1.3 + 0.10 * np.clip((d - 1.9) / 0.7, 0, 1) + ruts
 
 
+def _worn(mat: bpy.types.Material, half: float) -> bpy.types.Material:
+    """A lane that grass has grown into: its edges are ragged and there is a strip of green down the middle, between the wheels."""
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    out = next(n for n in nodes if n.type == "OUTPUT_MATERIAL")
+    paved = out.inputs["Surface"].links[0].from_socket
+
+    def step(op: str, a: Any, b: Any) -> Any:
+        node = nodes.new("ShaderNodeMath")
+        node.operation = op
+        for socket, value in zip(node.inputs, (a, b), strict=False):
+            if isinstance(value, float):
+                socket.default_value = value
+            else:
+                links.new(value, socket)
+        return node.outputs[0]
+
+    def ramp(value: Any, low: float, high: float) -> Any:
+        node = nodes.new("ShaderNodeMapRange")
+        node.inputs["From Min"].default_value, node.inputs["From Max"].default_value = low, high
+        links.new(value, node.inputs["Value"])
+        return node.outputs["Result"]
+
+    place, split, rough = nodes.new("ShaderNodeNewGeometry"), nodes.new("ShaderNodeSeparateXYZ"), nodes.new("ShaderNodeTexNoise")
+    links.new(place.outputs["Position"], split.inputs[0])
+    links.new(place.outputs["Position"], rough.inputs["Vector"])
+    rough.inputs["Scale"].default_value, rough.inputs["Detail"].default_value, rough.inputs["Roughness"].default_value = 1.7, 8.0, 0.72
+    off = step("MULTIPLY", step("SUBTRACT", rough.outputs[0], 0.5), 1.5)
+    away = step("ABSOLUTE", split.outputs["Y"], 0.0)
+    edge = ramp(step("ADD", away, off), half - 0.32, half - 0.20)
+    middle = step("MULTIPLY", step("SUBTRACT", 1.0, ramp(step("ADD", away, off), 0.12, 0.26)), 0.85)
+    blend, clear = nodes.new("ShaderNodeMixShader"), nodes.new("ShaderNodeBsdfTransparent")
+    links.new(step("MAXIMUM", edge, middle), blend.inputs[0])
+    links.new(paved, blend.inputs[1])
+    links.new(clear.outputs[0], blend.inputs[2])
+    links.new(blend.outputs[0], out.inputs["Surface"])
+    return mat
+
+
 def _country(scene: bpy.types.Scene, col: bpy.types.Collection, light: tuple[str, float, tuple[float, float, float]], sun: tuple[float, float, float, tuple[float, float, float]], reach: float, slope: float = 0.0,
              trees: int = 1100, grass: int = 3600, seed: int = 3) -> Callable[[Any, Any], Any]:
     """A gravel road along +X through meadows and trees, climbing at *slope*. Returns the height of the land."""
@@ -48,7 +86,7 @@ def _country(scene: bpy.types.Scene, col: bpy.types.Collection, light: tuple[str
 
     green = cs.scanned("meadow", "leafy_grass", 3.0, tint=(0.62, 1.0, 0.40), bump=1.0, second=("dirt", 4.0, 0.1), patches=(0.35, (40.0, 220.0)))
     cs.polar_ground(col, "land", land, green, centre=(0.0, -1.0), near=0.05, far=3600.0, rings=300, spokes=480).visible_shadow = False  # or the hills hide a low sun
-    gravel = cs.scanned("gravel", "gravel_road", 2.4, tint=(0.80, 0.92, 1.0), bump=1.2)
+    gravel = _worn(cs.scanned("gravel", "gravel_road", 2.4, tint=(0.80, 0.92, 1.0), bump=1.2), 1.95)
     xs, ys = np.linspace(-reach - 160, reach + 160, 900), np.linspace(-1.95, 1.95, 27)
     gx, gy = np.meshgrid(xs, ys, indexing="ij")
     gz = land(gx, gy) + 0.012
@@ -93,7 +131,7 @@ def _dust(col: bpy.types.Collection, path: Callable[[float], tuple[float, float]
 
 ROADS: dict[str, dict[str, Any]] = {
     "road": {"light": DAY, "sun": (236.0, 38.0, 4.4, (1.0, 0.94, 0.82)), "speed": 4.2, "exposure": 0.15},
-    "hill": {"light": DAY, "sun": (118.0, 32.0, 4.6, (1.0, 0.92, 0.78)), "speed": 1.15, "slope": 0.17, "exposure": 0.1},
+    "hill": {"light": DAY, "sun": (118.0, 32.0, 4.6, (1.0, 0.92, 0.78)), "speed": 1.15, "slope": 0.17, "exposure": 0.45},
     "away": {"light": DUSK, "sun": (8.0, 7.0, 4.2, (1.0, 0.60, 0.30)), "speed": 4.4, "exposure": 0.05},
     "high": {"light": DAY, "sun": (140.0, 30.0, 4.4, (1.0, 0.90, 0.74)), "speed": 4.4, "exposure": 0.1},
 }
@@ -653,7 +691,7 @@ def _name(scene: bpy.types.Scene, col: bpy.types.Collection, seconds: float, fps
         o = bpy.data.objects.new("tree", trees[0].mesh)
         o.location, o.scale, o.rotation_euler = (x, y, float(land(x, y)) - 0.05), (tall / trees[0].tall,) * 3, (0, 0, x)
         col.objects.link(o)
-    shine = cs.glow("name", (1.0, 0.56, 0.17), 1.5)
+    shine = cs.glow("name", (1.0, 0.70, 0.34), 5.0)
     for words, z in (("BERTHA", 6.0), ("BENZ", 4.0)):
         _text(col, words, (0, 1.2, z), 2.5, shine, deep=0.05, bevel=0.01)
     car = cs.load_vehicle(col, "benz_motorwagen")

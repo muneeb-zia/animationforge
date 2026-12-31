@@ -53,6 +53,7 @@ STORY: dict[str, Any] = {  # ``"style": "story"``: a storybook cartoon for child
     "font": "fonts/LuckiestGuy-Regular.ttf",
     "made_with": "3D animation made in Blender with original characters and original music. Spoken with synthetic voices.",
     "ai_note": "the voices are AI generated",
+    "grade": "soft",
 }
 MADE_3D = "3D scenes made in Blender. Photographs and film, where shown, are the real ones. Narrated with a synthetic voice."
 # The calmer narrator measured 2.83 and 2.96 words a second (Molasses, Dyatlov, 6 Dec 2026). At the lighthouse film's 3.4 the
@@ -190,6 +191,17 @@ def review(cfg: dict[str, Any]) -> tuple[list[str], list[str]]:
     for key in ("sfx", "ambience", "dropouts", "cut_whoosh"):
         if cfg.get(key) and not story:  # a storybook has its own small sounds
             must.append(f"take out {key}: one simple track and nothing else, viewers hated the mixed-up sound")
+    if cfg.get("grade"):
+        from services.render.grade import GRADES
+
+        if cfg["grade"] not in GRADES:
+            must.append(f"no grade is called {cfg['grade']}; there are: {', '.join(GRADES)}")
+    if cfg.get("sfx"):
+        from services.audio import doc_sfx, shorts_audio
+
+        known = {*doc_sfx.TAGS, *shorts_audio.SFX_TAGS, *shorts_audio.SYNTH_TAGS}
+        if wrong := sorted({str(s.get("tag")) for s in cfg["sfx"]} - known):
+            must.append(f"no sound is called {', '.join(wrong)}; there are: {', '.join(sorted(known))}")
     plates = cfg.get("plates", {})
     used = [s["doc"]["image"] for s in plated]
     for name in sorted(set(used) - set(plates)):

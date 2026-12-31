@@ -37,6 +37,13 @@ def test_a_story_may_have_sounds_and_needs_no_sources():
     assert any("sources" in m for m in must) and any("sfx" in m for m in must)
 
 
+def test_a_sound_that_does_not_exist_is_refused_before_filming():
+    cfg = doc_short.expand(story())
+    cfg["sfx"].append({"tag": "thud", "line": 1})
+    must, _ = doc_short.review(cfg)
+    assert len(must) == 1 and "thud" in must[0] and "thump" in must[0]
+
+
 @pytest.mark.parametrize("shot", [{"world": "moon", "view": "drive"}, {"film": "apollo/x.mp4", "from": 3.0}])
 def test_a_new_take_films_the_shot_again(tmp_path, shot):
     """The number was dropped on the way, so a retake quietly used the old picture."""

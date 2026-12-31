@@ -1,6 +1,7 @@
 """Faceless Shorts: every cut lands on a spoken word, and captions keep the script's spelling."""
 
 import json
+import subprocess
 from pathlib import Path
 
 import numpy as np
@@ -9,7 +10,8 @@ import pytest
 from scripts.make_faceless import Clock, cards_of, display_words, plan_shots, timed, upload_text
 from services.audio import shorts_audio as sa
 from services.audio.doc_sfx import TAGS
-from services.render.grade import look_filter
+from services.render.ffmpeg import ffmpeg_exe
+from services.render.grade import GRADES, look_filter
 from services.render.kinetic_captions import phrases
 from services.story import doc_short
 
@@ -91,6 +93,18 @@ def test_each_film_can_have_its_own_finish():
     assert "split" not in plain and "vignette" not in plain and "colorbalance" not in plain and plain.startswith("scale=1080:1920")
     graded = look_filter({"glow": 0.4, "vignette": 0.5, "lights": [0.05, 0.0, -0.04]}, 1080, 1920)
     assert "blend=all_mode=screen" in graded and "vignette" in graded and "rh=0.05" in graded
+
+
+@pytest.mark.parametrize("grey", [(128, 128, 128), (190, 180, 160), (60, 70, 90)])
+def test_the_finish_does_not_tint_the_film(grey):
+    """ffmpeg's eq took two units off both colour channels each time it touched the saturation: every film came out green."""
+    source = np.full((384, 216, 3), grey, np.uint8).tobytes()
+    for name, finish in {"film": look_filter({"gamma": 1.0, "saturation": 1.04}, 216, 384), **GRADES}.items():
+        r = subprocess.run([ffmpeg_exe(), "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "216x384", "-r", "24", "-i", "-", "-vf", f"{finish},format=rgb24",
+                            "-f", "rawvideo", "-"], input=source, capture_output=True, check=True)
+        middle = np.frombuffer(r.stdout, np.uint8).reshape(384, 216, 3)[182:202, 98:118].reshape(-1, 3).mean(0)
+        was, now = np.array(grey) - np.mean(grey), middle - middle.mean()
+        assert np.abs(now - was).max() < (7 if grey[0] != grey[1] else 2.0), (name, middle)
 
 
 def test_the_upload_sheet_says_what_youtube_asks():

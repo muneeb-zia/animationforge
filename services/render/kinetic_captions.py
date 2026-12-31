@@ -151,7 +151,7 @@ def caption_state(t: float, start: float, end: float) -> tuple[float, float]:
 
 
 def _frames(path: Path, ffmpeg: str, w: int, h: int) -> Iterator[bytes]:
-    proc = subprocess.Popen([ffmpeg, "-loglevel", "error", "-i", str(path), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+    proc = subprocess.Popen([ffmpeg, "-loglevel", "error", "-i", str(path), "-vf", "scale=flags=bicubic+accurate_rnd+full_chroma_int", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
                             stdout=subprocess.PIPE)
     assert proc.stdout is not None
     n = w * h * 3
@@ -171,6 +171,7 @@ def burn(video_in: Path, video_out: Path, captions: Sequence[dict[str, Any]], fo
          overlays: Sequence[dict[str, Any]] = (), words: Sequence[dict[str, Any]] = ()) -> dict[str, Any]:
     """Composite *captions* (``{"text", "start", "end"}``) and *overlays* (``stickers``) onto *video_in*; the audio is
     copied unchanged."""
+    from services.render.grade import HD
     from services.render.stickers import draw_overlays
 
     art = [(render_caption(c["text"], width, font_path), float(c["start"]), float(c["end"]))
@@ -178,7 +179,7 @@ def burn(video_in: Path, video_out: Path, captions: Sequence[dict[str, Any]], fo
     err = tempfile.TemporaryFile()  # a file, not a pipe: nothing reads it until the end, and a full pipe would stall ffmpeg
     enc = subprocess.Popen(
         [ffmpeg, "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{width}x{height}",
-         "-r", str(fps), "-i", "-", "-i", str(video_in), "-map", "0:v:0", "-map", "1:a:0?", "-c:v", "libx264",
+         "-r", str(fps), "-i", "-", "-i", str(video_in), "-map", "0:v:0", "-map", "1:a:0?", "-vf", HD, "-c:v", "libx264",
          "-crf", str(crf), "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart",
          str(video_out)], stdin=subprocess.PIPE, stderr=err)
     assert enc.stdin is not None
