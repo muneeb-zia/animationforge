@@ -26,11 +26,7 @@
  "pinned": "What's in your pocket that could fix a car?",
  "grade": "soft",
  "captions_y": 0.745,
- "look": {
-  "gamma": 1.0,
-  "contrast": 1.03,
-  "saturation": 1.03
- },
+ "look": {"gamma": 1.36, "contrast": 1.08, "saturation": 1.13, "lights": [0.02, 0.005, -0.015]},
  "lines": [
   {
    "text": "The first long drive in history began as a secret.",
