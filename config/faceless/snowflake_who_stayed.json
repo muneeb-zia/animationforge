@@ -64,9 +64,9 @@
   {"world": "snowstory", "view": "night", "until": [5]},
   {"world": "snowstory", "view": "melting", "until": [6]},
   {"world": "snowstory", "view": "shade", "until": [8]},
-  {"world": "snowstory", "view": "changing", "until": [10]},
+  {"world": "snowstory", "view": "changing", "take": 2, "until": [10]},
   {"world": "snowstory", "view": "waiting", "until": [11]},
-  {"world": "snowstory", "view": "sprout", "until": [12]},
+  {"world": "snowstory", "view": "sprout", "take": 2, "until": [12]},
   {"world": "snowstory", "view": "touch", "until": [13]},
   {"world": "snowstory", "view": "stayed", "until": null}
  ]

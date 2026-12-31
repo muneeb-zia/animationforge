@@ -79,11 +79,11 @@ FONT = "fonts/LuckiestGuy-Regular.ttf"  # Apache-2.0 (config/assets.yaml: font-l
 @guard
 async def burn_captions(video: str, captions: list[dict[str, Any]], out_path: str, crf: int = 18,
                         overlays: list[dict[str, Any]] | None = None, words: list[dict[str, Any]] | None = None,
-                        font: str = "") -> dict[str, Any]:
+                        font: str = "", words_y: float = 0.63) -> dict[str, Any]:
     """Burn kinetic captions into a film: big bold upper-case words in the top third that pop in (scale overshoot)
     and fade out with their beat — how a Short tells its story. ``captions``: ``[{"text", "start", "end"}]`` in
     seconds. ``overlays``: stickers, words and confetti (``services.render.stickers``). ``words``: ``[{"text", "start", "end"}]``, word-by-word
-    captions a few at a time with the spoken word lit, in ``font`` (a file under the asset library). The audio is copied unchanged."""
+    captions a few at a time with the spoken word lit, in ``font`` (a file under the asset library), centred at ``words_y`` of the height. The audio is copied unchanged."""
     from services.render.kinetic_captions import burn
 
     v = safe_path(video, must_exist=True, argument="video")
@@ -92,6 +92,8 @@ async def burn_captions(video: str, captions: list[dict[str, Any]], out_path: st
         raise invalid("captions must contain at most 200 entries, and there must be something to burn")
     if overlays and len(overlays) > 200:
         raise invalid("overlays must contain at most 200 entries")
+    if not 0.1 <= words_y <= 0.8:
+        raise invalid("words_y must be 0.1-0.8: lower down, the Shorts title covers the words")
     clean = []
     for i, c in enumerate(captions):
         try:
@@ -116,7 +118,7 @@ async def burn_captions(video: str, captions: list[dict[str, Any]], out_path: st
     t0 = time.perf_counter()
     info = await anyio.to_thread.run_sync(
         lambda: burn(v, out, clean, font, ffmpeg=ffmpeg_exe(), width=w, height=h, fps=fps, crf=crf,
-                     overlays=overlays or [], words=words or []))
+                     overlays=overlays or [], words=words or [], words_y=words_y))
     return envelope({"path": str(out)}, VERSION, {"seconds": round(time.perf_counter() - t0, 3), **info},
                     path=str(out), duration=probe_duration(str(out)))
 
@@ -242,7 +244,7 @@ async def assemble(ctx: Context, shots: list[str], out_path: str, transition: st
                 listing = Path(tmp) / "shots.txt"
                 listing.write_text("".join("file '" + f.as_posix().replace("'", "'\\''") + "'\n" for f in files),
                                    encoding="utf-8")
-                cmd = ["-f", "concat", "-safe", "0", "-i", str(listing)]
+                cmd: list[str] = ["-f", "concat", "-safe", "0", "-i", str(listing)]
                 if audio:
                     cmd += ["-i", str(audio), "-map", "0:v:0", "-map", "1:a:0", "-c:a", "aac", "-b:a", "192k", "-shortest"]
                 cmd += ["-c:v", "copy", "-movflags", "+faststart", str(out)]
@@ -277,7 +279,7 @@ async def assemble(ctx: Context, shots: list[str], out_path: str, transition: st
                 acc += durs[i] - d
             vlabel, alabel = prev_v, prev_a
 
-        cmd: list[str] = []
+        cmd = []
         for f in files:
             cmd += ["-i", str(f)]
         if audio:

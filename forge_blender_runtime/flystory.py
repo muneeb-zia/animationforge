@@ -406,15 +406,15 @@ def _again(scene: bpy.types.Scene, col: bpy.types.Collection, seconds: float, fp
         k = t - i * each
         lean, turn, wings = styles[i]
         go = 0.16 * each
-        x, z, u = _leap(k, go, top, reach=0.40 + 0.05 * i, air=0.36)
+        x, z, u = _leap(k, go, top, reach=0.40 + 0.03 * i, air=0.36)
         landed = k - go - 0.36
         return Pose(x, 0.02 * (i % 2), z - (0.045 if landed > 0 and abs(lean) > 40 else 0), yaw=-6 + 6 * i, lean=lean * u, flip=turn * cs.smooth(u), squash=(1.10 if 0 < u < 1 else 1 - 0.22 * (u == 0) * cs.smooth(k / go)) - (0.36 * math.exp(-8 * landed) * math.cos(18 * landed) if landed > 0 else 0),
                     look=(x + 1.0, -0.5, 0.4), lift=1.0, brow=keys(((0, 0.5), (go, 0.4), (go + 0.3, -0.8)), k), beak=0.75 if 0 < u < 1 else 0.2, wing_l=wings + 0.3 * math.sin(50 * k) if 0 < u < 1 else 0.3, wing_r=wings - 0.3 * math.sin(50 * k) if 0 < u < 1 else 0.3)
 
     pom.act(scene, frames, fps, at, blinks=(99.0,))
-    bee.act(frames, fps, lambda t: {"pos": (x0 + 0.02 + 0.05 * math.sin(1.3 * t), 0.36, top + 0.36 + 0.02 * math.sin(4 * t)), "yaw": -70, "look": (at(t).x, 0, at(t).z + 0.2)})
+    bee.act(frames, fps, lambda t: {"pos": (x0 + 0.60 + 0.04 * math.sin(1.3 * t), 0.30, top + 0.40 + 0.02 * math.sin(4 * t)), "yaw": -122, "look": (at(t).x, 0, at(t).z + 0.2)})
     for i in range(tries):
-        _burst(col, fps, Vector((x0 + 0.42 + 0.05 * i, 0, 0.02)), i * each + 0.16 * each + 0.35, 60, seed=20 + i, power=0.7)
+        _burst(col, fps, Vector((x0 + 0.42 + 0.03 * i, 0, 0.02)), i * each + 0.16 * each + 0.35, 60, seed=20 + i, power=0.7)
     for f in range(1, frames + 1):
         u = (f - 1) / frames
         a, h = math.radians(112 + 30 * u), math.radians(24 - 13 * u)
@@ -424,7 +424,7 @@ def _again(scene: bpy.types.Scene, col: bpy.types.Collection, seconds: float, fp
 
     def cam(t: float) -> dict[str, Any]:
         u = t / seconds
-        return {"pos": (x0 + 0.62, -1.50 + 0.14 * u, 0.25), "aim": (x0 + 0.23, 0, 0.29), "lens": 32, "focus": (x0 + 0.2, 0, 0.3), "fstop": 4.0}
+        return {"pos": (x0 + 0.62, -1.50 + 0.14 * u, 0.25), "aim": (x0 + 0.29, 0, 0.29), "lens": 27, "focus": (x0 + 0.2, 0, 0.3), "fstop": 4.0}
 
     _low_sun(col, frames, fps, lambda t: Vector((x0 + 0.95, 2.6, 1.50 - 0.75 * t / seconds)), cam, 1.25)
     _end(scene, frames, fps, cam)
@@ -452,13 +452,24 @@ def _once(scene: bpy.types.Scene, col: bpy.types.Collection, seconds: float, fps
                     smile=keys(((0.55 * seconds, 0.0), (0.78 * seconds, 1.0)), t), beak=keys(((lift, 0.1), (lift + 0.5, 0.55), (0.6 * seconds, 0.45), (0.8 * seconds, 0.8)), t), wing_l=0.3 + (0.78 + 0.26 * wave) * k, wing_r=0.3 + (0.78 + 0.26 * wave) * k)
 
     pom.act(scene, frames, fps, at, blinks=(0.52 * seconds,))
-    bee.act(frames, fps, lambda t: {"pos": tuple(spot(t) + Vector((0.16 * math.cos(1.1 * t + 0.7), 0.30 + 0.04 * math.sin(2 * t), 0.30 + 0.05 * math.sin(1.7 * t)))), "yaw": -50, "pitch": 6 * math.sin(3 * t), "roll": 10 * math.sin(2.2 * t), "look": tuple(spot(t) + Vector((0.1, 0, 0.2)))})
+
+    def turn(t: float) -> float:
+        """The way from him to the camera, which swings round to his face as he flies."""
+        return -74 + 46 * cs.sine_ease(t / seconds)
+
+    def beside(t: float) -> Vector:
+        """Bizz comes in from the right once he is up, and stays by his shoulder as the camera sees it."""
+        a, near = math.radians(turn(t)), cs.smooth((t - 0.30 * seconds) / (0.28 * seconds))
+        side, away = Vector((-math.sin(a), math.cos(a), 0)), Vector((-math.cos(a), -math.sin(a), 0))
+        return spot(t) + side * (0.80 - 0.525 * near + 0.02 * math.sin(1.7 * t)) + away * 0.06 + Vector((0, 0, 0.36 + 0.03 * math.sin(2.1 * t)))
+
+    bee.act(frames, fps, lambda t: {"pos": tuple(beside(t)), "yaw": turn(t) - 35, "pitch": 6 * math.sin(3 * t), "roll": 10 * math.sin(2.2 * t), "look": tuple(spot(t) + Vector((0.1, 0, 0.2)))})
     _seeds(col, fps, seconds, Vector((x0 + 0.35, -0.05, 0.55)), 420, rise=0.07, gold=True)
     _sparkle(col, fps, seconds, lambda t: spot(t) + Vector((-0.10, 0.12 * math.sin(9 * t), 0.02)) if t > lift else Vector((0, 0, -5)), 60, spread=0.05, life=1.4, rgb=(1.0, 0.45, 0.09))
 
     def cam(t: float) -> dict[str, Any]:
         u = cs.sine_ease(t / seconds)
-        a = math.radians(-74 + 46 * u)
+        a = math.radians(turn(t))
         p = spot(t)
         d = 1.18 - 0.10 * u
         return {"pos": (p.x + d * math.cos(a), d * math.sin(a), 0.16 + 0.20 * u), "aim": (p.x + 0.02, 0, p.z + 0.185), "lens": 34, "focus": (p.x + 0.08, -0.06, p.z + 0.2), "fstop": 2.4}

@@ -43,6 +43,7 @@ DEFAULTS: dict[str, Any] = {
     # calmer than it was (0.55 exaggeration, 8% faster): the Shorts' sound was "too much" (2026-11-15)
     "voice": {"character": "doc_narrator", "kokoro": "bm_george", "exaggeration": 0.35, "cfg_weight": 0.5, "temperature": 0.6, "post_speed": 1.0},
     "font": "fonts/Anton-Regular.ttf",
+    "captions_y": 0.63,
     "resolution": [1080, 1920],
     "output": [1080, 1920],
     "made_with": "Images made with AI (Z-Image Turbo) and animated by computer. Narrated with a synthetic voice.",
@@ -51,6 +52,7 @@ DEFAULTS: dict[str, Any] = {
 STORY: dict[str, Any] = {  # ``"style": "story"``: a storybook cartoon for children, told rather than reported
     "voice": {"character": "narrator", "kokoro": "bf_emma", "exaggeration": 0.5, "cfg_weight": 0.4, "temperature": 0.7, "post_speed": 0.97},
     "font": "fonts/LuckiestGuy-Regular.ttf",
+    "captions_y": 0.745,  # below the characters, above the Shorts title
     "made_with": "3D animation made in Blender with original characters and original music. Spoken with synthetic voices.",
     "ai_note": "the voices are AI generated",
     "grade": "soft",

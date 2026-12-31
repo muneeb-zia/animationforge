@@ -439,6 +439,7 @@ class Snowdrop:
         green = fluff._plain("petal_tip", (0.30, 0.60, 0.10), 0.5)
         h = self.TALL
         self.path = [(0, 0, -0.01), (0.002, 0, h * 0.45), (0.006, 0, h * 0.90), (0.022, 0, h * 1.07), (0.046, 0, h * 1.04), (0.056, 0, h * 0.94)]
+        self.walk: list[tuple[float, Vector]] = []  # along the drawn curve: how far, and where
         self.stem = _curve(col, "stem", self.path, 0.0040, stem_mat, self.root)
         self.leaves = []
         for side, lean, tall in ((70, 0.32, 0.72), (-75, 0.42, 0.60), (170, 0.36, 0.50)):
@@ -507,12 +508,26 @@ class Snowdrop:
         col.objects.link(self.lamp)
 
     def _along(self, u: float) -> tuple[Vector, float]:
-        """A point of the finished stem and how far it has bent over."""
-        pts = [Vector(p) for p in self.path]
-        x = max(0.0, min(0.999, u)) * (len(pts) - 1)
-        i = int(x)
-        d = (pts[i + 1] - pts[i]).normalized()
-        return pts[i].lerp(pts[i + 1], x - i), math.degrees(math.atan2(d.x, d.z))
+        """Where the growing stem ends when ``u`` of its length is there, and how far it has bent over by then.
+
+        The curve does not pass through the points it was drawn from, so it is walked here just as Blender draws it."""
+        if not self.walk:
+            n = len(self.path)
+            knots = [0.0] * 3 + [float(i) for i in range(n - 2)] + [float(n - 3)] * 3
+            for s in range(161):
+                x = min((n - 3) * s / 160, n - 3 - 1e-6)
+                i = 3 + int(x)
+                d = [Vector(self.path[j]) for j in range(i - 3, i + 1)]
+                for r in range(1, 4):  # de Boor
+                    for j in range(3, r - 1, -1):
+                        a, b = knots[i - 3 + j], knots[i + 1 + j - r]
+                        d[j] = d[j - 1].lerp(d[j], (x - a) / (b - a))
+                self.walk.append((self.walk[-1][0] + (d[3] - self.walk[-1][1]).length if self.walk else 0.0, d[3]))
+        far = max(0.0, min(1.0, u)) * self.walk[-1][0]
+        k = max(1, next((i for i, (at, _) in enumerate(self.walk) if at >= far), len(self.walk) - 1))
+        (a, p), (b, q) = self.walk[k - 1], self.walk[k]
+        way = (q - p).normalized()
+        return p.lerp(q, (far - a) / max(1e-9, b - a)), math.degrees(math.atan2(way.x, way.z))
 
     def grow(self, frames: int, fps: float, at: Callable[[float], dict[str, float]]) -> None:
         """``at(t)``: ``up`` (0-1, the stem), ``leaf``, ``bud`` (its size), ``open`` (0-1), ``nod`` (degrees), ``sway`` (degrees), ``glow``."""
@@ -862,13 +877,14 @@ def _changing(scene: bpy.types.Scene, col: bpy.types.Collection, seconds: float,
     for f in range(1, frames + 1):
         t = (f - 1) / fps
         k = cs.smooth((t - 0.48 * seconds) / (0.16 * seconds))
-        sink = cs.smooth((t - 0.76 * seconds) / (0.22 * seconds))
+        sink = cs.smooth((t - 0.72 * seconds) / (0.17 * seconds))
         drop.scale = (max(0.001, k * (1 + 0.25 * sink)), max(0.001, k * (1 + 0.25 * sink)), max(0.001, k * (1 - 0.9 * sink) * (1 + 0.10 * math.sin(16 * t) * math.exp(-3 * max(0.0, t - 0.64 * seconds)))))
         drop.location.z = z + 0.012 * (1 - sink) - 0.004 * sink
-        seed.location = (x + 0.012, y - 0.006, z + 0.030 - 0.030 * sink)
-        light.energy = 0.10 * k * (1 - 0.92 * sink)
+        seed.location = (x + 0.012 * (1 - sink), y - 0.006, z + 0.030 - 0.020 * sink)  # it stays, a small pool of light in the snow
+        light.energy = 0.10 * k + 0.42 * sink * (1 + 0.25 * math.sin(5 * t))
         for o, path in ((drop, "scale"), (drop, "location"), (seed, "location"), (light, "energy")):
             o.keyframe_insert(path, frame=f)
+    _sparkle(col, fps, seconds, lambda t: Vector((x, y, z + (0.004 if t > 0.80 * seconds else -0.5))), 90, spread=0.010, life=1.3, big=0.30)
 
     def cam(t: float) -> dict[str, Any]:
         u = cs.sine_ease(t / seconds)

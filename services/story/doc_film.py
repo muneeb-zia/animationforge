@@ -487,7 +487,7 @@ async def finish(tools: Tools, cfg: dict[str, Any], clock: Clock, shots: list[di
                              "track": [[0.0, 0.5, c["y"]]], "scale": 1.4})
     overlays += cards_of(cfg, clock)
     burned = folder / "burned.mp4"
-    await tools.call("forge-assembly", "burn_captions", video=str(big), captions=[], words=words, overlays=overlays, font=cfg["font"], out_path=str(burned), crf=20)
+    await tools.call("forge-assembly", "burn_captions", video=str(big), captions=[], words=words, overlays=overlays, font=cfg["font"], out_path=str(burned), crf=20, words_y=float(cfg["captions_y"]))
     final = folder / "final.mp4"
     await tools.call("forge-assembly", "fit_for_upload", video=str(burned), out_path=str(final))
     report = await tools.call("forge-assembly", "qc", video=str(final), expect_duration=clock.end)

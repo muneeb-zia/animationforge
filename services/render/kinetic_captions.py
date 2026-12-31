@@ -168,7 +168,7 @@ def _frames(path: Path, ffmpeg: str, w: int, h: int) -> Iterator[bytes]:
 
 def burn(video_in: Path, video_out: Path, captions: Sequence[dict[str, Any]], font_path: Path, *, ffmpeg: str,
          width: int, height: int, fps: float, crf: int = 18,
-         overlays: Sequence[dict[str, Any]] = (), words: Sequence[dict[str, Any]] = ()) -> dict[str, Any]:
+         overlays: Sequence[dict[str, Any]] = (), words: Sequence[dict[str, Any]] = (), words_y: float = WORDS_Y) -> dict[str, Any]:
     """Composite *captions* (``{"text", "start", "end"}``) and *overlays* (``stickers``) onto *video_in*; the audio is
     copied unchanged."""
     from services.render.grade import HD
@@ -230,7 +230,7 @@ def burn(video_in: Path, video_out: Path, captions: Sequence[dict[str, Any]], fo
                 if grow < 1.0:  # each phrase lands with a small pop
                     s = 0.86 + 0.14 * grow
                     piece = piece.resize((max(1, int(piece.width * s)), max(1, int(piece.height * s))), Image.BILINEAR)
-                frame.alpha_composite(piece, ((width - piece.width) // 2, int(height * WORDS_Y - piece.height / 2)))
+                frame.alpha_composite(piece, ((width - piece.width) // 2, int(height * words_y - piece.height / 2)))
                 break
             try:
                 enc.stdin.write(frame.convert("RGB").tobytes() if frame is not None else buf)
