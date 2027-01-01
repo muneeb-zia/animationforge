@@ -115,6 +115,8 @@ def expand_shot(shot: dict[str, Any], index: int, total: int, previous: str) -> 
             doc["lightning_u"] = [[float(u)] for u in shot["lightning"]]
         if shot.get("take"):  # a higher number films the shot again, after its world has changed
             doc["take"] = int(shot["take"])
+        if shot.get("cues"):  # ``{"iron": [8, "iron"]}``: what the picture does on a spoken word
+            doc["cues"] = {str(k): _anchor(v) for k, v in shot["cues"].items()}
         done: dict[str, Any] = {"until": _anchor(shot.get("until")), "doc": doc}
         if shot.get("weather"):
             done["overlay"] = {"fx": _weather(list(shot["weather"]))}

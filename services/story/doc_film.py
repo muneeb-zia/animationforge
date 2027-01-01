@@ -108,6 +108,8 @@ def timed(doc: dict[str, Any], seconds: float, start: float, clock: Clock) -> di
         if f"{key}_word" in d:
             line, word = d.pop(f"{key}_word")
             d[f"{key}_at"] = round(clock({"line": line, "word": word}) - start, 3)
+    if d.get("cues"):  # the same for a world's own actions, each by its name
+        d["cues"] = {k: round(clock(at) - start, 3) for k, at in d["cues"].items()}
     _resolve_u(d, seconds)
     return d
 
@@ -455,7 +457,7 @@ async def finish(tools: Tools, cfg: dict[str, Any], clock: Clock, shots: list[di
     start, beds = 0.0, []
     for amb in cfg.get("ambience", []):
         end = clock(amb["until"])
-        beds.append({"t0": start, "t1": end, "place": amb["place"], "night": False, "extra": []})
+        beds.append({"t0": start, "t1": end, "place": amb["place"], "night": bool(amb.get("night")), "extra": []})
         start = end
     mix = folder / "mix.wav"
     spans = [[ln["at"], ln["end_at"]] for ln in cfg["lines"]]

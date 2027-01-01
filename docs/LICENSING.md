@@ -201,6 +201,7 @@ gate does not vouch for them. A CC-BY model still needs its credit shown, and no
 | Lunar Rover, 3D model by Versal after ferdur (Sketchfab) | CC-BY-4.0 | **yes** |
 | Porsche 911 (930) Turbo by Karol Miklas; Porsche 911 by Philipp Busse (Sketchfab) | CC-BY-4.0 | **yes** |
 | Benz Patent-Motorwagen by mawejjenikolas (Sketchfab) | CC-BY-4.0 | **yes** |
+| Ford Model T by Rob Mikelsons; Ford Model T v2, both by Libau Media (Sketchfab) | CC-BY-4.0 | **yes** |
 | Apollo Lunar Module model, landing-site terrain, Apollo photographs and 16 mm film (NASA) | not copyrighted in the US; NASA media guidelines | asked for; must not suggest that NASA endorses the film |
 | VSCO 2 Community Edition samples, used by `storyscore.py` | CC0-1.0 | no |
 

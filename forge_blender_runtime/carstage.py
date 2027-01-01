@@ -302,7 +302,7 @@ def load_vehicle(col: bpy.types.Collection, slug: str, colour: Rgb | None = None
     hubs = [(Vector(h["at"]), float(h["radius"]), bool(h.get("front"))) for h in cfg.get("wheels", [])]
     floor = min((h.z - r for h, r, _ in hubs), default=_bounds(parts)[0].z)
     mid_x = (min(h.x for h, _, _ in hubs) + max(h.x for h, _, _ in hubs)) / 2 if hubs else sum(_bounds(parts)[i].x for i in (0, 1)) / 2
-    shift = Vector((-mid_x, 0.0, -floor))
+    shift = Vector((-mid_x, -float(cfg.get("aside", 0.0)), -floor))  # ``aside``: how far to the left of its own middle it was modelled
     for o in parts:
         o.data.transform(Matrix.Translation(shift))
     root = _empty(col, f"{slug}_root")

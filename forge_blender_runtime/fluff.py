@@ -205,7 +205,7 @@ class Pose:
     lean: float = 0.0     # forward
     roll: float = 0.0     # towards its left
     squash: float = 1.0   # height; it keeps its volume
-    look: tuple[float, float, float] | None = None
+    look: tuple[float, ...] | None = None
     lid: float = 0.0      # 0 wide open, 1 shut
     smile: float = 0.0    # the lower lids push up
     brow: float = 0.0     # -1 worried (inner ends up), +1 cross

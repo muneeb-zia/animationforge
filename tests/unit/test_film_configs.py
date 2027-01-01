@@ -12,8 +12,9 @@ from services.story import doc_short
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFIGS = sorted((ROOT / "config" / "faceless").glob("*.json"))
-WORLDS = {"moon": "moonworld", "porsche": "porscheworld", "benz": "benzworld", "snowstory": "snowstory", "flystory": "flystory"}
-MODELS = {"moon": ("lunar_rover",), "porsche": ("porsche_930", "porsche_911_early"), "benz": ("benz_motorwagen",)}
+WORLDS = {"moon": "moonworld", "porsche": "porscheworld", "benz": "benzworld", "snowstory": "snowstory", "flystory": "flystory", "pondstory": "pondstory", "catseye": "catseye"}
+MODELS = {"moon": ("lunar_rover",), "porsche": ("porsche_930", "porsche_911_early"), "benz": ("benz_motorwagen",),
+          "catseye": ("ford_model_t", "ford_model_t_saloon")}
 
 
 def _words(module: str) -> set[str]:
@@ -41,7 +42,7 @@ def test_every_view_in_a_film_exists_and_its_models_are_credited(path):
             assert models[slug]["source"] in credit, f"{path.name}: {slug} is not credited"
 
 
-@pytest.mark.parametrize("name", ["moon_cars", "line_911", "bertha_benz", "snowflake_who_stayed", "one_whole_second"])
+@pytest.mark.parametrize("name", ["moon_cars", "line_911", "bertha_benz", "snowflake_who_stayed", "one_whole_second", "moon_in_the_pond", "cats_eyes"])
 def test_a_new_film_passes_its_own_review(name):
     cfg = doc_short.expand(_load(ROOT / "config" / "faceless" / f"{name}.json"))
     must, _notes = doc_short.review(cfg)

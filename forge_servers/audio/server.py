@@ -279,7 +279,7 @@ def _asset_paths() -> tuple[Path, Path]:
 async def write_score(piece: str, sections: list[dict[str, Any]], seconds: float, name: str, seed: int = 3) -> dict[str, Any]:
     """Write a film's own music, bar by bar to its cuts, played by recorded instruments (VSCO 2 CE, CC0).
 
-    ``piece`` is ``snowflake`` (a storybook waltz), ``first_flight`` (a small bird with a large plan) or ``open_road`` (a driving piece); ``sections`` are
+    ``piece`` is ``snowflake`` (a storybook waltz), ``first_flight`` (a small bird with a large plan), ``moonlight`` (a lullaby that breaks and heals) or ``open_road`` (a driving piece); ``sections`` are
     ``[{"t0", "t1", "style", "rise"}]``, see services.audio.storyscore. ``file`` in the reply is under the asset library, ready
     for ``mix_shorts``'s ``song``."""
     import re

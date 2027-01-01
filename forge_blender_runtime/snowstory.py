@@ -302,14 +302,19 @@ def _blade_material() -> bpy.types.Material:
     return mat
 
 
-def _lawn(col: bpy.types.Collection, patches: int = 6, count: int = 110_000) -> list[bpy.types.Object]:
-    """A meadow of single curved blades, thick where the camera is and longer further off. Each patch has a shape key ``grown``."""
+def _lawn(col: bpy.types.Collection, patches: int = 6, count: int = 110_000, height: Callable[[Any, Any], Any] = earth, keep: Callable[[Any, Any], Any] | None = None) -> list[bpy.types.Object]:
+    """A meadow of single curved blades, thick where the camera is and longer further off. Each patch has a shape key ``grown``.
+    ``height``: the ground it stands on; ``keep``: where grass grows at all (a pond has none)."""
     rng = np.random.default_rng(31)
     mat, made = _blade_material(), []
     for _ in range(patches):
         n = count // patches
         d, a = 0.10 + 3.5 * rng.random(n) ** 1.45, rng.uniform(0, 2 * math.pi, n)
         x, y = 0.1 + d * np.cos(a), d * np.sin(a)
+        if keep is not None:
+            here = keep(x, y)
+            d, x, y = d[here], x[here], y[here]
+            n = len(d)
         clear = np.minimum(np.hypot(x, y) / 0.24, np.hypot(x - SPOT[0], y - SPOT[1]) / 0.13)  # short under him and round the flower
         tuft = 0.75 + 0.25 * np.sin(9.1 * x + 3 * np.sin(5.3 * y)) * np.sin(8.3 * y + 1.7)
         tall = (0.020 + 0.034 * rng.random(n)) * np.clip(clear, 0.30, 1.0) * tuft * (1 + 0.55 * np.clip(d - 0.9, 0, 2.0))
@@ -317,7 +322,7 @@ def _lawn(col: bpy.types.Collection, patches: int = 6, count: int = 110_000) -> 
         way = rng.uniform(0, 2 * math.pi, n)
         lean = np.stack([np.cos(way), np.sin(way), np.zeros(n)], axis=1) * (tall * rng.uniform(0.1, 0.75, n))[:, None]
         side = np.stack([-np.sin(way), np.cos(way), np.zeros(n)], axis=1) * wide[:, None]
-        root = np.stack([x, y, earth(x, y) - 0.002], axis=1)
+        root = np.stack([x, y, height(x, y) - 0.002], axis=1)
         mid, tip = root + lean * 0.32, root + lean
         mid[:, 2] += 0.60 * tall
         tip[:, 2] += tall

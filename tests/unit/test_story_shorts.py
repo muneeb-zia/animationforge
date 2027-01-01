@@ -95,12 +95,12 @@ def test_whole_bars_fit_every_section():
                 assert 0.6 * ideal < bar < 1.55 * ideal
 
 
-@pytest.mark.parametrize("piece, home", [("snowflake", {7, 9, 11, 0, 2, 4, 6}), ("open_road", {2, 4, 5, 7, 9, 10, 0}), ("first_flight", {0, 2, 4, 5, 7, 9, 11})])
+@pytest.mark.parametrize("piece, home", [("snowflake", {7, 9, 11, 0, 2, 4, 6}), ("open_road", {2, 4, 5, 7, 9, 10, 0}), ("first_flight", {0, 2, 4, 5, 7, 9, 11}), ("moonlight", {5, 7, 9, 10, 0, 2, 4})])
 def test_the_music_is_in_its_key_and_never_clips(piece, home, monkeypatch):
     """Without the recorded instruments the pads and chimes still carry the harmony."""
     monkeypatch.setattr(orchestra, "note", lambda *a, **k: np.zeros(1, dtype=np.float32))
     monkeypatch.setattr(orchestra, "timpani", lambda *a, **k: np.zeros(1, dtype=np.float32))
-    style = {"snowflake": "night", "first_flight": "soar"}.get(piece, "drive")
+    style = {"snowflake": "night", "first_flight": "soar", "moonlight": "whole"}.get(piece, "drive")
     x = storyscore.track(piece, [{"t0": 0.0, "t1": 8.0, "style": style}], 9.0, Path("nowhere"))
     assert x.shape == (9 * 44100, 2) and np.isfinite(x).all() and np.abs(x).max() <= 0.71
     top = set(np.argsort(orchestra.chroma(x.mean(axis=1)))[::-1][:4].tolist())

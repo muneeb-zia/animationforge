@@ -1,12 +1,14 @@
 """Original music written to a film's own cuts, played by real recorded instruments (VSCO 2 CE, CC0) over soft pads.
 
 A film gives its sections, ``{"t0", "t1", "style"}``, and each one gets a whole number of bars: the tempo bends a little so
-that a bar always starts on the cut. The tune goes on from one section to the next; only its dress changes. Two pieces:
+that a bar always starts on the cut. The tune goes on from one section to the next; only its dress changes. The pieces:
 
 * ``snowflake``: a waltz in G for a storybook. ``snowfall``, ``meet``, ``dance``, ``slide``, ``night``, ``melt``, ``goodbye``, ``wait``, ``bloom``;
+* ``first_flight``: a small march in C that learns to fly. ``strut``, ``count``, ``flop``, ``friend``, ``try``, ``evening``, ``soar``, ``giggle``, ``home``;
+* ``moonlight``: a lullaby in F that falls apart and is left alone until it is whole. ``moonrise``, ``tiptoe``, ``broken``, ``muddle``, ``hush``, ``still``, ``whole``, ``two``, ``goodnight``;
 * ``open_road``: a minor engine note in D that turns major. ``spark``, ``drive``, ``tick``, ``stop``, ``line``, ``triumph``.
 
-``silence`` rests in either. ``rise`` on a section sweeps a harp up into its first beat.
+``silence`` rests in any of them. ``rise`` on a section sweeps a harp up into its first beat.
 """
 
 from __future__ import annotations
@@ -40,12 +42,17 @@ ANTHEM = ((74, 1.5), (78, 0.5), (81, 2)), ((83, 1.5), (81, 0.5), (79, 2)), ((78,
 WINGS = ((36, 60, 64, 67), (41, 60, 65, 69), (45, 60, 64, 69), (43, 59, 62, 67))  # C F Am G
 FLIGHT = (((67, 1), (72, 1), (76, 2)), ((77, 1), (76, 0.5), (74, 0.5), (72, 2)), ((69, 1), (76, 1), (81, 2)), ((79, 1), (77, 0.5), (76, 0.5), (74, 2)))
 
-STYLES = {"first_flight": ("strut", "count", "flop", "friend", "try", "evening", "soar", "giggle", "home", "silence"),
+LULL = ((41, 60, 65, 69), (38, 62, 65, 69), (46, 62, 65, 70), (36, 60, 64, 67))  # F Dm Bb C
+CRADLE = (((72, 2), (69, 1)), ((74, 2), (69, 1)), ((70, 1), (72, 1), (74, 1)), ((67, 3),), ((72, 2), (77, 1)), ((74, 2), (77, 1)), ((79, 1), (77, 1), (74, 1)), ((77, 3),))
+
+STYLES = {"moonlight": ("moonrise", "tiptoe", "broken", "muddle", "hush", "still", "whole", "two", "goodnight", "silence"),
+          "first_flight": ("strut", "count", "flop", "friend", "try", "evening", "soar", "giggle", "home", "silence"),
           "snowflake": ("snowfall", "meet", "dance", "slide", "night", "melt", "goodbye", "wait", "bloom", "silence"),
           "open_road": ("spark", "drive", "tick", "stop", "line", "triumph", "silence")}
-BEATS = {"first_flight": 4, "snowflake": 3, "open_road": 4}
+BEATS = {"moonlight": 3, "first_flight": 4, "snowflake": 3, "open_road": 4}
 BPM = {"snowfall": 92, "meet": 104, "dance": 152, "slide": 176, "night": 72, "melt": 84, "goodbye": 72, "wait": 116, "bloom": 100,
        "strut": 126, "count": 100, "flop": 90, "friend": 104, "try": 152, "evening": 84, "soar": 88, "giggle": 138, "home": 80,
+       "moonrise": 84, "tiptoe": 112, "broken": 76, "muddle": 168, "hush": 80, "still": 60, "whole": 84, "two": 112, "goodnight": 72,
        "spark": 116, "drive": 116, "tick": 116, "stop": 116, "line": 116, "triumph": 120, "silence": 100}
 
 
@@ -231,6 +238,59 @@ def _wings(d: _Desk, style: str, t0: float, bar: float, k: int, last: bool) -> N
         at += beats * beat
 
 
+def _lull(d: _Desk, style: str, t0: float, bar: float, k: int, last: bool) -> None:
+    beat = bar / 3
+    root, a, b, c = LULL[k % 4]
+    tune = CRADLE[k % 8]
+    if style == "tiptoe":  # one foot, and then the other
+        for i, n in enumerate((root + 24, b, c, a + 12, c, b)):
+            d.play("pizz", n, t0 + i * beat / 2, 0.11 - 0.008 * i, -0.3 + 0.12 * i, length=0.3)
+        d.play("bassoon", root + 12, t0, 0.08, -0.3, length=0.35)
+        if last:  # a held breath before he touches it
+            d.pad((root + 12, a + 1, b), t0, bar + 0.4, 0.05, 0.2)
+        return
+    if style == "broken":  # the same tune, its notes fallen on the floor
+        d.pad((38, 50, 57, 65), t0 - 0.1, bar + 1.8, 0.10, 0.12)
+        for i, (n, _beats) in enumerate(tune):
+            d.chime(n + 12 - (1 if i == 1 else 0), t0 + i * beat * 0.72 + float(d.rng.uniform(0, 0.10)), 0.075, float(d.rng.uniform(-0.7, 0.7)), 3.4)
+        if k == 0:
+            for i, n in enumerate((96, 93, 89, 86, 84, 81, 77, 74, 72, 69)):  # it breaks: a run of glass, downwards
+                d.chime(n, t0 + 0.075 * i, 0.085 - 0.005 * i, -0.6 + 0.13 * i, 1.6)
+        return
+    if style == "muddle":  # busier and busier, and no better
+        up = min(k, 7)
+        for i, n in enumerate((root + 24, a, b, c, b, a)):
+            d.play("pizz", n + up, t0 + i * beat / 2, 0.11, -0.4 + 0.15 * i, length=0.22)
+            if i % 2 == 0:
+                d.play("marimba", n + 12 + up, t0 + i * beat / 2, 0.085, 0.3)
+        d.play("bassoon", root + 12 + up, t0, 0.14, -0.3, length=0.3)
+        d.play("clarinet", c + up + (1 if k % 2 else 0), t0 + 2 * beat, 0.085, 0.2, length=0.28)
+        return
+    if style == "hush":  # a frog has an idea
+        d.pad((root + 12, a, c), t0 - 0.2, bar + 1.6, 0.060, 0.12)
+        d.play("bassoon", (53, 50, 46, 48)[k % 4], t0, 0.085, -0.2, length=1.0)
+        d.play("pizz", c, t0 + 2 * beat, 0.055, 0.2, length=0.4)
+        return
+    if style == "still":  # almost nothing: one low chord, and a star now and then
+        d.pad((root, root + 12, a, b), t0 - 0.4, bar + 2.8, 0.085, 0.08)
+        d.chime((c + 12, a + 24, b + 12, c + 24)[k % 4], t0 + 1.5 * beat, 0.050, 0.4 - 0.25 * (k % 4), 4.0)
+        return
+    full = style in ("whole", "two")
+    d.pad((root, root + 12, a, b, c) if full else (root + 12, a, b), t0 - 0.3, bar + 2.0, 0.17 if full else 0.095, 0.34 if full else 0.15)
+    at = t0
+    for n, beats in tune:
+        d.chime(n, at, 0.15, 0.1, 3.2)
+        if full:
+            d.play("harp", n, at, 0.20, 0.0)
+            d.play("flute", n + 12, at, 0.085, 0.2, length=0.6)
+        if style == "two":  # and now there are two of everything
+            d.play("glock", n + 12, at, 0.055, -0.4)
+            d.play("glock", n + 12, at + beat / 2, 0.040, 0.4)
+        at += beats * beat
+    for i, n in enumerate((root + 12, a, b, c, b, a)):
+        d.play("harp", n, t0 + i * beat / 2, (0.13 if i == 0 else 0.075) * (1.0 if full else 0.8), -0.4 + 0.14 * i)
+
+
 def _kick(rng: np.random.Generator) -> np.ndarray:
     t = np.arange(int(0.32 * SR)) / SR
     return np.sin(2 * np.pi * (46 * t + 5.2 * (1 - np.exp(-t * 26)))) * np.exp(-t * 11) + 0.10 * rng.standard_normal(t.size) * np.exp(-t * 260)
@@ -322,7 +382,7 @@ def track(piece: str, sections: Sequence[dict[str, Any]], seconds: float, librar
     for s in sections:
         t0, t1, style = float(s["t0"]), float(s["t1"]), str(s["style"])
         if s.get("rise"):
-            chord = {"snowflake": WALTZ["tune"][0], "first_flight": WINGS[0]}.get(piece, ROAD["major"][0])
+            chord = {"snowflake": WALTZ["tune"][0], "first_flight": WINGS[0], "moonlight": LULL[0]}.get(piece, ROAD["major"][0])
             d.sweep(chord, t0, 0.17)
         if style == "silence":
             continue
@@ -331,12 +391,13 @@ def track(piece: str, sections: Sequence[dict[str, Any]], seconds: float, librar
         if s.get("from_the_top"):
             k = 0
         for i in range(n):
-            {"snowflake": _waltz, "first_flight": _wings}.get(piece, _road)(d, style, t0 + i * bar, bar, k, i == n - 1)
+            {"snowflake": _waltz, "first_flight": _wings, "moonlight": _lull}.get(piece, _road)(d, style, t0 + i * bar, bar, k, i == n - 1)
             k += 1
     end = float(sections[-1]["t1"])
-    story = piece in ("snowflake", "first_flight")
-    if story:  # it comes to rest on the home chord
-        for i, n in enumerate((43, 55, 62, 67, 71, 79) if piece == "snowflake" else (48, 55, 60, 64, 67, 72)):
+    home = {"snowflake": (43, 55, 62, 67, 71, 79), "first_flight": (48, 55, 60, 64, 67, 72), "moonlight": (41, 53, 60, 65, 69, 77)}.get(piece)
+    story = home is not None
+    if home:  # it comes to rest on the home chord
+        for i, n in enumerate(home):
             d.play("harp", n, max(0.0, end - 1.6) + i * 0.09, 0.13, -0.4 + 0.15 * i)
     out = _hall(d.buf, d.rng, 2.6 if story else 1.4, 0.22 if story else 0.12) + d.dry
     out = out[: int(seconds * SR)]

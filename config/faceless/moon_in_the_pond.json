@@ -1,0 +1,376 @@
+{
+ "slug": "moon_in_the_pond",
+ "style": "story",
+ "resolution": [
+  864,
+  1536
+ ],
+ "captions_y": 0.115,
+ "title": "The Moon In The Pond",
+ "description": "Pom finds the moon. It has fallen in the pond! He tries to fix it, and the more he tries, the more it breaks. Then a very small frog has a very quiet idea. A tiny bedtime story about being still. Original characters, original music.",
+ "tags": [
+  "#kids",
+  "#bedtimestory",
+  "#cartoon",
+  "#mindfulness",
+  "#animation",
+  "#shorts"
+ ],
+ "credits": [
+  "Music: original, written for this film. Played with VSCO 2 Community Edition samples (Versilian Studios, CC0).",
+  "Sky, rocks, trees and plants: Poly Haven (CC0)."
+ ],
+ "score": {
+  "piece": "moonlight",
+  "level": 1.7,
+  "under_voice": 13,
+  "sections": [
+   {
+    "style": "moonrise",
+    "until": [
+     1
+    ]
+   },
+   {
+    "style": "tiptoe",
+    "until": [
+     3
+    ],
+    "from_the_top": true
+   },
+   {
+    "style": "broken",
+    "until": [
+     5
+    ],
+    "from_the_top": true
+   },
+   {
+    "style": "muddle",
+    "until": [
+     7
+    ],
+    "from_the_top": true
+   },
+   {
+    "style": "hush",
+    "until": [
+     10
+    ],
+    "from_the_top": true
+   },
+   {
+    "style": "still",
+    "until": [
+     11
+    ],
+    "from_the_top": true
+   },
+   {
+    "style": "whole",
+    "until": [
+     13
+    ],
+    "rise": true,
+    "from_the_top": true
+   },
+   {
+    "style": "two",
+    "until": [
+     15
+    ],
+    "from_the_top": true
+   },
+   {
+    "style": "goodnight",
+    "until": null,
+    "from_the_top": true
+   }
+  ]
+ },
+ "lines": [
+  {
+   "text": "One night, Pom found the moon.",
+   "caption": "One night, Pom found the *moon*.",
+   "lead": 0.8,
+   "gap": 0.7
+  },
+  {
+   "text": "It was in the pond.",
+   "gap": 0.9
+  },
+  {
+   "text": "Don't worry, Moon! I will save you!",
+   "who": "pom",
+   "voice": {
+    "character": "tobi",
+    "exaggeration": 0.75,
+    "pitch": 2.0,
+    "post_speed": 0.97
+   },
+   "gap": 0.4
+  },
+  {
+   "text": "So he reached in, very, very gently.",
+   "gap": 1.3
+  },
+  {
+   "text": "And the moon broke into a hundred pieces.",
+   "caption": "And the moon *broke* into a hundred pieces.",
+   "gap": 0.6
+  },
+  {
+   "text": "Oh no. I broke the moon.",
+   "who": "pom",
+   "voice": {
+    "character": "tobi",
+    "exaggeration": 0.5,
+    "pitch": 2.0,
+    "post_speed": 0.93
+   },
+   "gap": 0.8
+  },
+  {
+   "text": "He tried to catch the pieces. He tried to push them back together.",
+   "gap": 0.5
+  },
+  {
+   "text": "But the more he tried, the more it broke.",
+   "caption": "But the more he tried, the *more* it broke.",
+   "gap": 0.9
+  },
+  {
+   "text": "Have you tried doing nothing?",
+   "who": "plip",
+   "voice": {
+    "character": "papa",
+    "exaggeration": 0.35,
+    "pitch": -1.0,
+    "post_speed": 0.94
+   },
+   "lead": 0.7,
+   "gap": 0.5
+  },
+  {
+   "text": "Nothing at all?",
+   "who": "pom",
+   "voice": {
+    "character": "tobi",
+    "exaggeration": 0.6,
+    "pitch": 2.0,
+    "post_speed": 0.97
+   },
+   "gap": 0.35
+  },
+  {
+   "text": "Nothing at all.",
+   "who": "plip",
+   "voice": {
+    "character": "papa",
+    "exaggeration": 0.35,
+    "pitch": -1.0,
+    "post_speed": 0.92
+   },
+   "gap": 0.7
+  },
+  {
+   "text": "So they sat very still. And they listened to the night.",
+   "caption": "So they sat very *still*. And they listened to the night.",
+   "gap": 2.4
+  },
+  {
+   "text": "And piece by piece, the moon came back.",
+   "caption": "And piece by piece, the moon *came back*.",
+   "gap": 1.5
+  },
+  {
+   "text": "It fixed itself!",
+   "who": "pom",
+   "voice": {
+    "character": "tobi",
+    "exaggeration": 0.8,
+    "pitch": 2.0,
+    "post_speed": 0.97
+   },
+   "gap": 0.6
+  },
+  {
+   "text": "Now look up.",
+   "who": "plip",
+   "voice": {
+    "character": "papa",
+    "exaggeration": 0.4,
+    "pitch": -1.0,
+    "post_speed": 0.94
+   },
+   "gap": 0.9
+  },
+  {
+   "text": "There are two of them!",
+   "captions_y": 0.5,
+   "who": "pom",
+   "voice": {
+    "character": "tobi",
+    "exaggeration": 0.9,
+    "pitch": 2.0,
+    "post_speed": 0.97
+   },
+   "gap": 0.9
+  },
+  {
+   "text": "Some things don't need fixing. They only need you to be still.",
+   "caption": "Some things don't need fixing. They only need you to be *still*.",
+   "gap": 2.4
+  }
+ ],
+ "sfx": [
+  {
+   "tag": "plink",
+   "line": 1,
+   "end": true,
+   "gain": 0.2
+  },
+  {
+   "tag": "splash",
+   "line": 3,
+   "end": true,
+   "off": 0.45,
+   "gain": 0.3
+  },
+  {
+   "tag": "splash",
+   "line": 6,
+   "word": "catch",
+   "gain": 0.25
+  },
+  {
+   "tag": "splash",
+   "line": 6,
+   "word": "push",
+   "gain": 0.28
+  },
+  {
+   "tag": "sparkle",
+   "line": 12,
+   "start": true,
+   "gain": 0.16
+  },
+  {
+   "tag": "pip_happy",
+   "line": 15,
+   "end": true,
+   "gain": 0.25
+  }
+ ],
+ "ambience": [
+  {
+   "place": "forest",
+   "night": true,
+   "until": {
+    "line": null
+   }
+  }
+ ],
+ "shots": [
+  {
+   "world": "pondstory",
+   "view": "found",
+   "until": [
+    1
+   ]
+  },
+  {
+   "world": "pondstory",
+   "view": "promise",
+   "until": [
+    2
+   ]
+  },
+  {
+   "world": "pondstory",
+   "view": "reach",
+   "until": [
+    3
+   ]
+  },
+  {
+   "world": "pondstory",
+   "view": "broken",
+   "until": [
+    4
+   ]
+  },
+  {
+   "world": "pondstory",
+   "view": "sorry",
+   "until": [
+    5
+   ]
+  },
+  {
+   "world": "pondstory",
+   "view": "muddle",
+   "until": [
+    7
+   ]
+  },
+  {
+   "world": "pondstory",
+   "view": "plip",
+   "until": [
+    8
+   ],
+   "take": 2
+  },
+  {
+   "world": "pondstory",
+   "view": "nothing",
+   "until": [
+    10
+   ],
+   "take": 2
+  },
+  {
+   "world": "pondstory",
+   "view": "still",
+   "until": [
+    11
+   ],
+   "take": 2
+  },
+  {
+   "world": "pondstory",
+   "view": "back",
+   "until": [
+    12
+   ],
+   "take": 2
+  },
+  {
+   "world": "pondstory",
+   "view": "fixed",
+   "until": [
+    13
+   ]
+  },
+  {
+   "world": "pondstory",
+   "view": "lookup",
+   "until": [
+    14
+   ]
+  },
+  {
+   "world": "pondstory",
+   "view": "two",
+   "until": [
+    15
+   ]
+  },
+  {
+   "world": "pondstory",
+   "view": "goodnight",
+   "until": null
+  }
+ ]
+}

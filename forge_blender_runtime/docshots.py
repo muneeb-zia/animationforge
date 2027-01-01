@@ -1080,10 +1080,12 @@ def build_doc_shot(scene: bpy.types.Scene, spec: dict[str, Any], fps: float) -> 
     if kind not in BUILDERS:
         from forge_blender_runtime import (  # they build on the helpers above
             benzworld,
+            catseye,
             docisle,
             docworlds,
             flystory,
             moonworld,
+            pondstory,
             porscheworld,
             snowstory,
         )
@@ -1095,6 +1097,8 @@ def build_doc_shot(scene: bpy.types.Scene, spec: dict[str, Any], fps: float) -> 
         BUILDERS.update(porscheworld.BUILDERS)
         BUILDERS.update(snowstory.BUILDERS)
         BUILDERS.update(flystory.BUILDERS)
+        BUILDERS.update(pondstory.BUILDERS)
+        BUILDERS.update(catseye.BUILDERS)
     if kind not in BUILDERS:
         raise ValueError(f"unknown documentary shot {kind!r}: {sorted(BUILDERS)}")
     frames = max(1, int(round(float(spec["seconds"]) * fps)))

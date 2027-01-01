@@ -14,6 +14,7 @@ from services.render.ffmpeg import ffmpeg_exe
 from services.render.grade import GRADES, look_filter
 from services.render.kinetic_captions import phrase_y, phrases
 from services.story import doc_short
+from services.story.doc_film import ShortError
 
 CONFIG = Path(__file__).resolve().parents[2] / "config" / "faceless" / "tunguska.json"
 
@@ -68,6 +69,15 @@ def test_shot_times_scale_with_the_voice():
     assert d["seconds"] == 4.0 and d["camera"][1]["t"] == 4.0 and d["blast_at"] == 2.0
     assert d["shake"] == [[2.0, 1.0]] and d["hit_at"] == 1.0 and d["fireball"]["t1"] == 4.0
     assert "blast_u" not in d and "u" not in d["camera"][0]
+
+
+def test_what_a_world_does_can_wait_for_a_spoken_word():
+    shot, _ = doc_short.expand_shot({"world": "catseye", "view": "stud", "until": [0], "cues": {"iron": [0, "c"], "done": [0]}}, 1, 3, "")
+    d = timed(shot["doc"], 3.0, 0.5, Clock([line("a b c d")]))
+    assert d["cues"]["iron"] == 0.5  # said at 1.0 s, in a shot that starts at 0.5 s
+    assert d["cues"]["done"] > d["cues"]["iron"]
+    with pytest.raises(ShortError):
+        timed(doc_short.expand_shot({"view": "x", "cues": {"iron": [0, "zinc"]}}, 1, 3, "")[0]["doc"], 3.0, 0.0, Clock([line("a b c d")]))
 
 
 def test_a_fraction_of_a_shot_becomes_seconds_at_any_depth():

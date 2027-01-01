@@ -1,0 +1,329 @@
+{
+ "slug": "cats_eyes",
+ "resolution": [
+  864,
+  1536
+ ],
+ "title": "The Cat That Put Eyes In The Road",
+ "description": "Percy Shaw mended roads in Halifax, Yorkshire. The best known version of his story is that one foggy night, on a steep road, his headlights lit up the eyes of a cat on a fence, and he saw in time that he was leaving the road. He patented the cat's eye road stud in 1934 and started a company to make it in 1935. Glass reflectors sit in a rubber cushion in an iron housing. When a tyre rolls over, they sink and are wiped clean, with rainwater kept in the base. In the blackouts of the Second World War, orders came in at about 40,000 a week.",
+ "tags": [
+  "#cars",
+  "#invention",
+  "#history",
+  "#roads",
+  "#catseye",
+  "#shorts"
+ ],
+ "sources": [
+  "https://en.wikipedia.org/wiki/Percy_Shaw",
+  "https://en.wikipedia.org/wiki/Cat%27s_eye_(road)",
+  "https://museums.calderdale.gov.uk/explore/famous-figures/percy-shaw"
+ ],
+ "credits": [
+  "3D model: \"Ford Model T by Rob Mikelsons\" by Libau Media, CC BY 4.0, https://sketchfab.com/3d-models/9a98f2b8b71246b7bdd903e187bee20f",
+  "3D model: \"Ford Model T v2 Downloadable\" by Libau Media, CC BY 4.0, https://sketchfab.com/3d-models/028ff3c03a284216801eb05623c5b2a3",
+  "Sky, stones, grass and props: Poly Haven (CC0). The cat, the road and the studs were modelled for this film.",
+  "Music: original, written for this film. Played with VSCO 2 Community Edition samples (Versilian Studios, CC0)."
+ ],
+ "pinned": "What other everyday thing has a story like this?",
+ "captions_y": 0.745,
+ "grade": "soft",
+ "lines": [
+  {
+   "text": "One foggy night, a cat saved this man's life.",
+   "caption": "One foggy night, a *cat* saved this man's life.",
+   "lead": 0.1
+  },
+  {
+   "text": "Or so the story goes."
+  },
+  {
+   "text": "Percy Shaw mended roads in Yorkshire. He drove an old Ford, called Doris.",
+   "caption": "Percy Shaw mended roads in Yorkshire. He drove an old *Ford*, called Doris."
+  },
+  {
+   "text": "At night, the only light on his road was the shine of the tram rails.",
+   "caption": "At night, the only light on his road was the *shine* of the tram rails."
+  },
+  {
+   "text": "Then came the fog. And a hill with a sheer drop.",
+   "caption": "Then came the *fog*. And a hill with a sheer drop."
+  },
+  {
+   "text": "Suddenly, two lights shone back at him.",
+   "caption": "Suddenly, *two lights* shone back at him.",
+   "gap": 0.4
+  },
+  {
+   "text": "It was a cat, sitting on a fence. And Percy saw that he was driving off the road.",
+   "caption": "It was a cat, sitting on a fence. And Percy saw that he was driving *off the road*."
+  },
+  {
+   "text": "So he gave the road eyes of its own.",
+   "caption": "So he gave the road *eyes* of its own."
+  },
+  {
+   "text": "Glass, set in rubber, inside an iron shoe.",
+   "caption": "*Glass*, set in rubber, inside an iron shoe."
+  },
+  {
+   "text": "When a wheel rolls over, they sink. And the rubber wipes them clean, like an eyelid.",
+   "caption": "When a wheel rolls over, they sink. And the rubber wipes them clean, like an *eyelid*."
+  },
+  {
+   "text": "And the rain washes the glass."
+  },
+  {
+   "text": "Then came the war, and the blackout. Every headlight was covered.",
+   "caption": "Then came the war, and the *blackout*. Every headlight was covered."
+  },
+  {
+   "text": "Soon, he had orders for forty thousand a week.",
+   "caption": "Soon, he had orders for *40,000* a week."
+  },
+  {
+   "text": "Today, they shine all over the world.",
+   "caption": "Today, they *shine* all over the world."
+  },
+  {
+   "text": "Nobody knows the name of the cat. But you have seen its eyes.",
+   "caption": "Nobody knows the name of the cat. But you have seen its *eyes*.",
+   "gap": 0.9,
+   "captions_y": 0.15
+  }
+ ],
+ "cards": [
+  {
+   "text": "1934",
+   "from": {
+    "line": 7,
+    "start": true
+   },
+   "to": {
+    "line": 7,
+    "end": true
+   },
+   "y": 0.13,
+   "scale": 1.7,
+   "style": "year"
+  },
+  {
+   "text": "40,000 A WEEK",
+   "from": {
+    "line": 12,
+    "word": "forty"
+   },
+   "to": {
+    "line": 12,
+    "end": true
+   },
+   "y": 0.13,
+   "scale": 1.4,
+   "style": "year"
+  }
+ ],
+ "score": {
+  "piece": "open_road",
+  "level": 1.4,
+  "under_voice": 18,
+  "sections": [
+   {
+    "style": "spark",
+    "until": [
+     1
+    ]
+   },
+   {
+    "style": "drive",
+    "until": [
+     3
+    ]
+   },
+   {
+    "style": "tick",
+    "until": [
+     4
+    ]
+   },
+   {
+    "style": "stop",
+    "until": [
+     6
+    ]
+   },
+   {
+    "style": "line",
+    "until": [
+     10
+    ]
+   },
+   {
+    "style": "tick",
+    "until": [
+     11
+    ],
+    "from_the_top": true
+   },
+   {
+    "style": "triumph",
+    "until": null,
+    "rise": true,
+    "from_the_top": true
+   }
+  ]
+ },
+ "shots": [
+  {
+   "world": "catseye",
+   "view": "hook",
+   "until": [
+    0
+   ],
+   "cues": {
+    "cat": [
+     0,
+     "cat"
+    ]
+   }
+  },
+  {
+   "world": "catseye",
+   "view": "blink",
+   "until": [
+    1
+   ]
+  },
+  {
+   "world": "catseye",
+   "view": "doris",
+   "until": [
+    2
+   ]
+  },
+  {
+   "world": "catseye",
+   "view": "rails",
+   "until": [
+    3
+   ]
+  },
+  {
+   "world": "catseye",
+   "view": "fog",
+   "until": [
+    4
+   ]
+  },
+  {
+   "world": "catseye",
+   "view": "lights",
+   "until": [
+    5
+   ],
+   "cues": {
+    "two": [
+     5,
+     "two"
+    ],
+    "back": [
+     5,
+     "back"
+    ]
+   }
+  },
+  {
+   "world": "catseye",
+   "view": "cat",
+   "until": [
+    6,
+    "and"
+   ]
+  },
+  {
+   "world": "catseye",
+   "view": "brink",
+   "until": [
+    6
+   ]
+  },
+  {
+   "world": "catseye",
+   "view": "stud",
+   "until": [
+    8
+   ],
+   "cues": {
+    "rubber": [
+     8,
+     "rubber"
+    ],
+    "iron": [
+     8,
+     "iron"
+    ]
+   }
+  },
+  {
+   "world": "catseye",
+   "view": "roll",
+   "until": [
+    9
+   ],
+   "cues": {
+    "sink": [
+     9,
+     "sink"
+    ]
+   }
+  },
+  {
+   "world": "catseye",
+   "view": "rain",
+   "until": [
+    10
+   ]
+  },
+  {
+   "world": "catseye",
+   "view": "blackout",
+   "until": [
+    11
+   ]
+  },
+  {
+   "world": "catseye",
+   "view": "orders",
+   "until": [
+    12
+   ],
+   "cues": {
+    "forty": [
+     12,
+     "forty"
+    ]
+   }
+  },
+  {
+   "world": "catseye",
+   "view": "world",
+   "until": [
+    13
+   ]
+  },
+  {
+   "world": "catseye",
+   "view": "name",
+   "until": null,
+   "cues": {
+    "but": [
+     14,
+     "But"
+    ],
+    "eyes": [
+     14,
+     "eyes"
+    ]
+   }
+  }
+ ]
+}

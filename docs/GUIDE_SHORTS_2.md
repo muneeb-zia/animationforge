@@ -17,6 +17,8 @@ still goes through one file and one command:
 | `bertha_benz` | The first long drive by car, 1888 | 3D country roads, close-up repairs, period figures |
 | `snowflake_who_stayed` | A chick, a snowflake, and a spring flower | A storybook cartoon with voices and moving mouths |
 | `one_whole_second` | The same chick learns to fly, for one second | Physical comedy: jumps, falls, a somersault, a bee |
+| `moon_in_the_pond` | The chick breaks the moon in the pond, and learns to leave it alone | A night pond: real ripples, reflections, a frog with a deep voice |
+| `cats_eyes` | Percy Shaw, a Ford Model T and the cat behind the road stud, 1934 | 3D fog, a hill road, our own cat, close-ups of a mechanism |
 
 ## 1. Vehicles (`forge_blender_runtime/carstage.py`)
 
@@ -24,6 +26,9 @@ still goes through one file and one command:
 which way it faces, its true size, where its wheels are, and what its paints should become. `load_vehicle` finds the wheel
 parts from the hub positions and puts each wheel on its own axle; `drive` turns them by the distance travelled, steers the
 front ones along the path and tips the body with the ground. A film never sets a wheel's turn by hand.
+
+A shot can say what waits for a word: `"cues": {"iron": [8, "iron"]}` gives the world the moment that word is spoken, in the
+shot's own seconds. In `cats_eyes` the rubber and the iron arrive on their names, and the eyes light up on "cat".
 
 A model from the internet is untrusted data. The installer checks the size and checksum, writes only into its own folder,
 and nothing in the file is run.
@@ -50,12 +55,22 @@ The look (`fluff.py`, `snowstory.py`, `flystory.py`): Pom's down is 92,000 singl
 makes it look soft, and it lags behind his movements. The meadow is 110,000 blades made the same way. Fir trees are
 pictures of scanned ones: real needles cost 4 GB.
 
+**Water at night (`stillwater.py`).** The moon is a picture in the sky shader, and the pond is a mirror whose surface normal
+comes from rings: each is `(x, y, when, how strong)` and runs outwards, slows and fades. Nobody animates the reflection. A touch
+breaks the moon because the mirror is no longer flat, and it heals because the rings die down. `whole(rings, spot, t)` says how
+unbroken it is, so the light on a face can follow. Lamps that are only there to light a character must not shine in the water:
+set their `specular_factor` to 0.
+
+**Soft skin from simple shapes (`plip._melted`).** A list of ellipsoids becomes one smooth body. The frog and the tabby in
+`catseye.py` are made this way, so neither needs a downloaded model; the cat's coat is the same strand system as Pom's down.
+
 ## 4. Music written to the cuts (`services/audio/storyscore.py`)
 
 `"score": {"piece": "snowflake", "sections": [{"style": "melt", "until": [8]}, ...]}` writes the film its own music.
 The voices decide how long each section is; the composer fits whole bars to it by bending the tempo a little, so a change
 of mood lands on a cut and on a bar line. Pieces: `snowflake` (a waltz in G), `first_flight` (C major: a strut, every try a
-step higher, then the tune as wide as the sky) and `open_road` (an engine note in D minor that turns major). It is played with VSCO 2 samples (CC0), so no film needs a music credit or risks a claim.
+step higher, then the tune as wide as the sky), `moonlight` (a lullaby in F that falls apart and is left alone until it is
+whole) and `open_road` (an engine note in D minor that turns major). It is played with VSCO 2 samples (CC0), so no film needs a music credit or risks a claim.
 
 ## 5. What a frame costs (RTX 3050, 4 GB)
 
