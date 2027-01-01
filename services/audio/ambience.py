@@ -224,7 +224,8 @@ def layers_of(segment: Mapping[str, Any]) -> list[Layer]:
 
 def bed(duration: float, segments: Sequence[Mapping[str, Any]], library: Path, ffmpeg: str,
         seed: int = 0) -> tuple[np.ndarray, set[str]]:
-    """The film's ambience (stereo, undocked) and the recordings it used, for the licence file."""
+    """The film's ambience (stereo, undocked) and the recordings it used, for the licence file. A segment's ``gain`` makes
+    its place quieter: under a lullaby, crickets at full level are louder than the tune."""
     total = int(duration * SR)
     out = np.zeros((total, 2), dtype=np.float32)
     used: set[str] = set()
@@ -248,7 +249,7 @@ def bed(duration: float, segments: Sequence[Mapping[str, Any]], library: Path, f
                 part[:k] *= ramp
             if i < len(segments) - 1:
                 part[-k:] *= ramp[::-1]
-        out[s:e] += part
+        out[s:e] += part * float(seg.get("gain", 1.0))
     return out, used
 
 

@@ -377,7 +377,7 @@ async def mix_shorts(ctx: Context, out_path: str, duration: float, voice_clips: 
     footsteps, jingle, sparkle, slide_up/down, drumroll, splash, splat, crash, balloon_pop, sad_trombone, harp_up ...),
     voices in the middle; normalised to -14 LUFS.
 
-    ``ambience`` (``[{"t0", "t1", "place", "night", "extra"}]``) lays each place's background sound under its shots.
+    ``ambience`` (``[{"t0", "t1", "place", "night", "extra", "gain"}]``) lays each place's background sound under its shots.
     ``music_plan`` (``[{"t0", "t1", "mood", "level"}]``) changes the music with the story; a voice clip's ``room`` gives
     it that room's acoustic. ``song`` lays parts of a sung recording (``file`` under the asset library) into the music where
     nobody speaks, see services.audio.song. ``style``: ``kids`` (lively, music springs back between lines) or

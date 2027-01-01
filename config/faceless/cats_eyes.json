@@ -175,6 +175,14 @@
  "shots": [
   {
    "world": "catseye",
+   "view": "eyes",
+   "until": [
+    0,
+    "night"
+   ]
+  },
+  {
+   "world": "catseye",
    "view": "hook",
    "until": [
     0
@@ -261,7 +269,8 @@
      8,
      "iron"
     ]
-   }
+   },
+   "take": 2
   },
   {
    "world": "catseye",
@@ -274,14 +283,16 @@
      9,
      "sink"
     ]
-   }
+   },
+   "take": 2
   },
   {
    "world": "catseye",
    "view": "rain",
    "until": [
     10
-   ]
+   ],
+   "take": 2
   },
   {
    "world": "catseye",

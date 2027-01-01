@@ -268,7 +268,8 @@
    "night": true,
    "until": {
     "line": null
-   }
+   },
+   "level": 0.35
   }
  ],
  "shots": [
@@ -358,7 +359,8 @@
    "view": "lookup",
    "until": [
     14
-   ]
+   ],
+   "take": 2
   },
   {
    "world": "pondstory",

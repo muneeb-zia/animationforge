@@ -457,7 +457,7 @@ async def finish(tools: Tools, cfg: dict[str, Any], clock: Clock, shots: list[di
     start, beds = 0.0, []
     for amb in cfg.get("ambience", []):
         end = clock(amb["until"])
-        beds.append({"t0": start, "t1": end, "place": amb["place"], "night": bool(amb.get("night")), "extra": []})
+        beds.append({"t0": start, "t1": end, "place": amb["place"], "night": bool(amb.get("night")), "extra": [], "gain": float(amb.get("level", 1.0))})
         start = end
     mix = folder / "mix.wav"
     spans = [[ln["at"], ln["end_at"]] for ln in cfg["lines"]]

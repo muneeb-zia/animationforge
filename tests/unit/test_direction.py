@@ -213,6 +213,8 @@ def test_the_bed_is_silent_for_an_unknown_source_and_never_breaks(tmp_path: Path
 
 def test_a_bed_fills_the_film_and_keeps_every_place_at_a_steady_level(tmp_path: Path):
     bed, used = amb.bed(2.0, [{"t0": 0, "t1": 1, "place": "bedroom"}, {"t0": 1, "t1": 2, "place": "toy_kitchen"}], tmp_path, "ffmpeg")
+    half, _ = amb.bed(2.0, [{"t0": 0, "t1": 1, "place": "bedroom", "gain": 0.5}, {"t0": 1, "t1": 2, "place": "toy_kitchen"}], tmp_path, "ffmpeg")
+    assert np.allclose(half[:30000], bed[:30000] * 0.5, atol=1e-6) and np.allclose(half[-30000:], bed[-30000:])
     assert bed.shape == (88200, 2) and used == set()  # no recordings installed here: the synthesised layers carry it
     rms = lambda x: float(np.sqrt(np.mean(np.square(x))))  # noqa: E731
     assert rms(bed[10000:30000]) > 0.005 and rms(bed[60000:80000]) > 0.005

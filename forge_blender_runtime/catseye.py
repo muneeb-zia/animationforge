@@ -161,6 +161,31 @@ def _moor(scene: bpy.types.Scene, col: bpy.types.Collection, *, rails: bool = Tr
 # ── Doris ────────────────────────────────────────────────
 
 
+def _grounded(col: bpy.types.Collection, car: cs.Vehicle, dark: float = 0.9) -> None:
+    """The dark under a car and where each tyre meets the road. A sky lights from everywhere, and without it a car floats."""
+    mat = bpy.data.materials.new("under_car")
+    mat.use_nodes = True
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    nodes.clear()
+    coord, soft, power, info, sep, scale, black, clear, both, out = (nodes.new(f"ShaderNode{k}") for k in ("TexCoord", "TexGradient", "MapRange", "ObjectInfo", "SeparateColor", "Math", "BsdfDiffuse", "BsdfTransparent", "MixShader", "OutputMaterial"))
+    soft.gradient_type, power.interpolation_type, scale.operation = "SPHERICAL", "SMOOTHSTEP", "MULTIPLY"
+    power.inputs["From Max"].default_value = 0.50
+    black.inputs["Color"].default_value = (0.0, 0.0, 0.0, 1)
+    for a, b in ((coord.outputs["Object"], soft.inputs["Vector"]), (soft.outputs["Fac"], power.inputs[0]), (power.outputs[0], scale.inputs[0]), (info.outputs["Color"], sep.inputs[0]), (sep.outputs[0], scale.inputs[1]),
+                 (scale.outputs[0], both.inputs[0]), (clear.outputs[0], both.inputs[1]), (black.outputs[0], both.inputs[2]), (both.outputs[0], out.inputs["Surface"])):
+        links.new(a, b)
+    mat.surface_render_method = "BLENDED"
+    mid = (car.lo + car.hi) / 2
+    spots = [((mid.x, mid.y, 0.010), (0.66 * car.length, 1.05, 1), 0.92 * dark)] + [((w.at.x, w.at.y, 0.012 + 0.001 * i), (0.36, 0.17, 1), dark) for i, w in enumerate(car.wheels)]
+    for at, size, how in spots:
+        mesh = bpy.data.meshes.new("under_car")
+        mesh.from_pydata([(-1, -1, 0), (1, -1, 0), (1, 1, 0), (-1, 1, 0)], [], [(0, 1, 2, 3)])
+        mesh.materials.append(mat)
+        o = bpy.data.objects.new("under_car", mesh)
+        o.parent, o.location, o.scale, o.color, o.visible_shadow = car.root, at, size, (how, 0, 0, 1), False
+        col.objects.link(o)
+
+
 def _doris(col: bpy.types.Collection, lamps: float = 1.0, slug: str = "ford_model_t") -> tuple[cs.Vehicle, list[Any]]:
     """The Ford with its lamps lit. Returns the car and its two lights."""
     car = cs.load_vehicle(col, slug)
@@ -436,6 +461,14 @@ def _bead_material() -> bpy.types.Material:
     return mat
 
 
+def _cast(o: bpy.types.Object) -> bpy.types.Object:
+    """Rounded like something poured into a mould: a bevel of three flat strips shows when a thing of 10 cm fills the picture."""
+    bevel = o.modifiers["bevel"]
+    bevel.segments, bevel.harden_normals = 8, True
+    o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons))
+    return o
+
+
 class Stud:
     """An iron shoe, a rubber cushion in it, and four glass beads that look both ways along the road."""
 
@@ -446,15 +479,15 @@ class Stud:
         self.shoe = cs._empty(col, "shoe", self.root)
         shapes = [((-0.125, -0.080, -0.02), (0.125, 0.080, 0.006), 0.006), ((-0.115, 0.050, 0.0), (0.115, 0.074, 0.019), 0.008), ((-0.115, -0.074, 0.0), (0.115, -0.050, 0.019), 0.008)]
         for lo, hi, soft in shapes:
-            _box(col, lo, hi, iron, soft).parent = self.shoe
+            _cast(_box(col, lo, hi, iron, soft)).parent = self.shoe
         for x in (-0.108, 0.108):
             for y in (-0.062, 0.062):
                 fluff.ball(col, "bolt", 0.0065, iron, self.shoe, (x, y, 0.017 if abs(x) < 0.1 else 0.0065), (1, 1, 0.5), seg=14)
         self.pad = cs._empty(col, "pad", self.root)
-        cushion = _box(col, (-0.052, -0.046, -0.004), (0.052, 0.046, HIGH), rubber, 0.011)
+        cushion = _cast(_box(col, (-0.052, -0.046, -0.004), (0.052, 0.046, HIGH), rubber, 0.011))
         cushion.parent = self.pad
         for x in (-0.030, 0.0, 0.030):  # the ridges on its back
-            _box(col, (x - 0.006, -0.034, HIGH - 0.003), (x + 0.006, 0.034, HIGH + 0.0035), rubber, 0.003).parent = self.pad
+            _cast(_box(col, (x - 0.006, -0.034, HIGH - 0.003), (x + 0.006, 0.034, HIGH + 0.0035), rubber, 0.003)).parent = self.pad
         self.beads: list[Any] = []
         for way in (1, -1):
             for y in (0.0225, -0.0225):
@@ -563,20 +596,28 @@ def _lights(scene: bpy.types.Scene, col: bpy.types.Collection, seconds: float, f
     return _driver(scene, col, seconds, fps, frames, 15.2, 4.0, CUES.get("two", 0.14 * seconds) - 0.05, CUES.get("back", 0.50 * seconds))
 
 
-def _blink(scene: bpy.types.Scene, col: bpy.types.Collection, seconds: float, fps: float, frames: int) -> dict[str, Any]:
-    """Its face in the dark, close. It blinks, once."""
+def _eyes(scene: bpy.types.Scene, col: bpy.types.Collection, seconds: float, fps: float, frames: int) -> dict[str, Any]:
+    """The first thing anybody sees: two eyes."""
+    return _blink(scene, col, seconds, fps, frames, True)
+
+
+def _blink(scene: bpy.types.Scene, col: bpy.types.Collection, seconds: float, fps: float, frames: int, only_eyes: bool = False) -> dict[str, Any]:
+    """Its face in the dark, close. It blinks, once. ``only_eyes``: closer still, and nearly no light but theirs."""
     night_sky(scene, 0.02, glow=0.42)
     cat = Cat(col)
-    cat.act(frames, fps, lambda t: {"shine": 1.15, "turn": -4 + 2 * t, "tilt": 5 * cs.smooth(t / seconds)}, blinks=(0.52 * seconds,))
-    cs.area(col, (0.5, -0.5, 0.75), (0.07, 0, 0.27), (0.25, 0.25), 1.2, WARM)
-    cs.area(col, (-0.5, 0.45, 0.6), (0.04, 0, 0.3), (0.3, 0.3), 3.6, (0.45, 0.66, 1.0))
+    cat.act(frames, fps, lambda t: {"shine": 1.15, "turn": -4 + 2 * t, "tilt": 5 * cs.smooth(t / seconds)}, blinks=() if only_eyes else (0.52 * seconds,))
+    dim = 0.22 if only_eyes else 1.0
+    cs.area(col, (0.5, -0.5, 0.75), (0.07, 0, 0.27), (0.25, 0.25), 1.2 * dim, WARM)
+    cs.area(col, (-0.5, 0.45, 0.6), (0.04, 0, 0.3), (0.3, 0.3), 3.6 * dim, (0.45, 0.66, 1.0))
 
     def cam(t: float) -> dict[str, Any]:
         u = cs.sine_ease(t / seconds)
+        if only_eyes:
+            return {"pos": cs.mix((0.372, -0.012, 0.284), (0.335, -0.008, 0.283), u), "aim": (0.07, 0.0, 0.281), "lens": 50, "focus": (0.108, 0, 0.28), "fstop": 4.0}
         return {"pos": cs.mix((0.44, -0.050, 0.285), (0.375, -0.035, 0.283), u), "aim": (0.07, 0.0, 0.283), "lens": 50, "focus": (0.102, 0, 0.28), "fstop": 4.0}
 
     eyes = [lambda t, h=h: Vector((0.105, h * 0.0225, 0.2805)) for h in (1, -1)]
-    _flare(col, frames, fps, eyes, cam, lambda t: 0.07 * (1 - min(1.0, max(0.0, 1.5 * (1 - abs(t - 0.52 * seconds) / 0.15)))), 0.060)
+    _flare(col, frames, fps, eyes, cam, (lambda t: 0.035) if only_eyes else lambda t: 0.07 * (1 - min(1.0, max(0.0, 1.5 * (1 - abs(t - 0.52 * seconds) / 0.15)))), 0.060)
     cs.fly(scene, frames, fps, cam, 0.0006)
     return {"exposure": 0.9, "samples": 20}
 
@@ -600,6 +641,7 @@ def _doris_view(scene: bpy.types.Scene, col: bpy.types.Collection, seconds: floa
     for b in beams:
         b.data.energy *= 0.5
     cs.place(car, 0.0, 0.55, -9.0, None, 1)
+    _grounded(col, car)
     _sign(col, (2.75, -1.95, 0.0), 66)
     lamp = cs.prop_mesh("Lantern_01")
     for x, y in ((3.15, -2.45), (2.55, -0.35)):
@@ -633,6 +675,9 @@ def _rails(scene: bpy.types.Scene, col: bpy.types.Collection, seconds: float, fp
         return x, y
 
     cs.drive(car, road, seconds, fps, None, shake=0.5)
+    _grounded(col, car, 0.7)
+    for at, power, rgb in (((-4.2, 2.2, 3.6), 75.0, (0.50, 0.68, 1.0)), ((-3.2, -2.6, 1.6), 24.0, WARM)):  # a little sky on her back
+        cs.area(col, at, (-0.8, 0, 1.0), (1.2, 1.2), power, rgb).parent = car.root
     steel = bpy.data.materials["rail"].node_tree.nodes["Principled BSDF"]
     steel.inputs["Emission Strength"].default_value = 0.80
     cs.sun(col, 28, 24, 0.55, (0.52, 0.70, 1.0), 2.0)
@@ -668,6 +713,7 @@ def _cat_view(scene: bpy.types.Scene, col: bpy.types.Collection, seconds: float,
     car, _ = _doris(col, 1.1)
     perch = _perch()
     cs.place(car, perch[0] - 3.1, LANE, 0.0, None, 1)
+    _grounded(col, car, 0.7)
     cat = Cat(col)
     cat.root.location, cat.root.rotation_euler, cat.root.scale = (*perch, 1.10), (0, 0, math.radians(184)), (1.25,) * 3
     cat.act(frames, fps, lambda t: {"shine": 2.3, "turn": (-10 + 8 * math.sin(0.9 * t)) if not brink else 12 * math.sin(0.8 * t), "nod": 2 * math.sin(1.3 * t)}, blinks=(0.55 * seconds,))
@@ -707,6 +753,10 @@ def _stud_view(scene: bpy.types.Scene, col: bpy.types.Collection, seconds: float
     hub = cs._empty(col, "lift", stud.pad)
     for o in pieces:
         o.parent = hub
+    for bead in stud.beads[2:]:  # the pair that looks the other way comes with the rubber: alone in the dark they were two grey discs
+        for when, size in ((1, 0.001), (int((rubber - 0.10) * fps), 0.001), (int((rubber - 0.10) * fps) + 1, 1.0)):
+            bead.scale = (size,) * 3
+            bead.keyframe_insert("scale", frame=max(1, when))
     for f in range(1, frames + 1):
         t = (f - 1) / fps
         hub.location.z = -0.16 * (1 - keys(((rubber - 0.20, 0), (rubber + 0.14, 1)), t, snap=0.05))
@@ -720,10 +770,15 @@ def _stud_view(scene: bpy.types.Scene, col: bpy.types.Collection, seconds: float
         stud.light(f, 2.6 * cs.smooth((t - 0.10) / 0.35) * (1 + 0.06 * math.sin(9 * t)))
     glow = cs.area(col, (0.55, -0.42, 0.40), (0, 0, 0.02), (0.3, 0.3), 0.0, WARM)
     cool = cs.area(col, (-0.5, 0.45, 0.35), (0, 0, 0.02), (0.3, 0.3), 0.0, (0.45, 0.66, 1.0))
-    for f, k in ((1, 0.0), (int((rubber - 0.5) * fps), 0.06), (int((rubber + 0.1) * fps), 1.0)):
-        for lamp, power in ((glow, 2.6), (cool, 3.4)):
-            lamp.data.energy = power * k
+    for f, warm, sky in ((1, 0.0, 0.16), (int((rubber - 0.5) * fps), 0.06, 0.26), (int((rubber + 0.1) * fps), 1.0, 1.0)):  # the wet road is there from the start
+        for lamp, power in ((glow, 2.6 * warm), (cool, 3.4 * sky)):
+            lamp.data.energy = power
             lamp.data.keyframe_insert("energy", frame=max(1, f))
+
+    pool = cs.area(col, (0.095, 0.0, 0.075), (0.17, 0.0, 0.0), (0.03, 0.07), 0.0, (1.0, 0.72, 0.34))  # what the two lights throw on the road before them
+    for f, power in ((1, 0.0), (int(0.10 * fps) + 1, 0.0), (int(0.50 * fps), 0.055)):
+        pool.data.energy = power
+        pool.data.keyframe_insert("energy", frame=max(1, f))
 
     def cam(t: float) -> dict[str, Any]:
         u = cs.smooth(t / seconds)
@@ -886,6 +941,7 @@ def _blackout(scene: bpy.types.Scene, col: bpy.types.Collection, seconds: float,
     _box(col, (x1 - 0.02, -0.74, 0.47), (x1 + 0.03, 0.74, 0.56), white_edge, 0.015).parent = car.body  # bumpers were painted white
     speed = 2.7
     cs.drive(car, lambda t: (-3.5 + speed * t, -1.45), seconds, fps, None, shake=0.3)
+    _grounded(col, car, 0.7)
     spots = [(-20 + 3.0 * k, 0.0, 0.004, 0.0) for k in range(20)]
     beads = _row(col, spots)
     for f in range(1, frames + 1, 2):
@@ -1081,7 +1137,7 @@ def _name(scene: bpy.types.Scene, col: bpy.types.Collection, seconds: float, fps
 
 
 VIEWS: dict[str, Callable[..., dict[str, Any]]] = {
-    "hook": _hook, "blink": _blink, "doris": _doris_view, "rails": _rails, "fog": _foggy, "lights": _lights, "cat": _cat_view, "brink": _brink, "stud": _stud_view, "roll": _roll, "rain": _rain,
+    "eyes": _eyes, "hook": _hook, "blink": _blink, "doris": _doris_view, "rails": _rails, "fog": _foggy, "lights": _lights, "cat": _cat_view, "brink": _brink, "stud": _stud_view, "roll": _roll, "rain": _rain,
     "blackout": _blackout, "orders": _orders, "world": _world, "name": _name,
 }
 

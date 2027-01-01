@@ -594,7 +594,7 @@ def _lookup(scene: bpy.types.Scene, col: bpy.types.Collection, seconds: float, f
 
     def cam(t: float) -> dict[str, Any]:
         u = cs.smooth((t - up - 0.3) / max(0.4, seconds - up - 0.3))
-        return {"pos": (0.64, -0.66, 0.145 - 0.03 * u), "aim": (0.050, -0.165, 0.130 + 0.070 * u), "lens": 35, "focus": (0.09, -0.30, 0.12), "fstop": 4.0}
+        return {"pos": (0.86, -0.64, 0.155 - 0.03 * u), "aim": (0.040, -0.105, 0.135 + 0.070 * u), "lens": 34, "focus": (0.09, -0.30, 0.12), "fstop": 4.0}
 
     return _shoot(scene, st, frames, fps, cam, lambda t: (0.45, -0.50), 4.0)
 
