@@ -749,14 +749,10 @@ def _stud_view(scene: bpy.types.Scene, col: bpy.types.Collection, seconds: float
     _bench(scene, col)
     stud = Stud(col)
     rubber, iron = CUES.get("rubber", 0.60 * seconds), CUES.get("iron", 0.80 * seconds)  # each part lands on its own word
-    pieces = [o for o in stud.pad.children if not o.name.startswith("bead")]
+    pieces = [o for o in stud.pad.children if o not in stud.beads[:2]]  # the pair that looks the other way comes up with the rubber
     hub = cs._empty(col, "lift", stud.pad)
     for o in pieces:
         o.parent = hub
-    for bead in stud.beads[2:]:  # the pair that looks the other way comes with the rubber: alone in the dark they were two grey discs
-        for when, size in ((1, 0.001), (int((rubber - 0.10) * fps), 0.001), (int((rubber - 0.10) * fps) + 1, 1.0)):
-            bead.scale = (size,) * 3
-            bead.keyframe_insert("scale", frame=max(1, when))
     for f in range(1, frames + 1):
         t = (f - 1) / fps
         hub.location.z = -0.16 * (1 - keys(((rubber - 0.20, 0), (rubber + 0.14, 1)), t, snap=0.05))
